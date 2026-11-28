@@ -2,7 +2,7 @@
 
 **AI disclosure:** This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game in my own guilds before it goes up, and I maintain it. Please report any problem in the comments.
 
-> **Update:** [Fury's Addons Menu](https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html) is optional again. This addon works without it; with it you still get the Fury sidebar and `/fury`. It is being replaced by Fury's Command Center soon.
+> **New:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) is out (optional): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each. In Minion, search for Fury's Command Center. Fury's Addons Menu is retired: you can uninstall it.
 
 *Bank, roster, trader, recruiting, raffles and events. One window, your rules.*
 
@@ -18,7 +18,7 @@
 
 **Requires:** **LibHistoire** (AddOn version 1112 or newer) and **LibAddonMenu-2.0** (version 43 or newer). Both are separate downloads: search for them in Minion (Minion 3 does not install libraries for you) or get them from ESOUI.
 
-**Optional:** [Fury's Addons Menu](https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html) gives all of Fury's addons the Fury sidebar and `/fury`. It is being replaced by Fury's Command Center soon.
+**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
 **Download:** [ESOUI](https://www.esoui.com/downloads/info5063.html) or Minion, or [FurysGuildToolset-1.34.11.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolset-1.34.11.zip) from GitHub. To install by hand, copy the `FurysGuildToolset` folder to `Documents/Elder Scrolls Online/live/AddOns/`.
 
@@ -66,8 +66,7 @@
 - `/gt tour`: start or stop the recruiting zone tour.
 - `/gt raffle add @name 3 (reason)` and `/gt raffle remove @name 3`: change someone's raffle tickets by hand.
 - `/gt congrats`: put the next member anniversary congratulation in chat.
-- `/fury` (with the optional Fury's Addons Menu): shows or hides the Fury sidebar, a slim bar with one icon per Fury addon, shown whenever your cursor is out. Left-click an icon to open that addon, right-click for its settings; drag its violet line to move it. It starts turned off and has a key under Controls > Keybindings > Fury's Addons.
-- `/fury menu` (with the optional Fury's Addons Menu): the list of your Fury addons, each with an Open and a Settings button, and the sidebar's options: a row or a column, bigger icons, lock in place, hide in combat, stay on screen without the cursor.
+- `/fury` (with the optional [Fury's Command Center](https://www.esoui.com/downloads/info5131.html)): opens the Command Center window, with a card for each Fury addon. `/fury strip` shows or hides its strip of counts, `/fury settings` opens its settings.
 - `/crier`: the Guild Crier menu. `/crier next` posts the next message, `/crier reset` restarts the rotation.
 - `/gt status`: how much history has loaded per guild, and the biggest withdrawers. `/gt guilds`: which guilds have alerts on.
 - `/gt holes`: every hole LibHistoire left in the bank history that the Toolset found, and what it filled.
@@ -365,7 +364,7 @@ See who signed up for a guild event in Discord and who actually showed up, then 
 
 ### Who's here, who's missing
 
-- Each sign-up shows as **In group**, **In group as (another role)**, **Online, not in group** or **Offline** (with how long), plus their group role and CP. CP under the requirement shows in red.
+- Each sign-up shows as **In group**, **In group as (another role)**, **Online, not in group** or **Offline** (with how long), plus their guild rank, group role and CP. CP under the requirement shows in red. With people in several of your guilds, the rank comes from a guild ticked under Guilds to advertise in; hover the row for the others.
 - People in your group who didn't sign up show as **Not signed up**.
 - Names are matched to @accounts in your guilds and friends by name (fancy letters, emoji and spaces are ignored). An @name on a sheet is often a Discord name, so it's looked up too. "Name (@Account)" uses the account written there, "@Revan (Cantgetright86)" also tries the name in brackets, and when no name matches exactly but only one account has a name like it ("zephyrus" in @zephyrus_eso), that one is used; the row's tip says so. If a match is wrong or missing, right-click the row > **Set account**. **Set account (type it)** suggests names from your guilds, friends, group and recent contacts as you type; click one or use the arrow keys and Tab. A name you type is checked when you save and saved with the game's spelling; if it isn't found, the addon says so and suggests close names, and **Save anyway** keeps it as typed. The addon remembers it for every event.
 - The line at the top shows each section's sign-ups and how many are here, and the open slots:
@@ -412,6 +411,7 @@ The menus do what the game lets your rank do. If your rank can't demote, kick or
 
 ## More from Fury
 
+- [Fury's Command Center](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
 - [Fury's Character Tracker](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 - [Fury's Inventory Ledger](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
 - [Fury's Account Sync](https://www.esoui.com/downloads/info5106.html): make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.

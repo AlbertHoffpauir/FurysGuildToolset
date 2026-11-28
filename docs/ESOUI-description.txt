@@ -12,9 +12,9 @@
 
 [CENTER][SIZE="6"][FONT="Georgia"][COLOR="#A08CFF"][B]Fury's Guild Toolset[/B][/COLOR][/FONT][/SIZE]
 [SIZE="3"][COLOR="#5CC2FF"][I]Bank, roster, trader, recruiting, raffles and events. One window, your rules.[/I][/COLOR][/SIZE][/CENTER]
-[CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [COLOR="#A08CFF"][B]Guild Toolset[/B][/COLOR]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Tracker[/URL]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Ledger[/URL]   |   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html"]Addons Menu[/URL][/SIZE][/CENTER]
+[CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [COLOR="#A08CFF"][B]Guild Toolset[/B][/COLOR]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Tracker[/URL]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Ledger[/URL]   |   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5131.html"]Command Center[/URL][/SIZE][/CENTER]
 
-[QUOTE][COLOR="#5CC2FF"][B]Update:[/B][/COLOR] [URL="https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html"]Fury's Addons Menu[/URL] is optional again. This addon works without it; with it you still get the Fury sidebar and [FONT="Courier New"][B]/fury[/B][/FONT]. It is being replaced by Fury's Command Center soon.[/QUOTE]
+[QUOTE][COLOR="#5CC2FF"][B]New:[/B][/COLOR] [URL="https://www.esoui.com/downloads/info5131.html"][B]Fury's Command Center[/B][/URL] is out (optional): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each. In Minion, search for Fury's Command Center. Fury's Addons Menu is retired: you can uninstall it.[/QUOTE]
 [B]Video tutorial:[/B] new to the toolset? See how everything works in my video. [URL="https://www.youtube.com/live/IoDgDIp34fA"]Watch it on YouTube[/URL].
 
 [B]Built for the leaders and officers who keep a guild running.[/B] It watches your guild banks, rosters, trader and guild store, tells you when something needs your attention, and lets you deal with it in a click or two. It also helps you advertise, recruit, welcome new members, run raffles and fill your guild events from Discord sign-ups (sesh or any sign-up sheet).
@@ -27,7 +27,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an [B
 [/LIST]
 [B]Requires:[/B] [B]LibHistoire[/B] (AddOn version 1112 or newer) and [B]LibAddonMenu-2.0[/B] (version 43 or newer). Both are separate downloads: search for them in Minion (Minion 3 does not install libraries for you) or get them from ESOUI.
 
-[B]Optional:[/B] [URL="https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html"]Fury's Addons Menu[/URL] gives all of Fury's addons the Fury sidebar and [FONT="Courier New"][B]/fury[/B][/FONT]. It is being replaced by Fury's Command Center soon.
+[B]Optional:[/B] [URL="https://www.esoui.com/downloads/info5131.html"]Fury's Command Center[/URL] shows this addon's counts on its strip and a card in its window.
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]At a glance[/B][/COLOR][/FONT][/SIZE]
 [COLOR="#B4B0D8"][I]Every part has its own tab in the report window and its own section below.[/I][/COLOR]
@@ -85,8 +85,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an [B
 [*][FONT="Courier New"][B]/gt tour[/B][/FONT]: start or stop the recruiting zone tour.
 [*][FONT="Courier New"][B]/gt raffle add @name 3 (reason)[/B][/FONT] and [FONT="Courier New"][B]/gt raffle remove @name 3[/B][/FONT]: change someone's raffle tickets by hand.
 [*][FONT="Courier New"][B]/gt congrats[/B][/FONT]: put the next member anniversary congratulation in chat.
-[*][FONT="Courier New"][B]/fury[/B][/FONT] (with the optional Fury's Addons Menu): shows or hides the Fury sidebar, a slim bar with one icon per Fury addon, shown whenever your cursor is out. Left-click an icon to open that addon, right-click for its settings; drag its violet line to move it. It starts turned off and has a key under Controls > Keybindings > Fury's Addons.
-[*][FONT="Courier New"][B]/fury menu[/B][/FONT] (with the optional Fury's Addons Menu): the list of your Fury addons, each with an Open and a Settings button, and the sidebar's options: a row or a column, bigger icons, lock in place, hide in combat, stay on screen without the cursor.
+[*][FONT="Courier New"][B]/fury[/B][/FONT] (with the optional [URL="https://www.esoui.com/downloads/info5131.html"]Fury's Command Center[/URL]): opens the Command Center window, with a card for each Fury addon. [FONT="Courier New"][B]/fury strip[/B][/FONT] shows or hides its strip of counts, [FONT="Courier New"][B]/fury settings[/B][/FONT] opens its settings.
 [*][FONT="Courier New"][B]/crier[/B][/FONT]: the Guild Crier menu. [FONT="Courier New"][B]/crier next[/B][/FONT] posts the next message, [FONT="Courier New"][B]/crier reset[/B][/FONT] restarts the rotation.
 [*][FONT="Courier New"][B]/gt status[/B][/FONT]: how much history has loaded per guild, and the biggest withdrawers. [FONT="Courier New"][B]/gt guilds[/B][/FONT]: which guilds have alerts on.
 [*][FONT="Courier New"][B]/gt holes[/B][/FONT]: every hole LibHistoire left in the bank history that the Toolset found, and what it filled.
@@ -371,7 +370,7 @@ LibHistoire sometimes throws away its saved place at login and starts again from
 [/LIST]
 [COLOR="#A08CFF"][B]Who's here, who's missing[/B][/COLOR]
 [LIST]
-[*]Each sign-up shows as [B]In group[/B], [B]In group as (another role)[/B], [B]Online, not in group[/B] or [B]Offline[/B] (with how long), plus their group role and CP. CP under the requirement shows in red.
+[*]Each sign-up shows as [B]In group[/B], [B]In group as (another role)[/B], [B]Online, not in group[/B] or [B]Offline[/B] (with how long), plus their guild rank, group role and CP. CP under the requirement shows in red. With people in several of your guilds, the rank comes from a guild ticked under Guilds to advertise in; hover the row for the others.
 [*]People in your group who didn't sign up show as [B]Not signed up[/B].
 [*]Names are matched to @accounts in your guilds and friends by name (fancy letters, emoji and spaces are ignored). An @name on a sheet is often a Discord name, so it's looked up too. "Name (@Account)" uses the account written there, "@Revan (Cantgetright86)" also tries the name in brackets, and when no name matches exactly but only one account has a name like it ("zephyrus" in @zephyrus_eso), that one is used; the row's tip says so. If a match is wrong or missing, right-click the row > [B]Set account[/B]. [B]Set account (type it)[/B] suggests names from your guilds, friends, group and recent contacts as you type; click one or use the arrow keys and Tab. A name you type is checked when you save and saved with the game's spelling; if it isn't found, the addon says so and suggests close names, and [B]Save anyway[/B] keeps it as typed. The addon remembers it for every event.
 [*]The line at the top shows each section's sign-ups and how many are here, and the open slots:
@@ -419,6 +418,7 @@ The menus do what the game lets your rank do. If your rank can't demote, kick or
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]More from Fury[/B][/COLOR][/FONT][/SIZE]
 [LIST]
+[*][URL="https://www.esoui.com/downloads/info5131.html"][B]Fury's Command Center[/B][/URL]: a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
 [*][URL="https://www.esoui.com/downloads/info5078.html"][B]Fury's Character Tracker[/B][/URL]: every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 [*][URL="https://www.esoui.com/downloads/info5099.html"][B]Fury's Inventory Ledger[/B][/URL]: every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
 [*][URL="https://www.esoui.com/downloads/info5106.html"][B]Fury's Account Sync[/B][/URL]: make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
@@ -430,4 +430,4 @@ All free here on ESOUI and in Minion.
 Bug reports and ideas are welcome in the comments.
 Source code: [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset"]GitHub[/URL]
 
-[CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [COLOR="#A08CFF"][B]Guild Toolset[/B][/COLOR]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Tracker[/URL]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Ledger[/URL]   |   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5126-FurysAddonsMenu.html"]Addons Menu[/URL][/SIZE][/CENTER]
+[CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [COLOR="#A08CFF"][B]Guild Toolset[/B][/COLOR]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Tracker[/URL]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Ledger[/URL]   |   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5131.html"]Command Center[/URL][/SIZE][/CENTER]
