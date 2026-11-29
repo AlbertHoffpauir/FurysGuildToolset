@@ -6,6 +6,7 @@
 [*][COLOR="#B4B0D8"]Settings pages use [B]LibAddonMenu-2.0[/B] by Seerah and sirinsidiator.[/COLOR]
 [*][COLOR="#B4B0D8"]Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.[/COLOR]
 [*][COLOR="#B4B0D8"]Thanks to Dack for code review feedback on how guild history should be read.[/COLOR]
+[*][COLOR="#B4B0D8"]The zone tour (Recruit tab) is built from the idea of [B]AutoRecruit[/B] by peniku8 and SirNightstorm. The code is my own; thank you for the idea.[/COLOR]
 [*][COLOR="#B4B0D8"]The Guild Crier started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.[/COLOR]
 [*][COLOR="#B4B0D8"]License: free to use and share for noncommercial purposes under the [B]PolyForm Noncommercial License 1.0.0[/B] (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.[/COLOR]
 [/LIST][/QUOTE]
