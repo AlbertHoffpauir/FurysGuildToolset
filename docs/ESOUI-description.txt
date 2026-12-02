@@ -329,7 +329,7 @@ LibHistoire sometimes throws away its saved place at login and starts again from
 [COLOR="#B4B0D8"][I]Sell raffle tickets for gold and draw the winners. Works without a guild too, for housing, fashion or other groups.[/I][/COLOR]
 [COLOR="#A08CFF"][B]Set it up[/B][/COLOR]
 [LIST]
-[*]Open the [B]Raffle[/B] settings page (or the button under Raffle in [FONT="Courier New"][B]/gtsettings[/B][/FONT]) and turn on [B]Turn on the raffle[/B]; reload when asked.
+[*]Open the [B]Raffle[/B] settings page (or the button in the Raffle box of Guild Toolset settings, [FONT="Courier New"][B]/gtsettings[/B][/FONT]) and turn on [B]Turn on the raffle[/B]; reload when asked.
 [*]Pick the raffle guild (or "(no guild)" for mail only), and whether [B]guild bank deposits[/B], [B]mailed gold[/B] or both buy tickets.
 [*]List the prizes, one per line: the first goes to the winner of draw 1, and so on. Set the ticket price, winners, one win per person, an optional limit per person, and when sales start and end: [B]Pick start date and time[/B] and [B]Pick end date and time[/B] open a calendar where you click a day and set the time.
 [/LIST]
@@ -363,7 +363,7 @@ LibHistoire sometimes throws away its saved place at login and starts again from
 [COLOR="#B4B0D8"][I]See who signed up for a guild event in Discord and who actually showed up, then fill the empty slots. Reads sesh bot posts and your guild's own sign-up sheets. Works for trials with Tank, Healer and DPS limits, and for classes or any event with no limit. Events starts turned off.[/I][/COLOR]
 [COLOR="#A08CFF"][B]Turn it on[/B][/COLOR]
 [LIST]
-[*]Open the [B]Events[/B] settings page (or the button under Events in [FONT="Courier New"][B]/gtsettings[/B][/FONT]) and tick [B]Turn on Events[/B].
+[*]Open the [B]Events[/B] settings page (or the button in the Events box of Guild Toolset settings, [FONT="Courier New"][B]/gtsettings[/B][/FONT]) and tick [B]Turn on Events[/B].
 [*]Under [B]Guilds to advertise in[/B], tick the guilds that should get your ads for open slots.
 [*][B]Group forms (minutes before start)[/B] is when your group starts forming (15 minutes before the start time by default). Before then, ads ask people to sign up. From then on, they ask for replacements.
 [*]Turn [B]Invite by code[/B] on and set your [B]Invite code[/B] if people who type the code in guild chat should get a group invite (see Fill the empty slots). The top of the Events tab shows the status button ([B]Invite by code: ON[/B], [B]OFF[/B] or [B]FULL[/B]): click it to turn Invite by code on or off. Next to it, [B]Options[/B] opens the [B]Invite by code[/B] window: [B]Turn on[/B] / [B]Turn off[/B], the [B]Code[/B] box, and, with no event pasted, the [B]IA (2)[/B], [B]Group (4)[/B] and [B]Trial (12)[/B] buttons that turn it on until your group has that many. [B]Dynamic group[/B] fills the group (to a pasted event's size, or 12), then pauses (the button says [B]FULL[/B]) and starts listening again by itself when a spot opens, until you turn it off. A size button fills the group to that size and then stops (Invite by code turns off). [B]Turn on[/B] with an event pasted fills the event's group and then turns off; with no event pasted it works as a Dynamic group. Either way it turns off when you leave or disband the group. Invite by code always starts turned off when you log in or reload.
