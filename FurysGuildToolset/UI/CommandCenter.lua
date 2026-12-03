@@ -2,7 +2,8 @@
 -- new bank alerts, and bank alerts still waiting for a warn or a demote (on at install), and since
 -- 1.34.36 inactive members, watched players who joined, the raffle, and anniversaries waiting,
 -- and since 1.34.38 trader sales this week (off until you turn them on in the Command Center's
--- settings). The Command Center
+-- settings). 1.34.62: named buttons for the Command Center's Bridge tab, and guild events and
+-- raffle times for its "Coming up" list (at the end of this file). The Command Center
 -- counts them every few seconds and shows them on its strip and on this addon's card.
 -- Without the Command Center installed, nothing here runs.
 local GT = FurysGuildToolset
@@ -68,6 +69,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/MainMenu/menuBar_guilds_up.dds",
     essential = true,
     order = 10,
+    action = { name = "Review", tip = "Opens the game's Applications page for the guild with the most waiting, where you accept or decline them." },
     count = function() return (Applications()), "warn" end,
     line = function()
         local total, counts = Applications()
@@ -128,6 +130,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds",
     essential = true,
     order = 20,
+    action = { name = "Review", tip = "Opens the Bank alerts tab." },
     count = function() return NewAlerts(), "bad" end,
     line = function()
         local bank = Bank()
@@ -147,6 +150,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Guild/tabIcon_ranks_up.dds",
     essential = true,
     order = 30,
+    action = { name = "Review", tip = "Opens the Bank alerts tab, where you right-click a row to warn, demote or dismiss." },
     count = function() return #(OpenCases()), "warn" end,
     line = function()
         local list, counts = OpenCases()
@@ -356,6 +360,14 @@ CC:RegisterTile({
     name = "Raffle",
     glyph = "EsoUI/Art/Vendor/vendor_tabIcon_sell_up.dds",
     order = 60,
+    -- 1.34.62: the button on the Command Center's Bridge says "Draw" once sales have ended
+    action = {
+        name = function()
+            local _, worst = Raffles()
+            return worst == "bad" and "Draw" or "Open"
+        end,
+        tip = "Opens the most urgent raffle: the one waiting for its draw, else the one ending first.",
+    },
     count = function()
         local list, worst = Raffles()
         return list and #list or 0, worst
@@ -427,6 +439,7 @@ CC:RegisterTile({
     name = "Anniversaries waiting",
     glyph = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds",
     order = 70,
+    action = { name = "Say it", tip = "Puts the oldest congratulation in the guild's chat box. You press Enter to send it." },
     count = function()
         local list = Waiting()
         return list and #list or 0, "good"
@@ -533,3 +546,45 @@ CC:RegisterTile({
     end,
     open = function() GT.Report:Show("trader") end,
 })
+
+------------------------------------------------------------------------------
+-- 1.34.62: "Coming up" on the Command Center's Bridge tab: the event you have sign-ups for, and
+-- when each raffle starts or ends. Asked only while the Bridge is on screen. An older Command
+-- Center has no "Coming up" list, so nothing is handed over.
+------------------------------------------------------------------------------
+if CC.RegisterTimeline then
+    local Events = GT.Events
+
+    CC:RegisterTimeline({
+        id = "FurysGuildToolset.times",
+        addon = ADDON,
+        list = function()
+            local items = {}
+            local now = GetTimeStamp()
+            local sv = Events.sv
+            if sv and sv.enabled and sv.event and sv.event.time then
+                local ev = sv.event
+                local start = Events.StartTime(ev.time, now)
+                if start then
+                    items[#items + 1] = { at = start, text = "Guild event: " .. ev.title, sub = ev.time,
+                                          open = function() GT.Report:Show("events") end }
+                end
+            end
+            if Raffle.sv and Raffle.sv.enabled then
+                for _, r in ipairs(Raffle.sv.raffles) do
+                    local status = Raffle:Status(r)
+                    local at, words
+                    if status == "selling" then
+                        at, words = Raffle:EndTime(r), "Raffle ends: "
+                    elseif status == "scheduled" then
+                        at, words = Raffle:StartTime(r), "Raffle starts: "
+                    end
+                    if at then
+                        items[#items + 1] = { at = at, text = words .. Raffle:Name(r), open = function() Raffle:Show(r) end }
+                    end
+                end
+            end
+            return items
+        end,
+    })
+end

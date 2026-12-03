@@ -30,7 +30,7 @@ GT.HistoryTab = HT
 local MAX_ROWS_SHOWN = 2000
 local LIVE_MAX_AGE = 120   -- seconds a category read from LibHistoire is reused before it's read again
 local BAR_HEIGHT = 28
-local CAT_FONT = "$(BOLD_FONT)|15|soft-shadow-thin"
+local CAT_FONT = "$(ANTIQUE_FONT)|15|soft-shadow-thin"
 
 local COLOR_OUT = "|cFFC857"
 local COLOR_IN = "|c5EE6A0"
@@ -1225,6 +1225,9 @@ end
 
 function HT:UpdateSubBar()
     if not self.bar then return end
+    -- 1.34.58: the category buttons share the bar's width (the window can be resized).
+    local width = math.floor((self.bar:GetWidth() - 4 * (#CATS - 1)) / #CATS)
+    for _, button in pairs(self.catButtons) do button:SetWidth(width) end
     for id, button in pairs(self.catButtons) do GT.Theme.TabActive(button, id == self.filter.cat) end
 end
 

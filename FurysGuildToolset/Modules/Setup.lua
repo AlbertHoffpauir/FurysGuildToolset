@@ -50,6 +50,7 @@ local function SetRecruit(on)
     local recruit = Module("recruit")
     recruit.sv.enabled = on
     if not on then recruit:StopTour() end
+    recruit:Listen()
 end
 
 -- The Crier has its own settings page; it is paused while the standalone Fury's Guild Crier is on.
@@ -107,7 +108,7 @@ local FEATURES = {
         text = "Alerts you when a guild bank is nearly full.",
         tip = "The game only lets an addon count a guild bank while it is open, so open each guild bank once to get its first count.\nHow full counts as nearly full (90% to start) is set for each guild on the Guild rules page.",
         get = function() return Module("capacity").sv.enabled end,
-        set = function(on) Module("capacity").sv.enabled = on end,
+        set = function(on) Module("capacity").sv.enabled = on; Module("capacity"):Listen() end,
         settings = function() GT.Settings:OpenRules() end,
     },
     {

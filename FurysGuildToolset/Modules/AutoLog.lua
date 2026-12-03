@@ -281,18 +281,6 @@ local function PlainRank(e)
     return (RankStateText(e):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""))
 end
 
-function AutoLog:Describe(e)
-    if e.kind == "demote" then
-        return zo_strformat("<<1>> <<2>> from <<3>> to <<4>> in <<5>>, took <<6>>", KIND_LABEL.demote, e.who,
-            e.fromRank or "?", e.toRank, e.guild, e.amount)
-    elseif e.kind == "skipped" then
-        return zo_strformat("<<1>> <<2>> in <<3>>: <<4>>", KIND_LABEL.skipped, e.who, e.guild, e.reason)
-    elseif e.kind == "cap" then
-        return KIND_LABEL.cap .. ": " .. e.reason
-    end
-    return zo_strformat("<<1>> <<2>> (<<3>>)", KIND_LABEL.watchlist, e.who, e.reason)
-end
-
 function AutoLog:GetTooltip(e)
     local lines = { U.FormatDate(e.ts) }
     if e.kind == "demote" then
@@ -331,9 +319,15 @@ local function FindBankCase(e)
 end
 
 function AutoLog:GetRow(e)
-    local text = string.format("|cB4B0D8%s|r  %s", U.FormatDate(e.ts), self:Describe(e))
-    if e.kind == "demote" then text = text .. "  " .. RankStateText(e) .. ", " .. MailText(e) end
-    if e.new then text = "|cECEAF8*|r " .. text end
+    -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
+    local details
+    if e.kind == "demote" then
+        details = zo_strformat("<<1>> to <<2>>, took <<3>>", e.fromRank or "?", e.toRank, e.amount)
+    else
+        details = e.reason or ""
+    end
+    local cells = { e.new and "|c5CC2FFNEW|r" or "", U.FormatDate(e.ts), KIND_LABEL[e.kind] or e.kind, e.who or "-",
+        e.guild or "-", details, e.kind == "demote" and RankStateText(e) or "-", e.kind == "demote" and MailText(e) or "-" }
     local actions = {}
     if e.kind == "demote" and e.mail ~= "sent" and e.mail ~= "queued" and U.IsMember(e.g, e.who) then
         local bank, case = FindBankCase(e)
@@ -358,7 +352,7 @@ function AutoLog:GetRow(e)
         GT.Report:RefreshIfShown()
     end }
     for _, item in ipairs(GT.Report.ContactItems(e.who, { guildId = e.g })) do actions[#actions + 1] = item end
-    return GT.Report.AddMenu({ text = text, tooltip = self:GetTooltip(e) }, actions)
+    return GT.Report.AddMenu({ cells = cells, sortKeys = { [2] = -(e.ts or 0) }, tooltip = self:GetTooltip(e) }, actions)
 end
 
 function AutoLog:GetVisible()
@@ -368,6 +362,23 @@ function AutoLog:GetVisible()
         if not e.g or GT:IsAlertGuild(e.g) then list[#list + 1] = e end
     end
     return list
+end
+
+-- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
+function AutoLog:TabColumns()
+    local columns = {
+        { title = "New", width = 44, tip = "NEW = not reviewed yet. Right-click a row and pick Mark reviewed." },
+        { title = "When", width = 140 },
+        { title = "What", width = 120, tip = "Auto-demoted, Not demoted (and why), Limit reached, or Watchlisted." },
+        { title = "Member", width = 140 },
+        { title = "Guild", width = 120 },
+        { title = "Details", width = 200, tip = "From which rank to which, and how much they took. Or why. Hover a row for everything." },
+        { title = "Rank", width = 130, tip = "Whether the server confirmed the new rank." },
+    }
+    local used = 0
+    for _, c in ipairs(columns) do used = used + c.width + 8 end
+    columns[#columns + 1] = { title = "Mail", width = math.max(120, 1140 - used), tip = "Whether the demotion mail went out." }
+    return columns
 end
 
 function AutoLog:TabRows()
@@ -411,6 +422,7 @@ function AutoLog:RegisterTab()
         },
         emptyText = "Nothing has been done automatically.",
         GetSummary = function() return self:TabSummary() end,
+        columns = function() return self:TabColumns() end,
         GetRows = function() return self:TabRows() end,
         GetExportLines = function() return self:TabExportLines() end,
         footer = {

@@ -104,6 +104,9 @@ function GC.StartTimer()
         if not GC.sv.timerLastAt then GC.sv.timerLastAt = GetTimeStamp() end   -- first start: full interval
         EVENT_MANAGER:RegisterForUpdate(TIMER_NAME, CHECK_MS, CheckReminder)
     end
+    -- 1.34.67: the end of a fight matters only to a reminder held back during it, so the
+    -- fight listener runs only while the reminder timer is on.
+    GC.WatchCombat(minutes > 0)
 end
 
 local function OnCombatState(_, inCombat)
@@ -643,8 +646,16 @@ local function BuildOptions()
     return o
 end
 
+function GC.WatchCombat(on)
+    if on then
+        EVENT_MANAGER:RegisterForEvent(GC.name .. "Combat", EVENT_PLAYER_COMBAT_STATE, OnCombatState)
+    else
+        EVENT_MANAGER:UnregisterForEvent(GC.name .. "Combat", EVENT_PLAYER_COMBAT_STATE)
+        GC.reminderPending = false
+    end
+end
+
 function GC.InitSettings()
-    EVENT_MANAGER:RegisterForEvent(GC.name .. "Combat", EVENT_PLAYER_COMBAT_STATE, OnCombatState)
 
     local LAM = LibAddonMenu2
 

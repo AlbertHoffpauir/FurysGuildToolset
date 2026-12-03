@@ -13,7 +13,7 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Text" font="ZoFontGameSmall" color="ECEAF8" verticalAlignment="CENTER">
+                <Label name="$(parent)Text" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="ECEAF8" verticalAlignment="CENTER">
                     <Anchor point="LEFT" offsetX="12" />
                 </Label>
             </Controls>

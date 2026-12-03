@@ -283,10 +283,12 @@ function HopperWatch:GetRecordRow(record)
     if record.status == "open" and inGuild and self:IsOnGuildBlacklist(record.guildId, record.name) then
         record.status = "blacklisted"
     end
-    local text = zo_strformat("<<1>> <<2>> <<3>> after <<4>>, <<5>>", record.name,
-        record.kicked and "was kicked from" or "left", record.guildName, stay, U.FormatAgo(record.leaveTs))
-    if record.status == "blacklisted" then text = text .. "  |c5EE6A0blacklisted|r" end
-    if record.status == "dismissed" then text = text .. "  |c8A86B0dismissed|r" end
+    -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
+    local state = record.status == "blacklisted" and "|c5EE6A0blacklisted|r"
+        or record.status == "dismissed" and "|c8A86B0dismissed|r" or "|cECEAF8open|r"
+    if self:GetWatch(record.name) then state = state .. ", on your watchlist" end
+    local cells = { record.name, record.kicked and "was kicked" or "left", record.guildName, stay,
+        U.FormatAgo(record.leaveTs), state }
 
     local actions = {}
     if record.status ~= "blacklisted" and inGuild then
@@ -314,7 +316,8 @@ function HopperWatch:GetRecordRow(record)
     end
     for _, item in ipairs(GT.Report.ContactItems(record.name, { noRemove = true })) do actions[#actions + 1] = item end
     return GT.Report.AddMenu({
-        text = text,
+        cells = cells,
+        sortKeys = { [4] = record.leaveTs - record.joinTs, [5] = -record.leaveTs },
         tooltip = string.format("%s\nJoined %s\nLeft %s", record.name, U.FormatDate(record.joinTs), U.FormatDate(record.leaveTs)),
     }, actions)
 end
@@ -333,6 +336,21 @@ function HopperWatch:GetSortedWatchlist()
     for _, entry in pairs(self.sv.watchlist) do list[#list + 1] = entry end
     table.sort(list, function(a, b) return a.ts > b.ts end)
     return list
+end
+
+-- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
+function HopperWatch:HoppersTabColumns()
+    local columns = {
+        { title = "Member", width = 200 },
+        { title = "What", width = 110, tip = "Left the guild, or was kicked." },
+        { title = "Guild", width = 180 },
+        { title = "Stayed", width = 80, tip = "How long they were in the guild." },
+        { title = "When", width = 110, tip = "How long ago they left." },
+    }
+    local used = 0
+    for _, c in ipairs(columns) do used = used + c.width + 8 end
+    columns[#columns + 1] = { title = "State", width = math.max(120, 1140 - used), tip = "Open, blacklisted or dismissed, and whether they are on your watchlist." }
+    return columns
 end
 
 function HopperWatch:HoppersTabRows()
@@ -477,6 +495,7 @@ function HopperWatch:RegisterTabs()
         },
         emptyText = "No one has joined and left quickly.",
         GetSummary = function() return self:HoppersTabSummary() end,
+        columns = function() return self:HoppersTabColumns() end,
         GetRows = function() return self:HoppersTabRows() end,
         GetExportLines = function() return self:HoppersTabExportLines() end,
         footer = {

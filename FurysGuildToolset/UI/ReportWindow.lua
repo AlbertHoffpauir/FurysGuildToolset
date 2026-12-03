@@ -24,6 +24,8 @@
 --       sortKey = function() return "name", false end,   -- current sort key, descending?
 --       OnSort = function(key) end,                       -- header clicked
 --   and its rows return cells = { "text", ... } instead of text, plus up to four actions
+--   (1.34.61: and optionally sortKeys = { [column] = number or text } to sort a cell by something
+--   other than what it shows, such as a time behind "3.5h ago")
 --   (buttons on the right, 86 px each; leave that much room after the columns).
 -- Any row can set OnRightClick = function(control) end for a right-click menu.
 -- Report.AddMenu(row, items) gives a row a menu of all its actions (see below).
@@ -36,6 +38,7 @@ local ROW_TYPE = 1
 local COLUMN_ROW_TYPE = 2
 local MAX_COLUMNS = 12   -- 1.34.51: was 8; the Members tab shows the game roster's columns too
 local COLUMN_GAP = 8
+local MIN_WIDTH, MIN_HEIGHT = 1200, 600   -- 1.34.58: the old fixed size is now the smallest
 local FADED_ALPHA = 0.6   -- rows marked faded (offline members) draw their text a bit dimmer
 local ROW_HEIGHT = 32
 -- 1.34.43: a tab with wrapRows = true (Start here) gives a row as many lines as its longest cell
@@ -360,17 +363,18 @@ function Report:Initialize()
     T.Window(FurysGuildToolset_EventsCode, { bg = "BG", small = true })
     -- 1.34.48: Fury Night buttons and text boxes in the windows made in XML.
     for _, name in ipairs({ "ExportPrev", "ExportNext", "ExportSelectAll", "AutoAlertOpen", "AutoAlertDismiss",
-                            "EventsInputCancel", "EventsInputTemplate", "EventsInputTime", "RaffleShowNext", "RaffleShowDone",
+                            "EventsInputCancel", "EventsInputTemplate", "EventsInputTime",
                             "RemoveDialogMail", "RemoveDialogCancel" }) do
         T.SkinButton(_G["FurysGuildToolset_" .. name])
     end
+    -- 1.34.64: the raffle draw show makes and skins its own buttons (Raffle:ShowSetup).
     T.SkinButton(FurysGuildToolset_EventsInputOK, "main")
     T.SkinButton(FurysGuildToolset_RemoveDialogConfirm, "danger")
     T.SkinEdit(FurysGuildToolset_ExportText, FurysGuildToolset_ExportTextBox)
     T.SkinEdit(FurysGuildToolset_EventsInputText, FurysGuildToolset_EventsInputTextBox)
     T.SkinEdit(FurysGuildToolset_EventsInputLine, FurysGuildToolset_EventsInputLineBox)
     T.SkinEdit(FurysGuildToolset_RemoveDialogReason, FurysGuildToolset_RemoveDialogReasonBox)
-    T.Window(FurysGuildToolset_RecruitBar, { bg = "BG", title = "Text", plain = true, font = "ZoFontGameSmall" })
+    T.Window(FurysGuildToolset_RecruitBar, { bg = "BG", title = "Text", plain = true, font = "$(ANTIQUE_FONT)|16|soft-shadow-thin" })
     -- Search box: lighter than the window, violet edge, bright text, so it's easy to find.
     -- It sits in the title bar, so it has to draw above the theme's title glow (DL_BACKGROUND),
     -- which otherwise covers it. Solid black with a violet edge and bright text (Albert).
@@ -470,10 +474,12 @@ function Report:Initialize()
     end
     local rows = shownTabs > 9 and 2 or 1
     local perRow = math.ceil(shownTabs / rows)
-    local width = math.min(180, math.floor((1160 - 4 * (perRow - 1)) / perRow))
+    self.tabPerRow = perRow
+    self.minHeight = MIN_HEIGHT + 32 * (rows - 1)
+    local width = self:TabWidth()
     FurysGuildToolset_ReportTabs:SetHeight(32 * rows)
     GT.Theme.TabLine("FurysGuildToolset_ReportTabsLine", FurysGuildToolset_ReportTabs)
-    if rows > 1 then FurysGuildToolset_Report:SetHeight(600 + 32 * (rows - 1)) end
+    if rows > 1 then FurysGuildToolset_Report:SetHeight(self.minHeight) end
     -- tabButtons[i] belongs to tabs[i]; a hidden tab has none.
     local previous
     local slot = 0
@@ -536,6 +542,20 @@ function Report:Initialize()
         self.control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, pos.x, pos.y)
     end
 
+    -- 1.34.58 (Albert): drag any edge or corner to resize; the size is remembered.
+    -- 1.34.60: the grips live in the shared Theme (T.Resizable), the same in every Fury addon.
+    self.resize = GT.Theme.Resizable(self.control, {
+        minW = MIN_WIDTH, minH = self.minHeight or MIN_HEIGHT,
+        get = function() return GT.sv.windowSize end,
+        save = function(w, h) GT.sv.windowSize = { w = w, h = h } end,
+        moved = Report.SavePosition,
+        onSize = function()
+            Report:ApplyWidth()
+            Report:Refresh()
+        end,
+    })
+    self.resize:Fit()
+
     -- Reopen on the tab you last used.
     -- 1.27.0: a new install that hasn't picked a tab yet opens on Start here.
     local first
@@ -549,6 +569,31 @@ end
 function Report.SavePosition()
     local control = FurysGuildToolset_Report
     GT.sv.window = { x = control:GetLeft(), y = control:GetTop() }
+end
+
+-- 1.34.58 (Albert: "can you make guild tools wider?"): the window can be resized by dragging
+-- any edge or corner. It is never smaller than it used to be (1200 x 600, taller with two tab
+-- rows) and never bigger than the screen. Rows, headers, tabs and the footer follow its width;
+-- the extra room is shared out over the columns, and a taller window shows more rows.
+-- The size is saved in GT.sv.windowSize; without one the window opens at the old size.
+function Report:ContentWidth()
+    return self.control:GetWidth() - 40   -- 16 px each side, as before (1160 in a 1200 window)
+end
+
+function Report:TabWidth()
+    local perRow = self.tabPerRow or 1
+    return math.min(180, math.floor((self:ContentWidth() - 4 * (perRow - 1)) / perRow))
+end
+
+-- Everything that was 1160 wide follows the window.
+function Report:ApplyWidth()
+    local width = self:ContentWidth()
+    FurysGuildToolset_ReportTabs:SetWidth(width)
+    FurysGuildToolset_ReportSummary:SetWidth(width)
+    FurysGuildToolset_ReportHeader:SetWidth(width)
+    FurysGuildToolset_ReportFooter:SetWidth(width)
+    local tabWidth = self:TabWidth()
+    for _, button in pairs(self.tabButtons) do button:SetWidth(tabWidth) end
 end
 
 -- Fury Night row fills: every other row striped, the row you right-clicked stays lit.
@@ -638,13 +683,15 @@ end
 
 function Report:SetupRow(control, data)
     self:PaintRow(control, data)
+    control:SetWidth(self:ContentWidth())
     SkinRowButtons(control, 6)
     local label = control:GetNamedChild("Text")
     label:SetText(Report.Pretty(data.text or ""))
     -- The text gets whatever width the buttons leave (86 px per button); rows without
     -- buttons (Members, History) get the full width.
     local buttons = data.actions and #data.actions or 0
-    label:SetWidth(buttons > 0 and (1144 - buttons * 86) or 1140)
+    local extra = self:ContentWidth() - 1160
+    label:SetWidth(buttons > 0 and (1144 + extra - buttons * 86) or (1140 + extra))
     for i = 1, 6 do
         local button = control:GetNamedChild("Action" .. i)
         local action = data.actions and data.actions[i]
@@ -661,12 +708,112 @@ function Report:SetupRow(control, data)
     end
 end
 
+-- 1.34.57 (Albert: "numbers are wider" in the header font): the columns share out their room by
+-- what they hold. Each column is measured (its widest cell and its heading, in their fonts);
+-- a column too narrow for its text borrows the room another column has to spare, so the
+-- window keeps its width. Only number columns grow (Albert: long names may stay cut, "focus on
+-- numbers"); icon columns keep their width. Only as many rows as FIT_ROWS are measured.
+local FIT_ROWS = 400
+-- A cell that reads as a number once icons and colors are left out: "2160", "1,234g", "3d 4h".
+local function LooksNumeric(text)
+    local plain = tostring(text or ""):gsub("|t[^|]*|t", ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+    return plain:find("%d") ~= nil and plain:find("%a%a") == nil
+end
+local function PlainWidth(measure, text)
+    text = tostring(text or "")
+    local icons = 0
+    text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
+    text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+    return measure:GetStringWidth(text) + icons
+end
+
+-- 1.34.58: in a window wider than the old 1200, the extra room is shared out over the columns
+-- in proportion to their widths (icon columns keep theirs).
+function Report:SpreadColumns(columns)
+    local extra = self:ContentWidth() - 1160
+    if extra <= 0 then return columns end
+    local total = 0
+    for _, column in ipairs(columns) do
+        if column.head == nil and column.width >= 48 then total = total + column.width end
+    end
+    if total == 0 then return columns end
+    local spread = {}
+    for i, column in ipairs(columns) do
+        local copy = {}
+        for k, v in pairs(column) do copy[k] = v end
+        if column.head == nil and column.width >= 48 then
+            copy.width = column.width + zo_floor(extra * column.width / total)
+        end
+        spread[i] = copy
+    end
+    return spread
+end
+
+function Report:FitColumns(rows, columns, right)
+    if not self.measure then
+        self.measure = WINDOW_MANAGER:CreateControl("FurysGuildToolset_ReportMeasure", FurysGuildToolset_Report, CT_LABEL)
+        self.measure:SetHidden(true)
+    end
+    if not self.measureHead then
+        self.measureHead = WINDOW_MANAGER:CreateControl("FurysGuildToolset_ReportMeasureHead", FurysGuildToolset_Report, CT_LABEL)
+        self.measureHead:SetFont(GT.Theme.FONT_HEADER)
+        self.measureHead:SetHidden(true)
+    end
+    self.measure:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    local need, fixed, grows = {}, {}, {}
+    for i, column in ipairs(columns) do
+        fixed[i] = column.head ~= nil or column.width < 48
+        grows[i] = true
+        -- the heading needs room for the sort arrow too
+        need[i] = column.head and 0 or (PlainWidth(self.measureHead, column.title or "") + 20)
+    end
+    for r, row in ipairs(rows) do
+        if r > FIT_ROWS then break end
+        if row.cells then
+            for i in ipairs(columns) do
+                local cell = row.cells[i]
+                if cell and cell ~= "" and cell ~= "-" then
+                    if not LooksNumeric(cell) then grows[i] = false end
+                    local width = PlainWidth(self.measure, PrettyCell(cell)) + 8
+                    if width > need[i] then need[i] = width end
+                end
+            end
+        end
+    end
+    local short, spare = 0, 0
+    for i, column in ipairs(columns) do
+        if not fixed[i] then
+            local room = column.width - ((right and right[i]) and 10 or 0)
+            if need[i] > room then
+                if grows[i] then short = short + (need[i] - room) end
+            else spare = spare + (room - need[i]) end
+        end
+    end
+    if short == 0 or spare == 0 then return columns end
+    local give = zo_min(short, spare)
+    local fitted = {}
+    for i, column in ipairs(columns) do
+        local copy = {}
+        for k, v in pairs(column) do copy[k] = v end
+        if not fixed[i] then
+            local room = column.width - ((right and right[i]) and 10 or 0)
+            if need[i] > room then
+                if grows[i] then copy.width = column.width + math.floor((need[i] - room) * give / short) end
+            else
+                copy.width = column.width - math.floor((room - need[i]) * give / spare)
+            end
+        end
+        fitted[i] = copy
+    end
+    return fitted
+end
+
 -- 1.34.43: how many lines a row of a wrapRows tab needs: its widest cell against its column
 -- width, measured with a hidden label in the rows' font (colour codes left out).
 function Report:CountLines(row, columns)
     if not self.measure then
         self.measure = WINDOW_MANAGER:CreateControl("FurysGuildToolset_ReportMeasure", FurysGuildToolset_Report, CT_LABEL)
-        self.measure:SetFont("ZoFontGame")
+        self.measure:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
         self.measure:SetHidden(true)
     end
     local lines = 1
@@ -685,6 +832,7 @@ end
 -- Lays the column labels out left to right using the widths in data.columns.
 function Report:SetupColumnRow(control, data)
     self:PaintRow(control, data)
+    control:SetWidth(self:ContentWidth())
     -- 1.34.43: rows of a wrapRows tab can be several lines high (data.furyLines).
     local height = COLUMN_ROW_HEIGHT + ((data.furyLines or 1) - 1) * WRAP_LINE_HEIGHT
     control:SetHeight(height)
@@ -765,6 +913,10 @@ local function SortRows(rows, index, descending)
     local keyed = {}
     for i, row in ipairs(rows) do
         local kind, key = CellKey(row.cells[index])
+        -- 1.34.61: a row can give a column its own sort value (a time for "3.5h ago", a level
+        -- for WARN / DEMOTE / KICK) in row.sortKeys[column].
+        local own = row.sortKeys and row.sortKeys[index]
+        if own ~= nil and kind ~= 2 then kind, key = (type(own) == "number") and 0 or 1, own end
         keyed[i] = { row = row, kind = kind, key = key, at = i }
     end
     table.sort(keyed, function(a, b)
@@ -958,6 +1110,7 @@ function Report:Refresh()
     if subBar then
         subBar:ClearAnchors()
         subBar:SetAnchor(BOTTOMLEFT, FurysGuildToolset_ReportFooter, TOPLEFT, 0, -4)
+        subBar:SetWidth(self:ContentWidth())   -- 1.34.58: follows the window
         subBar:SetHidden(false)
         if tab.UpdateSubBar then tab.UpdateSubBar() end
         listBottom = listBottom - subBar:GetHeight() - 4
@@ -1002,6 +1155,8 @@ function Report:Refresh()
         rows = SortRows(rows, tab.furySort.index, tab.furySort.desc)
     end
     local right = columns and NumberColumns(rows, columns) or nil
+    if columns then columns = self:SpreadColumns(columns) end
+    if columns and not tab.wrapRows then columns = self:FitColumns(rows, columns, right) end
     if columns then self:LayoutHeader(tab, columns, right, canSort) end
     -- 1.34.48: an empty tab with nothing to explain shows the glyph and a line, not a blank page.
     if not self.empty then self.empty = GT.Theme.EmptyState("FurysGuildToolset_ReportEmpty", self.list) end
@@ -1088,7 +1243,10 @@ function Report:Show(tabId)
         self.currentTab = tabId
         GT.sv.lastTab = tabId
     end
-    if self.control:IsHidden() then SCENE_MANAGER:ShowTopLevel(self.control) end
+    if self.control:IsHidden() then
+        self.resize:Fit()   -- 1.34.58: the UI scale may have changed the screen size
+        SCENE_MANAGER:ShowTopLevel(self.control)
+    end
     self:Refresh()
 end
 
@@ -1217,7 +1375,7 @@ local function CopyBox(name, win, shown, maxChars)
     if copyBox then return copyBox end
     local T = GT.Theme
     copyBox = WINDOW_MANAGER:CreateControl(name, win, CT_EDITBOX)
-    copyBox:SetFont("ZoFontGame")
+    copyBox:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
     copyBox:SetDimensions(1, 1)
     copyBox:SetAlpha(0)
     copyBox:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)

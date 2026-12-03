@@ -889,8 +889,6 @@ function Events:Initialize(sv)
     FurysGuildToolset_EventsInputTextBox:SetMaxInputChars(MAX_PASTE)
     FurysGuildToolset_EventsInputTextBox:SetMultiLine(true)
     FurysGuildToolset_EventsInputTextBox:SetNewLineEnabled(true)
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_EventsListing", EVENT_GROUP_FINDER_CREATE_GROUP_LISTING_RESULT,
-        function(_, result) self:OnListingResult(result) end)
     self:RegisterWatch()
     self:RegisterCode()
 end
@@ -902,6 +900,13 @@ local WATCH_EVENTS = {
 }
 
 function Events:RegisterWatch()
+    -- 1.34.67: the Group Finder listing answer, only while Events is turned on.
+    if self.sv.enabled then
+        EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_EventsListing", EVENT_GROUP_FINDER_CREATE_GROUP_LISTING_RESULT,
+            function(_, result) self:OnListingResult(result) end)
+    else
+        EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_EventsListing", EVENT_GROUP_FINDER_CREATE_GROUP_LISTING_RESULT)
+    end
     for i, event in ipairs(WATCH_EVENTS) do
         local name = "FurysGuildToolset_EventsWatch" .. i
         EVENT_MANAGER:UnregisterForEvent(name, event)
@@ -2034,7 +2039,7 @@ function Events:CodeWindowControl()
     SCENE_MANAGER:RegisterTopLevel(win, false)
     local function Label(name, text, font, color)
         local label = WINDOW_MANAGER:CreateControl("$(parent)" .. name, win, CT_LABEL)
-        label:SetFont(font or "ZoFontGame")
+        label:SetFont(font or "$(ANTIQUE_FONT)|18|soft-shadow-thin")
         label:SetText(text or "")
         T.Paint(label, color or T.TEXT)
         return label
@@ -2060,7 +2065,7 @@ function Events:CodeWindowControl()
     local LEFT_X, W = 16, 640
 
     -- Status: what the code does right now.
-    local status = Label("Status", "", "ZoFontGameSmall", T.MUTED)
+    local status = Label("Status", "", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
     status:SetWidth(W - 2 * LEFT_X)
     status:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, 50)   -- 1.34.48: under the title bar
 
@@ -2105,7 +2110,7 @@ function Events:CodeWindowControl()
         sizeButtons[#sizeButtons + 1] = button
         previous = button
     end
-    local sizeNote = Label("SizeNote", "", "ZoFontGameSmall", T.MUTED)
+    local sizeNote = Label("SizeNote", "", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
     sizeNote:SetAnchor(LEFT, dynamic, RIGHT, 10, 0)
 
     -- Kick offline members.
@@ -2127,11 +2132,11 @@ function Events:CodeWindowControl()
         .. "|cECEAF8IA / Group / Trial|r: fills the group to that size and then stops: Invite by code turns off.\n"
         .. "|cECEAF8A pasted event|r: Turn on fills the event's group (its size and CP, starting right away, before it forms too) and then turns off. Pick Dynamic group to keep it going.\n"
         .. "Either way it turns off when you leave the group or it breaks up, and at every login. Kick offline only works while it's on or paused.",
-        "ZoFontGameSmall", T.MUTED)
+        "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
     how:SetWidth(W - 2 * LEFT_X)
     how:SetAnchor(TOPLEFT, kick, BOTTOMLEFT, 0, 18)
 
-    local hint = Label("Hint", "The guilds that listen for the code, and the ad texts, are in the Events settings.", "ZoFontGameSmall", T.MUTED)
+    local hint = Label("Hint", "The guilds that listen for the code, and the ad texts, are in the Events settings.", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
     hint:SetWidth(W - 2 * LEFT_X)
     hint:SetAnchor(TOPLEFT, how, BOTTOMLEFT, 0, 10)
 

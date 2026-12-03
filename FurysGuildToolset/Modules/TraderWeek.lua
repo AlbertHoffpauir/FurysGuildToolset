@@ -47,7 +47,10 @@ function TraderWeek:Initialize(sv)
     sv.detailsDone = sv.detailsDone or {}
     self:Prune()
     self:RegisterTab()
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_TraderWeek", EVENT_GUILD_BANK_ITEMS_READY, function() self:CountBankGold() end)
+    -- 1.34.67: bank gold is counted only with trader totals turned on (the switch needs a reload).
+    if sv.enabled then
+        EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_TraderWeek", EVENT_GUILD_BANK_ITEMS_READY, function() self:CountBankGold() end)
+    end
 end
 
 -- Trader sales per calendar day (1.34.38), on your PC's clock, for the Command Center tile.

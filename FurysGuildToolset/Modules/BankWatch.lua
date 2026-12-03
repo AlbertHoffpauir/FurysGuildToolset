@@ -18,7 +18,7 @@ local SEVERITY_LABEL = {
     [SEVERITY_KICK] = "|cFF6B86KICK|r",
 }
 local STATUS_LABEL = {
-    open = "|cECEAF8new|r",
+    open = "|cECEAF8open|r",
     warned = "|c5EE6A0warned|r",
     demoted = "|c5EE6A0demoted|r",
     kicked = "|c5EE6A0kicked|r",
@@ -799,37 +799,36 @@ end
 function BankWatch:GetCaseRow(case)
     local g = self:G(case.guildId)
     local stillMember = U.IsPlayerInGuild(case.guildId) and U.IsMember(case.guildId, case.name)
-    -- One summary line: who, where, how much was taken, how much came back. The item list is in
-    -- the hover and the export.
+    -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns, the same as the
+    -- Members tab. The item list is in the hover and the export.
     local returns = self:GetCaseReturns(case)
-    local taken
+    local took, stacks, back, partly
     if case.kind == "gold" then
-        taken = "took |cECEAF8" .. U.FormatGold(case.total) .. "|r"
-    elseif returns.stacks then
-        taken = zo_strformat("took |cECEAF8<<1>> <<1[stack/stacks]>>|r (<<2>> <<2[item/items]>>)", returns.stacks, returns.items)
-        local back = string.format("put back: |c5EE6A0%d whole|r, |cFFC857%d partly|r", returns.whole, returns.partial)
-        taken = taken .. "  " .. back
-        if case.unit == "stacks" and case.total ~= returns.stacks then
-            taken = taken .. string.format("  |cB4B0D8(counted %d)|r", case.total)
-        end
+        took, stacks, back, partly = U.FormatGold(case.total), "-", "-", "-"
     else
-        taken = string.format("took |cECEAF8%d items|r  put back: |c5EE6A0%d whole|r, |cFFC857%d partly|r", returns.items, returns.whole, returns.partial)
+        took = ZO_CommaDelimitNumber(returns.items or 0)
+        stacks = returns.stacks and tostring(returns.stacks) or "-"
+        back, partly = tostring(returns.whole), tostring(returns.partial)
     end
-    local text = string.format("%s %s  |cB4B0D8%s|r  %s  |cB4B0D8%s|r", SEVERITY_LABEL[case.severity], case.name, case.guildName, taken, U.FormatAgo(case.lastTs))
-    if not stillMember then text = text .. " |cFF6B86(left)|r" end
+    local state
+    if case.status == "rankset" and case.rankSetTo then
+        state = "|c5EE6A0set to " .. case.rankSetTo .. "|r"
+    elseif case.status == "demoted" and case.autoDemoted then
+        state = "|c5EE6A0auto-demoted to " .. (case.rankSetTo or "?") .. "|r"
+        if case.mailSending then state = state .. " |cB4B0D8(sending mail...)|r"
+        elseif case.mailPending then state = state .. " |cFFC857(mail not sent)|r"
+        elseif case.mailSentAt then state = state .. " |cB4B0D8(mail sent)|r" end
+    else
+        state = STATUS_LABEL[case.status] or case.status
+    end
+    if not stillMember then state = state .. " |cFF6B86(left)|r" end
     -- 1.26.5 (Albert): the tab title counts "new" alerts (still open), so mark which ones they are.
     -- New = open and not looked at yet. Leaving the tab (or closing the window) marks them seen.
-    if self:IsNew(case) then text = "|c5CC2FFNEW|r  " .. text end
-    if case.status == "rankset" and case.rankSetTo then
-        text = text .. "  |c5EE6A0set to " .. case.rankSetTo .. "|r"
-    elseif case.status == "demoted" and case.autoDemoted then
-        text = text .. "  |c5EE6A0auto-demoted to " .. (case.rankSetTo or "?") .. "|r"
-        if case.mailSending then text = text .. " |cB4B0D8(sending mail...)|r"
-        elseif case.mailPending then text = text .. " |cFFC857(mail not sent)|r"
-        elseif case.mailSentAt then text = text .. " |cB4B0D8(mail sent)|r" end
-    elseif case.status ~= "open" then
-        text = text .. "  " .. (STATUS_LABEL[case.status] or case.status)
-    end
+    local row = {
+        cells = { self:IsNew(case) and "|c5CC2FFNEW|r" or "", SEVERITY_LABEL[case.severity], case.name, case.guildName,
+            took, stacks, back, partly, U.FormatAgo(case.lastTs), state },
+        sortKeys = { [2] = case.severity, [9] = -(case.lastTs or 0) },
+    }
 
     local lines = {
         zo_strformat("<<1>> in <<2>>", case.name, case.guildName),
@@ -852,7 +851,8 @@ function BankWatch:GetCaseRow(case)
         end
     end
 
-    return GT.Report.AddMenu({ text = text, tooltip = table.concat(lines, "\n") }, self:CaseItems(case))
+    row.tooltip = table.concat(lines, "\n")
+    return GT.Report.AddMenu(row, self:CaseItems(case))
 end
 
 function BankWatch:KickCase(case, alsoBlacklist)
@@ -974,6 +974,25 @@ function BankWatch:CountOpen()
     return n
 end
 
+-- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
+function BankWatch:TabColumns()
+    local columns = {
+        { title = "New", width = 44, tip = "NEW = you haven't seen this alert yet. Leaving the tab marks it seen." },
+        { title = "Level", width = 70, tip = "Which of your limits they went over: WARN, DEMOTE or KICK." },
+        { title = "Member", width = 160 },
+        { title = "Guild", width = 140 },
+        { title = "Took", width = 100, tip = "Gold taken, or how many items were taken." },
+        { title = "Stacks", width = 64, tip = "How many stacks were taken." },
+        { title = "Back", width = 56, tip = "Stacks put back whole. They don't count toward your limits." },
+        { title = "Partly", width = 60, tip = "Stacks put back partly used. They still count." },
+        { title = "Last", width = 96, tip = "How long ago they last took something." },
+    }
+    local used = 0
+    for _, c in ipairs(columns) do used = used + c.width + 8 end
+    columns[#columns + 1] = { title = "State", width = math.max(120, 1140 - used), tip = "What has been done about it: open, warned, demoted, kicked, dismissed. (left) = no longer in the guild." }
+    return columns
+end
+
 function BankWatch:TabRows()
     local rows = {}
     for _, case in ipairs(self:GetVisibleCases()) do rows[#rows + 1] = self:GetCaseRow(case) end
@@ -1017,6 +1036,7 @@ function BankWatch:RegisterTab()
         emptyText = "No one is over your limits.",
         OnLeave = function() self:MarkShownSeen() end,
         GetSummary = function() return self:TabSummary() end,
+        columns = function() return self:TabColumns() end,
         GetRows = function() return self:TabRows() end,
         GetExportLines = function() return self:TabExportLines() end,
         footer = {

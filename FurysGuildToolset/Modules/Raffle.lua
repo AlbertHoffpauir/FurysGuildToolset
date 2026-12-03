@@ -89,6 +89,7 @@ Raffle.defaults = {
     showCountdown = 5,      -- seconds of countdown before each winner
     showSpin = 4,           -- seconds of names spinning before each winner
     showSound = true,       -- sounds during the draw show
+    showFull = false,       -- 1.34.63: the draw show opens in full screen (for streaming)
     soonAlert = false,      -- 1.34.36: a pop-up when ticket sales are about to end (off until turned on)
     soonHours = 12,         -- "ending soon" is the last this many hours (also the Command Center tile)
     confirm = false,        -- 1.34.44: ticket confirmation mails (off until turned on)
@@ -1215,7 +1216,7 @@ function Raffle:EndAndDraw(r)
     if not self:IsCaughtUp(r) then why = "The bank history is still loading (LibHistoire). Try again in a moment." end
     if self:GetTally(r).total == 0 then why = "Nobody has any tickets yet." end
     if why then U.Print(why); return end
-    GT.Actions.Confirm("End raffle and draw winners", zo_strformat("End ticket sales for <<1>> now and draw the winners right away?\n\nOnly tickets counted so far are in the draw: a deposit made in the last few seconds, or a mail you haven't opened yet, won't count. The draw can't be redone.", self:Name(r)), function()
+    GT.Actions.Confirm("End raffle and draw winners", zo_strformat("End ticket sales for <<1>> now and draw the winners right away?\n\nOnly tickets counted so far are in the draw: a deposit made in the last few seconds, or a mail you haven't opened yet, won't count. The draw can't be redone.<<2>>", self:Name(r), self.sv.show and "\n\nSales end now; the draw show then opens, and the winners are drawn when you click Start in it." or ""), function()
         r.endedAt = GetTimeStamp() - 1
         self:Dirty()
         self.lastStatus[r.id] = "closed"
@@ -1226,6 +1227,29 @@ end
 function Raffle:Draw(r, now)
     local ok, why = self:CanDraw(r, now)
     if not ok then U.Print(why); return end
+    -- 1.34.63 (Albert): with the draw show on, Draw winners opens the show WAITING. The winners
+    -- are drawn when you click Start in it, so the show can sit on screen (on stream) first.
+    -- The report window hides during the show, so its list doesn't give the winners away, and
+    -- comes back on the Raffle tab when the show ends.
+    if self.sv.show then
+        self:OpenShow(r, { count = r.winners, print = true, waiting = self:WaitingText(r, r.winners),
+            start = function()
+                local ok2, why2 = self:CanDraw(r, now)
+                if not ok2 then U.Print(why2); return nil end
+                local draw = self:DrawNow(r)
+                return draw.results, draw.total
+            end,
+            after = function() self:DrawAfter(r); self:Show(r) end })
+        return
+    end
+    local draw = self:DrawNow(r)
+    for _, res in ipairs(draw.results) do self:PrintResult(r, res) end
+    self:DrawAfter(r)
+    self:Show(r)
+end
+
+-- The draw itself: picks and saves the winners. Can't be redone.
+function Raffle:DrawNow(r)
     local tally = self:GetTally(r)
     local draw = { ts = GetTimeStamp(), total = tally.total, results = {} }
     for _ = 1, r.winners do
@@ -1238,23 +1262,15 @@ function Raffle:Draw(r, now)
         if not self.sv.assign[key] then self.sv.locked[key] = r.id end
     end
     self:Dirty()
-    local function After()
-        if #draw.results < r.winners then
-            U.Print("Only %d %s could be drawn: there aren't enough buyers.", #draw.results, #draw.results == 1 and "winner" or "winners")
-        end
-        U.Print("To announce the winners, click Winners to guild chat or Winners for Discord at the bottom of the Raffle tab.")
+    return draw
+end
+
+function Raffle:DrawAfter(r)
+    local n = r.draw and #r.draw.results or 0
+    if n < r.winners then
+        U.Print("Only %d %s could be drawn: there aren't enough buyers.", n, n == 1 and "winner" or "winners")
     end
-    -- 1.34.0: with the draw show on, each winner is printed as the show reveals them.
-    -- The report window hides during the show, so its list doesn't give the winners away
-    -- on stream, and comes back on the Raffle tab when the show ends.
-    if self.sv.show and #draw.results > 0 then
-        GT.Report:Hide()
-        self:StartShow(r, draw.results, { print = true, after = function() After(); self:Show(r) end })
-    else
-        for _, res in ipairs(draw.results) do self:PrintResult(r, res) end
-        After()
-        self:Show(r)
-    end
+    U.Print("To announce the winners, click Winners to guild chat or Winners for Discord at the bottom of the Raffle tab.")
 end
 
 function Raffle:PrintResult(r, res)
@@ -1267,28 +1283,43 @@ end
 
 -- A winner who can't take the prize: their win is voided and another ticket is drawn.
 function Raffle:Redraw(r, who)
-    GT.Actions.Confirm("Draw a replacement", zo_strformat("Void <<1>>'s win and draw a replacement winner?", who), function()
+    GT.Actions.Confirm("Draw a replacement", zo_strformat(self.sv.show and "Void <<1>>'s win and draw a replacement winner?\n\nThe draw show opens first: the win is voided and the replacement drawn when you click Start." or "Void <<1>>'s win and draw a replacement winner?", who), function()
+        -- 1.34.63: with the draw show on, this happens when you click Start in the show.
+        if self.sv.show then
+            self:OpenShow(r, { count = 1, print = true, waiting = string.format("Replacement for %s", who),
+                start = function()
+                    local res = self:VoidAndRedraw(r, who)
+                    GT.Report:RefreshIfShown()
+                    return res and { res } or {}
+                end,
+                after = function() self:Show(r) end })
+            return
+        end
+        local res = self:VoidAndRedraw(r, who)
+        if res then self:PrintResult(r, res) end
+        GT.Report:RefreshIfShown()
+    end)
+end
+
+-- Voids who's win and draws a replacement. Returns the new result, or nil (said why).
+function Raffle:VoidAndRedraw(r, who)
+    do
         local draw = r.draw
         local voided
         for _, res in ipairs(draw.results) do
             if res.who == who and not res.void then res.void = true; voided = res; break end
         end
-        if not voided then return end
+        if not voided then return nil end
+        self:Dirty()
         local res = self:DrawOne(r, self:GetTally(r), draw.results)
         if res then
             res.replaces = who
             res.slot = Slot(voided)
-            if self.sv.show then
-                GT.Report:Hide()
-                self:StartShow(r, { res }, { print = true, after = function() self:Show(r) end })
-            else
-                self:PrintResult(r, res)
-            end
         else
             U.Print("No tickets are left to draw a replacement from.")
         end
-        GT.Report:RefreshIfShown()
-    end)
+        return res
+    end
 end
 
 -- " for (prize)" when the prizes differ per winner, else "".
@@ -1307,82 +1338,311 @@ function Raffle:WinsOf(r, who)
 end
 
 -- Draw show (1.34.0) ----------------------------------------------------------------
--- Only shows results that are already drawn and saved: closing the window, a reload or a
--- crash in the middle changes nothing about who won. One winner at a time: countdown, the
--- buyers' names spinning and slowing down, then the winner. Next winner waits for your click.
+-- One winner at a time: countdown, the buyers' names spinning and slowing down, then the
+-- winner. Next winner waits for your click.
+-- 1.34.63 (Albert): the show opens WAITING, with nothing drawn, so it can sit on screen (or full
+-- screen, for streaming) until you click Start. Start is the real draw (except in a rehearsal,
+-- where it picks pretend winners): the winners are picked and saved that moment, and the show
+-- reveals them. Closing the window before Start draws nothing. Once drawn, closing the window,
+-- a reload or a crash changes nothing about who won.
 local SHOW_NAME = "FurysGuildToolset_RaffleShow"
 local SHOW_TICK_MS = 40
+local SHOW_KEYS = { "Title", "Prize", "Tag", "Big", "Sub", "Marks", "Close", "Solid" }
+local SHOW_BUTTONS = { "Full", "Start", "Done", "Next" }
+local MARK_DONE = "|t%d:%d:EsoUI/Art/Buttons/checkbox_checked.dds|t"
+local MARK_TODO = "|t%d:%d:EsoUI/Art/Buttons/checkbox_unchecked.dds|t"
 
-function Raffle:ShowControls()
-    local win = FurysGuildToolset_RaffleShow
-    return win, win:GetNamedChild("Title"), win:GetNamedChild("Prize"), win:GetNamedChild("Big"),
-        win:GetNamedChild("Sub"), win:GetNamedChild("Next"), win:GetNamedChild("Done")
+local function ShowFont(size)
+    return string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thick", math.max(math.floor(size + 0.5), 12))
 end
 
 local function ShowSound(self, sound)
     if self.sv.showSound then PlaySound(sound) end
 end
 
--- results: the results to reveal, in order. opts.print: print each winner in chat when shown;
--- opts.after: called once the show ends (or is closed). opts.rehearsal: a practice run
--- (1.34.16): the title says so and opts.total is the ticket count shown.
-function Raffle:StartShow(r, results, opts)
-    opts = opts or {}
+function Raffle:ShowParts()
+    local win = FurysGuildToolset_RaffleShow
+    if not win.furyParts then
+        local parts = { win = win }
+        for _, key in ipairs(SHOW_KEYS) do parts[key] = win:GetNamedChild(key) end
+        win.furyParts = parts
+    end
+    return win.furyParts
+end
+
+-- Once, before the first show: the worn look (LIB 27 look "E"), skinned buttons, and the scene
+-- manager (1.34.16: without it ShowTopLevel did nothing and the show ran unseen).
+function Raffle:ShowSetup()
+    if self.showReady then return end
+    self.showReady = true
+    local p = self:ShowParts()
+    T.Window(p.win, { center = true, bar = 64, font = ShowFont(30) })
+    p.lineL = p.win:GetNamedChild("ThemeLine")
+    p.lineR = p.win:GetNamedChild("ThemeLine2")
+    local r, g, b = T.PANEL:UnpackRGB()
+    p.Solid:SetColor(r, g, b, 1)
+    p.Solid:SetDrawLayer(DL_BACKGROUND)
+    p.Solid:SetDrawLevel(0)
+    -- 1.34.64: the buttons were declared in the XML with no place of their own and didn't show in
+    -- game (Albert's screenshot of 1.34.63). Made here with T.Button, the way every other Fury
+    -- window makes its buttons, and anchored at once; ShowPlaceButtons lines them up.
+    local win = p.win
+    p.Full = T.Button("$(parent)Full", win, "Full screen", function() self:ToggleFullScreen() end, function() return self:FullTip() end)
+    p.Start = T.Button("$(parent)Start", win, "Start", function() self:ShowStart() end, function() return self:StartTip() end, "main")
+    p.Done = T.Button("$(parent)Done", win, "Close", function() self:HideShow() end, "Closes the draw show (Esc does the same). The winners stay on the Raffle tab.")
+    p.Next = T.Button("$(parent)Next", win, "Next winner", function() self:ShowNext() end, "Starts the countdown for the next winner.", "main")
+    for _, key in ipairs(SHOW_BUTTONS) do
+        p[key]:SetAnchor(BOTTOM, win, BOTTOM, 0, -22)
+    end
+    p.Done:SetHidden(true)
+    p.Next:SetHidden(true)
+    SCENE_MANAGER:RegisterTopLevel(p.win, false)
+end
+
+-- Sizes and places, for the window and for full screen. Full screen is laid out for a
+-- 1920 by 1080 screen and scaled to yours.
+function Raffle:ShowLayout()
+    local p = self:ShowParts()
+    local win = p.win
+    local full = self.sv.showFull
+    local w, h, L
+    win:ClearAnchors()
+    if full then
+        w, h = GuiRoot:GetDimensions()
+        local k = math.min(w / 1920, h / 1080)
+        win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 0, 0)
+        win:SetMovable(false)
+        L = { title = 64 * k, prize = 44 * k, tag = 30 * k, big = 170 * k, sub = 48 * k, marks = 40 * k, button = 28 * k,
+              bw = 300 * k, bh = 56 * k, gap = 26 * k, side = 160 * k,
+              titleY = 70 * k, lineY = 168 * k, prizeY = 196 * k, tagY = 320 * k, bigY = 505 * k, subY = 650 * k, marksY = 750 * k,
+              buttonsY = -90 * k, closeX = -36 * k, closeY = 30 * k }
+    else
+        w, h = 760, 420
+        win:SetAnchor(CENTER, GuiRoot, CENTER, 0, -80)
+        win:SetMovable(true)
+        L = { title = 30, prize = 20, tag = 16, big = 64, sub = 24, marks = 18, button = 18,
+              bw = 170, bh = 30, gap = 12, side = 30,
+              titleY = 22, lineY = 64, prizeY = 76, tagY = 112, bigY = 188, subY = 244, marksY = 284,
+              buttonsY = -22, closeX = -12, closeY = 18 }
+    end
+    win:SetDimensions(w, h)
+    L.width = w - 2 * L.side
+    self.showL = L
+    p.Solid:SetHidden(not full)
+
+    local function Line(label, size, y)
+        label:SetFont(ShowFont(size))
+        label:ClearAnchors()
+        label:SetAnchor(TOP, win, TOP, 0, y)
+        label:SetWidth(L.width)
+    end
+    Line(p.Title, L.title, L.titleY)
+    Line(p.Prize, L.prize, L.prizeY)
+    p.Prize:SetMaxLineCount(2)
+    Line(p.Tag, L.tag, L.tagY)
+    Line(p.Sub, L.sub, L.subY)
+    Line(p.Marks, L.marks, L.marksY)
+    -- The name has no set width, so it can be measured and stepped down until it fits.
+    p.Big:ClearAnchors()
+    p.Big:SetAnchor(CENTER, win, TOP, 0, L.bigY)
+
+    if p.lineL then
+        p.lineL:ClearAnchors()
+        p.lineL:SetAnchor(TOPLEFT, win, TOPLEFT, L.side, L.lineY)
+        p.lineL:SetAnchor(BOTTOMRIGHT, win, TOP, 0, L.lineY + (full and 3 or 2))
+        p.lineR:ClearAnchors()
+        p.lineR:SetAnchor(TOPLEFT, win, TOP, 0, L.lineY)
+        p.lineR:SetAnchor(BOTTOMRIGHT, win, TOPRIGHT, -L.side, L.lineY + (full and 3 or 2))
+    end
+    p.Close:ClearAnchors()
+    p.Close:SetAnchor(TOPRIGHT, win, TOPRIGHT, L.closeX, L.closeY)
+
+    p.Full:SetText(full and "Restore window" or "Full screen")
+    for _, key in ipairs(SHOW_BUTTONS) do
+        p[key]:SetDimensions(L.bw, L.bh)
+        p[key]:SetFont(ShowFont(L.button))
+    end
+    self:ShowPlaceButtons()
+    -- The name again, at the new size.
+    if self.showBigText then self:ShowSetBig(self.showBigText) end
+end
+
+-- The buttons that show sit in one row, centered at the bottom.
+function Raffle:ShowPlaceButtons()
+    local p, L = self:ShowParts(), self.showL
+    -- 1.34.66: which buttons show is kept in p.wanted, not read back with IsHidden(): the layout
+    -- runs before the window opens, and while the window is hidden the game answered "hidden"
+    -- for every button, so none were placed (1.34.63 none showed, 1.34.65 two sat on one spot).
+    local wanted = p.wanted or { Full = true, Start = true }
+    local shown = {}
+    for _, key in ipairs(SHOW_BUTTONS) do
+        if wanted[key] then shown[#shown + 1] = p[key] end
+    end
+    local x = -(#shown * L.bw + (#shown - 1) * L.gap) / 2
+    for _, button in ipairs(shown) do
+        button:ClearAnchors()
+        button:SetAnchor(BOTTOMLEFT, p.win, BOTTOM, x, L.buttonsY)
+        x = x + L.bw + L.gap
+    end
+end
+
+function Raffle:ShowButtons(start, done, nextOne)
+    local p = self:ShowParts()
+    p.wanted = { Full = true, Start = start, Done = done, Next = nextOne }
+    p.Start:SetHidden(not start)
+    p.Done:SetHidden(not done)
+    p.Next:SetHidden(not nextOne)
+    self:ShowPlaceButtons()
+end
+
+-- The big line (countdown, spinning names, the winner): steps down in size until it fits.
+function Raffle:ShowSetBig(text)
+    local p, L = self:ShowParts(), self.showL
+    self.showBigText = text
+    p.Big:SetText(text)
+    local size = L.big
+    p.Big:SetFont(ShowFont(size))
+    while p.Big:GetTextWidth() > L.width and size > 16 do
+        size = size * 0.88
+        p.Big:SetFont(ShowFont(size))
+    end
+end
+
+-- Under the ticket line: a ticked box for each winner shown, an empty one for each still to come
+-- (shapes, not colors).
+function Raffle:ShowMarks()
+    local st = self.showState
+    local p, L = self:ShowParts(), self.showL
+    local count = st.list and #st.list or st.count
+    if count < 2 then p.Marks:SetText(""); return end
+    local size = math.floor(L.marks + 0.5)
+    local marks = {}
+    for i = 1, count do
+        marks[i] = string.format(i <= (st.revealed or 0) and MARK_DONE or MARK_TODO, size, size)
+    end
+    p.Marks:SetText(table.concat(marks, "   "))
+end
+
+function Raffle:ShowTag(text)
+    self:ShowParts().Tag:SetText(text)
+end
+
+-- opts.start(): run by Start. Returns the results to reveal (a list, maybe empty) and the ticket
+--   total, or nil to stay waiting (it printed why).
+-- opts.count: how many winners to expect (for the marks while waiting).
+-- opts.print: print each winner in chat when shown; winners not shown yet are printed on close.
+-- opts.after: called once a started show ends (or is closed). Default: back to the Raffle tab.
+-- opts.rehearsal: a practice run (1.34.16): the title says so.
+-- opts.waiting: what the prize line says while waiting.
+function Raffle:OpenShow(r, opts)
+    if self.showState then self:HideShow() end
     local names = {}
     for _, b in ipairs(self:GetTally(r).list) do
         if b.tickets > 0 then names[#names + 1] = b.who end
     end
-    if #names == 0 then
-        for _, res in ipairs(results) do names[#names + 1] = res.who end
+    self.showState = { r = r, opts = opts, i = 0, names = names, count = opts.count or 1, phase = "ready",
+        total = opts.total or (r.draw and r.draw.total) or self:GetTally(r).total }
+    self:ShowSetup()
+    local p = self:ShowParts()
+    p.Title:SetText(opts.rehearsal and ("Rehearsal: " .. self:Name(r)) or self:Name(r))
+    self:ShowLayout()
+    self:ShowReady()
+    GT.Report:Hide()
+    U.ShowOnTop(p.win)
+    if p.win:IsHidden() then
+        self.showState = nil
+        U.Print("The draw show window couldn't open, so nothing was drawn. To draw without it, turn off Guild Toolset settings > Raffle > Draw show.")
+        self:Show(r)
     end
-    if self.showState then self:ShowClosed() end
-    self.showState = { r = r, list = results, i = 0, names = names, print = opts.print, after = opts.after,
-        total = opts.total or (r.draw and r.draw.total) or 0 }
-    local win, title = self:ShowControls()
-    title:SetText(opts.rehearsal and ("Rehearsal: " .. self:Name(r)) or self:Name(r))
-    -- 1.34.16: the window was never registered with the scene manager, so ShowTopLevel did
-    -- nothing: the show ran unseen (sounds only) and stopped after the first winner, waiting
-    -- for a Next click on a hidden button. Registered once, here, before its first show.
-    if not self.showRegistered then
-        SCENE_MANAGER:RegisterTopLevel(win, false)
-        self.showRegistered = true
+end
+
+-- Waiting for Start: nothing drawn yet.
+function Raffle:ShowReady()
+    local st = self.showState
+    local p = self:ShowParts()
+    p.Prize:SetText(st.opts.waiting or "")
+    self:ShowTag("READY")
+    p.Big:SetColor(T.TEXT:UnpackRGBA())
+    self:ShowSetBig("Good luck")
+    p.Sub:SetText(st.total > 0 and string.format("%s tickets in the draw", ZO_CommaDelimitNumber(st.total)) or "Practice run with sample names")
+    self:ShowMarks()
+    self:ShowButtons(true, false, false)
+end
+
+function Raffle:ShowStart()
+    local st = self.showState
+    if not st or st.phase ~= "ready" then return end
+    local list, total = st.opts.start()
+    if not list then return end
+    st.list, st.started = list, true
+    if total then st.total = total end
+    if #st.names == 0 then
+        for _, res in ipairs(list) do st.names[#st.names + 1] = res.who end
     end
-    U.ShowOnTop(win)
-    if win:IsHidden() then
-        -- Never leave a draw hidden: if the window still can't open, every winner goes to chat.
-        U.Print("The draw show window couldn't open, so the results are in your chat instead.")
-        self:ShowClosed()
-        return
-    end
+    if #list == 0 then self:HideShow(); return end
     self:ShowNext()
 end
 
--- 1.34.16: a practice run of the draw show, to try it before going live. Pretend winners are
--- picked from the tickets sold so far (sample names when there are none yet). Nothing is
--- drawn, saved, printed as a result, posted or mailed, and the real draw is not affected.
+function Raffle:ToggleFullScreen()
+    self.sv.showFull = not self.sv.showFull
+    if self.showState then self:ShowLayout() end
+end
+
+function Raffle:FullTip()
+    if self.sv.showFull then
+        return "Back to the draw show window. The show keeps running."
+    end
+    return "Fills the whole screen with the draw show, for streaming. The show keeps running; Restore window brings the window back. Guild Toolset settings > Raffle > Draw show remembers your choice."
+end
+
+function Raffle:StartTip()
+    local st = self.showState
+    if st and st.opts.rehearsal then
+        return "Picks pretend winners and starts the show. Nothing is drawn, saved, posted or mailed."
+    end
+    if st and st.opts.replay then
+        return "Plays the show again with the winners already drawn. Nothing is drawn again."
+    end
+    return "Draws the winners now and starts the show. Each draw picks a random ticket. This can't be redone."
+end
+
+function Raffle:CloseTip()
+    local st = self.showState
+    if st and not st.started then
+        return "Close (Esc). Nothing has been drawn yet."
+    end
+    return "Close (Esc). Winners not shown yet are printed in your chat."
+end
+
+-- 1.34.16: a practice run of the draw show, to try it before going live. At Start, pretend
+-- winners are picked from the tickets sold so far (sample names when there are none yet).
+-- Nothing is drawn, saved, printed as a result, posted or mailed, and the real draw is not affected.
 function Raffle:RehearseShow(r)
-    local tally = self:GetTally(r)
     local wanted = math.max(r.winners or 1, 1)
-    local results, total = {}, tally.total
-    if total > 0 then
-        for _ = 1, wanted do
-            if not self:DrawOne(r, tally, results) then break end
-        end
-    end
-    if #results == 0 then
-        total = 100
-        local sample = { "@Sample.Winner", "@Practice.Run", "@Test.Buyer", "@Rehearsal.Name" }
-        for i = 1, wanted do
-            local ticket = math.random(total)
-            results[i] = { n = i, slot = i, ticket = ticket, who = sample[(i - 1) % #sample + 1], from = ticket, to = ticket, tickets = 1 }
-        end
-    end
-    U.Print("Draw show rehearsal: pretend winners only. Nothing is drawn, saved, posted or mailed.")
-    GT.Report:Hide()
-    self:StartShow(r, results, { rehearsal = true, total = total, after = function()
-        U.Print("Draw show rehearsal over. Nothing was drawn or saved; the real draw is still to come.")
-        self:Show(r)
-    end })
+    U.Print("Draw show rehearsal: click Start for pretend winners. Nothing is drawn, saved, posted or mailed.")
+    self:OpenShow(r, { rehearsal = true, count = wanted, waiting = self:WaitingText(r, wanted),
+        start = function()
+            local tally = self:GetTally(r)
+            local results, total = {}, tally.total
+            if total > 0 then
+                for _ = 1, wanted do
+                    if not self:DrawOne(r, tally, results) then break end
+                end
+            end
+            if #results == 0 then
+                total = 100
+                local sample = { "@Sample.Winner", "@Practice.Run", "@Test.Buyer", "@Rehearsal.Name" }
+                for i = 1, wanted do
+                    local ticket = math.random(total)
+                    results[i] = { n = i, slot = i, ticket = ticket, who = sample[(i - 1) % #sample + 1], from = ticket, to = ticket, tickets = 1 }
+                end
+            end
+            return results, total
+        end,
+        after = function()
+            U.Print("Draw show rehearsal over. Nothing was drawn or saved; the real draw is still to come.")
+            self:Show(r)
+        end })
 end
 
 function Raffle:ReplayShow(r)
@@ -1392,25 +1652,37 @@ function Raffle:ReplayShow(r)
     end
     if #list == 0 then U.Print("This raffle has no winners to show."); return end
     table.sort(list, function(a, b) return Slot(a) < Slot(b) end)
-    self:StartShow(r, list)
+    self:OpenShow(r, { replay = true, count = #list, waiting = self:WaitingText(r, #list),
+        start = function() return list end })
+end
+
+-- The prize line while waiting: "3 winners: prize; prize; prize" or "The prize: X".
+function Raffle:WaitingText(r, count)
+    local prizes = self:Prizes(r)
+    local text = #prizes > 0 and table.concat(prizes, ", ") or ""
+    if count > 1 then
+        return text ~= "" and string.format("%d winners: %s", count, text) or string.format("%d winners", count)
+    end
+    return text ~= "" and ("The prize: " .. text) or ""
 end
 
 function Raffle:ShowNext()
     local st = self.showState
-    if not st then return end
+    if not st or not st.list then return end
     st.i = st.i + 1
     local res = st.list[st.i]
     if not res then self:HideShow(); return end
-    local _, _, prizeLabel, big, sub, nextButton, doneButton = self:ShowControls()
-    nextButton:SetHidden(true)
-    doneButton:SetHidden(true)
+    local p = self:ShowParts()
+    self:ShowButtons(false, false, false)
     local prize = self:PrizeFor(st.r, Slot(res))
     local count = #st.list > 1 and string.format("Winner %d of %d", st.i, #st.list) or "The winner"
     if res.replaces then count = "Replacement winner" end
-    prizeLabel:SetText(prize and prize ~= "" and (count .. ": " .. prize) or count)
-    big:SetColor(T.GOLD:UnpackRGBA())
-    big:SetText("")
-    sub:SetText(string.format("%d tickets in the draw", st.total))
+    p.Prize:SetText(prize and prize ~= "" and (count .. ": " .. prize) or count)
+    self:ShowTag("COUNTDOWN")
+    p.Big:SetColor(T.VIOLET:UnpackRGBA())
+    self:ShowSetBig("")
+    p.Sub:SetText(string.format("%s tickets in the draw", ZO_CommaDelimitNumber(st.total)))
+    self:ShowMarks()
     st.res = res
     st.phase = "count"
     st.start = GetGameTimeMilliseconds()
@@ -1422,21 +1694,22 @@ end
 function Raffle:ShowTick()
     local st = self.showState
     if not st then self:StopShowTimer(); return end
-    local _, _, _, big, sub = self:ShowControls()
+    local p = self:ShowParts()
     local now = GetGameTimeMilliseconds()
     if st.phase == "count" then
         local left = self.sv.showCountdown - math.floor((now - st.start) / 1000)
         if left > 0 then
             if st.shown ~= left then
                 st.shown = left
-                big:SetColor(T.VIOLET:UnpackRGBA())
-                big:SetText(tostring(left))
+                p.Big:SetColor(T.VIOLET:UnpackRGBA())
+                self:ShowSetBig(tostring(left))
                 ShowSound(self, SOUNDS.DEFAULT_CLICK)
             end
             return
         end
         st.phase, st.spinStart, st.nextFlip = "spin", now, now
-        big:SetColor(T.TEXT:UnpackRGBA())
+        self:ShowTag("DRAWING")
+        p.Big:SetColor(T.TEXT:UnpackRGBA())
     end
     if st.phase == "spin" then
         local spinMs = self.sv.showSpin * 1000
@@ -1446,9 +1719,8 @@ function Raffle:ShowTick()
             return
         end
         if now >= st.nextFlip then
-            local total = st.total
-            big:SetText(st.names[math.random(#st.names)])
-            sub:SetText(string.format("Ticket #%d", math.random(math.max(total, 1))))
+            self:ShowSetBig(st.names[math.random(#st.names)])
+            p.Sub:SetText(string.format("Ticket #%d", math.random(math.max(st.total, 1))))
             ShowSound(self, SOUNDS.DEFAULT_CLICK)
             -- Starts fast and slows down toward the end.
             st.nextFlip = now + 60 + math.floor(done * done * 450)
@@ -1462,14 +1734,15 @@ function Raffle:Reveal()
     local res = st.res
     st.phase = "shown"
     st.revealed = st.i
-    local _, _, _, big, sub, nextButton, doneButton = self:ShowControls()
-    big:SetColor(T.GOLD:UnpackRGBA())
-    big:SetText(res.who)
-    sub:SetText(string.format("Ticket #%d of %d  |cB4B0D8(held tickets %s)|r", res.ticket, st.total, HeldText(res)))
+    local p = self:ShowParts()
+    self:ShowTag("WINNER")
+    p.Big:SetColor(T.GOLD:UnpackRGBA())
+    self:ShowSetBig(res.who)
+    p.Sub:SetText(string.format("Ticket #%d of %s  |cB4B0D8(held tickets %s)|r", res.ticket, ZO_CommaDelimitNumber(st.total), HeldText(res)))
+    self:ShowMarks()
     ShowSound(self, SOUNDS.LEVEL_UP)
-    if st.print then self:PrintResult(st.r, res) end
-    nextButton:SetHidden(st.i >= #st.list)
-    doneButton:SetHidden(false)
+    if st.opts.print then self:PrintResult(st.r, res) end
+    self:ShowButtons(false, true, st.i < #st.list)
 end
 
 function Raffle:StopShowTimer()
@@ -1481,16 +1754,25 @@ function Raffle:HideShow()
     self:ShowClosed()   -- the window's OnHide calls it too; it only runs once
 end
 
--- The window closed (button, X or Esc): winners not revealed yet go to chat, so nothing is lost.
+-- The window closed (button, X or Esc). Before Start nothing was drawn. After Start, winners
+-- not revealed yet go to chat, so nothing is lost.
 function Raffle:ShowClosed()
     self:StopShowTimer()
     local st = self.showState
     if not st then return end
     self.showState = nil
-    if st.print then
+    self.showBigText = nil
+    if not st.started then
+        if not st.opts.replay then
+            U.Print("Draw show closed before Start: nothing was drawn.")
+        end
+        self:Show(st.r)
+        return
+    end
+    if st.opts.print then
         for i = (st.revealed or 0) + 1, #st.list do self:PrintResult(st.r, st.list[i]) end
     end
-    if st.after then st.after() end
+    if st.opts.after then st.opts.after() else self:Show(st.r) end
 end
 
 -- Guild chat ----------------------------------------------------------------------
@@ -2418,19 +2700,20 @@ function Raffle:TabFooter()
         footer[#footer + 1] = { label = "Text for Discord", tip = "Shows the raffle announcement as text to copy and paste into Discord.", fn = function() self:Discord(r) end }
     end
     if status == "closed" then
-        footer[#footer + 1] = { label = "Draw winners", tip = function() local ok, why = self:CanDraw(r); return ok and "Draws the winners now. Each draw picks a random ticket. This can't be redone." or why end, fn = function() self:Draw(r) end }
+        footer[#footer + 1] = { label = "Draw winners", tip = function() local ok, why = self:CanDraw(r); if not ok then return why end
+            return self.sv.show and "Opens the draw show, waiting. Nothing is drawn until you click Start in it; then each draw picks a random ticket, and that can't be redone." or "Draws the winners now. Each draw picks a random ticket. This can't be redone." end, fn = function() self:Draw(r) end }
     end
     if status == "drawn" then
         footer[#footer + 1] = { label = "Winners to guild chat", tip = "Puts the winners (and their prizes) in the guild chat box, one part at a time, for you to press Enter. Without a raffle guild, shows them to copy.", fn = function() self:PostResults(r) end }
         footer[#footer + 1] = { label = "Winners for Discord", tip = "Shows the winners and their prizes as text to copy and paste into Discord.", fn = function() self:Discord(r) end }
         if self.sv.show then
-            footer[#footer + 1] = { label = "Replay draw show", tip = "Plays the draw show again with the same winners (nothing is drawn again), for example on stream.",
+            footer[#footer + 1] = { label = "Replay draw show", tip = "Opens the draw show, waiting; Start plays it again with the same winners (nothing is drawn again), for example on stream.",
                 fn = function() self:ReplayShow(r) end }
         end
     end
     -- 1.34.17: on every raffle, drawn or not (Albert looked for it after a draw).
     do
-        footer[#footer + 1] = { label = "Rehearse draw show", tip = "Plays the draw show with pretend winners, so you can try it before going live. Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
+        footer[#footer + 1] = { label = "Rehearse draw show", tip = "Opens the draw show, waiting; Start plays it with pretend winners, so you can try it (and full screen) before going live. Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
             fn = function() self:RehearseShow(r) end }
     end
     footer[#footer + 1] = menu
@@ -2712,7 +2995,7 @@ function Raffle:SettingsControls()
           setFunc = function(v) sv.confirmBody = (zo_strtrim(v or "") == "" or v == CONFIRM_BODY) and "" or v end, default = CONFIRM_BODY,
           disabled = function() return not sv.confirm end },
         { type = "header", name = "Draw show", tip = "The countdown, spinning names and sounds when you draw the winners." },
-        { type = "checkbox", name = "Draw show", tooltip = "When you draw the winners, a window counts down, spins through the buyers' names and reveals each winner with a sound, one winner at a time. Great on stream. The winners are drawn the moment you click Draw winners, as before; the show only reveals them. Replay it with Replay draw show on the Raffle tab.",
+        { type = "checkbox", name = "Draw show", tooltip = "When you draw the winners, a window counts down, spins through the buyers' names and reveals each winner with a sound, one winner at a time. Great on stream. Draw winners opens the show waiting, with nothing drawn, so it can sit on screen (or full screen, for streaming) until you click Start; Start draws the winners. Replay it with Replay draw show on the Raffle tab.",
           getFunc = function() return sv.show end, setFunc = function(v) sv.show = v end, default = false },
         { type = "slider", name = "Draw show: countdown (seconds)", min = 0, max = 10, step = 1, tooltip = "Countdown before each winner. 0 = no countdown.",
           getFunc = function() return sv.showCountdown end, setFunc = function(v) sv.showCountdown = v end, default = 5, disabled = function() return not sv.show end },
@@ -2720,6 +3003,8 @@ function Raffle:SettingsControls()
           getFunc = function() return sv.showSpin end, setFunc = function(v) sv.showSpin = v end, default = 4, disabled = function() return not sv.show end },
         { type = "checkbox", name = "Draw show: sounds", tooltip = "A tick for each second of the countdown, clicks while the names spin and a fanfare for the winner.",
           getFunc = function() return sv.showSound end, setFunc = function(v) sv.showSound = v end, default = true, disabled = function() return not sv.show end },
+        { type = "checkbox", name = "Draw show: open in full screen", tooltip = "The draw show covers the whole screen, for streaming. The Full screen and Restore window buttons on the show switch it at any time and change this setting too.",
+          getFunc = function() return sv.showFull end, setFunc = function(v) sv.showFull = v; if self.showState then self:ShowLayout() end end, default = false, disabled = function() return not sv.show end },
         { type = "button", name = "Rehearse draw show", tooltip = "Plays the draw show with pretend winners, so you can try it before going live (also /gt raffle rehearse). Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
           func = function() self:RehearseShow(self:Cur()) end },
         { type = "header", name = "Prizes, price and sale times", tip = "The raffle you are setting up: its guild, prizes, ticket price and when sales start and end." },
