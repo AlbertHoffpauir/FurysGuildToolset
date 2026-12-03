@@ -69,6 +69,10 @@
                 <Label name="$(parent)Col6" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
                 <Label name="$(parent)Col7" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
                 <Label name="$(parent)Col8" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col9" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col10" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col11" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
+                <Label name="$(parent)Col12" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
                 <Button name="$(parent)Action4" inherits="ZO_DefaultButton" hidden="true">
                     <Dimensions x="84" y="26" />
                     <Anchor point="RIGHT" offsetX="-4" />

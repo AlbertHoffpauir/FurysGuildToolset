@@ -93,14 +93,14 @@ function HopperWatch:OnMemberAdded(guildId, displayName)
     if not GT:IsAlertGuild(guildId) or not self:G(guildId).alertOnWatchlistJoin then return end
     local watch = self:GetWatch(displayName)
     if watch then
-        U.Alert(zo_strformat("Watchlist: <<1>> just joined <<2>>. Note: <<3>>", displayName, U.GuildName(guildId), watch.reason))
+        U.Alert(zo_strformat("Watchlist: <<1>> just joined <<2>>. Note: <<3>>", displayName, U.GuildName(guildId), watch.reason), { tab = "watchlist", level = "bad" })
         return
     end
     -- 1.34.25 (Albert): people on another of your guilds' blacklists count as watched too.
     local bans = self:GetBlacklistedIn(displayName, guildId)
     if #bans > 0 then
         U.Alert(zo_strformat("Watchlist: <<1>> just joined <<2>>. On the <<3>> blacklist: <<4>>", displayName, U.GuildName(guildId),
-            U.GuildName(bans[1].guildId), bans[1].note ~= "" and bans[1].note or "no note"))
+            U.GuildName(bans[1].guildId), bans[1].note ~= "" and bans[1].note or "no note"), { tab = "watchlist", level = "bad" })
     end
 end
 
@@ -174,7 +174,7 @@ function HopperWatch:RecordLeave(guildId, name, ts, eventId, kicked)
     local stay = U.FormatDuration(ts - joinTs)
     local live = GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_ROSTER, guildId) and not self.rebuilding
     if live then
-        U.Alert(zo_strformat("Hopper: <<1>> left <<2>> <<3>> after joining.", name, record.guildName, stay))
+        U.Alert(zo_strformat("Hopper: <<1>> left <<2>> <<3>> after joining.", name, record.guildName, stay), { tab = "hoppers", level = "warn" })
     end
     if g.autoWatchlist and not self:GetWatch(name) then
         local reason = zo_strformat("left <<1>> after <<2>> (<<3>>)", record.guildName, stay, os.date("%Y-%m-%d", ts))
@@ -205,12 +205,12 @@ function HopperWatch:OnHistoryCaughtUp()
         if record.status == "open" and record.createdAt >= self.sessionStart and GT:IsAlertGuild(record.guildId) then fresh = fresh + 1 end
     end
     if fresh > 0 then
-        U.Alert(zo_strformat("<<1>> <<1[person/people]>> joined and left again quickly since your last login. /gt hoppers", fresh))
+        U.Alert(zo_strformat("<<1>> <<1[person/people]>> joined and left again quickly since your last login. /gt hoppers", fresh), { tab = "hoppers", level = "warn" })
         if self.sv.openWindowOnLogin and FurysGuildToolset_Report:IsHidden() then GT.Report:Show("hoppers") end
     end
     for _, seen in ipairs(self.returnedWhileAway) do
         if U.IsMember(seen.guildId, seen.name) and GT:IsAlertGuild(seen.guildId) then
-            U.Alert(zo_strformat("Watchlist: <<1>> joined <<2>> while you were offline.", seen.name, U.GuildName(seen.guildId)))
+            U.Alert(zo_strformat("Watchlist: <<1>> joined <<2>> while you were offline.", seen.name, U.GuildName(seen.guildId)), { tab = "watchlist", level = "bad" })
         end
     end
     self.returnedWhileAway = {}
@@ -541,7 +541,7 @@ function HopperWatch:BuildSettings(options)
           getFunc = function() return sv.openWindowOnLogin end, setFunc = function(v) sv.openWindowOnLogin = v end,
           default = defaults.openWindowOnLogin },
     }
-    options[#options + 1] = { type = "submenu", name = "Bank hoppers and watchlist", controls = controls }
+    options[#options + 1] = { type = "submenu", name = "Bank hoppers and watchlist", state = function() return sv.enabled end, controls = controls }
 end
 
 -- One guild's hopper settings, inside that guild's Rules submenu.

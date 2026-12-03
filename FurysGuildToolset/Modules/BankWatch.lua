@@ -250,12 +250,19 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
     local ts = info.timestampS
     table.insert(entries, { id = info.eventId, ts = ts, n = amount, kind = kind, link = link, qty = qty })
 
-    -- Total for this person over the day (or window) ending at this withdrawal.
-    local total = self:WindowTotal(entries, kind, ts, guildId)
+    -- Total for this person over the day (or window) this withdrawal belongs to.
+    -- 1.34.47: history can arrive late or out of order (LibHistoire hands over events it
+    -- missed earlier), so withdrawals made after this one may already be in the ledger. They
+    -- count too: the total is taken up to the newest withdrawal of that day or window, not
+    -- up to this one.
+    local total, endTs = self:PeakTotal(entries, kind, ts, guildId)
     local inWindow = {}
+    local firstTs, lastTs = ts, ts
     for _, entry in ipairs(entries) do
-        if entry.kind == kind and self:InPeriod(entry.ts, ts, guildId) then
+        if entry.kind == kind and self:InPeriod(entry.ts, endTs, guildId) then
             inWindow[#inWindow + 1] = entry
+            firstTs = math.min(firstTs, entry.ts)
+            lastTs = math.max(lastTs, entry.ts)
         end
     end
 
@@ -286,8 +293,8 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
             kind = kind,
             unit = (kind == "items" and g.countMode == "withdrawals") and "stacks" or "items",
             total = total,
-            firstTs = inWindow[1] and inWindow[1].ts or ts,
-            lastTs = ts,
+            firstTs = firstTs,
+            lastTs = lastTs,
             severity = severity,
             status = "open",
             createdAt = GetTimeStamp(),
@@ -300,8 +307,7 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
         table.insert(sv.cases, case)
         if alert then self:AlertCase(case, false) end
     end
-    -- 1.34.7: events the hole filler fetched late (info.backfilled) alert, but never auto-demote or mail (Albert).
-    if alert and not info.backfilled then self:MaybeAutoDemote(case) end
+    if alert then self:MaybeAutoDemote(case) end
     GT.Report:RefreshIfShown()
 end
 
@@ -325,6 +331,21 @@ function BankWatch:WindowTotal(entries, kind, endTs, guildId)
         end
     end
     return total
+end
+
+-- 1.34.47: the highest total of any day (or window) that holds a withdrawal at ts, and the
+-- time that day or window ends at. In day mode that is the whole calendar day. In rolling
+-- mode every window ending at a withdrawal made at or after ts, while ts is still inside it,
+-- is tried.
+function BankWatch:PeakTotal(entries, kind, ts, guildId)
+    local best, bestEnd = self:WindowTotal(entries, kind, ts, guildId), ts
+    for _, entry in ipairs(entries) do
+        if entry.kind == kind and entry.ts > ts and self:InPeriod(ts, entry.ts, guildId) then
+            local total = self:WindowTotal(entries, kind, entry.ts, guildId)
+            if total > best or (total == best and entry.ts > bestEnd) then best, bestEnd = total, entry.ts end
+        end
+    end
+    return best, bestEnd
 end
 
 -- A deposit of the same item (same item link) by the same member, within the History log's
@@ -445,7 +466,7 @@ end
 function BankWatch:AlertCase(case, escalated)
     U.Alert(zo_strformat("<<1>> <<2>> withdrew <<3>> from <<4>> <<5>>. /gt bank to review.",
         escalated and "Escalated:" or "Bank alert:", case.name, FormatAmount(case.kind, case.total, case.unit),
-        case.guildName, self:PeriodText(case)))
+        case.guildName, self:PeriodText(case)), { tab = "bank", level = "bad" })
 end
 
 function BankWatch:OnHistoryCaughtUp(category)
@@ -606,7 +627,7 @@ function BankWatch:ShowLoginSummary()
 
     table.sort(newCases, function(a, b) return a.severity > b.severity end)
     if #newCases > 0 then
-        U.Alert(zo_strformat("Guild bank: <<1>> new <<1[alert/alerts]>> since your last login.", #newCases))
+        U.Alert(zo_strformat("Guild bank: <<1>> new <<1[alert/alerts]>> since your last login.", #newCases), { tab = "bank", level = "bad" })
         for i = 1, math.min(5, #newCases) do
             local case = newCases[i]
             U.Print("%s %s took %s from %s", SEVERITY_LABEL[case.severity], case.name,
@@ -798,7 +819,7 @@ function BankWatch:GetCaseRow(case)
     if not stillMember then text = text .. " |cFF6B86(left)|r" end
     -- 1.26.5 (Albert): the tab title counts "new" alerts (still open), so mark which ones they are.
     -- New = open and not looked at yet. Leaving the tab (or closing the window) marks them seen.
-    if self:IsNew(case) then text = "|c5EB8FFNEW|r  " .. text end
+    if self:IsNew(case) then text = "|c5CC2FFNEW|r  " .. text end
     if case.status == "rankset" and case.rankSetTo then
         text = text .. "  |c5EE6A0set to " .. case.rankSetTo .. "|r"
     elseif case.status == "demoted" and case.autoDemoted then
@@ -979,7 +1000,7 @@ function BankWatch:TabSummary()
         if GT:IsAlertGuild(guildId) then parts[#parts + 1] = U.GuildName(guildId) .. ": " .. self:DescribeLimits(guildId) end
     end
     if #parts == 0 then return "" end   -- the tab says so itself (GT:FeatureOffText)
-    return table.concat(parts, ".  ") .. ".  Stacks put back whole don't count. |c5EB8FFNEW|r = not seen yet. Hover a row for details."
+    return table.concat(parts, ".  ") .. ".  Stacks put back whole don't count. |c5CC2FFNEW|r = not seen yet. Hover a row for details."
 end
 
 function BankWatch:RegisterTab()
@@ -1039,7 +1060,7 @@ function BankWatch:BuildSettings(options)
           getFunc = function() return sv.openWindowOnLogin end, setFunc = function(v) sv.openWindowOnLogin = v end,
           default = defaults.openWindowOnLogin },
     }
-    options[#options + 1] = { type = "submenu", name = "Guild bank alerts", controls = controls }
+    options[#options + 1] = { type = "submenu", name = "Guild bank alerts", state = function() return sv.enabled end, controls = controls }
 end
 
 -- One guild's bank alert settings, inside that guild's Rules submenu.

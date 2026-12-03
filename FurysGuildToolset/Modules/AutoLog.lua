@@ -41,7 +41,7 @@ function AutoLog:Initialize(sv)
     -- Registering with the scene manager makes Esc close the alert and shows the mouse cursor.
     SCENE_MANAGER:RegisterTopLevel(FurysGuildToolset_AutoAlert, false)
     FurysGuildToolset_AutoAlert:SetHandler("OnHide", function()
-        ClearTooltip(InformationTooltip)
+        GT.Theme.HideTip()
         self.alertEntries = {}
     end)
     EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_AutoRank", EVENT_GUILD_MEMBER_RANK_CHANGED, function(_, guildId, displayName)
@@ -102,7 +102,7 @@ function AutoLog:Notice(title, subtitle, sound)
 end
 
 local function Time(ts)
-    return os.date("%H:%M", ts)
+    return GT.Theme.Time(ts)   -- 1.34.48: 12 or 24 hour clock, as set in Fury's Command Center
 end
 
 -- Alert window ----------------------------------------------------------------
@@ -164,6 +164,7 @@ function AutoLog:RecordDemotion(info)
             SOUNDS.GENERAL_ALERT_ERROR)
     end
     U.Print("|cFFA45CAUTO-DEMOTED|r %s in %s: %s to %s.", entry.who, entry.guild, entry.fromRank or "?", entry.toRank)
+    U.Inbox(zo_strformat("Auto-demoted <<1>> in <<2>>: <<3>> to <<4>>, took <<5>>.", entry.who, entry.guild, entry.fromRank or "?", entry.toRank, entry.amount), "bad", "auto")
     U.Print("  Why: took %s from the guild bank between %s and %s (rule: %s).",
         entry.amount, U.FormatDate(entry.firstTs), U.FormatDate(entry.lastTs), entry.rule)
     for i = 1, math.min(CHAT_WITHDRAWALS, #list) do
@@ -196,6 +197,7 @@ function AutoLog:CheckRank(entry, final)
             zo_strformat("The roster shows <<1>> (expected <<2>>). Check the guild roster.", now, entry.toRank),
             SOUNDS.GENERAL_ALERT_ERROR)
         U.Print("|cFF6B86Demotion not confirmed|r: %s in %s shows as %s, expected %s.", entry.who, entry.guild, now, entry.toRank)
+        U.Inbox(string.format("Demotion of %s in %s not confirmed: the roster shows %s.", entry.who, entry.guild, now), "bad", "auto")
     end
     GT.Report:RefreshIfShown()
 end
@@ -207,12 +209,14 @@ function AutoLog:MailResult(entry, ok, reason)
         entry.mail, entry.mailReason = "sent", nil
         self:Notice(zo_strformat("Demotion mail sent to <<1>>", entry.who), "Confirmed by the server.", nil)
         U.Print("|c5EE6A0Mail sent|r: the demotion mail to %s was delivered to the server at %s.", entry.who, Time(entry.mailTs))
+        U.Inbox(string.format("Demotion mail sent to %s.", entry.who), "good", "auto")
     else
         entry.mail, entry.mailReason = "failed", reason or "unknown"
         self:Notice(zo_strformat("Demotion mail to <<1>> FAILED", entry.who),
             zo_strformat("<<1>>. Right-click it on /gt auto and pick Send the demotion mail.", entry.mailReason), SOUNDS.GENERAL_ALERT_ERROR)
         U.Print("|cFF6B86Mail failed|r: the demotion mail to %s was not sent (%s). Right-click it on /gt auto or /gt bank and pick Send the demotion mail.",
             entry.who, entry.mailReason)
+        U.Inbox(string.format("Demotion mail to %s failed (%s). Send it again from the Auto tab.", entry.who, entry.mailReason), "bad", "auto")
     end
     GT.Report:RefreshIfShown()
 end
@@ -226,12 +230,13 @@ end
 -- An auto-demote that was due but didn't happen. Logged once per reason per alert.
 function AutoLog:RecordSkipped(guildId, name, reason, amount, rule)
     self:Add({ kind = "skipped", g = guildId, guild = U.GuildName(guildId), who = name, reason = reason, amount = amount, rule = rule })
-    U.Alert(zo_strformat("Didn't auto-demote <<1>> in <<2>>: <<3>>. They took <<4>> (rule: <<5>>).", name, U.GuildName(guildId), reason, amount, rule))
+    U.Alert(zo_strformat("Didn't auto-demote <<1>> in <<2>>: <<3>>. They took <<4>> (rule: <<5>>).", name, U.GuildName(guildId), reason, amount, rule), { tab = "auto", level = "warn" })
 end
 
 function AutoLog:RecordCapReached(limit)
     self:Add({ kind = "cap", reason = string.format("auto-demote limit of %d per session reached", limit) })
     self:Notice("Auto-demote limit reached", string.format("%d this session. The rest wait in /gt bank.", limit), SOUNDS.GENERAL_ALERT_ERROR)
+    U.Inbox(string.format("Auto-demote limit reached (%d this session). The rest wait in the Bank alerts tab.", limit), "warn", "bank")
 end
 
 -- Hopper added to the watchlist. notify = false while history is still catching up.
@@ -242,6 +247,7 @@ function AutoLog:RecordWatchlist(guildId, name, reason, notify)
         return
     end
     U.Print("Added %s to your watchlist automatically: %s.", name, reason)
+    U.Inbox(string.format("Added %s to your watchlist automatically: %s.", name, reason), "warn", "watchlist")
 end
 
 -- Report tab ------------------------------------------------------------------

@@ -1061,6 +1061,8 @@ function Recruit:OnLink(link, button, text, color, linkType, action, guildId, na
         self:OpenWelcomeMail(guildId, name)
     elseif action == "congrats" then
         GT.Milestones:FromLink(guildId, name, extra)   -- 1.34.0: member anniversaries
+    elseif action == "raffleconfirm" then
+        GT.Raffle:FromLink(guildId, name)               -- 1.34.44: raffle id, buyer
     end
     return true
 end

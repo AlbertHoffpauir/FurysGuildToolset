@@ -69,9 +69,10 @@ local RAFFLE_DEFAULTS = {
     -- adjust = { [name] = tickets added (+) or removed (-) by hand }
     -- excluded = { [name] = true }: left out of the draw
     -- changes = { { ts =, who =, text = } }: every change made by hand
+    -- confirmed = { [name] = { n = tickets confirmed, ts =, how = } }: ticket confirmations (1.34.44)
     -- draw = { ts =, total =, results = { { n =, ticket =, who =, from =, to =, tickets =, void =, slot = } } }
 }
-local RAFFLE_TABLES = { "adjust", "excluded", "changes" }
+local RAFFLE_TABLES = { "adjust", "excluded", "changes", "confirmed" }
 
 Raffle.defaults = {
     enabled = false,        -- every feature starts turned off on a new install (Albert, 1.3.0)
@@ -88,6 +89,13 @@ Raffle.defaults = {
     showCountdown = 5,      -- seconds of countdown before each winner
     showSpin = 4,           -- seconds of names spinning before each winner
     showSound = true,       -- sounds during the draw show
+    soonAlert = false,      -- 1.34.36: a pop-up when ticket sales are about to end (off until turned on)
+    soonHours = 12,         -- "ending soon" is the last this many hours (also the Command Center tile)
+    confirm = false,        -- 1.34.44: ticket confirmation mails (off until turned on)
+    confirmMode = "link",   -- when a payment arrives: "button" (nothing), "link" (chat link) or "auto" (send it)
+    confirmSince = 0,       -- "auto" only mails for payments after this time (when it was picked)
+    confirmSubject = "Raffle tickets received",
+    confirmBody = "",       -- empty = the built-in text (CONFIRM_BODY)
 }
 
 function Raffle.SeenKey(d)
@@ -161,6 +169,10 @@ function Raffle:Initialize(sv)
         -- 1.6.2: also record a mail right before its gold is taken, so taking the gold always counts.
         ZO_PreHook("TakeMailAttachedMoney", function(mailId) self:BeforeTakeGold(mailId) end)
         ZO_PreHook("TakeMailAttachments", function(mailId) self:BeforeTakeGold(mailId) end)
+        -- 1.34.44: ticket confirmations opened in the mail window count once the server takes them.
+        ZO_PreHook("SendMail", function(to) self:OnSendMail(to) end)
+        EVENT_MANAGER:RegisterForEvent(UPDATE_NAME, EVENT_MAIL_SEND_SUCCESS, function(_, playerName) self:OnMailSent(playerName) end)
+        self:ConfirmSoon()
     end
 end
 
@@ -235,6 +247,15 @@ function Raffle:GetHistoryCategories()
     return { GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY }
 end
 
+-- 1.34.47: history is read only in ticked guilds. A raffle that takes bank deposits needs
+-- its guild's bank gold history too, ticked or not.
+function Raffle:WantsHistoryGuild(guildId)
+    for _, r in ipairs(self.sv.raffles) do
+        if r.useBank and r.guildId == guildId then return true end
+    end
+    return false
+end
+
 function Raffle:OnHistoryEvent(guildId, category, info, isLive)
     if info.currencyType ~= CURT_MONEY or info.eventType ~= GUILD_HISTORY_BANKED_CURRENCY_EVENT_DEPOSITED then return end
     local key = guildId .. ":" .. tostring(info.eventId)
@@ -243,6 +264,7 @@ function Raffle:OnHistoryEvent(guildId, category, info, isLive)
     local d = { g = guildId, id = info.eventId, ts = info.timestampS, who = info.displayName, amt = info.amount }
     table.insert(self.sv.deposits, d)
     self:Dirty()
+    self:ConfirmSoon()
     if isLive then
         local r, why = self:Route(d)
         local passed = r and self:Routing().passed[d]
@@ -265,6 +287,7 @@ end
 
 function Raffle:OnHistoryCaughtUp()
     self:Dirty()
+    self:ConfirmSoon()
     GT.Report:RefreshIfShown()
 end
 
@@ -292,6 +315,7 @@ function Raffle:RecordMail(mailId, money, cod)
     self:Dirty()
     local r, why = self:Route(d)
     if r then
+        self:ConfirmSoon()
         local buyer = self:GetTally(r).byName[d.who]
         U.Print("%s: counted %s mailed by %s. They now have %d %s.", self:Tag(r), U.FormatGold(d.amt), d.who, buyer.tickets, buyer.tickets == 1 and "ticket" or "tickets")
     elseif why then
@@ -385,6 +409,21 @@ local function Clock(seconds)
     return string.format("%d:%02d", m, sec)
 end
 
+Raffle.NiceDate, Raffle.NiceLeft = NiceDate, NiceLeft
+
+-- 1.34.46: you can't mail yourself, so your own tickets never wait for a confirmation.
+local function IsMe(who) return zo_strlower(who) == zo_strlower(GetDisplayName()) end
+
+
+-- "1 ticket", "1,200 tickets" (1.34.44, ticket confirmations).
+local function TicketsWord(n) return string.format("%s %s", ZO_CommaDelimitNumber(n), n == 1 and "ticket" or "tickets") end
+
+-- 1.34.36: true while ticket sales run and end within the "ending soon" hours.
+function Raffle:EndingSoon(r)
+    if self:Status(r) ~= "selling" then return false end
+    return self:EndTime(r) - GetTimeStamp() <= (self.sv.soonHours or 12) * 3600
+end
+
 -- Short status for menus: "not started", "starts in 2h 10m", "ends in 1d 3h", "sales ended", "drawn".
 function Raffle:StatusShort(r)
     local status = self:Status(r)
@@ -420,11 +459,21 @@ function Raffle:Tick()
             elseif status == "selling" then
                 U.Print("%s ticket sales have started.", self:Tag(r))
             elseif status == "closed" then
-                U.Alert(string.format("%s ticket sales have ended. Open /gt raffle and click Draw winners.", self:Tag(r)))
+                U.Alert(string.format("%s ticket sales have ended. Open /gt raffle and click Draw winners.", self:Tag(r)), { tab = "raffle", level = "bad" })
             end
             changed = true
         end
         self.lastStatus[r.id] = status
+        -- 1.34.36: one warning per raffle when sales enter the last hours. Moving the end later
+        -- (out of the last hours again) lets it warn once more.
+        if self:EndingSoon(r) then
+            if self.sv.soonAlert and not r.soonTold then
+                r.soonTold = true
+                U.Alert(string.format("%s ticket sales end in %s (%s).", self:Tag(r), NiceLeft(self:EndTime(r) - GetTimeStamp()), NiceDate(self:EndTime(r))), { tab = "raffle", level = "warn" })
+            end
+        elseif status == "selling" then
+            r.soonTold = nil
+        end
     end
     if changed then
         self:Dirty()
@@ -663,7 +712,7 @@ function Raffle:GetTally(r)
     local function Buyer(who, ts)
         local b = byName[who]
         if not b then
-            b = { who = who, gold = 0, paid = 0, deposits = 0, mails = 0, first = ts, last = 0 }
+            b = { who = who, gold = 0, paid = 0, deposits = 0, mails = 0, first = ts, last = 0, seen = 0 }
             byName[who] = b
             list[#list + 1] = b
         end
@@ -682,6 +731,7 @@ function Raffle:GetTally(r)
             if d.src == "mail" then b.mails = b.mails + 1 else b.deposits = b.deposits + 1 end
             b.first = math.min(b.first, d.ts)
             b.last = math.max(b.last, d.ts)
+            b.seen = math.max(b.seen, d.got or d.ts)   -- 1.34.45: when this addon first saw it (mail: when you opened the mailbox)
         end
     end
     self:MergeNameCase(r, byName)
@@ -964,6 +1014,7 @@ function Raffle:AddTickets(r, who, n, why)
     if why and why ~= "" then text = text .. ": " .. why end
     self:Change(r, who, text)
     U.Print("%s: %s %s.", self:Tag(r), who, text)
+    if n > 0 then self:ConfirmSoon() end
 end
 
 -- Asks how many tickets to add or remove by hand, then does it. Removing never takes more
@@ -1749,6 +1800,13 @@ function Raffle:ResultText(r, b)
     return ""
 end
 
+-- 1.34.44: before the draw, with ticket confirmations on, the Result column shows who is confirmed.
+function Raffle:RowResult(r, b)
+    local text = self:ResultText(r, b)
+    if text == "" and self:ConfirmOn() and not r.draw then return self:ConfirmState(r, b) end
+    return text
+end
+
 function Raffle:RowTooltip(r, b)
     local lines = { b.who }
     if #b.ranges > 0 then lines[#lines + 1] = "Tickets " .. Raffle.NumbersText(b.ranges) end
@@ -1763,6 +1821,14 @@ function Raffle:RowTooltip(r, b)
     end
     for _, c in ipairs(r.changes) do
         if c.who == b.who then lines[#lines + 1] = string.format("%s: %s", U.FormatDate(c.ts), c.text) end
+    end
+    if self:ConfirmOn() then
+        local c = r.confirmed[b.who]
+        if c then
+            lines[#lines + 1] = string.format("Confirmation %s %s: %s.", c.how == "hand" and "marked" or "mailed", U.FormatDate(c.ts), TicketsWord(c.n or 0))
+        elseif b.tickets > 0 then
+            lines[#lines + 1] = "No ticket confirmation yet."
+        end
     end
     for _, res in ipairs(self:WinsOf(r, b.who)) do
         lines[#lines + 1] = string.format("Draw %d: ticket #%d of %d%s%s.", res.n, res.ticket, r.draw.total, self:ForPrize(r, res), res.void and " (voided)" or "")
@@ -1786,6 +1852,15 @@ function Raffle:RowMenu(r, b)
         items[#items + 1] = { label = b.excluded and "Put back in the draw" or "Leave out of the draw", fn = function() self:SetExcluded(r, b.who, not b.excluded) end }
         if b.adjust ~= 0 or b.excluded then items[#items + 1] = { label = "Undo hand changes", fn = function() self:ResetHand(r, b.who) end } end
     end
+    -- 1.34.44: ticket confirmations, one at a time.
+    if self:ConfirmOn() and self:CanConfirm(r) and b.tickets > 0 and not IsMe(b.who) then
+        items[#items + 1] = { label = "Mail ticket confirmation", fn = function() self:WriteConfirm(r, b.who) end }
+        if self:NeedsConfirm(r, b) then
+            items[#items + 1] = { label = "Mark as confirmed (no mail)", fn = function() self:MarkConfirmed(r, b.who, b.tickets, "hand") end }
+        elseif r.confirmed[b.who] then
+            items[#items + 1] = { label = "Mark as not confirmed", fn = function() r.confirmed[b.who] = nil; GT.Report:RefreshIfShown() end }
+        end
+    end
     return items
 end
 
@@ -1793,6 +1868,341 @@ function Raffle:MailWinner(r, res)
     local prize = self:PrizeFor(r, Slot(res)) or self:PrizeText(r)
     local body = string.format("Congratulations! Your ticket #%d won draw %d of the raffle. Your prize: %s.\n\nYour code: ", res.ticket, res.n, prize)
     GT.Actions.Warn(res.who, "You won the raffle!", body, "mail")
+end
+
+-- Ticket confirmations (1.34.44, Albert) ----------------------------------------------
+-- A mail to each ticket holder saying their tickets are in: how many, their numbers, when
+-- sales end. Off until turned on (Guild Toolset settings > Raffle > Ticket confirmations).
+-- r.confirmed[who] = { n = tickets confirmed, ts = when }: someone whose tickets went up since
+-- (or who never had one) is waiting for a confirmation.
+-- How they go out:
+--   * the Send confirmations button on the Raffle tab mails everyone waiting, after a
+--     pop-up that says how many and roughly how long;
+--   * when a payment arrives, depending on "When a payment arrives": nothing (button only),
+--     a chat line with a [Mail confirmation] link that opens the mail for you to press Send,
+--     or Send it automatically (only for payments that arrive after you picked that).
+-- Background mails go through GT.Actions.SendMailNow, the queue the demotion and welcome mails
+-- use: one mail at a time, each opening the mailbox quietly, waiting while you're in combat,
+-- busy or at your own mailbox, and trying each mail up to 3 times. That paces them well below
+-- the game's mail limits (roughly one every 15 seconds).
+
+local CONFIRM_SUBJECT = "Raffle tickets received"
+local CONFIRM_BODY = "Thanks, {name}! Your raffle order was received.\n\nYou now hold {tickets} in {raffle}: {numbers}.\nTicket sales end {end}. Good luck in the draw!"
+local CONFIRM_MODES = { "button", "link", "auto" }
+local CONFIRM_MODE_NAMES = { "Nothing (I use the Send confirmations button)", "Chat line with a link to write it", "Send it automatically" }
+local MAIL_BODY_MAX = 700
+local CONFIRM_DELAY_MS = 30000   -- wait this long after a payment, so several payments in a row get one mail
+local SECONDS_PER_MAIL = 15      -- rough pace of the background mail queue, for the pop-up
+
+
+function Raffle:ConfirmOn()
+    return self.sv.enabled and self.sv.confirm
+end
+
+-- Is this buyer waiting for a confirmation? (Holds tickets, and more than the last one said.)
+function Raffle:NeedsConfirm(r, b)
+    if b.tickets <= 0 or IsMe(b.who) then return false end
+    local c = r.confirmed[b.who]
+    return not c or b.tickets > (c.n or 0)
+end
+
+-- Can this raffle still send confirmations? While selling, and after sales end until the draw.
+function Raffle:CanConfirm(r)
+    local status = self:Status(r)
+    return status == "selling" or status == "closed"
+end
+
+function Raffle:Waiting(r)
+    local list = {}
+    if not self:HasSource(r) then return list end
+    for _, b in ipairs(self:GetTally(r).list) do
+        if self:NeedsConfirm(r, b) then list[#list + 1] = b end
+    end
+    return list
+end
+
+local function FillConfirm(text, values)
+    return ((text or ""):gsub("{(%a+)}", function(key) return values[key] end))
+end
+
+-- When sales end, for the mail: "Sat Dec 5, 9:20 PM (in 3d 2h)". Buyers may live in another
+-- time zone, so the time left comes with it.
+function Raffle:ConfirmEndText(r)
+    local finish = self:EndTime(r)
+    if not finish then return "soon" end
+    local left = finish - GetTimeStamp()
+    if left <= 0 then return NiceDate(finish) .. " (sales have ended)" end
+    return string.format("%s (in %s)", NiceDate(finish), NiceLeft(left))
+end
+
+function Raffle:ConfirmText(r, b)
+    local values = {
+        name = b.who,
+        raffle = self:Name(r),
+        tickets = TicketsWord(b.tickets),
+        numbers = #b.ranges > 0 and Raffle.NumbersText(b.ranges) or "numbered at the draw",
+        gold = U.FormatGold(b.gold),
+        ["end"] = self:ConfirmEndText(r),
+    }
+    local subject = zo_strtrim(FillConfirm(self.sv.confirmSubject, values))
+    if subject == "" then subject = CONFIRM_SUBJECT end
+    local template = zo_strtrim(self.sv.confirmBody or "") ~= "" and self.sv.confirmBody or CONFIRM_BODY
+    local body = FillConfirm(template, values)
+    -- A long list of ticket numbers can run past the game's mail length; shorten it.
+    if #body > MAIL_BODY_MAX and #b.ranges > 1 then
+        values.numbers = string.format("%d groups of numbers from #%d to #%d", #b.ranges, b.ranges[1][1], b.ranges[#b.ranges][2])
+        body = FillConfirm(template, values)
+    end
+    if #body > MAIL_BODY_MAX then body = body:sub(1, MAIL_BODY_MAX) end
+    return subject, body
+end
+
+function Raffle:MarkConfirmed(r, who, n, how)
+    r.confirmed[who] = { n = n, ts = GetTimeStamp(), how = how }
+    GT.Report:RefreshIfShown()
+end
+
+-- One background mail. tickets: what the mail says, saved as confirmed once the server takes it.
+function Raffle:QueueConfirm(r, b, onDone)
+    local key = r.id .. ":" .. b.who
+    self.queued = self.queued or {}
+    if self.queued[key] then return nil end
+    local who, tickets = b.who, b.tickets
+    local subject, body = self:ConfirmText(r, b)
+    -- 1.34.45: the text is made again right before it goes out, so tickets bought while it
+    -- waited in the queue are in it (and a buyer marked by hand meanwhile is skipped).
+    local function Build()
+        self:Dirty()
+        local now = self:GetTally(r).byName[who]
+        if not now or not self:NeedsConfirm(r, now) then return nil end
+        tickets = now.tickets
+        return self:ConfirmText(r, now)
+    end
+    local job = GT.Actions.SendMailNow(who, subject, body, function(ok, why)
+        self.queued[key] = nil
+        if ok then self:MarkConfirmed(r, who, tickets, "mail") end
+        if onDone then onDone(ok, why, who) end
+        -- 1.34.45: anything that came in while this one was on its way gets its turn.
+        self:ConfirmSoon()
+        GT.Report:RefreshIfShown()
+    end, Build)
+    self.queued[key] = job
+    return job
+end
+
+-- The Send confirmations button: everyone waiting in the raffle shown, after a pop-up.
+-- While a batch is sending, the same button stops it.
+function Raffle:SendConfirmations(r)
+    if self.batch then
+        GT.Actions.Confirm("Stop sending confirmations", string.format("%d of %d confirmations sent so far. Stop sending the rest? Anyone not mailed yet stays on the list for next time.",
+            self.batch.done, self.batch.total), function() self:StopBatch() end)
+        return
+    end
+    if not self:CanConfirm(r) then
+        U.Print("%s: confirmations go out while ticket sales run and after they end, until the draw.", self:Tag(r))
+        return
+    end
+    local waiting = {}
+    self.queued = self.queued or {}
+    for _, b in ipairs(self:Waiting(r)) do
+        if not self.queued[r.id .. ":" .. b.who] then waiting[#waiting + 1] = b end
+    end
+    if #waiting == 0 then
+        U.Print("%s: everyone holding tickets has had a confirmation for all of them.", self:Tag(r))
+        return
+    end
+    local minutes = math.max(1, math.ceil(#waiting * SECONDS_PER_MAIL / 60))
+    local names = {}
+    for i, b in ipairs(waiting) do
+        if i > 8 then names[#names + 1] = string.format("and %d more", #waiting - 8); break end
+        names[#names + 1] = string.format("%s (%s)", b.who, TicketsWord(b.tickets))
+    end
+    local text = string.format("Mail a ticket confirmation to %d %s of %s?\n\n%s\n\nThey go out one at a time in the background, about one every %d seconds (about %d %s), with normal postage. The game only sends mail while the mailbox is open, so each one opens it quietly; sending waits while you're in combat, at a bank, crafting station or your own mailbox. Click the button again to stop.",
+        #waiting, #waiting == 1 and "buyer" or "buyers", self:Name(r), table.concat(names, ", "), SECONDS_PER_MAIL, minutes, minutes == 1 and "minute" or "minutes")
+    GT.Theme.Confirm("Send confirmations", text, "Send", function()
+        local batch = { total = #waiting, done = 0, failed = 0, jobs = {}, r = r }
+        self.batch = batch
+        local function Done(ok, why, who)
+            if self.batch ~= batch then return end
+            if ok then
+                batch.done = batch.done + 1
+                U.Print("%s: confirmation sent to %s (%d of %d).", self:Tag(r), who, batch.done, batch.total)
+            elseif why == "skipped" or why == "self" then
+                batch.skipped = (batch.skipped or 0) + 1
+            elseif why ~= "stopped" then
+                batch.failed = batch.failed + 1
+                U.Print("%s: confirmation to %s didn't go through (%s). They stay on the list; send again later.", self:Tag(r), who, why or "unknown")
+            end
+            if batch.done + batch.failed + (batch.skipped or 0) >= batch.total then
+                self.batch = nil
+                U.Print("%s: confirmations done, %d sent%s.", self:Tag(r), batch.done, batch.failed > 0 and string.format(", %d failed", batch.failed) or "")
+            end
+            self:UpdateConfirmBar()
+        end
+        for _, b in ipairs(waiting) do
+            local job = self:QueueConfirm(r, b, Done)
+            if job then batch.jobs[#batch.jobs + 1] = job else batch.total = batch.total - 1 end
+        end
+        U.Print("%s: sending %d %s in the background. Click Stop sending on the Raffle tab to stop.", self:Tag(r), batch.total, batch.total == 1 and "confirmation" or "confirmations")
+        self:UpdateConfirmBar()
+    end)
+end
+
+function Raffle:StopBatch()
+    local batch = self.batch
+    if not batch then return end
+    self.batch = nil
+    local stopped = 0
+    for _, job in ipairs(batch.jobs) do
+        if not job.token and not job.cancelled then
+            job.cancelled = true
+            stopped = stopped + 1
+        end
+    end
+    U.Print("%s: stopped. %d sent, %d not sent (they stay on the list). A mail already on its way still finishes.", self:Tag(batch.r), batch.done, stopped)
+    self:UpdateConfirmBar()
+end
+
+-- Opens one confirmation in the mail window for you to press Send (chat link, right-click).
+function Raffle:WriteConfirm(r, who)
+    local b = self:GetTally(r).byName[who]
+    if not b or b.tickets <= 0 then
+        U.Print("%s: %s holds no tickets now.", self:Tag(r), who)
+        return
+    end
+    if IsMe(who) then U.Print("%s: that's your own account, and the game doesn't send mail to yourself.", self:Tag(r)); return end
+    local subject, body = self:ConfirmText(r, b)
+    self.composing = { r = r, who = who, n = b.tickets, at = GetTimeStamp() }
+    GT.Actions.Warn(who, subject, body, "mail")
+end
+
+-- SendMail is what the mail window's Send button calls; note who it went to, so a successful
+-- send of a confirmation opened above marks it (EVENT_MAIL_SEND_SUCCESS).
+function Raffle:OnSendMail(to)
+    self.lastSendTo = zo_strlower(U.NormalizeName(to))
+end
+
+function Raffle:OnMailSent(playerName)
+    local c = self.composing
+    if not c then return end
+    local to = (playerName and playerName ~= "") and zo_strlower(U.NormalizeName(playerName)) or self.lastSendTo
+    if to == zo_strlower(c.who) and GetTimeStamp() - c.at < 3600 then
+        self.composing = nil
+        self:MarkConfirmed(c.r, c.who, c.n, "mail")
+        U.Print("%s: confirmation to %s sent.", self:Tag(c.r), c.who)
+    end
+end
+
+-- After a payment (or bank history catching up): wait a little, then act on "When a payment arrives".
+function Raffle:ConfirmSoon()
+    if not self:ConfirmOn() or self.confirmTimer then return end
+    self.confirmTimer = true
+    zo_callLater(function()
+        self.confirmTimer = nil
+        self:CheckConfirms()
+    end, CONFIRM_DELAY_MS)
+end
+
+function Raffle:CheckConfirms()
+    if not self:ConfirmOn() then return end
+    local mode = self.sv.confirmMode
+    if mode == "button" then GT.Report:RefreshIfShown(); return end
+    self.told = self.told or {}
+    self.queued = self.queued or {}
+    local links, loading = {}, false
+    self:Dirty()
+    for _, r in ipairs(self.sv.raffles) do
+        if self:CanConfirm(r) and not self:IsCaughtUp(r) then loading = true end
+        if self:CanConfirm(r) and self:IsCaughtUp(r) then
+            for _, b in ipairs(self:Waiting(r)) do
+                local key = r.id .. ":" .. b.who
+                if mode == "auto" then
+                    -- Only payments seen after Send it automatically was picked; older ones use the button.
+                    -- 1.34.45: "seen", not "paid": a mail sent earlier but found in the mailbox now counts as new.
+                    self.autoFailed = self.autoFailed or {}
+                    if b.seen >= (self.sv.confirmSince or 0) and not self.queued[key] and b.tickets > (self.autoFailed[key] or 0) then
+                        local ahead = GT.Actions.MailsWaiting()
+                        if self:QueueConfirm(r, b, function(ok, why, who)
+                            if ok then U.Print("%s: confirmation sent to %s.", self:Tag(r), who)
+                            elseif why ~= "stopped" and why ~= "skipped" and why ~= "self" then
+                                self.autoFailed[key] = b.tickets   -- not again on its own until they buy more; the button still can
+                                U.Print("%s: confirmation to %s didn't go through (%s). Use Send confirmations on the Raffle tab later.", self:Tag(r), who, why or "unknown") end
+                        end) and ahead > 0 then
+                            U.Print("%s: confirmation for %s is queued behind %d other %s.", self:Tag(r), b.who, ahead, ahead == 1 and "mail" or "mails")
+                        end
+                    end
+                elseif (self.told[key] or 0) < b.tickets then
+                    self.told[key] = b.tickets
+                    links[#links + 1] = { r = r, b = b }
+                end
+            end
+        end
+    end
+    -- 1.34.45: bank history still loading: look again later instead of dropping the check.
+    if loading then self:ConfirmSoon() end
+    if #links > 3 then
+        U.Print("Raffle: %d ticket holders are waiting for a confirmation. Send them all with Send confirmations on the Raffle tab.", #links)
+    else
+        for _, l in ipairs(links) do
+            local data = table.concat({ "furygmt", "raffleconfirm", l.r.id, l.b.who }, ":")
+            U.Print("%s: %s holds %s, not confirmed yet. |c5CC2FF|H1:%s|h[Mail confirmation]|h|r", self:Tag(l.r), l.b.who, TicketsWord(l.b.tickets), data)
+        end
+    end
+    GT.Report:RefreshIfShown()
+end
+
+-- The chat link (handled by Recruit:OnLink, which owns the "furygmt" link type).
+function Raffle:FromLink(raffleId, who)
+    local r = self:ById(tonumber(raffleId))
+    if not r then U.Print("That raffle is gone."); return end
+    self:WriteConfirm(r, who)
+end
+
+function Raffle:ConfirmState(r, b)
+    if b.tickets <= 0 then return "" end
+    if IsMe(b.who) then return "|c8A86B0you (no mail)|r" end
+    local c = r.confirmed[b.who]
+    if self.queued and self.queued[r.id .. ":" .. b.who] then return "|cB4B0D8mail queued|r" end
+    if not c then return "|cFFC857not confirmed|r" end
+    if b.tickets > (c.n or 0) then return string.format("|cFFC857%d not confirmed|r", b.tickets - (c.n or 0)) end
+    return "|c5EE6A0confirmed|r"
+end
+
+-- The button in the title row of the Raffle tab.
+function Raffle:ConfirmBar()
+    if self.confirmBar then return self.confirmBar end
+    local bar = WINDOW_MANAGER:CreateControl("FurysGuildToolset_RaffleConfirmBar", FurysGuildToolset_Report, CT_CONTROL)
+    bar:SetDimensions(260, 30)
+    bar:SetAnchor(RIGHT, FurysGuildToolset_ReportSettings, LEFT, -12, 0)
+    bar:SetDrawLayer(DL_CONTROLS)
+    bar:SetHidden(true)
+    local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Send", bar, "ZO_DefaultButton"))
+    button:SetDimensions(260, 28)
+    button:SetAnchor(RIGHT, bar, RIGHT, 0, 0)
+    button:SetHandler("OnClicked", function() self:SendConfirmations(self:Cur()) end)
+    GT.Report.SetTip(button, function()
+        if self.batch then
+            return string.format("Sending ticket confirmations in the background: %d of %d sent. Click to stop the rest; anyone not mailed yet stays on the list.", self.batch.done, self.batch.total)
+        end
+        return "Mails a ticket confirmation (how many tickets, their numbers, when sales end) to every ticket holder who hasn't had one for all their tickets yet. Asks first. They go out one at a time in the background, with normal postage. The Result column shows who is confirmed. Wording: Guild Toolset settings > Raffle > Ticket confirmations."
+    end)
+    self.confirmBar, self.confirmButton = bar, button
+    return bar
+end
+
+function Raffle:UpdateConfirmBar()
+    if not self.confirmBar then return end
+    local r = self:Cur()
+    local show = self:ConfirmOn() and self.view == "raffle" and GT.Report.currentTab == "raffle"
+        and (self.batch ~= nil or (self:HasSource(r) and self:CanConfirm(r)))
+    self.confirmBar:SetHidden(not show)
+    if not show then return end
+    if self.batch then
+        self.confirmButton:SetText(string.format("Stop sending (%d of %d)", self.batch.done, self.batch.total))
+    else
+        local n = #self:Waiting(r)
+        self.confirmButton:SetText(n > 0 and string.format("Send confirmations (%d)", n) or "Send confirmations")
+    end
 end
 
 Raffle.columns = {
@@ -1832,7 +2242,7 @@ function Raffle:TabRows()
                 b.refund > 0 and U.FormatGold(b.refund) or "",
                 tally.total > 0 and string.format("%.1f%%", b.tickets * 100 / tally.total) or "",
                 b.last > 0 and U.FormatDate(b.last) or "",
-                self:ResultText(r, b),
+                self:RowResult(r, b),
             },
             tooltip = self:RowTooltip(r, b),
         }
@@ -2091,6 +2501,8 @@ function Raffle:RegisterTab()
         GetRows = function() return self:TabRows() end,
         columns = function() return self.view == "unassigned" and Raffle.unassignedColumns or Raffle.columns end,
         footer = function() return self:TabFooter() end,
+        topBar = function() return self:ConfirmBar() end,         -- 1.34.44: Send confirmations
+        UpdateTopBar = function() self:UpdateConfirmBar() end,
         GetExportLines = function() return self:TabExportLines() end,
     })
 end
@@ -2147,6 +2559,7 @@ end
 
 function Raffle:SetValue(r, key, value)
     r[key] = value
+    if key == "guildId" or key == "useBank" then GT.History:CheckGuilds() end   -- 1.34.47: see WantsHistoryGuild
     self:Dirty()
     GT.Report:RefreshIfShown()
 end
@@ -2276,6 +2689,28 @@ function Raffle:SettingsControls()
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v end, default = false, requiresReload = true },
         { type = "checkbox", name = "Chat line when someone buys tickets", tooltip = "Prints a line in your chat when a bank deposit during the sale buys tickets. Counted mails always get a line, since you are at your mailbox then. Only you see it.",
           getFunc = function() return sv.buyNotice end, setFunc = function(v) sv.buyNotice = v end, default = false },
+        { type = "checkbox", name = "Warn when sales are ending soon", tooltip = "A pop-up once per raffle when its ticket sales enter the last hours you set below, so you can remind the guild. The Raffle tile on Fury's Command Center turns yellow at the same time.",
+          getFunc = function() return sv.soonAlert end, setFunc = function(v) sv.soonAlert = v end, default = false },
+        { type = "slider", name = "Ending soon: the last ... hours", min = 1, max = 48, step = 1, tooltip = "How many hours before the end of the sale count as ending soon, for the warning above and the Raffle tile on Fury's Command Center.",
+          getFunc = function() return sv.soonHours end, setFunc = function(v) sv.soonHours = v end, default = 12 },
+        { type = "header", name = "Ticket confirmations", tip = "A mail to each ticket holder saying their order was received: how many tickets they hold, their numbers and when sales end." },
+        { type = "checkbox", name = "Ticket confirmations", tooltip = "Lets ticket holders know their order was received, whether they paid by guild bank deposit or by mail. Adds a Send confirmations button to the Raffle tab that mails everyone who hasn't had a confirmation for all their tickets yet (it asks first), and the Result column shows who is confirmed. Mails cost normal postage.",
+          getFunc = function() return sv.confirm end, setFunc = function(v) sv.confirm = v; GT.Report:RefreshIfShown(); if v then self:ConfirmSoon() end end, default = false },
+        { type = "dropdown", name = "When a payment arrives", choices = CONFIRM_MODE_NAMES, choicesValues = CONFIRM_MODES,
+          tooltip = "Nothing: you send confirmations with the Send confirmations button on the Raffle tab. Chat line with a link: a line in your chat with a [Mail confirmation] link that opens the mail filled in for you to press Send. Send it automatically: the mail goes out in the background about 30 seconds after the payment (normal postage), only for payments that arrive after you pick this; anyone who paid before uses the button. Waits while you're in combat, busy or at your own mailbox.",
+          getFunc = function() return sv.confirmMode end,
+          setFunc = function(v)
+            if v == "auto" and sv.confirmMode ~= "auto" then sv.confirmSince = GetTimeStamp() end
+            sv.confirmMode = v
+          end, default = "link", disabled = function() return not sv.confirm end },
+        { type = "editbox", name = "Confirmation subject", tooltip = "The mail's subject. Keep it short. {raffle} = the raffle's name, {name} = their @name.",
+          getFunc = function() return sv.confirmSubject end, setFunc = function(v) sv.confirmSubject = v end, default = CONFIRM_SUBJECT,
+          disabled = function() return not sv.confirm end },
+        { type = "editbox", name = "Confirmation text", isMultiline = true, isExtraWide = true,
+          tooltip = "{name} = their @name, {tickets} = how many they hold (\"5 tickets\"), {numbers} = their ticket numbers, {gold} = gold they paid, {raffle} = the raffle's name, {end} = when sales end. Empty = the built-in text. A mail holds up to 700 letters; a long list of numbers is shortened to fit.",
+          getFunc = function() return sv.confirmBody ~= "" and sv.confirmBody or CONFIRM_BODY end,
+          setFunc = function(v) sv.confirmBody = (zo_strtrim(v or "") == "" or v == CONFIRM_BODY) and "" or v end, default = CONFIRM_BODY,
+          disabled = function() return not sv.confirm end },
         { type = "header", name = "Draw show", tip = "The countdown, spinning names and sounds when you draw the winners." },
         { type = "checkbox", name = "Draw show", tooltip = "When you draw the winners, a window counts down, spins through the buyers' names and reveals each winner with a sound, one winner at a time. Great on stream. The winners are drawn the moment you click Draw winners, as before; the show only reveals them. Replay it with Replay draw show on the Raffle tab.",
           getFunc = function() return sv.show end, setFunc = function(v) sv.show = v end, default = false },

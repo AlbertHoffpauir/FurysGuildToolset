@@ -661,7 +661,18 @@ function GC.InitSettings()
             website = GT.website,
             registerForRefresh = true,
         })
-        LAM:RegisterOptionControls("FurysGuildToolset_CrierPanel", GT.Settings:Boxes(BuildOptions()))   -- 1.34.32: in boxes
+        -- 1.34.48: boxes are sorted A to Z, except the message sections: those keep the order
+        -- you gave them, which is the order of the Crier menu.
+        local options, inMessages = BuildOptions(), false
+        for _, option in ipairs(options) do
+            if option.type == "header" and option.name == "Messages" then
+                inMessages = true
+            elseif inMessages and option.type == "submenu" then
+                option.fixed = true
+            end
+        end
+        LAM:RegisterOptionControls("FurysGuildToolset_CrierPanel", GT.Settings:Boxes(options))   -- 1.34.32: in boxes
+        GT.Theme.StylePanel(panel)
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", HookLiveBoxes)
     end
     Register()  -- the toolset calls InitSettings once you're in the world, so guild names are ready

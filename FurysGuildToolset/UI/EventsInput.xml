@@ -49,14 +49,14 @@
                 </Button>
                 <!-- 1.25.0: only in the Paste sign-ups window. -->
                 <Button name="$(parent)Template" inherits="ZO_DefaultButton" text="Copy template" hidden="true">
-                    <Dimensions x="150" y="28" />
+                    <Dimensions x="170" y="28" />
                     <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-14" />
                     <OnClicked>FurysGuildToolset.Events:CopyTemplate()</OnClicked>
                     <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Shows how sign-up sheets are read (page 1), then examples to copy (Ctrl+C) and post in Discord: a trial with your own roles, a trial, a dungeon and a class with Attending. Pick one with Next part. Their parts mix freely. Sheets made from them read best here.")</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
                 <Button name="$(parent)Time" inherits="ZO_DefaultButton" text="Discord time" hidden="true">
-                    <Dimensions x="140" y="28" />
+                    <Dimensions x="160" y="28" />
                     <Anchor point="LEFT" relativeTo="$(parent)Template" relativePoint="RIGHT" offsetX="10" />
                     <OnClicked>FurysGuildToolset.Events:AskDiscordTime()</OnClicked>
                     <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Type a date and time (like Sat Nov 28 8:00 PM CT) and get a Discord time code to copy. Discord shows it in each reader's own time zone, with a countdown.")</OnMouseEnter>

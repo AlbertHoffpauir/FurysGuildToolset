@@ -17,9 +17,23 @@ function U.Print(fmt, ...)
     GT.Theme.Chat(text)   -- 1.31.3: the shared chat line (UI/Theme.lua)
 end
 
-function U.Alert(text)
+-- inbox (1.34.37, optional): { tab =, level = } also leaves the line in Fury's Command Center's
+-- inbox, when that is installed and its inbox is on (see U.Inbox).
+function U.Alert(text, inbox)
     U.Print(text)
     ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, text)
+    if inbox then U.Inbox(text, inbox.level, inbox.tab) end
+end
+
+-- 1.34.37: a line for Fury's Command Center's inbox (an optional addon; its inbox starts turned
+-- off), for things that happened while you may not have been looking. A click on the line opens
+-- this addon's window on `tab`. The "/gt ..." hints at the end of chat lines are left out.
+function U.Inbox(text, level, tab)
+    local CC = FurysCommandCenter
+    if not (CC and CC.Post) then return end
+    text = tostring(text):gsub(" Open /gt %a+ and click", " Click"):gsub(" /gt %a+ to review%.", ""):gsub("%s*/gt %a+%.?$", "")
+    CC:Post({ addon = GT.Theme.MENU_NAME, text = text, level = level,
+              open = function() GT.Report:Show(tab) end })
 end
 
 -- "a, b\nc" -> { a = true, b = true, c = true }, lowercased and trimmed.

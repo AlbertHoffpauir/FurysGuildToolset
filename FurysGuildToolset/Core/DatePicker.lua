@@ -40,11 +40,10 @@ local function Weekday(y, m, d)
     return os.date("*t", os.time({ year = y, month = m, day = d, hour = 12 })).wday
 end
 
--- "Monday, December 1, 8:00 PM"
+-- "Monday, December 1, 8:00 PM" (1.34.50: or 20:00, with the 24-hour clock picked in Fury's Command Center)
 local function LongDate(ts)
-    local text = os.date("%A, %B %d, %I:%M %p", ts)
-    text = text:gsub(" 0(%d)", " %1")
-    return text
+    local text = os.date("%A, %B %d, ", ts):gsub(" 0(%d)", " %1")
+    return text .. GT.Theme.Time(ts)
 end
 
 -- "1 day 4 hours", "3 hours 20 minutes", "12 minutes"
@@ -77,7 +76,7 @@ function DP:Build()
         return label
     end
     local function Button(name, text, width, tipText, fn)
-        local button = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_DefaultButton")
+        local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_DefaultButton"))
         button:SetDimensions(width, 28)
         button:SetText(text)
         button:SetHandler("OnClicked", fn)
@@ -240,9 +239,12 @@ function DP:Refresh()
         self:PaintCell(cell)
     end
 
+    -- 1.34.50: with the 24-hour clock the hour runs 0 to 23 and the AM / PM button is put away.
+    local clock24 = T.Clock24()
     local h12 = self.hour % 12
     if h12 == 0 then h12 = 12 end
-    self.hourLabel:SetText(tostring(h12))
+    self.hourLabel:SetText(clock24 and string.format("%02d", self.hour) or tostring(h12))
+    self.ampmButton:SetHidden(clock24)
     self.minuteLabel:SetText(string.format("%02d", self.minute))
     self.ampmButton:SetText(self.hour < 12 and "AM" or "PM")
 
