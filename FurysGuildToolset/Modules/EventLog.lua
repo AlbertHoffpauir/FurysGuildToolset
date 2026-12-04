@@ -322,7 +322,8 @@ end
 
 -- Returns ---------------------------------------------------------------------
 
--- Matches each item withdrawal with later deposits of the same item (same item link) by the
+-- Matches each item withdrawal with later deposits of the same item (U.ItemKey: same item id
+-- for stackable items, whatever the stack size or link numbers; same link for gear) by the
 -- same member within returnHours, oldest withdrawal first. A deposit can cover several
 -- withdrawals, and several deposits can cover one withdrawal.
 -- Result: byEntry[withdrawal] = { taken, returned, lastTs }, byEntry[deposit] = { returnQty },
@@ -332,7 +333,7 @@ function EventLog:GetReturns()
     local groups = {}
     for _, e in ipairs(self.entries) do
         if (e.t == "item_out" or e.t == "item_in") and e.who and e.link then
-            local key = tostring(e.g) .. "\t" .. e.who .. "\t" .. e.link
+            local key = tostring(e.g) .. "\t" .. e.who .. "\t" .. U.ItemKey(e.link)
             local list = groups[key]
             if not list then list = {}; groups[key] = list end
             list[#list + 1] = e

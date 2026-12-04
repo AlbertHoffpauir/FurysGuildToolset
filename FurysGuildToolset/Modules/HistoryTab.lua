@@ -858,7 +858,7 @@ function HT:TakenList()
         local byKey, out = {}, {}
         for _, e in ipairs(self:Filtered()) do
             if (e.t == "item_out" or e.t == "item_in") and e.link and e.who and e.who ~= "" then
-                local key = tostring(e.g) .. "\t" .. e.who .. "\t" .. e.link
+                local key = tostring(e.g) .. "\t" .. e.who .. "\t" .. U.ItemKey(e.link)
                 local m = byKey[key]
                 if not m then
                     m = { g = e.g, who = e.who, link = e.link, taken = 0, stacks = 0, back = 0, gave = 0, last = 0 }

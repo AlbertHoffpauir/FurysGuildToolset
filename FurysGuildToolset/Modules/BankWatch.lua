@@ -348,10 +348,12 @@ function BankWatch:PeakTotal(entries, kind, ts, guildId)
     return best, bestEnd
 end
 
--- A deposit of the same item (same item link) by the same member, within the History log's
--- return time, is matched to their earliest withdrawals of it that aren't put back yet.
+-- A deposit of the same item (U.ItemKey: same item id for stackable items) by the same
+-- member, within the History log's return time, is matched to their earliest withdrawals of
+-- it that aren't put back yet.
 function BankWatch:OnItemDeposit(guildId, info)
     local link, ts = info.itemLink, info.timestampS
+    local itemKey = U.ItemKey(link)
     local entries = self.sv.ledger[guildId] and self.sv.ledger[guildId][info.displayName]
     if not entries or not link then return end
     for _, entry in ipairs(entries) do
@@ -360,7 +362,7 @@ function BankWatch:OnItemDeposit(guildId, info)
     local maxAge = GT:GuildSettings(GT:GetModule("log"), guildId).returnHours * 3600
     local list = {}
     for _, entry in ipairs(entries) do
-        if entry.kind == "items" and entry.link == link and entry.ts <= ts and ts - entry.ts <= maxAge
+        if entry.kind == "items" and entry.link and U.ItemKey(entry.link) == itemKey and entry.ts <= ts and ts - entry.ts <= maxAge
             and (entry.ret or 0) < (entry.qty or 1) then
             list[#list + 1] = entry
         end

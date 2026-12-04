@@ -603,11 +603,31 @@ function Report:PaintRow(control, data)
     control:GetNamedChild("Selected"):SetHidden(data ~= self.selectedData)
 end
 
--- 1.34.48: a row's buttons get the Fury Night look the first time the row is used.
-local function SkinRowButtons(control, count)
-    if control.furyButtons then return end
-    control.furyButtons = true
-    for i = 1, count do GT.Theme.SkinButton(control:GetNamedChild("Action" .. i)) end
+-- 1.34.48: a row's buttons get the Fury Night look.
+-- 1.34.74: a button gets its look, its click and its hover tip the first time it shows an action,
+-- not every button of every row when the window first opens (most rows show none, their actions
+-- are in the right-click menu). The click reads the action the button shows now, so a redraw no
+-- longer hands each button a new function.
+local function RowButtonClicked(button)
+    if button.furyAction then button.furyAction.fn(button) end
+end
+
+local function ShowRowAction(button, action)
+    if not button.furySkin then GT.Theme.SkinButton(button) end
+    if not button.furyClickHooked then
+        button.furyClickHooked = true
+        button:SetHandler("OnClicked", RowButtonClicked)
+    end
+    button.furyAction = action
+    button:SetText(action.label)
+    Report.SetTip(button, action.tip)
+    button:SetHidden(false)
+end
+
+local function HideRowAction(button)
+    button.furyAction = nil
+    if button.furyTipHooked then button.furyTip = nil end
+    button:SetHidden(true)
 end
 
 -- 1.34.48: how dates, times and gold are shown on screen, the same in every Fury addon
@@ -685,7 +705,6 @@ end
 function Report:SetupRow(control, data)
     self:PaintRow(control, data)
     control:SetWidth(self:ContentWidth())
-    SkinRowButtons(control, 6)
     local label = control:GetNamedChild("Text")
     label:SetText(Report.Pretty(data.text or ""))
     -- The text gets whatever width the buttons leave (86 px per button); rows without
@@ -696,16 +715,7 @@ function Report:SetupRow(control, data)
     for i = 1, 6 do
         local button = control:GetNamedChild("Action" .. i)
         local action = data.actions and data.actions[i]
-        if action then
-            button:SetText(action.label)
-            button:SetHandler("OnClicked", function(control) action.fn(control) end)
-            Report.SetTip(button, action.tip)
-            button:SetHidden(false)
-        else
-            button:SetHandler("OnClicked", nil)
-            Report.SetTip(button, nil)
-            button:SetHidden(true)
-        end
+        if action then ShowRowAction(button, action) else HideRowAction(button) end
     end
 end
 
@@ -855,23 +865,13 @@ function Report:SetupColumnRow(control, data)
             label:SetHidden(true)
         end
     end
-    SkinRowButtons(control, 4)
     -- Buttons fill from the right: with three actions, Action2..Action4 are used.
     local actions = data.actions or {}
     local offset = 4 - #actions
     for i = 1, 4 do
         local button = control:GetNamedChild("Action" .. i)
         local action = actions[i - offset]
-        if action then
-            button:SetText(action.label)
-            button:SetHandler("OnClicked", function(clicked) action.fn(clicked) end)
-            Report.SetTip(button, action.tip)
-            button:SetHidden(false)
-        else
-            button:SetHandler("OnClicked", nil)
-            Report.SetTip(button, nil)
-            button:SetHidden(true)
-        end
+        if action then ShowRowAction(button, action) else HideRowAction(button) end
     end
 end
 

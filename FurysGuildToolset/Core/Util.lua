@@ -140,6 +140,26 @@ function U.IsExcluded(guildId, displayName, settings)
     return false
 end
 
+-- The key that says two item links are "the same item" for put back matching (1.34.73).
+-- Stackable items (motifs, recipes, materials, potions...) carry level and other numbers in the
+-- link that differ between stacks of the same thing; the game merges them anyway, so a deposit
+-- of the merged stack has a different link than the withdrawals. For those, the item id is the
+-- item. Gear doesn't stack, so it keeps the whole link (quality, level and trait matter there).
+local itemKeys = {}
+function U.ItemKey(link)
+    if not link or link == "" then return link end
+    local key = itemKeys[link]
+    if not key then
+        if IsItemLinkStackable(link) then
+            key = "id:" .. GetItemLinkItemId(link)
+        else
+            key = link
+        end
+        itemKeys[link] = key
+    end
+    return key
+end
+
 function U.Count(tbl)
     local n = 0
     for _ in pairs(tbl or {}) do n = n + 1 end
