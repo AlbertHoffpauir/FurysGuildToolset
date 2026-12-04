@@ -374,7 +374,8 @@ function Report:Initialize()
     T.SkinEdit(FurysGuildToolset_EventsInputText, FurysGuildToolset_EventsInputTextBox)
     T.SkinEdit(FurysGuildToolset_EventsInputLine, FurysGuildToolset_EventsInputLineBox)
     T.SkinEdit(FurysGuildToolset_RemoveDialogReason, FurysGuildToolset_RemoveDialogReasonBox)
-    T.Window(FurysGuildToolset_RecruitBar, { bg = "BG", title = "Text", plain = true, font = "$(ANTIQUE_FONT)|16|soft-shadow-thin" })
+    -- 1.34.72: the Recruiting bar draws its own floating-panel look (Recruit:UpdateBar, T.Hud), so it
+    -- is no longer skinned as a window here (1.34.71 removed its BG and this line then failed).
     -- Search box: lighter than the window, violet edge, bright text, so it's easy to find.
     -- It sits in the title bar, so it has to draw above the theme's title glow (DL_BACKGROUND),
     -- which otherwise covers it. Solid black with a violet edge and bright text (Albert).

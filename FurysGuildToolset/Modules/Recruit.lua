@@ -179,6 +179,13 @@ function Recruit:ZoneProgress()
 end
 
 function Recruit:UpdateBar()
+    -- 1.34.71: the shared floating-panel look (thin frame, violet top line, 85% fill) in place of
+    -- the old solid box, like the other panels over the game world. Made the first time the bar
+    -- shows (off means off).
+    if not self.barHud then
+        self.barHud = GT.Theme.Hud("FurysGuildToolset_RecruitBar", FurysGuildToolset_RecruitBar)
+        self.barHud.Set(true, false)
+    end
     -- No nested colors: each piece gets its own |c...|r.
     local function Gray(t) return "|cB4B0D8" .. t .. "|r" end
     local guildId = self:GuildId()
@@ -202,7 +209,7 @@ function Recruit:UpdateBar()
         parts[#parts + 1] = Gray("Whispers ") .. "|c8A86B0off|r"
     end
     self.barText:SetText(table.concat(parts, "    "))
-    FurysGuildToolset_RecruitBar:SetWidth(self.barText:GetTextWidth() + 24)
+    FurysGuildToolset_RecruitBar:SetWidth(self.barText:GetTextWidth() + 16)   -- 8 each side (1.34.71)
 end
 
 function Recruit:BarTip()
@@ -1547,7 +1554,7 @@ end
 function Recruit:ResetTimers()
     self.sv.posted = {}
     U.Print("Zone timers reset. Every zone is ready for your ad.")
-    if self.UpdateBar then self:UpdateBar() end
+    if self:BarWanted() then self:UpdateBar() end   -- 1.34.71: only while the bar shows
     GT.Report:RefreshIfShown()
 end
 

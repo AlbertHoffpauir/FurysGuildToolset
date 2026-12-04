@@ -1460,7 +1460,9 @@ function Raffle:ShowLayout()
     p.Full:SetText(full and "Restore window" or "Full screen")
     for _, key in ipairs(SHOW_BUTTONS) do
         p[key]:SetDimensions(L.bw, L.bh)
-        p[key]:SetFont(ShowFont(L.button))
+        -- 1.34.70 (Albert: the Start text looked blurry): Start and Next winner are light buttons,
+        -- so their text has no shadow (Theme LIB 32).
+        p[key]:SetFont(T.ButtonFont(L.button, key == "Start" or key == "Next"))
     end
     self:ShowPlaceButtons()
     -- The name again, at the new size.

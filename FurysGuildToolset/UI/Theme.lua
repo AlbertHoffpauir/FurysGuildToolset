@@ -54,7 +54,7 @@ end
 -- Which version of this shared file an addon carries. Raise it with every change to the file,
 -- then copy the file into every addon.
 ------------------------------------------------------------------------------
-T.LIB = 31
+T.LIB = 32
 
 ------------------------------------------------------------------------------
 -- Chat: every line an addon prints starts with its name in violet, "[Guild Toolset] text".
@@ -244,6 +244,15 @@ T.FONT_NUMBER  = "$(ANTIQUE_FONT)|24|soft-shadow-thick"
 T.FONT_BOLD    = "$(ANTIQUE_FONT)|18|soft-shadow-thick"
 T.FONT_SMALL   = "$(ANTIQUE_FONT)|15|soft-shadow-thin" -- notes, hover tips
 T.FONT_ALERT   = "$(ANTIQUE_FONT)|40|outline"          -- the one big line of an alert
+-- LIB 32 (Albert: the Start button's text looked blurry): a light button has dark text, and a
+-- shadow under dark letters on a light fill smears them, so light buttons draw it with none.
+T.FONT_BUTTON_LIGHT = "$(ANTIQUE_FONT)|18"
+-- The same at another size, for buttons that grow (the raffle draw show): light = no shadow.
+function T.ButtonFont(size, light)
+    size = math.max(math.floor((size or 18) + 0.5), 12)
+    if light then return string.format("$(ANTIQUE_FONT)|%d", size) end
+    return string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thick", size)
+end
 
 local TITLE_BAR_SMALL = 36   -- small windows (pickers, export, pop-ups)
 
@@ -373,7 +382,8 @@ T.BUTTON = {
                edge = ZO_ColorDef:New(0.29, 0.24, 0.60, 0.55), edgeOn = ZO_ColorDef:New(0.63, 0.55, 1, 0.8),
                text = ZO_ColorDef:New("D9D2FF"), textOn = T.TEXT },
     main   = { top = C("B9A9FF"), bottom = C("7D69DC"), topOn = C("CFC3FF"), bottomOn = C("9280EA"),
-               edge = T.VIOLET, edgeOn = ZO_ColorDef:New("CFC3FF"), text = T.PANEL, textOn = T.VOID },
+               edge = T.VIOLET, edgeOn = ZO_ColorDef:New("CFC3FF"), text = T.PANEL, textOn = T.VOID,
+               font = T.FONT_BUTTON_LIGHT },
     danger = { top = C("3A1830"), bottom = C("1F0F1C"), topOn = C("4D1E3D"), bottomOn = C("2B1426"),
                edge = ZO_ColorDef:New(0.48, 0.20, 0.27, 0.7), edgeOn = T.BAD, text = T.BAD, textOn = ZO_ColorDef:New("FFA3B5") },
 }
@@ -411,7 +421,7 @@ function T.SkinButton(button, kind)
         button:SetHandler("OnMouseExit", function(self) LightButton(self, false) end, "FuryNight")
     end
     skin.style = style
-    button:SetFont(T.FONT_BODY)
+    button:SetFont(style.font or T.FONT_BODY)
     button:SetDrawLayer(DL_CONTROLS)
     button:SetDrawLevel(5)
     button:SetNormalFontColor(style.text:UnpackRGBA())
