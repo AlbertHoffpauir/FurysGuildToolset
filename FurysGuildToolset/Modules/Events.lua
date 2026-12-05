@@ -1443,8 +1443,8 @@ function Events:TabFooter()
         { label = "Advertise in guilds", width = 170, tip = "Puts an ad in the chat box of each guild ticked in the Events settings, one guild after another. You press Enter for each. Pick the kind: sign-ups (before the group forms) or replacements (once it forms). The one that fits now is first. Names are written as @mentions, and roles as @Tank / @Healer / @DPS / @MT (the sheet's own role names), so Discord pings them when you send it.",
           fn = function(control) self:AdMenu(control, function(mode) self:Advertise(mode) end) end },
         { label = "Group Finder", width = 140, tip = "Shows a Group Finder listing for the open slots (title, description, CP and roles from the post) to check. Nothing is listed until you press Create listing.", fn = function() self:AskListing() end },
-        { label = "Copy for Discord", width = 170, tip = "Shows a message to copy into Discord: the open sign-up slots (before the group forms), or the missing names and the slots to fill now (once it forms). The one that fits now is first.",
-          fn = function(control) self:AdMenu(control, function(mode) self:CopyForDiscord(mode) end) end },
+        { label = "Copy for Discord", width = 170, tip = "Shows a message to copy into Discord: the open sign-up slots (before the group forms), or the missing names and the slots to fill now (once it forms). The one that fits now is first. Ping missing sign-ups gives a short message for only the people who signed up and aren't in your group (not Standby or Absent), as @mentions.",
+          fn = function(control) self:AdMenu(control, function(mode) self:CopyForDiscord(mode) end, true) end },
     }
 end
 
@@ -2542,7 +2542,7 @@ end
 
 -- Asks which kind of ad: sign-ups for the slots nobody has taken (before the group forms) or
 -- replacements for what the group is missing now. The one that fits the time comes first.
-function Events:AdMenu(control, fn)
+function Events:AdMenu(control, fn, missing)
     local state = self:State()
     if not state then U.Print("Paste a sign-up sheet first."); return end
     local signup, now = self:NeedText(state, state.openSignup), self:NeedText(state, state.openNow)
@@ -2557,6 +2557,11 @@ function Events:AdMenu(control, fn)
         }
     end
     if state.mode == "now" then items[1], items[2] = items[2], items[1] end
+    -- 1.34.75 (Albert): Copy for Discord also offers a ping for the missing sign-ups only.
+    if missing then
+        local n = #state.missing
+        items[#items + 1] = { mode = "missing", label = n > 0 and string.format("Ping missing sign-ups (%d)", n) or "Ping missing sign-ups (nobody missing)" }
+    end
     ClearMenu()
     for _, item in ipairs(items) do
         local mode = item.mode
@@ -2717,7 +2722,22 @@ local function DiscordRoster(state, withNames)
     return lines
 end
 
+-- 1.34.75 (Albert): a message for the missing sign-ups and no one else. Signed up, not in your
+-- group, not Standby / Absent (state.missing). Names as @mentions so Discord pings them.
+function Events:MissingText(state)
+    local names, seen = {}, {}
+    for _, info in ipairs(state.missing) do
+        local name = DiscordMention(info.person)
+        if name ~= "" and not seen[name] then seen[name] = true; names[#names + 1] = name end
+    end
+    local lines = { table.concat(names, " ") }
+    local when = DiscordWhen(state, "t")
+    lines[#lines + 1] = string.format("You signed up for **%s**%s. We're forming up now. Log in and we'll send an invite.", DiscordEscape(state.ev.title), when and (" " .. when) or "")
+    return table.concat(lines, "\n")
+end
+
 function Events:DiscordText(state, mode, withNames)
+    if mode == "missing" then return self:MissingText(state) end
     local ev = state.ev
     local title = DiscordEscape(ev.title)
     local when = DiscordWhen(state, mode == "now" and "t" or "F")
@@ -2796,6 +2816,7 @@ function Events:CopyForDiscord(mode)
     local state = self:State()
     if not state then U.Print("Paste a sign-up sheet first."); return end
     mode = mode or state.mode
+    if mode == "missing" and #state.missing == 0 then U.Print("Everyone who signed up is in your group. Nobody to ping."); return end
     local text = self:DiscordText(state, mode, true)
     -- A long roster: counts instead of names, so the message fits one Discord post.
     if #text > DISCORD_MAX then text = self:DiscordText(state, mode, false) end
