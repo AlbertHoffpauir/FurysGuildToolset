@@ -39,6 +39,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an [B
 [*][COLOR="#A08CFF"][B]Bank alerts:[/B][/COLOR]  Catch members who take more than your rules allow. Warn, demote or remove them from one menu.
 [*][COLOR="#A08CFF"][B]Members:[/B][/COLOR]  Your whole roster with everything the game's roster shows (status, alliance, rank, location, class, level) plus time in guild and time at rank, and everyone who has been gone too long for their rank.
 [*][COLOR="#A08CFF"][B]Hoppers:[/B][/COLOR]  Spot people who join, empty the bank and leave, and keep a watchlist across all your guilds.
+[*][COLOR="#A08CFF"][B]Bank report:[/B][/COLOR]  After a bank robbery, everything one member took and put back, with when they joined and left, ready to copy for Discord, another guild leader or a ZOS ticket.
 [*][COLOR="#A08CFF"][B]Restack:[/B][/COLOR]  One button at the guild bank puts part stacks back together to free bank slots. Your own items stay yours.
 [*][COLOR="#A08CFF"][B]History:[/B][/COLOR]  The game's guild history for your ticked guilds at once, with search, dates, and what was taken and what came back.
 [*][COLOR="#A08CFF"][B]Trader:[/B][/COLOR]  Weekly trader results, what each trader really cost, and what each member sold.
@@ -101,6 +102,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an [B
 [*][FONT="Courier New"][B]/gt start[/B][/FONT]: open the Start here guide (your guilds, your features, one guild's basics, the Guild rules page, LibHistoire, how to use it).
 [*][FONT="Courier New"][B]/gt bank[/B][/FONT], [FONT="Courier New"][B]hoppers[/B][/FONT], [FONT="Courier New"][B]watchlist[/B][/FONT], [FONT="Courier New"][B]history[/B][/FONT], [FONT="Courier New"][B]space[/B][/FONT], [FONT="Courier New"][B]members[/B][/FONT], [FONT="Courier New"][B]inactive[/B][/FONT], [FONT="Courier New"][B]trader[/B][/FONT], [FONT="Courier New"][B]sales[/B][/FONT], [FONT="Courier New"][B]auto[/B][/FONT], [FONT="Courier New"][B]recruit[/B][/FONT], [FONT="Courier New"][B]raffle[/B][/FONT], [FONT="Courier New"][B]events[/B][/FONT], [FONT="Courier New"][B]crier[/B][/FONT]: open that tab.
 [*][FONT="Courier New"][B]/gtsettings[/B][/FONT] (or [FONT="Courier New"][B]/gt settings[/B][/FONT]): open the settings.
+[*][FONT="Courier New"][B]/gt report @name[/B][/FONT]: open the Bank report for that member.
 [*][FONT="Courier New"][B]/gt tour[/B][/FONT]: start or stop the recruiting zone tour.
 [*][FONT="Courier New"][B]/gt raffle add @name 3 (reason)[/B][/FONT] and [FONT="Courier New"][B]/gt raffle remove @name 3[/B][/FONT]: change someone's raffle tickets by hand.
 [*][FONT="Courier New"][B]/gt congrats[/B][/FONT]: put the next member anniversary congratulation in chat.
@@ -218,6 +220,20 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an [B
 [*]The [B]Blacklist[/B] tab ([FONT="Courier New"][B]/gt blacklist[/B][/FONT], called Watchlist before 1.34.25) lists everyone on your guilds' blacklists with their blacklist notes, plus your own watchlist, which is shared by all your guilds. You get an alert when anyone on it joins one of your guilds. Click a column header to sort, and right-click someone to add them to your watchlist, whisper, mail, kick or blacklist them in another guild.
 [/LIST]
 
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Bank report[/B][/COLOR][/FONT][/SIZE]
+[COLOR="#B4B0D8"][I]After a guild bank robbery: everything one member took from and put in the bank, ready to post in Discord, send to another guild leader or attach to a ZOS ticket.[/I][/COLOR]
+[COLOR="#A08CFF"][B]Use it[/B][/COLOR]
+[LIST]
+[*]Right-click a member in any tab > [B]Bank report for @name[/B], or type [FONT="Courier New"][B]/gt report @name[/B][/FONT]. Nothing to turn on.
+[*]The top shows when they joined and who invited them (or accepted their application), when they left or were kicked and by whom, how long they were in the guild, and their rank.
+[*]Four boxes add it up: items taken, put back, gold taken and what they deposited and the time span.
+[*]Every event with whether it was put back, or [B]View: by item[/B].
+[*][B]Covers[/B] starts at "since they joined". Also: the last 7, 30 or 90 days, everything there is, or dates you pick.
+[*][B]Copy report[/B]: the whole report for a ZOS ticket, another guild leader or a spreadsheet. Every time is in your time and in UTC, numbers are plain, and the columns are split by tabs (shown as | on screen).
+[*][B]Copy for Discord[/B]: a short post with the items added up and the times as Discord time codes, so every reader sees their own time. Each part is one Discord message, under 2,000 characters.
+[*][B]Kick or blacklist...[/B] ([B]Blacklist...[/B] once they left) opens the usual window that asks first.
+[/LIST]
+
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]History[/B][/COLOR][/FONT][/SIZE]
 [COLOR="#B4B0D8"][I]The guild history of your ticked guilds in one place, laid out like the game's own guild history, with search, dates and the put back matching added.[/I][/COLOR]
 [COLOR="#A08CFF"][B]Turn it on[/B][/COLOR]
@@ -265,8 +281,8 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an [B
 [/LIST]
 [COLOR="#A08CFF"][B]Use it[/B][/COLOR]
 [LIST]
-[*]Open a guild bank. A [B]Restack[/B] button shows on the key strip at the bottom, with how many items and stacks can be put together (greyed out when there is nothing to restack). Click it, or give it a key in Controls > Keybindings > Fury's Guild Toolset.
-[*]It asks first, then works one item at a time with a small progress window. [B]Stop[/B] finishes the item in hand, so nothing from the bank stays in your bag.
+[*]Open a guild bank. A [B]Restack[/B] button shows on the key strip at the bottom, with how many items and stacks can be put together (when there is nothing to restack it reads "Nothing to restack: rescan", and a click checks the bank again). Click it, or give it a key in Controls > Keybindings > Fury's Guild Toolset.
+[*]It asks first, then works one item at a time with a small progress window. When it ends, the window shows a summary: items restacked, stacks joined, the bank's free slots before and after, and slots freed. [B]Stop[/B] finishes the item in hand, so nothing from the bank stays in your bag.
 [*][B]Lite mode[/B] (off to start): after you put an item in yourself, its part stacks are put together right away.
 [/LIST]
 [COLOR="#A08CFF"][B]Good to know[/B][/COLOR]
