@@ -761,7 +761,7 @@ function Raffle:GetTally(r)
         end
         gold = gold + b.gold
     end
-    if r.numbering == "time" then total = self:NumberByTime(r, byName, price) end
+    if r.numbering == "time" then self:NumberByTime(r, byName, price) end
     total = self:KeepNumbers(r, list, byName, price)
     local tally = { list = list, byName = byName, total = total, gold = gold, passed = passed }
     self.tallies[r.id] = tally

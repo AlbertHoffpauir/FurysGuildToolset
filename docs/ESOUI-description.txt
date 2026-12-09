@@ -21,6 +21,15 @@
 [B]Video tutorial:[/B] new to the toolset? See how everything works in my video. [URL="https://www.youtube.com/live/IoDgDIp34fA"]Watch it on YouTube[/URL].
 
 [B]Built for the leaders and officers who keep a guild running.[/B] It watches your guild banks, rosters, trader and guild store, tells you when something needs your attention, and lets you deal with it in a click or two. It also helps you advertise, recruit, welcome new members, run raffles and fill your guild events from Discord sign-ups (sesh or any sign-up sheet).
+[QUOTE][SIZE="3"][COLOR="#5CC2FF"][B]Guided setup: Start here[/B][/COLOR][/SIZE]
+You don't need to read this whole page to get going. On a new install, the Start here guide opens with the report window the first time and takes you through setup in 7 short steps, one at a time. You can go Back, Next or Skip at any point.
+[LIST]
+[*]The switches in the guide are the real ones. What you set there is set.
+[*]Nothing turns on by itself. A few switches are tagged (suggested) as a good first setup for an officer, but each one is your own click.
+[*]The steps: tick the guilds you look after, pick your features, set up one guild (days offline per rank, bank warn and demote limits), the Guild rules page, LibHistoire, and how to use the report window.
+[*]The last step lists what you turned on and what still needs a reload, with a Reload button.
+[*]Already using it? Click [B]Start here[/B] next to the window title, or type [FONT="Courier New"][B]/gt start[/B][/FONT].
+[/LIST][/QUOTE]
 [QUOTE][SIZE="3"][COLOR="#5CC2FF"][B]Get your data out of the game[/B][/COLOR][/SIZE]
 ESO keeps your guild's records locked inside the game. Here, every tab has an [B]Export / copy[/B] button: the member list, inactive members, bank alerts, hoppers, the watchlist, the bank and roster history, trader weeks and member sales all come out as text you paste straight into Excel, Google Sheets or Discord.[/QUOTE]
 [LIST]
@@ -28,8 +37,10 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an [B
 [*][COLOR="#A08CFF"][B]You stay in control.[/B][/COLOR]  Nothing is done to a member without your click, unless you turn on auto-demote or automatic invites yourself. It never kicks or posts in chat on its own: chat text waits in the chat box for your Enter, and mails open for your Send unless you set that mail to send automatically.
 [*][COLOR="#A08CFF"][B]Easy on the server.[/B][/COLOR]  Guild history comes through [B]LibHistoire[/B], the way the ESO addon community asks. No polling. It reads history only in the guilds you tick, so LibHistoire has less to download.
 [/LIST]
+[B]Keyboard and mouse:[/B] made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
+
 [B]Requires:[/B] [B]LibHistoire[/B] (AddOn version 1112 or newer) and [B]LibAddonMenu-2.0[/B] (version 43 or newer). Both are separate downloads: search for them in Minion (Minion 3 does not install libraries for you) or get them from ESOUI.
-[B]Also requires:[/B] [URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (1.0.5 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] by votan (version 7.3.0 or newer), for the right-click menus. In Minion, search for LibFury and LibCustomMenu (Minion 3 does not install libraries for you). Without them, this addon will not load.
+[B]Also requires:[/B] [URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.08.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] by votan (version 7.3.0 or newer), for the right-click menus. In Minion, search for LibFury and LibCustomMenu (Minion 3 does not install libraries for you). Without them, this addon will not load.
 
 [B]Optional:[/B] [URL="https://www.esoui.com/downloads/info5131.html"]Fury's Command Center[/URL] shows this addon's counts on its strip and a card in its window: pending applications, new bank alerts and warn or demote due (on at install), and inactive members, watched players who joined, the raffle, anniversaries waiting and trader sales this week and today (turn them on in the Command Center's settings). With the Command Center's inbox turned on, this addon's alerts (bank alerts, automatic demotions and their mails, watched players joining, hoppers, a full guild bank, the raffle's end) also leave a line there, so you can catch up on what happened while you weren't looking.
 

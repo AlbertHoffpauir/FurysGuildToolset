@@ -432,15 +432,9 @@ The menus do what the game lets your rank do. If your rank can't demote, kick or
 
 All free on ESOUI and in Minion.
 
-## Credits
+## License
 
-- Guild history is read through **LibHistoire** by sirinsidiator (Artistic License 2.0).
-- Settings pages use **LibAddonMenu-2.0** by Seerah and sirinsidiator.
-- Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
-- Thanks to Dack for code review feedback on how guild history should be read.
-- The zone tour (Recruit tab) is built from the idea of **AutoRecruit** by peniku8 and SirNightstorm. The code is my own; thank you for the idea.
-- The Guild Crier started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.
-- License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
+Free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
 
 Bug reports and ideas are welcome in the comments on ESOUI.
 

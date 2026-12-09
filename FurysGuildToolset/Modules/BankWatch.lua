@@ -666,7 +666,7 @@ function BankWatch:PrintStatus()
         table.sort(m.list, function(a, b) return a.ts < b.ts end)
         local stacks = self:G(m.g).countMode == "withdrawals"
         local peak, sum, first = 0, 0, 1
-        for i, e in ipairs(m.list) do
+        for _, e in ipairs(m.list) do
             sum = sum + (stacks and 1 or (e.qty or 1))
             while not self:InPeriod(m.list[first].ts, e.ts, m.g) do
                 sum = sum - (stacks and 1 or (m.list[first].qty or 1))
@@ -799,7 +799,6 @@ function BankWatch:GetNoteLine(case)
 end
 
 function BankWatch:GetCaseRow(case)
-    local g = self:G(case.guildId)
     local stillMember = U.IsPlayerInGuild(case.guildId) and U.IsMember(case.guildId, case.name)
     -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns, the same as the
     -- Members tab. The item list is in the hover and the export.
