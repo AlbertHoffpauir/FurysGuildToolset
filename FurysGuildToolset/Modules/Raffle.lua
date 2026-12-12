@@ -276,17 +276,17 @@ function Raffle:OnHistoryEvent(guildId, category, info, isLive)
         local r, why = self:Route(d)
         local passed = r and self:Routing().passed[d]
         if passed then
-            U.Print("%s: %s of your %s deposit is ticket gold that was mailed to you, so that part buys you no tickets.", self:Tag(r),
+            U.Tell("raffle", "minor", "%s: %s of your %s deposit is ticket gold that was mailed to you, so that part buys you no tickets.", self:Tag(r),
                 U.FormatGold(passed), U.FormatGold(d.amt))
         end
         if r and self.sv.buyNotice then
             local buyer = self:GetTally(r).byName[d.who]
             if buyer then
-                U.Print("%s: %s deposited %s and now has %d %s.", self:Tag(r), d.who, U.FormatGold(d.amt), buyer.tickets,
+                U.Tell("raffle", "minor", "%s: %s deposited %s and now has %d %s.", self:Tag(r), d.who, U.FormatGold(d.amt), buyer.tickets,
                     buyer.tickets == 1 and "ticket" or "tickets")
             end
         elseif why then
-            U.Print("Raffle: %s deposited %s, but it's unclear which raffle it's for (%s). See Unassigned payments on the Raffle tab.", d.who, U.FormatGold(d.amt), why)
+            U.Tell("raffle", "imp", "Raffle: %s deposited %s, but it's unclear which raffle it's for (%s). See Unassigned payments on the Raffle tab.", d.who, U.FormatGold(d.amt), why)
         end
         GT.Report:RefreshIfShown()
     end
@@ -341,7 +341,7 @@ function Raffle:GapHandle(guildId, category, info)
 end
 
 function Raffle:GapDone(added)
-    U.Print("Raffle gap check: %d bank %s LibHistoire skipped %s added from the game's own guild history.", added,
+    U.Tell("raffle", "minor", "Raffle gap check: %d bank %s LibHistoire skipped %s added from the game's own guild history.", added,
         added == 1 and "deposit" or "deposits", added == 1 and "was" or "were")
     self:Dirty()
     self:ConfirmSoon()
@@ -374,9 +374,9 @@ function Raffle:RecordMail(mailId, money, cod)
     if r then
         self:ConfirmSoon()
         local buyer = self:GetTally(r).byName[d.who]
-        U.Print("%s: counted %s mailed by %s. They now have %d %s.", self:Tag(r), U.FormatGold(d.amt), d.who, buyer.tickets, buyer.tickets == 1 and "ticket" or "tickets")
+        U.Tell("raffle", "minor", "%s: counted %s mailed by %s. They now have %d %s.", self:Tag(r), U.FormatGold(d.amt), d.who, buyer.tickets, buyer.tickets == 1 and "ticket" or "tickets")
     elseif why then
-        U.Print("Raffle: %s mailed %s, but it's unclear which raffle it's for (%s). See Unassigned payments on the Raffle tab.", d.who, U.FormatGold(d.amt), why)
+        U.Tell("raffle", "imp", "Raffle: %s mailed %s, but it's unclear which raffle it's for (%s). See Unassigned payments on the Raffle tab.", d.who, U.FormatGold(d.amt), why)
     end
     GT.Report:RefreshIfShown()
     return true
@@ -512,9 +512,9 @@ function Raffle:Tick()
         local last = self.lastStatus[r.id]
         if last and last ~= status then
             if status == "selling" and last == "closed" then
-                U.Print("%s ticket sales are open again, until %s.", self:Tag(r), NiceDate(self:EndTime(r)))
+                U.Tell("raffle", "minor", "%s ticket sales are open again, until %s.", self:Tag(r), NiceDate(self:EndTime(r)))
             elseif status == "selling" then
-                U.Print("%s ticket sales have started.", self:Tag(r))
+                U.Tell("raffle", "minor", "%s ticket sales have started.", self:Tag(r))
             elseif status == "closed" then
                 U.Alert(string.format("%s ticket sales have ended. Open /gt raffle and click Draw winners.", self:Tag(r)), { tab = "raffle", level = "bad" })
             end
@@ -2463,12 +2463,12 @@ function Raffle:CheckConfirms()
                     if b.seen >= (self.sv.confirmSince or 0) and not self.queued[key] and b.tickets > (self.autoFailed[key] or 0) then
                         local ahead = GT.Actions.MailsWaiting()
                         if self:QueueConfirm(r, b, function(ok, why, who)
-                            if ok then U.Print("%s: confirmation sent to %s.", self:Tag(r), who)
+                            if ok then U.Tell("raffle", "minor", "%s: confirmation sent to %s.", self:Tag(r), who)
                             elseif why ~= "stopped" and why ~= "skipped" and why ~= "self" then
                                 self.autoFailed[key] = b.tickets   -- not again on its own until they buy more; the button still can
-                                U.Print("%s: confirmation to %s didn't go through (%s). Use Send confirmations on the Raffle tab later.", self:Tag(r), who, why or "unknown") end
+                                U.Tell("raffle", "imp", "%s: confirmation to %s didn't go through (%s). Use Send confirmations on the Raffle tab later.", self:Tag(r), who, why or "unknown") end
                         end) and ahead > 0 then
-                            U.Print("%s: confirmation for %s is queued behind %d other %s.", self:Tag(r), b.who, ahead, ahead == 1 and "mail" or "mails")
+                            U.Tell("raffle", "minor", "%s: confirmation for %s is queued behind %d other %s.", self:Tag(r), b.who, ahead, ahead == 1 and "mail" or "mails")
                         end
                     end
                 elseif (self.told[key] or 0) < b.tickets then
@@ -2481,11 +2481,11 @@ function Raffle:CheckConfirms()
     -- 1.34.45: bank history still loading: look again later instead of dropping the check.
     if loading then self:ConfirmSoon() end
     if #links > 3 then
-        U.Print("Raffle: %d ticket holders are waiting for a confirmation. Send them all with Send confirmations on the Raffle tab.", #links)
+        U.Tell("raffle", "imp", "Raffle: %d ticket holders are waiting for a confirmation. Send them all with Send confirmations on the Raffle tab.", #links)
     else
         for _, l in ipairs(links) do
             local data = table.concat({ "furygmt", "raffleconfirm", l.r.id, l.b.who }, ":")
-            U.Print("%s: %s holds %s, not confirmed yet. |c5CC2FF|H1:%s|h[Mail confirmation]|h|r", self:Tag(l.r), l.b.who, TicketsWord(l.b.tickets), data)
+            U.Tell("raffle", "imp", "%s: %s holds %s, not confirmed yet. |c5CC2FF|H1:%s|h[Mail confirmation]|h|r", self:Tag(l.r), l.b.who, TicketsWord(l.b.tickets), data)
         end
     end
     GT.Report:RefreshIfShown()

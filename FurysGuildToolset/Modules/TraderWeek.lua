@@ -432,18 +432,16 @@ end
 
 -- Filters ----------------------------------------------------------------------------
 
+-- 2026.12.11.09: the Guild drop-down takes several ticks. This is the one guild picked, or nil
+-- for All guilds and for several; GetGuildsShown lists them.
 function TraderWeek:GetGuildFilter(filter)
-    local wanted = (filter or self.sv.filter).guildId
-    for _, guildId in ipairs(U.GetGuildIds()) do
-        if guildId == wanted then return guildId end
-    end
-    return nil
+    return GT.Report.OneGuild((filter or self.sv.filter).guildId)
 end
 
 -- 1.34.42: "All guilds" means the guilds ticked in the guild settings (every guild while none is).
 function TraderWeek:GetGuildsShown(filter)
-    local guildId = self:GetGuildFilter(filter)
-    if guildId then return { guildId } end
+    local value = (filter or self.sv.filter).guildId
+    if GT.Report.GuildsText(value, "") ~= "" then return GT.Report.GuildsShown(value) end   -- one or several picked
     if not GT:AnyAlertGuild() then return U.GetGuildIds() end
     local list = {}
     for _, id in ipairs(U.GetGuildIds()) do
@@ -1013,10 +1011,9 @@ function TraderWeek:GetSummary()
 end
 
 function TraderWeek:GetMemberSummary()
-    local guildId = self:GetGuildFilter(self.sv.memberFilter)
     local list = self:GetMemberList()
     return string.format("%s, %s: %d %s sold, gave or took something. Click a column header to sort, right-click a member to whisper or mail them.",
-        guildId and U.GuildName(guildId) or "All guilds", self:SelectedWeekLabel(), #list, #list == 1 and "member" or "members")
+        GT.Report.GuildsText(self.sv.memberFilter.guildId), self:SelectedWeekLabel(), #list, #list == 1 and "member" or "members")
 end
 
 -- Export -----------------------------------------------------------------------------
@@ -1096,6 +1093,8 @@ end
 -- 1.34.42: the View button picks one of these; each is a sortable list (click a column header).
 local VIEWS = {
     { id = "weeks", label = "Weeks", tip = "Totals per trader week: trader, sales, tax, deposits, what the trader cost and whether revenue paid for it." },
+    -- 2026.12.11.05 (Albert): the Member sales tab is this view now (its own filter, sort and buttons).
+    { id = "members", label = "Member sales", tip = "One trader week per member: what they sold, the tax that earned, and the gold and items they gave to or took from the bank. Right-click a member to whisper or mail them." },
     { id = "traders", label = "Traders", tip = "Each trader you held, and whether its revenue (tax plus member deposits) paid for it." },
     { id = "days", label = "Sales per day", tip = "Sales and tax per day (midnight to midnight on your PC's clock). The best day is marked. Tuesdays show the whole day, from both sides of the trader change." },
     { id = "compare", label = "This week vs last", tip = "This trader week next to last week, for each guild. This week is still running." },
@@ -1106,6 +1105,12 @@ local VIEWS = {
     { id = "buyers", label = "Top buyers", tip = "Who buys the most at your trader." },
     { id = "hours", label = "Sales by hour", tip = "When your trader sells, by hour of the day on your PC's clock. Handy for timing listings." },
 }
+-- 2026.12.11.08 (Albert: A to Z): Weeks stays first, the other views follow A to Z.
+do
+    local first = table.remove(VIEWS, 1)
+    table.sort(VIEWS, function(a, b) return a.label < b.label end)
+    table.insert(VIEWS, 1, first)
+end
 local VIEW_BY_ID = {}
 for _, v in ipairs(VIEWS) do VIEW_BY_ID[v.id] = v end
 
@@ -1592,19 +1597,7 @@ end
 
 -- Guild drop-down for a tab's footer; the choice is kept in that tab's filter.
 local function GuildButton(self, f)
-    local guildId = self:GetGuildFilter(f)
-    return { label = "Guild: " .. (guildId and U.GuildName(guildId) or "All guilds"), tip = "Pick which guild to show.", fn = function(button)
-        ClearMenu()
-        local function Add(label, id)
-            AddCustomMenuItem(GT.Report.Pick(label, id == (guildId or 0)), function()
-                f.guildId = id
-                GT.Report:Refresh()
-            end)
-        end
-        Add("All guilds", 0)
-        for _, id in ipairs(U.GetGuildIds()) do Add(U.GuildName(id), id) end
-        ShowMenu(button)
-    end }
+    return GT.Report.GuildChoiceButton(f.guildId, "Pick which guilds to show.", function(value) f.guildId = value end, true)
 end
 
 function TraderWeek:TabRows()
@@ -1632,26 +1625,83 @@ end
 
 function TraderWeek:RegisterTab()
     local f = self.sv.filter
-    if not VIEW_BY_ID[f.view] then f.view = "weeks" end   -- 0.4.14 and older also had a members view here
+    if not VIEW_BY_ID[f.view] then f.view = "weeks" end
+    local mf = self.sv.memberFilter
+    local function Members() return f.view == "members" end
     f.weekOffset, f.sort, f.desc = nil, nil, nil
     f.period = f.period or "this"
     f.sorts = f.sorts or {}
     f.search = f.search or ""
+    -- 2026.12.11.05: the buttons of the old Member sales tab, with the View button second.
+    local function MemberButtons(viewButton)
+        local selected = self:SelectedWeekStart()
+        local list = {
+            viewButton,
+            GuildButton(self, mf),
+            { label = "When: " .. (selected and ShortDate(selected) or "All weeks"), filter = true,
+              tip = function()
+                  return string.format("Pick which trader week to show, or All weeks for each member's totals over everything stored. The addon keeps %d weeks (\"Weeks to keep\" in settings) and the first time it could only read back as far as the first-run look-back.", self.sv.keepWeeks)
+              end, fn = function(button)
+                ClearMenu()
+                local allLabel = self:SelectedWeekLabel()
+                if selected then
+                    local oldest = self:OldestWeekStart()
+                    allLabel = oldest and ("All weeks (since " .. ShortDate(oldest) .. ")") or "All weeks"
+                end
+                AddCustomMenuItem(GT.Report.Pick(allLabel, not selected), function()
+                    mf.weekOffset = -1
+                    GT.Report:Refresh()
+                end)
+                for i, start in ipairs(self:GetWeekStarts()) do
+                    local label = self:WeekLabel(start)
+                    AddCustomMenuItem(GT.Report.Pick(label, start == selected), function()
+                        mf.weekOffset = i - 1
+                        GT.Report:Refresh()
+                    end)
+                end
+                ShowMenu(button)
+            end },
+            { label = "Post top ten",
+              tip = function()
+                  return "Put the top ten sellers " .. self:SelectedPeriodText() .. " (by Sold for) in the guild chat box, ready for you to press Enter. A long list is split into parts: each part follows after you send the one before. With more than one guild shown, pick the guild."
+              end, fn = function(button)
+                local guilds = self:GetGuildsShown(mf)
+                if #guilds == 1 then
+                    self:PostTopTen(guilds[1])
+                    return
+                end
+                ClearMenu()
+                for _, guildId in ipairs(guilds) do
+                    AddCustomMenuItem(U.GuildName(guildId), function() self:PostTopTen(guildId) end)
+                end
+                ShowMenu(button)
+            end },
+        }
+        table.insert(list, 3, table.remove(list, 2))   -- View, When, Guild, then Post top ten
+        return list
+    end
+
     GT.Report:RegisterTab({
         id = "trader",
             GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "Trader and sales tracking") end,
         title = "Trader",
         about = {
             "Shows what each week's guild trader cost, every bid, and whether sales tax and member deposits paid for it.",
+            "View: Member sales shows one trader week per member: what they sold, the tax that earned, and the gold and items they gave or took.",
             "Totals are per trader week, from the guild history LibHistoire has saved. The first weeks fill in a little after you turn it on.",
         },
-        emptyText = "No trader weeks yet. They fill in as guild history loads.",
+        emptyText = function()
+            if Members() then return "No sales or bank activity for this week yet." end
+            return "No trader weeks yet. They fill in as guild history loads."
+        end,
         tip = "Trader management: what each week's trader cost, every bid, and whether revenue (tax plus member deposits) paid for it.",
         columns = function()
+            if Members() then return MEMBER_COLUMNS end
             if self.views[f.view] then return self.views[f.view].columns end
             return f.view == "traders" and TRADER_COLUMNS or WEEK_COLUMNS
         end,
         sortKey = function()
+            if Members() then return mf.sort, mf.desc end
             local sort = f.sorts[f.view]
             if sort then return sort.key, sort.desc end
             local view = self.views[f.view]
@@ -1659,6 +1709,7 @@ function TraderWeek:RegisterTab()
             return nil, false
         end,
         OnSort = function(key)
+            if Members() then self:MemberTabSort(mf, key) return end
             local view = self.views[f.view]
             if not view then return end
             local sort = f.sorts[f.view] or { key = view.sort, desc = view.sort ~= "label" }
@@ -1668,13 +1719,24 @@ function TraderWeek:RegisterTab()
         searchable = true,
         searchText = f.search,
         OnSearchChanged = function(text) f.search = text end,
-        GetSummary = function() return self:GetSummary() end,
-        GetRows = function() return self:TabRows() end,
+        GetSummary = function() return Members() and self:GetMemberSummary() or self:GetSummary() end,
+        GetRows = function()
+            if not Members() then return self:TabRows() end
+            -- the search box matches the member's name
+            local rows, search = self:GetMemberRows(), zo_strlower(zo_strtrim(f.search or ""))
+            if search == "" then return rows end
+            local kept = {}
+            for _, row in ipairs(rows) do
+                if zo_strlower(Plain(row.cells[1])):find(search, 1, true) then kept[#kept + 1] = row end
+            end
+            return kept
+        end,
         footer = function()
+            -- 2026.12.11.08: View, When, Guild (the same order as every tab), then actions.
             local buttons = {
                 GuildButton(self, f),
-                { label = "View: " .. VIEW_BY_ID[f.view].label,
-                  tip = "Pick what to show: weeks, traders, sales per day, this week against last, the projected week, average sale and sellers, top sellers, top items, top buyers or sales by hour.",
+                { label = "View: " .. VIEW_BY_ID[f.view].label, filter = true,
+                  tip = "Pick what to show: weeks, member sales, traders, sales per day, this week against last, the projected week, average sale and sellers, top sellers, top items, top buyers or sales by hour.",
                   fn = function(button)
                     ClearMenu()
                     for _, v in ipairs(VIEWS) do
@@ -1687,11 +1749,12 @@ function TraderWeek:RegisterTab()
                     ShowMenu(button)
                 end },
             }
+            if Members() then return MemberButtons(buttons[2]) end
             if USES_PERIOD[f.view] then
                 local current = f.period
                 local label = "This week"
                 for _, p in ipairs(PERIODS) do if p.id == current then label = p.label end end
-                buttons[#buttons + 1] = { label = "Period: " .. label, tip = "Pick which trader weeks to count.", fn = function(button)
+                buttons[#buttons + 1] = { label = "When: " .. label, tip = "Pick which trader weeks to count.", filter = true, fn = function(button)
                     ClearMenu()
                     for _, p in ipairs(PERIODS) do
                         AddCustomMenuItem(GT.Report.Pick(p.label, p.id == current), function()
@@ -1702,74 +1765,13 @@ function TraderWeek:RegisterTab()
                     ShowMenu(button)
                 end }
             end
+            -- Guild goes last of the drop-downs.
+            table.insert(buttons, table.remove(buttons, 1))
             return buttons
         end,
-        GetExportLines = function() return self:GetExportLines() end,
+        GetExportLines = function() return Members() and self:GetMemberExportLines() or self:GetExportLines() end,
     })
 
-    local mf = self.sv.memberFilter
-    GT.Report:RegisterTab({
-        id = "sales",
-        noMenuHint = true,
-            GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "Trader and sales tracking") end,
-        title = "Member sales",
-        about = {
-            "Shows, for one trader week, what each member sold in the guild store, the tax that earned, and the gold and items they gave or took.",
-            "Click a column header to sort. Right-click a member to whisper or mail them.",
-        },
-        emptyText = "No sales or bank activity for this week yet.",
-        tip = "Per member for one trader week: what they sold in the guild store, the tax that earned, and the gold and items they gave or took. Right-click a member to whisper or mail them.",
-        columns = MEMBER_COLUMNS,
-        sortKey = function() return mf.sort, mf.desc end,
-        OnSort = function(key) self:MemberTabSort(mf, key) end,
-        GetSummary = function() return self:GetMemberSummary() end,
-        GetRows = function() return self:GetMemberRows() end,
-        footer = function()
-            local selected = self:SelectedWeekStart()
-            return {
-                GuildButton(self, mf),
-                { label = "Week: " .. (selected and ShortDate(selected) or "All"),
-                  tip = function()
-                      return string.format("Pick which trader week to show, or All weeks for each member's totals over everything stored. The addon keeps %d weeks (\"Weeks to keep\" in settings) and the first time it could only read back as far as the first-run look-back.", self.sv.keepWeeks)
-                  end, fn = function(button)
-                    ClearMenu()
-                    local allLabel = self:SelectedWeekLabel()
-                    if selected then
-                        local oldest = self:OldestWeekStart()
-                        allLabel = oldest and ("All weeks (since " .. ShortDate(oldest) .. ")") or "All weeks"
-                    end
-                    AddCustomMenuItem(GT.Report.Pick(allLabel, not selected), function()
-                        mf.weekOffset = -1
-                        GT.Report:Refresh()
-                    end)
-                    for i, start in ipairs(self:GetWeekStarts()) do
-                        local label = self:WeekLabel(start)
-                        AddCustomMenuItem(GT.Report.Pick(label, start == selected), function()
-                            mf.weekOffset = i - 1
-                            GT.Report:Refresh()
-                        end)
-                    end
-                    ShowMenu(button)
-                end },
-                { label = "Post top ten",
-                  tip = function()
-                      return "Put the top ten sellers " .. self:SelectedPeriodText() .. " (by Sold for) in the guild chat box, ready for you to press Enter. A long list is split into parts: each part follows after you send the one before. With more than one guild shown, pick the guild."
-                  end, fn = function(button)
-                    local guilds = self:GetGuildsShown(mf)
-                    if #guilds == 1 then
-                        self:PostTopTen(guilds[1])
-                        return
-                    end
-                    ClearMenu()
-                    for _, guildId in ipairs(guilds) do
-                        AddCustomMenuItem(U.GuildName(guildId), function() self:PostTopTen(guildId) end)
-                    end
-                    ShowMenu(button)
-                end },
-            }
-        end,
-        GetExportLines = function() return self:GetMemberExportLines() end,
-    })
 end
 
 -- Settings -----------------------------------------------------------------------------

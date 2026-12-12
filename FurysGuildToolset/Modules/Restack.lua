@@ -45,6 +45,7 @@ Restack.defaults = {
     enabled = false,   -- every feature starts turned off on a new install (Albert's rule)
     ask = true,        -- confirm before a restack starts
     lite = false,      -- after you deposit an item, put its part stacks together
+    last = {},         -- 2026.12.11.03: [guildId] = { ts, freed } of the last restack, for the Bank tab
 }
 
 function Restack:Initialize(sv)
@@ -544,6 +545,22 @@ function Restack:Stop()
     self:UpdateWindow()
 end
 
+-- 2026.12.11.03 (Albert): the Bank tab shows each guild's last restack.
+function Restack:Remember(run)
+    if run.done == 0 then return end
+    self.sv.last = self.sv.last or {}
+    self.sv.last[run.guildId] = { ts = GetTimeStamp(), freed = run.stacksBefore - run.stacksAfter }
+    GT.Report:RefreshIfShown()
+end
+
+-- "Last restack 2d ago, 14 slots freed" for the Bank tab; nil while restack is off.
+function Restack:LastText(guildId)
+    if not self.sv.enabled then return nil end
+    local last = self.sv.last and self.sv.last[guildId]
+    if not last then return "Not restacked yet" end
+    return string.format("Last restack %s, %s freed", U.FormatAgo(last.ts), Plural(last.freed, "slot", "slots"))
+end
+
 function Restack:Summary(run)
     if run.done == 0 then return "Nothing was restacked." end
     local freed = run.stacksBefore - run.stacksAfter
@@ -554,6 +571,7 @@ end
 function Restack:Finish()
     local run = self.run
     self:End()
+    self:Remember(run)
     if run.done == 0 and run.quiet then return end
     if run.reason then
         U.Print("Restack stopped (%s). %s", run.reason, self:Summary(run))
@@ -569,6 +587,7 @@ function Restack:Abort(reason)
     local run = self.run
     if not run then return end
     self:End()
+    self:Remember(run)
     U.Print("Restack stopped: %s. %s", reason, self:Summary(run))
     local group = run.group
     if not group then return end

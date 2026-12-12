@@ -11,7 +11,10 @@
 --       hidden = true,                                 -- optional (1.27.0): no tab button
 --       GetRows = function() return { { text=, tooltip=, actions={ {label=, fn=}, ... } } } end,
 --       footer = { { label = "Dismiss all", tip = "Hover text", fn = function() end, main = true/nil }, ... },  -- optional
+--           2026.12.11.08: filter = true puts a drop-down (arrow) on the left; menu = true gives an action
+--           button that opens a menu the arrow too. The rest sit on the right, Export / copy last.
 --       searchable = true,                             -- optional: shows the search box, tab.searchText holds it
+--       searchable = "rows",                           -- 2026.12.11.08: the window itself keeps the rows whose text has it
 --       topBar = control or function,                  -- optional (1.23.0): controls in the title row, shown only on this tab
 --       subBar = control or function, UpdateSubBar = function() end,  -- optional (1.34.21): a bar above the footer buttons
 --       UpdateTopBar = function() end,                 -- optional: refreshes them (may hide them)
@@ -50,7 +53,7 @@ local WRAP_MAX_LINES = 4
 local WRAP_ROW_TYPE = {}   -- [lines] = row type, for 2..WRAP_MAX_LINES
 for lines = 2, WRAP_MAX_LINES do WRAP_ROW_TYPE[lines] = 10 + lines end
 local FOOTER_GAP = 6
-local MAX_FOOTER_BUTTONS = 7   -- 1.15.0: 7 for the Events tab (its buttons are narrower)
+local MAX_FOOTER_BUTTONS = 8   -- 1.15.0: 7 for the Events tab; 2026.12.11.08: 8 (Recruit Applications)
 local EXPORT_PART_CHARS = 20000
 local REFRESH_DELAY_MS = 100   -- 1.27.0: redraw requests from events are collected and done once
 local SEARCH_DELAY_MS = 250    -- 1.27.0: the list is searched once you pause typing
@@ -61,6 +64,36 @@ local EXPORT_HINT = "One line per row. The | marks are only on screen: press Sel
 Report.tabs = {}
 Report.tabButtons = {}
 Report.footerButtons = {}
+
+-- 2026.12.11.13 (Albert): a footer button with action.glow gets a soft light that slowly fades
+-- in and out around it (Anniversaries while someone on its list is online). One small game
+-- animation, made the first time it's needed, and stopped whenever the button stops asking for
+-- it, another tab's button takes its place, or the window closes.
+local GLOW_MS = 1300
+local function Glow(button, on)
+    local glow = button.furyGlow
+    if not glow then
+        if not on then return end
+        glow = WINDOW_MANAGER:CreateControl("$(parent)Glow", button, CT_BACKDROP)
+        glow:SetAnchor(TOPLEFT, button, TOPLEFT, -3, -3)
+        glow:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, 3, 3)
+        glow:SetEdgeTexture("", 1, 1, 2, 0)
+        glow:SetCenterColor(0, 0, 0, 0)
+        glow:SetEdgeColor(0.87, 0.84, 1, 1)
+        local timeline = ANIMATION_MANAGER:CreateTimeline()
+        local fade = timeline:InsertAnimation(ANIMATION_ALPHA, glow, 0)
+        fade:SetAlphaValues(0.1, 0.9)
+        fade:SetDuration(GLOW_MS)
+        fade:SetEasingFunction(ZO_EaseInOutQuadratic)
+        timeline:SetPlaybackType(ANIMATION_PLAYBACK_PING_PONG, LOOP_INDEFINITELY)
+        button.furyGlow, button.furyGlowAnim = glow, timeline
+    end
+    on = on == true
+    if button.furyGlowOn == on then return end
+    button.furyGlowOn = on
+    glow:SetHidden(not on)
+    if on then button.furyGlowAnim:PlayFromStart() else button.furyGlowAnim:Stop() end
+end
 
 local function Resolve(value)
     if type(value) == "function" then return value() end
@@ -111,12 +144,107 @@ end
 
 -- 1.34.76: the chosen line of a picker menu (guild, rank, view, period, week) gets a ticked box
 -- in front and the others an empty one, so it never shows by its violet color alone.
-local PICK_ON = "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
-local PICK_OFF = "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t "
 function Report.Pick(label, chosen)
-    if chosen then return PICK_ON .. "|cA08CFF" .. label .. "|r" end
-    return PICK_OFF .. label
+    return GT.Theme.Pick(label, chosen)   -- 2026.12.11.09: the tick marks come from LibFury
 end
+
+-- 2026.12.11.07: a footer button that picks one of several choices from a menu.
+-- choices = { { id, label, tip? } }; onPick(id) is called with the one clicked.
+-- 2026.12.11.08: every drop-down on every tab is one of these (filter = true: arrow, left side).
+-- c.text, when given, is what the menu line shows (e.g. with a count); label is the button's.
+-- 2026.12.11.09: the menu, the ticks and the button's words come from LibFury (T.ShowChoices,
+-- T.PickText), the same as in every Fury addon. multi = true lets several lines be ticked:
+-- current is then the first choice's id ("All") or a set { [id] = true }, and onPick gets the
+-- new one. Report.Shown(value, id, allId) answers "is this one shown?" for both kinds.
+function Report.ChoiceButton(prefix, choices, current, tip, onPick, multi)
+    local T = GT.Theme
+    local allId = choices[1].id
+    local opts = { multi = multi, allId = allId }
+    if multi then
+        local clean = T.CleanPick(choices, current, allId)
+        -- A saved pick that is no longer offered (a guild you left) goes back to All.
+        if type(current) == "table" and type(clean) ~= "table" then onPick(clean) end
+        current = clean
+    end
+    local shownTip = tip
+    if multi then
+        shownTip = function()
+            local text = type(tip) == "function" and tip() or tip
+            return (text and (text .. "\n") or "") .. T.MULTI_HINT
+        end
+    end
+    return { label = prefix .. T.PickText(choices, current, allId), tip = shownTip, filter = true, fn = function(button)
+        T.ShowChoices(button, choices, current, function(value)
+            onPick(value)
+            Report:Refresh()
+        end, opts)
+    end }
+end
+
+function Report.Shown(value, id, allId)
+    return GT.Theme.IsPicked(value, id, allId)
+end
+
+-- "Guild: All guilds", one of your guilds, or (multi) several of them. id 0 = all.
+function Report.GuildChoiceButton(current, tip, onPick, multi)
+    return Report.ChoiceButton("Guild: ", Report.GuildChoices(), current or 0, tip, onPick, multi)
+end
+
+-- Is this guild shown under a saved guild pick (0, one id, or a set of ids)? A pick that names
+-- only guilds you are no longer in counts as All.
+function Report.GuildShown(value, guildId)
+    if type(value) == "table" then
+        if value[guildId] then return true end
+        for _, id in ipairs(GT.Util.GetGuildIds()) do
+            if value[id] then return false end
+        end
+        return true
+    end
+    return Report.OneGuild(value) == nil or value == guildId
+end
+
+-- The one guild picked, or nil for All guilds and for several.
+function Report.OneGuild(value)
+    local found, count = nil, 0
+    for _, id in ipairs(GT.Util.GetGuildIds()) do
+        if (type(value) == "table" and value[id]) or value == id then
+            found, count = id, count + 1
+        end
+    end
+    if count == 1 then return found end
+    return nil
+end
+
+-- The guilds shown under a saved pick, in the game's order.
+function Report.GuildsShown(value)
+    local list = {}
+    for _, id in ipairs(GT.Util.GetGuildIds()) do
+        if Report.GuildShown(value, id) then list[#list + 1] = id end
+    end
+    return list
+end
+
+-- "nUber", "nUber, Other" or "All guilds", for a tab's top line.
+function Report.GuildsText(value, all)
+    local names = {}
+    for _, id in ipairs(GT.Util.GetGuildIds()) do
+        if (type(value) == "table" and value[id]) or value == id then names[#names + 1] = GT.Util.GuildName(id) end
+    end
+    if #names == 0 then return all or "All guilds" end
+    return table.concat(names, ", ")
+end
+
+-- All guilds first, then your guilds A to Z (2026.12.11.08, Albert: All first, then A to Z).
+function Report.GuildChoices()
+    local list = {}
+    for _, id in ipairs(GT.Util.GetGuildIds()) do list[#list + 1] = { id = id, label = GT.Util.GuildName(id) } end
+    table.sort(list, function(a, b) return zo_strlower(a.label) < zo_strlower(b.label) end)
+    table.insert(list, 1, { id = 0, label = "All guilds" })
+    return list
+end
+
+-- The small arrow on drop-downs and menu buttons (the same art as the column sort arrows).
+Report.ARROW = "  |t14:14:EsoUI/Art/Miscellaneous/list_sortDown.dds|t"
 
 -- Row menus ---------------------------------------------------------------------
 -- Rows have no buttons: every action for a row lives in its right-click menu, and the line at
@@ -247,7 +375,8 @@ function Report.RemoveItems(displayName, opts)
                 tip = string.format("Removes %s from %s and adds them to the guild blacklist. A window asks first, where you can change the note and choose to mail them the reason.", displayName, guild),
                 fn = function() GT.Actions.Kick(gid, displayName, true, Note(), onDone) end }
         elseif f.blacklist then
-            items[#items + 1] = { label = "Kick and blacklist" .. from .. " (asks first)",
+            -- 2026.12.11.06 (Albert): not a member there, so it only blacklists; always names the guild.
+            items[#items + 1] = { label = "Blacklist in " .. guild .. " (asks first)",
                 tip = string.format("%s is not in %s any more, so this only adds them to its blacklist. A window asks first, where you can change the note and choose to mail them the reason.", displayName, guild),
                 fn = function() GT.Actions.ConfirmBlacklist(gid, displayName, Note(), onDone) end }
         end
@@ -426,6 +555,8 @@ function Report:Initialize()
     SCENE_MANAGER:RegisterTopLevel(FurysGuildToolset_Export, false)
     FurysGuildToolset_Report:SetHandler("OnHide", function()
         GT.Theme.HideTip()
+        -- 2026.12.11.13: no footer glow runs while the window is closed (the next draw starts it again)
+        for _, button in ipairs(self.footerButtons or {}) do Glow(button, false) end
         self:LeaveTab()
         if self.panelTab then self.panelTab.SetPanelShown(false); self.panelTab = nil end
     end)
@@ -479,7 +610,7 @@ function Report:Initialize()
     -- comes after these, in the order its module loads.
     local FIRST = {
         members = 1, inactive = 2, recruit = 3, events = 4, raffle = 5, trader = 6, sales = 7,
-        bank = 8, capacity = 9, hoppers = 10, watchlist = 11, auto = 12, log = 13, crier = 14,
+        bank = 8, watchlist = 11, auto = 12, log = 13, crier = 14,
     }
     for i, tab in ipairs(self.tabs) do tab.loadOrder = i end
     table.sort(self.tabs, function(a, b)
@@ -583,7 +714,7 @@ function Report:Initialize()
     for _, tab in ipairs(self.tabs) do
         if not tab.hidden then first = tab.id; break end
     end
-    self.currentTab = (GT.sv.lastTab and self:GetTab(GT.sv.lastTab)) and GT.sv.lastTab or first
+    self.currentTab = (GT.sv.lastTab and self:GetTab(GT.sv.lastTab)) and GT.sv.lastTab or first   -- an old "hoppers" falls back to first
 end
 
 function Report.SavePosition()
@@ -877,7 +1008,10 @@ function Report:SetupColumnRow(control, data)
             local right = data.furyRight and data.furyRight[i]
             label:SetDimensions(right and (column.width - 10) or column.width, height)
             label:SetHorizontalAlignment(right and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
-            label:SetText(PrettyCell(data.cells[i] or ""))
+            local cell = PrettyCell(data.cells[i] or "")
+            -- A picked row has a ticked box in front of its first wide column (not color alone).
+            if data.furySelected and i == data.furyTickColumn then cell = GT.Theme.SELECT_ON .. cell end
+            label:SetText(cell)
             label:SetAlpha(data.faded and FADED_ALPHA or 1)
             label:SetHidden(false)
             x = x + column.width + COLUMN_GAP
@@ -1045,6 +1179,14 @@ function Report.OnRowMouseUp(control, button, upInside)
     if not upInside then return end
     if button == MOUSE_BUTTON_INDEX_LEFT then
         local data = ZO_ScrollList_GetData(control)
+        -- 2026.12.11.09: Ctrl-click and Shift-click pick rows on a tab with selectable = true.
+        local tab = Report:GetTab(Report.currentTab)
+        if data and data.key and tab and tab.selectable and tab.selection
+            and tab.selection:Click(data.key, Report.selOrder) then
+            GT.Theme.HideTip()
+            Report:Refresh()
+            return
+        end
         if data and data.OnClick then
             GT.Theme.HideTip()
             data.OnClick(control)
@@ -1140,6 +1282,7 @@ function Report:Refresh()
     end
 
     local rows = usesPanel and {} or (tab.GetRows() or {})
+    if tab.searchable == "rows" then rows = Report.SearchRows(rows, tab.searchText) end
     local columns = (not usesPanel) and Resolve(tab.columns) or nil
     local offText = tab.GetOffText and tab.GetOffText()
     local isEmpty = #rows == 0 and not usesPanel
@@ -1151,12 +1294,18 @@ function Report:Refresh()
             break
         end
     end
+    if tab.selectable and #rows > 0 then
+        summary = (summary ~= "" and (summary .. "  ") or "") .. "Ctrl-click or Shift-click picks several rows."
+    end
     if offText then
         summary = "|cFFA45C" .. offText .. "|r" .. (summary ~= "" and ("  " .. summary) or "")
     elseif isEmpty then
         summary = (summary ~= "" and (summary .. "  ") or "") .. (Resolve(tab.emptyText) or "Nothing to review.")
     end
     self.summary:SetText(GT.Theme.Scrub(summary))
+    -- 2026.12.11.03: the top line can be several lines (Bank tab: one per guild, then limits).
+    local _, breaks = summary:gsub("\n", "")
+    self.summary:SetHeight(20 * (breaks + 1))
 
     -- 1.27.0: a tab with nothing to list says what it is for instead of staying blank.
     if isEmpty and tab.about then
@@ -1186,6 +1335,29 @@ function Report:Refresh()
     GT.Theme.ShowEmpty(self.empty, (isEmpty and not tab.about) and (offText or Resolve(tab.emptyText) or "Nothing to review.") or nil)
     ZO_ScrollList_Clear(self.list)
     local dataList = ZO_ScrollList_GetDataList(self.list)
+    -- 2026.12.11.09: rows picked with Ctrl-click / Shift-click (tab.selectable, row.key, row.sel).
+    self.selOrder = {}
+    local picked = 0
+    if tab.selectable and columns then
+        tab.selection = tab.selection or GT.Theme.Selection()
+        tab.selInfo = tab.selInfo or {}
+        local tick = 1
+        for i, column in ipairs(columns) do
+            if column.width >= 100 then tick = i break end
+        end
+        for _, row in ipairs(rows) do
+            if row.key then
+                self.selOrder[#self.selOrder + 1] = row.key
+                row.furySelected = tab.selection:Has(row.key)
+                row.furyTickColumn = tick
+                if row.furySelected then tab.selInfo[row.key] = row.sel or true end
+            end
+        end
+        for key in pairs(tab.selInfo) do
+            if not tab.selection:Has(key) then tab.selInfo[key] = nil end
+        end
+        picked = tab.selection:Count()
+    end
     for i, row in ipairs(rows) do
         row.furyStripe = (i % 2 == 0)
         if columns then
@@ -1213,9 +1385,17 @@ function Report:Refresh()
     local footer = {}
     -- 1.27.0: while the feature is off, Set up comes first. Export / copy always keeps its place,
     -- so a tab with a full row of its own buttons loses its last one instead.
+    -- 2026.12.11.08 (Albert: one way to filter on every tab): drop-downs (filter = true) first,
+    -- on the left; Set up and the tab's actions after them, on the right, Export / copy last.
+    local own = Resolve(tab.footer) or {}
+    for _, action in ipairs(own) do
+        if action.filter and #footer < MAX_FOOTER_BUTTONS - 1 then footer[#footer + 1] = action end
+    end
+    local filters = #footer
     if offText then footer[#footer + 1] = SetUpButton(tab.id) end
-    for _, action in ipairs(Resolve(tab.footer) or {}) do
-        if #footer < MAX_FOOTER_BUTTONS - 1 then footer[#footer + 1] = action end
+    if picked > 0 then footer[#footer + 1] = Report.SelectionButton(tab, picked) end
+    for _, action in ipairs(own) do
+        if not action.filter and #footer < MAX_FOOTER_BUTTONS - 1 then footer[#footer + 1] = action end
     end
     if not tab.noExport then
         footer[#footer + 1] = { label = "Export / copy", tip = "Shows this tab as comma-separated text (CSV) you can copy into Excel, Google Sheets or Discord.",
@@ -1231,7 +1411,7 @@ function Report:Refresh()
         local button = self.footerButtons[i]
         -- 2026.12.09.08: action.main draws it as a main (light violet) button, e.g. Anniversaries.
         GT.Theme.SkinButton(button, action.main and "main" or nil)
-        button:SetText(action.label)
+        button:SetText(Report.FooterText(action))
         local label = button:GetLabelControl()
         snugs[i] = math.max(80, label and (label:GetTextWidth() + 28) or 0)
         widths[i] = math.max(action.width or 180, snugs[i])
@@ -1250,8 +1430,18 @@ function Report:Refresh()
     end
     for i, button in ipairs(self.footerButtons) do
         local action = footer[i]
+        -- A tab with drop-downs puts its actions on the right; one without keeps them in a row
+        -- from the left, as before.
+        button:ClearAnchors()
+        if i == 1 then
+            button:SetAnchor(LEFT, FurysGuildToolset_ReportFooter, LEFT, 0, 0)
+        elseif filters == 0 or i <= filters or not action then
+            button:SetAnchor(LEFT, self.footerButtons[i - 1], RIGHT, FOOTER_GAP, 0)
+        elseif i == #footer then
+            button:SetAnchor(RIGHT, FurysGuildToolset_ReportFooter, RIGHT, 0, 0)
+        end
         if action then
-            button:SetText(action.label)
+            button:SetText(Report.FooterText(action))
             button:SetWidth(widths[i])
             button:SetHandler("OnClicked", function(control) action.fn(control) end)
             Report.SetTip(button, action.tip)
@@ -1259,10 +1449,112 @@ function Report:Refresh()
         else
             button:SetHidden(true)
         end
+        Glow(button, action and action.glow)
+    end
+    if filters > 0 then
+        for i = #footer - 1, filters + 1, -1 do
+            self.footerButtons[i]:SetAnchor(RIGHT, self.footerButtons[i + 1], LEFT, -FOOTER_GAP, 0)
+        end
     end
 end
 
+-- 2026.12.11.09: the "3 selected" button, shown while rows are picked. Its menu holds what the
+-- tab can do to all of them at once (tab.GetBulkItems(list), list = each picked row's sel) and
+-- Clear selection. Every bulk action asks first.
+function Report.SelectionButton(tab, count)
+    return { label = string.format("%d selected", count), menu = true, main = true,
+        tip = "What you can do to every row you picked. Each action asks first. Ctrl-click a row to add or remove it, Shift-click for a range.",
+        fn = function(button)
+            local list = {}
+            for _, key in ipairs(tab.selection:List()) do
+                if tab.selInfo[key] ~= nil then list[#list + 1] = tab.selInfo[key] end
+            end
+            ClearMenu()
+            for _, item in ipairs(tab.GetBulkItems and tab.GetBulkItems(list) or {}) do
+                if item.divider then AddCustomMenuItem("-") end
+                if item.submenu then
+                    AddCustomSubMenuItem(item.label, item.submenu)
+                else
+                    AddCustomMenuItem(item.label, function() item.fn(list) end)
+                end
+            end
+            AddCustomMenuItem("-")
+            AddCustomMenuItem("Clear selection", function() Report:ClearSelection(tab) end)
+            ShowMenu(button)
+        end }
+end
+
+function Report:ClearSelection(tab)
+    tab = tab or self:GetTab(self.currentTab)
+    if tab and tab.selection then
+        tab.selection:Clear()
+        tab.selInfo = {}
+    end
+    self:RefreshIfShown()
+end
+
+-- Runs a roster action on several people, one at a time (2026.12.11.09). each(entry) does one
+-- and returns true when it was done; the tab is told how many at the end. 1.5 s apart, so the
+-- game's limit on roster changes is respected.
+Report.BULK_GAP_MS = 1500
+function Report:RunBulk(tab, what, list, each)
+    if self.bulkJob and not self.bulkJob.finished then
+        GT.Util.Print("Still working on the last batch. Try again in a moment.")
+        return
+    end
+    if #list == 0 then return end
+    local done = 0
+    local job
+    job = GT.Theme.Paced(list, function(entry, index, count)
+        if each(entry) then done = done + 1 end
+        if count > 3 and index < count and index % 5 == 0 then GT.Util.Print("%s: %d of %d...", what, index, count) end
+    end, Report.BULK_GAP_MS, function(count)
+        job.finished = true
+        GT.Util.Print("%s: %d of %d done.", what, done, count)
+        Report:ClearSelection(tab)
+    end)
+    self.bulkJob = job
+end
+
+-- "@a, @b, @c and 4 more" for a confirm window.
+function Report.NameList(list, most)
+    most = most or 12
+    local names = {}
+    for i, entry in ipairs(list) do
+        if i > most then break end
+        names[#names + 1] = entry.name
+    end
+    local text = table.concat(names, ", ")
+    if #list > most then text = text .. string.format(" and %d more", #list - most) end
+    return text
+end
+
+-- Copy names: one per line, for every tab with picked rows.
+function Report.CopyNamesItem(list)
+    return { label = string.format("Copy %d names", #list), fn = function()
+        local names = {}
+        for _, entry in ipairs(list) do names[#names + 1] = entry.name end
+        Report:ShowTextParts({ table.concat(names, "\n") }, "Names", "One name per line. Press Select all, then Ctrl+C.")
+    end }
+end
+
+-- A footer button's text: drop-downs and menu buttons end in the arrow.
+function Report.FooterText(action)
+    if action.filter or action.menu then return action.label .. Report.ARROW end
+    return action.label
+end
+
+-- 2026.12.11.04: the Bank hoppers tab is part of the Bad Guys tab (id "watchlist") now.
+-- 2026.12.11.05: Auto is a History category and Member sales a Trader view now.
+local TAB_ALIAS = { hoppers = "watchlist", auto = "log", sales = "trader" }
+
 function Report:Show(tabId)
+    if tabId == "auto" then
+        GT.HistoryTab:ShowAuto()
+    elseif tabId == "sales" then
+        GT:GetModule("trader").sv.filter.view = "members"
+    end
+    tabId = TAB_ALIAS[tabId] or tabId
     if tabId and self:GetTab(tabId) then
         if tabId ~= self.currentTab and not self.control:IsHidden() then self:LeaveTab() end
         self.currentTab = tabId
@@ -1364,6 +1656,12 @@ local function PlainText(text)
     text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
     text = text:gsub("[\r\n\t]+", " ")
     return zo_strtrim(text)
+end
+
+-- 2026.12.11.08 (Albert: a search box on every list tab): for tabs with searchable = "rows",
+-- keeps the rows whose text or cells hold what was typed. Headings drop out while searching.
+function Report.SearchRows(rows, text)
+    return GT.Theme.SearchRows(rows, text)   -- 2026.12.11.09: LibFury does the search
 end
 
 -- Exactly what the current tab shows: its name, the summary line, then one line per row.

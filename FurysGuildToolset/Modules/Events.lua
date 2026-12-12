@@ -115,8 +115,13 @@ end
 
 -- "Marth Wolf" -> "marthwolf", "@Bmguyen18458" -> "bmguyen18458", "𝖩𝖮𝖤𝖲𝖲𝖠𝖭" -> "joessan".
 -- Used to compare Discord names with account names.
+-- 2026.12.11.14 (release checks: every window open normalized all ~1,700 names again, 65 ms):
+-- each name's answer is remembered. A name always gives the same answer, so nothing can go stale.
+local normSeen, normCount = {}, 0
 local function Norm(text)
     local s = tostring(text or "")
+    local seen = normSeen[s]
+    if seen then return seen end
     local out, i, n = {}, 1, #s
     while i <= n do
         local c = s:byte(i)
@@ -139,7 +144,10 @@ local function Norm(text)
         if ch then out[#out + 1] = ch end
         i = i + len
     end
-    return table.concat(out)
+    local result = table.concat(out)
+    if normCount >= 20000 then normSeen, normCount = {}, 0 end   -- a cap, so it can't grow forever
+    normSeen[s], normCount = result, normCount + 1
+    return result
 end
 Events.Norm = Norm
 
@@ -2299,12 +2307,12 @@ function Events:CheckCodeSize()
     end
     if have >= limit and not self.codePaused then
         self.codePaused = true
-        U.Print("Your group has %d now, so it's full. Invite by code is paused and picks up again when someone leaves.", have)
+        U.Tell("events", "minor", "Your group has %d now, so it's full. Invite by code is paused and picks up again when someone leaves.", have)
         self:UpdateCodeWindow()
         GT.Report:RefreshIfShown()
     elseif have < limit and self.codePaused then
         self.codePaused = nil
-        U.Print("A spot opened (%d of %d). Invite by code is inviting again. Code: %s.", have, limit, self:CodeText())
+        U.Tell("events", "minor", "A spot opened (%d of %d). Invite by code is inviting again. Code: %s.", have, limit, self:CodeText())
         self:UpdateCodeWindow()
         GT.Report:RefreshIfShown()
     end
@@ -2422,7 +2430,7 @@ function Events:CheckOffline()
                     elseif now - since >= limit then
                         self.offlineSince[name] = nil
                         GroupKick(tag)
-                        U.Print("Removed %s from the group: offline for %s (Kick offline members, Events settings).",
+                        U.Tell("events", "minor", "Removed %s from the group: offline for %s (Kick offline members, Events settings).",
                             ZO_LinkHandler_CreateDisplayNameLink(name), U.FormatDuration(now - since))
                     end
                 end
@@ -2523,12 +2531,12 @@ function Events:OnCodeMessage(channelType, text, fromDisplayName)
     self.codeSeen[fromDisplayName] = now
     local link = ZO_LinkHandler_CreateDisplayNameLink(fromDisplayName)
     if guildId and not self.sv.adGuilds[guildId] then
-        U.Print("%s typed the invite code in %s, but that guild isn't ticked under Guilds to advertise in (Events settings). Not invited.", link, U.GuildName(guildId))
+        U.Tell("events", "minor", "%s typed the invite code in %s, but that guild isn't ticked under Guilds to advertise in (Events settings). Not invited.", link, U.GuildName(guildId))
         return
     end
     local kind, info = self:CodeWindow()
     if not IsUnitSoloOrGroupLeader("player") then
-        U.Print("%s typed the invite code, but only the group leader can invite.", link)
+        U.Tell("events", "minor", "%s typed the invite code, but only the group leader can invite.", link)
         return
     end
     local limit = kind == "event" and GroupLimit(info.ev) or (self.sv.codeSize or MAX_GROUP)
@@ -2540,18 +2548,18 @@ function Events:OnCodeMessage(channelType, text, fromDisplayName)
         if now - at > 60 then self.codePending[name] = nil else pending = pending + 1 end
     end
     if GroupCount() + pending >= limit then
-        U.Print("%s typed the invite code, but the group is full%s. Not invited.", link, pending > 0 and " (counting invites not answered yet)" or "")
+        U.Tell("events", "minor", "%s typed the invite code, but the group is full%s. Not invited.", link, pending > 0 and " (counting invites not answered yet)" or "")
         return
     end
     local minCP = kind == "event" and (info.ev.minCP or 0) or 0
     local cp = GuildCP(fromDisplayName, guildId)
     if minCP > 0 and cp and cp < minCP then
-        U.Print("%s typed the invite code, but has CP %d (the event needs %d). Not invited.", link, cp, minCP)
+        U.Tell("events", "minor", "%s typed the invite code, but has CP %d (the event needs %d). Not invited.", link, cp, minCP)
         return
     end
     GroupInviteByName(fromDisplayName)
     self.codePending[fromDisplayName] = now
-    U.Print("Invited %s (typed the invite code%s).", link, cp and string.format(", CP %d", cp) or "")
+    U.Tell("events", "minor", "Invited %s (typed the invite code%s).", link, cp and string.format(", CP %d", cp) or "")
 end
 
 -- The ad without the invite code, for when Invite by code is off (1.13.2). The words from the

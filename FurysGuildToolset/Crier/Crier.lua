@@ -47,7 +47,7 @@ local defaults = {
 local ICON_OPEN   = "|t20:20:EsoUI/Art/Buttons/tree_open_up.dds|t "
 local ICON_CLOSED = "|t20:20:EsoUI/Art/Buttons/tree_closed_up.dds|t "
 
-local function Say(msg) FurysGuildToolset.Theme.ChatAs("Guild Crier", msg) end
+local function Say(msg, feature, kind) FurysGuildToolset.Theme.ChatAs("Guild Crier", msg, feature, kind) end   -- 2026.12.11: + Chat messages levels
 local function Messages()
     if GC.sv and GC.sv.messages then return GC.sv.messages end
     return GT.CrierMessages

@@ -70,11 +70,11 @@ local function TryReminder()
     GC.reminderPending = false
     GC.sv.timerLastAt = GetTimeStamp()     -- saved, so the next one is on time after logouts and reloads
     if GC.sv.timerAutoLoad then
-        GC.Say("Reminder: next rotation message loaded into chat. Press Enter to send.")
+        GC.Say("Reminder: next rotation message loaded into chat. Press Enter to send.", "crier", "imp")
         GC.Post(true)
     else
         ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEW_NOTIFICATION, "Guild Crier: time for a guild message!")
-        GC.Say("Time for a guild message! Use your rotation key or /crier next.")
+        GC.Say("Time for a guild message! Use your rotation key or /crier next.", "crier", "alert")
     end
 end
 
@@ -577,6 +577,7 @@ local function BuildOptions()
         width = "half",
         func = function() GC.ResetRotation(); GC.Say("Rotation reset.") end,
     }
+    o[#o + 1] = GT.Theme.ChatLines("crier", "The reminder's chat line.")   -- 2026.12.11: Chat messages levels
 
     -- Messages
     local cats = GC.Categories()

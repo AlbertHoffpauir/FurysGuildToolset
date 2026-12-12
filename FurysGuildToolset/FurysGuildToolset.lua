@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.10.03"
+GT.version = "2026.12.11.15"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -228,7 +228,7 @@ function GT:Rescan()
     local hopperCount = hoppers and hoppers.sv and hoppers:RebuildFromLog(entries) or 0
     GT.Util.Print("Rescanned %d logged events: %d new bank %s (actions you already took are kept), %d %s.", #entries, bankCount,
         bankCount == 1 and "alert" or "alerts", hopperCount, hopperCount == 1 and "hopper" or "hoppers")
-    if bankCount > 0 then GT.Report:Show("bank") elseif hopperCount > 0 then GT.Report:Show("hoppers") end
+    if bankCount > 0 then GT.Report:Show("bank") elseif hopperCount > 0 then GT.Report:Show("watchlist") end
     GT.Report:RefreshIfShown()
 end
 
@@ -273,11 +273,11 @@ function GT.RegisterSlashCommands()
             GT:GetModule("setup"):ShowWalkthrough()
         elseif arg == "crier" then
             if GT.Crier and GT.Crier.active then GT.Crier.ToggleMenu() else GT.Util.Print("The Guild Crier is paused while the standalone Fury's Guild Crier addon is enabled.") end
-        elseif arg == "blacklist" then
-            GT.Report:Show("watchlist")   -- 1.34.25: the Watchlist tab is called Blacklist now
+        elseif arg == "blacklist" or arg == "hoppers" or arg == "badguys" or arg == "bad" then
+            GT.Report:Show("watchlist")   -- 2026.12.11.04: hoppers, watchlist and blacklists are the Bad Guys tab
         elseif arg == "space" then
-            GT.Report:Show("capacity")
-        elseif arg == "bank" or arg == "hoppers" or arg == "watchlist" or arg == "members" or arg == "inactive" then
+            GT.Report:Show("bank")   -- 2026.12.11.03: bank space is on the Bank tab now
+        elseif arg == "bank" or arg == "watchlist" or arg == "members" or arg == "inactive" then
             GT.Report:Show(arg)
         elseif arg == "trader" or arg == "week" or arg == "weekly" then
             GT.Report:Show("trader")
@@ -317,7 +317,7 @@ function GT.RegisterSlashCommands()
             GT.Util.Print("/gt  open the report window")
             GT.Util.Print("/gt start  open the Start here guide: your guilds, your features and the first settings")
             -- No "|" here: ESO treats it as a text-formatting character and hides it.
-            GT.Util.Print("/gt bank, /gt hoppers, /gt blacklist, /gt history, /gt space, /gt members, /gt inactive, /gt trader, /gt sales, /gt auto, /gt recruit, /gt events  open a specific tab")
+            GT.Util.Print("/gt bank, /gt badguys, /gt history, /gt space, /gt members, /gt inactive, /gt trader, /gt sales, /gt auto, /gt recruit, /gt events  open a specific tab")
             GT.Util.Print("/gt report @name  the Bank report: everything they took from and put in a guild bank, ready to copy for a ZOS ticket or Discord")
             GT.Util.Print("/gt tour  start or stop the recruiting zone tour")
             GT.Util.Print("/gt congrats  put the next member anniversary congratulation in chat")

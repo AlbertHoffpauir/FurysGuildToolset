@@ -130,7 +130,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds",
     essential = true,
     order = 20,
-    action = { name = "Review", tip = "Opens the Bank alerts tab." },
+    action = { name = "Review", tip = "Opens the Bank tab." },
     count = function() return NewAlerts(), "bad" end,
     line = function()
         local bank = Bank()
@@ -139,7 +139,7 @@ CC:RegisterTile({
         if n == 0 then return "No new bank alerts" end
         return string.format("%d new bank %s", n, Plural(n, "alert", "alerts"))
     end,
-    tip = "Members who took more from a guild bank than your limits allow, that you haven't seen yet. Click to open the Bank alerts tab.",
+    tip = "Members who took more from a guild bank than your limits allow, that you haven't seen yet. Click to open the Bank tab.",
     open = function() GT.Report:Show("bank") end,
 })
 
@@ -150,7 +150,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Guild/tabIcon_ranks_up.dds",
     essential = true,
     order = 30,
-    action = { name = "Review", tip = "Opens the Bank alerts tab, where you right-click a row to warn, demote or dismiss." },
+    action = { name = "Review", tip = "Opens the Bank tab, where you right-click a row to warn, demote or dismiss." },
     count = function() return #(OpenCases()), "warn" end,
     line = function()
         local list, counts = OpenCases()
@@ -165,7 +165,53 @@ CC:RegisterTile({
             if i > 8 then lines[#lines + 1] = string.format("...and %d more", #list - 8); break end
             lines[#lines + 1] = string.format("%s (%s): %s", case.name, case.guildName or U.GuildName(case.guildId), SEVERITY_WORD[case.severity] or "warn")
         end
-        lines[#lines + 1] = "Click to open the Bank alerts tab, then right-click a row."
+        lines[#lines + 1] = "Click to open the Bank tab, then right-click a row."
+        return table.concat(lines, "\n")
+    end,
+    open = function() GT.Report:Show("bank") end,
+})
+
+------------------------------------------------------------------------------
+-- 2026.12.11.03 (Albert): guild banks, the same lines as the top of the Bank tab: how full each
+-- bank is, stacks taken today and put back, the last restack. Starts turned off (not essential).
+-- The count is how many banks are nearly full.
+------------------------------------------------------------------------------
+local function NearlyFull()
+    local capacity = GT.modules.capacity
+    local list = {}
+    if not (capacity.sv and capacity.sv.enabled) then return list end
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        local used, size = capacity:GetCount(guildId)
+        if used and GT:IsAlertGuild(guildId) and math.floor(used * 100 / size) >= capacity:AlertAt(guildId) then
+            list[#list + 1] = guildId
+        end
+    end
+    return list
+end
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.guildBanks",
+    addon = ADDON,
+    name = "Guild banks",
+    glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds",
+    order = 35,
+    action = { name = "Open", tip = "Opens the Bank tab." },
+    count = function() return #NearlyFull(), "warn" end,
+    line = function()
+        local bank = Bank()
+        local lines = bank.sv and bank:GuildLines() or {}
+        if #lines == 0 then return "Bank space, bank alerts and restack are turned off" end
+        local full = NearlyFull()
+        if #full == 0 then return "No guild bank is nearly full" end
+        local names = {}
+        for _, guildId in ipairs(full) do names[#names + 1] = U.GuildName(guildId) end
+        return string.format("%d guild %s nearly full (%s)", #full, Plural(#full, "bank", "banks"), table.concat(names, ", "))
+    end,
+    tip = function()
+        local bank = Bank()
+        local lines = bank.sv and bank:GuildLines() or {}
+        if #lines == 0 then return "Each guild bank: how full it is, stacks taken today and put back, and the last restack. Turn on Bank space, Bank alerts or Guild bank restack in Guild Toolset settings." end
+        lines[#lines + 1] = "Click to open the Bank tab."
         return table.concat(lines, "\n")
     end,
     open = function() GT.Report:Show("bank") end,
@@ -312,13 +358,13 @@ CC:RegisterTile({
     end,
     tip = function()
         local list = WatchedJoins()
-        if not list then return "Someone on your watchlist, or on another of your guilds' blacklists, joined one of your guilds. Turn on \"Enable hopper report\" in Guild Toolset settings > Bank hoppers and watchlist, and \"Alert when a watchlisted person joins\" in Rules for each guild." end
+        if not list then return "Someone on your watchlist, or on another of your guilds' blacklists, joined one of your guilds. Turn on \"Enable hopper report\" in Guild Toolset settings > Bank hoppers and watchlist, and \"Alert when a watched or blacklisted person joins\" in Rules for each guild." end
         if #list == 0 then return "Someone on your watchlist, or on another of your guilds' blacklists, joined one of your guilds and is still in it. Nobody right now." end
         local lines = { "Joined recently and still in the guild:" }
         Lines(lines, list, 8, function(w)
             return string.format("%s joined %s %s ago: %s", w.name, U.GuildName(w.guildId), ZO_FormatTimeLargestTwo(GetTimeStamp() - w.at, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL), w.why)
         end)
-        lines[#lines + 1] = "Click to open the Blacklist tab. It clears when they leave, or after your hopper time limit."
+        lines[#lines + 1] = "Click to open the Bad Guys tab. It clears when they leave, or after your hopper time limit."
         return table.concat(lines, "\n")
     end,
     open = function() GT.Report:Show("watchlist") end,
@@ -439,46 +485,53 @@ CC:RegisterTile({
     name = "Anniversaries waiting",
     glyph = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds",
     order = 70,
-    action = { name = "Say it", tip = "Puts the oldest congratulation in the guild's chat box. You press Enter to send it." },
+    action = { name = "Open list", tip = "Opens the Guild Toolset Members tab with the anniversaries list showing. Pick one there to put it in the guild's chat box." },
+    -- 2026.12.11.13 (Albert): while someone on the list is online, the tile is "To do" instead of
+    -- good news (yellow, counted on the strip), its line says how many are online, and its strip
+    -- icon glows softly (Command Center 2026.12.11.04 and later; older ones skip glow).
     count = function()
         local list = Waiting()
-        return list and #list or 0, "good"
+        if not list then return 0, "good" end
+        return #list, Milestones:OnlineCount(list) > 0 and "warn" or "good"
+    end,
+    glow = function()
+        local list = Waiting()
+        return list ~= nil and #list > 0 and Milestones:OnlineCount(list) > 0
     end,
     line = function()
         local list = Waiting()
         if not list then return "Member anniversaries are turned off" end
         if #list == 0 then return "No anniversary waiting" end
-        return string.format("%d %s to congratulate", #list, Plural(#list, "anniversary", "anniversaries"))
+        local text = string.format("%d %s to congratulate", #list, Plural(#list, "anniversary", "anniversaries"))
+        local online = Milestones:OnlineCount(list)
+        if online > 0 then text = string.format("%s, %d online now", text, online) end
+        return text
     end,
     tip = function()
         local list = Waiting()
         if not list then return "Members who reached a milestone in the guild. Turn them on in Guild Toolset settings > Member anniversaries." end
         if #list == 0 then return "Members who reached a milestone in the guild, waiting for your congratulations. None right now." end
         local lines = { "Waiting for your congratulations:" }
-        Lines(lines, list, 8, function(w) return string.format("%s: %s in %s", w.name, DaysText(w.days), U.GuildName(w.guildId)) end)
-        lines[#lines + 1] = "Click to put the oldest one in the guild's chat box (you press Enter). Shift+click to pick one."
+        Lines(lines, list, 8, function(w)
+            return string.format("%s: %s in %s%s", w.name, DaysText(w.days), U.GuildName(w.guildId),
+                Milestones:IsOnline(w) and " (online now)" or "")
+        end)
+        lines[#lines + 1] = "Click to open the list on the Members tab. A name stays until your line shows in guild chat."
         return table.concat(lines, "\n")
     end,
+    -- 2026.12.10.04 (Albert): the tile only opens the list; it never fills chat by itself.
     open = function()
         local list = Waiting()
         if list and #list > 0 then
-            Milestones:SayNext()
-            CC:Changed("FurysGuildToolset.anniversaries")
+            Milestones:ShowList()
         else
             GT.Report:Show("members")
         end
     end,
-    menu = function()
-        local items = {}
-        for _, w in ipairs(Waiting() or {}) do
-            items[#items + 1] = { string.format("Congratulate %s (%s, %s)", w.name, DaysText(w.days), U.GuildName(w.guildId)), function()
-                Milestones:Say(w)
-                CC:Changed("FurysGuildToolset.anniversaries")
-            end }
-        end
-        return items
-    end,
 })
+
+-- The tile's count follows the list when your guild chat line takes a name off.
+Milestones.onChanged = function() CC:Changed("FurysGuildToolset.anniversaries") end
 
 ------------------------------------------------------------------------------
 -- 1.34.38: trader sales this week (and today, since midnight on your PC's clock), per guild,
