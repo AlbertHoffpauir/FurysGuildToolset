@@ -795,7 +795,7 @@ function Events:MailRefreshPanel()
         choices = { { id = "off", label = "Off" }, { id = "week", label = "Every week" }, { id = "month", label = "Every month" } },
         tip = "A pop-up that reminds you to send the mail: every week on a day, or every month on a date. It never sends anything by itself. Set for each guild.",
         onPick = function(id) r.rep = id; Changed() end })
-    local dayChoices, dayValue = {}, nil
+    local dayChoices, dayValue = {}
     if r.rep == "month" then
         for d = 1, 28 do dayChoices[#dayChoices + 1] = { id = d, label = Ordinal(d) } end
         dayChoices[#dayChoices + 1] = { id = 0, label = "Last day" }

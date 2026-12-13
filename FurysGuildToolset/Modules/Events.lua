@@ -1458,11 +1458,18 @@ function Events:MenuItems(info, state)
     if account then items[#items + 1] = GT.Report.CopyItem(account) end
     if info.person.base ~= "" and info.person.base ~= account then items[#items + 1] = GT.Report.CopyItem(info.person.base) end
     if info.how ~= "picked" and not info.person.account then
-        for _, name in ipairs(self:Suggestions(info.person, state.index)) do
-            if name ~= account then
-                items[#items + 1] = { label = "Set account: " .. name, fn = function() self:SetAccount(info.person, name) end }
+        -- 2026.12.13.05 (release checks: searching every member for each unmatched name on every
+        -- draw cost 50-100 ms each time the Events tab drew): the suggestions are worked out only
+        -- when the right-click menu opens. The menu shows the same lines as before.
+        items[#items + 1] = { inPlace = true, expand = function()
+            local found = {}
+            for _, name in ipairs(self:Suggestions(info.person, state.index)) do
+                if name ~= account then
+                    found[#found + 1] = { label = "Set account: " .. name, fn = function() self:SetAccount(info.person, name) end }
+                end
             end
-        end
+            return found
+        end }
     end
     items[#items + 1] = { label = "Set account (type it)...", tip = "Type their @account. It's checked against your guilds, friends and group before it's saved.", fn = function() self:AskAccount(info.person, account) end }
     if info.how == "picked" then

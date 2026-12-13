@@ -266,7 +266,11 @@ function Report.AddMenu(row, items)
         -- last in the menu, away from the everyday items.
         local shown, last = {}, {}
         for _, item in ipairs(items) do
-            if item.expand then
+            if item.expand and item.inPlace then
+                -- 2026.12.13.05: inPlace items are also worked out when the menu opens, but keep
+                -- their place in the menu (Events: the "Set account: name" suggestions).
+                for _, sub in ipairs(item.expand()) do shown[#shown + 1] = sub end
+            elseif item.expand then
                 for _, sub in ipairs(item.expand()) do last[#last + 1] = sub end
             else
                 shown[#shown + 1] = item
