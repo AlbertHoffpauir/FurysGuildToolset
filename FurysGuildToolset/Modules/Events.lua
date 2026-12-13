@@ -69,6 +69,9 @@ Events.defaults = {
     -- have been offline this many minutes are removed from the group. Off on a new install.
     kickOffline = false,
     kickOfflineMinutes = 10,
+    -- 2026.12.13.01: Weekly mail (EventsMail.lua): view, guild, ranks, draft, templates,
+    -- reminders and the last mail sent, per guild. Filled in by Events:MailSV.
+    mail = {},
 }
 
 -- Ad texts that were the default in an earlier version. A saved text still equal to one of
@@ -917,6 +920,7 @@ function Events:Initialize(sv)
     FurysGuildToolset_EventsInputTextBox:SetNewLineEnabled(true)
     self:RegisterWatch()
     self:RegisterCode()
+    self:InitializeMail()   -- 2026.12.13.01: Weekly mail (EventsMail.lua)
 end
 
 -- Group and online changes refresh the tab while it's showing. Only while the feature is on.
@@ -955,6 +959,7 @@ function Events:SetEnabled(on)
     self.sv.enabled = on
     self:RegisterWatch()
     self:RegisterCode()
+    self:RegisterMailReminder()
     GT.Report:RefreshIfShown()
 end
 
@@ -1282,7 +1287,7 @@ function Events:RegisterTab()
     GT.Report:RegisterTab({
         id = "events",
         title = function() return self:TabTitle() end,
-        tip = "Sign-ups from a sign-up sheet in Discord (sesh or any guild's own), checked against who is in your group: who is missing, open slots, invites, guild ads and a Group Finder listing.",
+        tip = "Sign-ups from a sign-up sheet in Discord (sesh or any guild's own), checked against who is in your group: who is missing, open slots, invites, guild ads, a Group Finder listing, and (View: Weekly mail) the week's events from the sesh calendar as one guild mail.",
         GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "Events") end,
         about = {
             "Fills your guild events from Discord sign-ups: paste a sign-up sheet and see who is in your group, who is missing and which slots are open.",
@@ -1296,6 +1301,8 @@ function Events:RegisterTab()
         GetExportLines = function() return self:TabExportLines() end,
         topBar = function() return self:CodeBar() end,
         UpdateTopBar = function() self:UpdateCodeBar() end,
+        -- 2026.12.13.01: View: Weekly mail shows its own panel instead of the list (EventsMail.lua).
+        SetPanelShown = function(shown, area) return self:MailPanelShown(shown, area) end,
     })
 end
 
@@ -1314,6 +1321,7 @@ end
 
 function Events:TabSummary()
     if not self.sv.enabled then return "" end
+    if self:MailView() then return self:MailSummary() end
     local state = self:State()
     if not state then
         return "Copy a sign-up sheet in Discord (a sesh post or your guild's own, from the title down to the last name), click Paste sign-ups and press Ctrl+V. No sheet yet? Paste sign-ups > Copy template gives you a blank one."
@@ -1393,6 +1401,7 @@ end
 
 function Events:TabRows()
     if not self.sv.enabled then return {} end
+    if self:MailView() then return {} end
     local state = self:State()
     if not state then return {} end
     local rows = {}
@@ -1470,10 +1479,12 @@ end
 
 function Events:TabFooter()
     if not self.sv.enabled then return {} end
+    if self:MailView() then return self:MailFooter() end
     return {
+        self:ViewButton(),   -- 2026.12.13.01: Sign-up sheet / Weekly mail
         { label = "Paste sign-ups", width = 150, tip = "Opens a box to paste a sign-up sheet into (Ctrl+V): a sesh post or any guild's own sheet. Replaces the event shown now. The box also has Copy template (a blank sheet for Discord) and Discord time (turns a date and time into a time code that shows in everyone's own time zone).", fn = function() self:AskPaste() end },
         { label = "Clear", width = 90, tip = "Clears the event shown now, for when it's over. The accounts you matched to Discord names are kept for the next event.", fn = function() self:ClearEvent() end },
-        { label = "Invite online", width = 140, tip = "Sends a group invite to every sign-up who is online and not in your group (not Standby). One click, one invite each.", fn = function() self:InviteOnline() end },
+        { label = "Invite online", width = 140, tip = "Sends a group invite to every sign-up who is online and not in your group (not Standby), one invite each. Asks first, naming them.", fn = function() self:InviteOnline() end },
         { label = "Advertise in guilds", width = 170, tip = "Puts an ad in the chat box of each guild ticked in the Events settings, one guild after another. You press Enter for each. Pick the kind: sign-ups (before the group forms) or replacements (once it forms). The one that fits now is first. Names are written as @mentions, and roles as @Tank / @Healer / @DPS / @MT (the sheet's own role names), so Discord pings them when you send it.",
           fn = function(control) self:AdMenu(control, function(mode) self:Advertise(mode) end) end },
         { label = "Group Finder", width = 140, tip = "Shows a Group Finder listing for the open slots (title, description, CP and roles from the post) to check. Nothing is listed until you press Create listing.", fn = function() self:AskListing() end },
@@ -1483,6 +1494,7 @@ function Events:TabFooter()
 end
 
 function Events:TabExportLines()
+    if self:MailView() then return self:MailExportLines() end
     local lines = { "Signed up as\tDiscord name\tAccount\tRank\tStatus\tGroup role\tCP" }
     local state = self.sv.enabled and self:State()
     if not state then return lines end
@@ -1986,18 +1998,24 @@ function Events:InviteOnline()
     local state = self:State()
     if not state then U.Print("Paste a sign-up sheet first."); return end
     if not CanInvite() then return end
+    -- 2026.12.13.03 (Albert: 6 people got invites he didn't mean to send): asks first, naming
+    -- everyone, so a stray click on this button sends nothing.
     local sent = {}
     for _, info in ipairs(state.missing) do
         if info.account and info.status and info.status ~= PLAYER_STATUS_OFFLINE and info.account ~= GetDisplayName() then
-            GroupInviteByName(info.account)
             sent[#sent + 1] = info.account
         end
     end
     if #sent == 0 then
         U.Print("Nobody who signed up is online and out of the group.")
-    else
-        U.Print("Group invites sent to %s.", table.concat(sent, ", "))
+        return
     end
+    GT.Theme.Confirm("Send group invites?", string.format("Send a group invite to %d %s from %s?\n\n%s", #sent,
+        #sent == 1 and "sign-up" or "sign-ups", state.ev.title or "the pasted sheet", table.concat(sent, ", ")), "Invite", function()
+        if not CanInvite() then return end
+        for _, account in ipairs(sent) do GroupInviteByName(account) end
+        U.Print("Group invites sent to %s.", table.concat(sent, ", "))
+    end)
 end
 
 -- Invite code ------------------------------------------------------------------------------

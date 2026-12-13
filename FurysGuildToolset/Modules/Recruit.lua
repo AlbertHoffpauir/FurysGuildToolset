@@ -579,7 +579,9 @@ function Recruit:AdBarTip()
     if self:CountAds(guildId) < 2 then
         return "Only one saved ad, so there is nothing to switch to. Save more ads in Guild Toolset settings > Recruiting."
     end
-    return string.format("Ad %d is in use. Click to use the next saved ad (ad %d).", self:AdInUse(guildId), self:NextAdNumber())
+    -- 2026.12.12.02 (Albert): preview of the ad in use and the next one.
+    local now, nextAd = self:AdInUse(guildId), self:NextAdNumber()
+    return string.format("Ad %d is in use:\n%s\n\nClick to use ad %d:\n%s", now, Short(self:AdText(now), 400), nextAd, Short(self:AdText(nextAd), 400))
 end
 
 -- n: a saved ad's number; the ad in use when left out.
@@ -627,7 +629,7 @@ function Recruit:PutInChatBox(ad)
     local textEntry = CHAT_SYSTEM.textEntry
     CHAT_SYSTEM:SetChannel(CHAT_CHANNEL_ZONE)
     textEntry:SetText(ad)
-    StartChatInput(ad, CHAT_CHANNEL_ZONE)
+    GT.Theme.ChatThenGame(ad, CHAT_CHANNEL_ZONE)   -- 2026.12.12.03: cursor away once sent or dropped
     local pasted = self.pasted
     EVENT_MANAGER:UnregisterForUpdate("FurysGuildToolset_RecruitAdBox")
     EVENT_MANAGER:RegisterForUpdate("FurysGuildToolset_RecruitAdBox", AD_WATCH_MS, function()
@@ -1089,7 +1091,7 @@ function Recruit:WelcomeInChat(guildId, name, fromLink)
     local recent = self.lastWelcome[guildId] and (GetTimeStamp() - self.lastWelcome[guildId] < self.sv.welcomeCooldownMinutes * 60)
     if fromLink or (not recent and not CHAT_SYSTEM:IsTextEntryOpen()) then
         self.lastWelcome[guildId] = GetTimeStamp()
-        StartChatInput(text, channel)
+        GT.Theme.ChatThenGame(text, channel)   -- 2026.12.12.03: cursor away once sent or dropped
         if not fromLink then U.Print("Welcome for %s is in the %s chat box. Press Enter to post it.", name, U.GuildName(guildId)) end
     else
         U.Tell("recruit", "imp", "%s joined %s. %s", name, U.GuildName(guildId), Link("Say welcome", "welcome", guildId, name))
@@ -1771,8 +1773,8 @@ function Recruit:BuildSettings(options)
     local function NotOn() local w = W(); return not (w and w.on) end
     local controls = {
         { type = "description", text = "Everything here starts turned off. Chat is never sent for you: ads and welcomes go into the chat box and you press Enter. Nobody is invited until you click Invite." },
-        { type = "header", name = "Zone ads and zone tour" },
-        { type = "checkbox", name = "Turn on zone ads and the zone tour",
+        { type = "header", name = "Auto recruit" },
+        { type = "checkbox", name = "Turn on Auto recruit (zone ads and the zone tour)",
           tooltip = "Adds zone cooldowns and the zone tour to the Recruit tab (/gt recruit), plus keybinds to put the ad in chat, start or stop the tour, and travel to the next ready zone.",
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; if not v then self:StopTour() end; refresh() end, default = d.enabled },
         { type = "dropdown", name = "Recruit for", choices = names, choicesValues = ids,

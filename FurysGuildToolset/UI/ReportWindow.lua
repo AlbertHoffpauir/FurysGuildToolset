@@ -53,7 +53,8 @@ local WRAP_MAX_LINES = 4
 local WRAP_ROW_TYPE = {}   -- [lines] = row type, for 2..WRAP_MAX_LINES
 for lines = 2, WRAP_MAX_LINES do WRAP_ROW_TYPE[lines] = 10 + lines end
 local FOOTER_GAP = 6
-local MAX_FOOTER_BUTTONS = 8   -- 1.15.0: 7 for the Events tab; 2026.12.11.08: 8 (Recruit Applications)
+local MAX_FOOTER_BUTTONS = 9   -- 1.15.0: 7 for the Events tab; 2026.12.11.08: 8 (Recruit Applications)
+-- 2026.12.13.03: 9, Events has View + 7 + Export / copy (with 8, Copy for Discord was dropped)
 local EXPORT_PART_CHARS = 20000
 local REFRESH_DELAY_MS = 100   -- 1.27.0: redraw requests from events are collected and done once
 local SEARCH_DELAY_MS = 250    -- 1.27.0: the list is searched once you pause typing
@@ -510,6 +511,8 @@ function Report:Initialize()
     -- 1.34.48: the small windows get the same title bar, in a smaller size.
     T.Window(FurysGuildToolset_DatePicker, { bg = "BG", small = true })
     T.Window(FurysGuildToolset_EventsCode, { bg = "BG", small = true })
+    T.Window(FurysGuildToolset_EventsMailTemplate, { bg = "BG", small = true })   -- 2026.12.13.01
+    T.Window(FurysGuildToolset_EventsMailRemind, { bg = "BG", small = true })
     -- 1.34.48: Fury Night buttons and text boxes in the windows made in XML.
     for _, name in ipairs({ "ExportPrev", "ExportNext", "ExportSelectAll", "AutoAlertOpen", "AutoAlertDismiss",
                             "EventsInputCancel", "EventsInputTemplate", "EventsInputTime",

@@ -310,7 +310,7 @@ function Milestones:Say(w)
     if not channel then return end
     self.filled[Key(w.guildId, w.name, w.days)] = true
     self.lastChat = GetTimeStamp()
-    StartChatInput(self:Fill(w), channel)
+    GT.Theme.ChatThenGame(self:Fill(w), channel)   -- 2026.12.12.03: cursor away once sent or dropped
     U.Print("Congratulations for %s (%s in %s) are in the guild chat box. Press Enter to post them. They stay on the anniversaries list until your line shows in guild chat.", w.name, TimeText(w.days), U.GuildName(w.guildId))
 end
 

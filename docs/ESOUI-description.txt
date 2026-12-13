@@ -50,7 +50,7 @@
 [*][COLOR="#A08CFF"][B]Crier:[/B][/COLOR]  A clickable menu of ready-made guild, zone and whisper messages.
 [*][COLOR="#A08CFF"][B]Recruiting:[/B][/COLOR]  Up to five saved zone ads you can rotate, a zone tour, a scoreboard of the zones and ads that bring in members, a log of every guild application with one-click accept, invites from whispers (by click, or automatic if you turn it on), and welcomes for new members.
 [*][COLOR="#A08CFF"][B]Raffle:[/B][/COLOR]  Tickets bought with bank deposits or mailed gold (or given as gifts), numbers that never move, a random draw with an on-screen draw show, and the winners ready to post.
-[*][COLOR="#A08CFF"][B]Events:[/B][/COLOR]  Read Discord sign-ups (sesh or any sheet), see who showed up, and fill the empty slots.
+[*][COLOR="#A08CFF"][B]Events:[/B][/COLOR]  Read Discord sign-ups (sesh or any sheet), see who showed up, fill the empty slots, and send the week's events from the sesh calendar as one guild mail.
 [*][COLOR="#A08CFF"][B]Export:[/B][/COLOR]  Every tab has an [B]Export / copy[/B] button. Your guild's records come out as text you paste straight into Excel, Google Sheets or Discord.
 [/LIST][/QUOTE]
 

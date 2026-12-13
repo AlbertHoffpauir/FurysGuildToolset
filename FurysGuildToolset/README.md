@@ -60,7 +60,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 - **Crier:**  A clickable menu of ready-made guild, zone and whisper messages.
 - **Recruiting:**  Up to five saved zone ads you can rotate, a zone tour, a scoreboard of the zones and ads that bring in members, a log of every guild application with one-click accept, invites from whispers (by click, or automatic if you turn it on), and welcomes for new members.
 - **Raffle:**  Tickets bought with bank deposits or mailed gold (or given as gifts), numbers that never move, a random draw with an on-screen draw show, and the winners ready to post.
-- **Events:**  Read Discord sign-ups (sesh or any sheet), see who showed up, and fill the empty slots.
+- **Events:**  Read Discord sign-ups (sesh or any sheet), see who showed up, fill the empty slots, and mail the week's events to the guild.
 
 ## Getting started
 
@@ -307,7 +307,6 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 - Open a guild bank. A **Restack** button shows on the key strip at the bottom, with how many items and stacks can be put together (when there is nothing to restack it reads "Nothing to restack: rescan", and a click checks the bank again). Click it, or give it a key in Controls > Keybindings > Fury's Guild Toolset.
 - It asks first, then works one item at a time with a small progress window. When it ends, the window shows a summary: items restacked, stacks joined, the bank's free slots before and after, and slots freed. **Stop** finishes the item in hand, so nothing from the bank stays in your bag.
-- **Lite mode** (off to start): after you put an item in yourself, its part stacks are put together right away.
 
 **Good to know**
 
@@ -377,7 +376,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 - **View: Scoreboard** on the Recruit tab lists your ads and zones, best first: posts, joins, how each join was credited (zone match or by time) and how many posts each join took. Hover over a row to see who joined. Right-click an ad to use it. Change an ad's words and the new wording gets its own score, so you can see which one works.
 - The zone list also shows each zone's joins. It covers the last 30 days to start with (up to 90).
 
-**Zone ads and the zone tour**
+**Auto recruit** (zone ads and the zone tour)
 
 - **Put ad in chat** (a button on the Recruit tab, or a keybind) puts your ad in zone chat; press Enter. That zone then goes on cooldown (15 minutes to start with, up to 4 hours), and posting there too soon asks first.
 - **Start tour:** each time you press Enter on your ad, you travel to the next ready zone, through a guildmate, a friend or a house you own there, and the ad is waiting when you arrive. Nothing moves until you post. If a jump fails, it tries the next person, then the next zone. If you're in combat, it waits until combat clears and then travels.
@@ -481,6 +480,18 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 - With **Invite by code** on, anyone who types your invite code in the chat of a guild you advertise in, or whispers it to you, gets a group invite. With no event pasted, that works any time, up to a full group. With an event pasted, it starts as soon as you turn it on, before the group forms too (until 2 hours after the start time), and stops at the event's group size. The replacement ad tells people the code; while Invite by code is off, the ad leaves the code out. Nobody is invited when the group is full, when you aren't the group leader, or when their CP (as their guild shows it) is under the post's requirement; you get a chat line saying why instead.
 - **Advertise in guilds** puts an ad in the chat box of each ticked guild, one after another. Press Enter for each. Pick the kind from the menu: **Ask for sign-ups** (before the event, for the slots nobody signed up for) or **Ask for replacements, join now** (once the group forms, for no-shows and empty slots). The one that fits the time is first.
 - **Group Finder** shows a listing to check: the first line is its title (the event's name, cut to the Group Finder's limit of 5 words, letters and spaces only), the rest the sheet's description. It picks the trial from the post ("Sunspire", "vSS") and lists it as Veteran unless the post says normal (or "nSS") and switches your difficulty to match, the playstyle (Educational when the post says trainer or training, Speed Run for a zerg or loot run, Standard otherwise), Voice Chat Required with VOICE REQUIRED in the description (and in the title when the game takes it) when the post says learn, sets the CP minimum, and sets the group's roles to the sign-up limits (2 tanks, 2 healers, 8 DPS for a trial when the post doesn't say). Edit it, then press **Create listing**. You accept applicants in the game's Group Finder window.
+
+**Weekly events mail**
+
+- Pick **View: Weekly mail** at the bottom of the Events tab. It needs Events turned on.
+- On the sesh calendar page, select from the first day number down to the last event, copy (Ctrl+C), paste it into the box on the left (Ctrl+V) and click **Read paste**. Each day number, event name and time is read ("8pm" becomes "8 PM"). The month isn't in the copy, so the first day number is taken as the date with that number nearest to today.
+- **Show: Next 7 days** (the default) keeps only the events from today to the same day next week, so pasting a whole month still makes one week. **Everything pasted** keeps them all.
+- The mail on the right is written from the guild's **mail template** and can be changed by hand. The counter shows how many of the 700 characters a guild mail holds are used (color codes and the icon count too). **Preview** shows it with its colors and icon, the way the game shows it.
+- **Edit template** (for each guild): **Subject** ({dates} becomes the week's dates, like Dec 16-19), **Time zone**, **Last lines** (dimmed), **Discord invite** ({invite} in the last lines; a line with {invite} is left out while it's empty), **Heading line** ({guild} becomes the guild's name), **Look** (By day: a [Wednesday, Dec 16] header per day with its events under it and the time zone said once at the end, or One line per event like "Wed Dec 16, 8 PM Central - Wednesday Training Trial"; Gold, Fury violet or no colors) and **Icon** (a calendar icon in front of the heading).
+- **Notes at the top** (left side, this week only): lines like "Special: Holiday screenshot hunt (see Discord)" go at the top of the mail, the word before the colon colored. They aren't saved in the template, and Clear empties them.
+- **Guild** and **Ranks** pick who gets it: all ranks, or only the ranks you tick. Only ranks with the game's **send and delete guild mail** permission can send; guilds where yours can't are dimmed.
+- **Send guild mail** asks first, then sends one guild mail with the game's guild mail. The last weekly mail the Toolset sent in that guild is deleted first, so there is only ever one. Mails you wrote yourself are never touched. A guild can have 5 guild mails at a time, and each lasts 14 days.
+- **Reminder** (for each guild, starts Off): **Every week** on a day, or **Every month** on a date (1st to 28th, or Last day), at a time on your own clock. When it's due, a small pop-up offers **Open**, **Later today** (asks again in 2 hours) and **Skip this time**. If you weren't logged in then, it shows at your next login. Sending the mail counts as done. It never sends anything by itself.
 
 ## Questions
 

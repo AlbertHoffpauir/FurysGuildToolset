@@ -123,7 +123,7 @@ local FEATURES = {
     {
         id = "recruit", name = "Recruiting", tab = "recruit",
         text = "Zone ads with cooldowns and a tour from zone to zone. The ad waits in your chat box for your Enter.",
-        tip = "This switch is for zone ads and the zone tour. Welcome messages, welcome mails and whisper leads are turned on separately on the Recruiting settings page.",
+        tip = "This switch is for Auto recruit: zone ads and the zone tour. Welcome messages, welcome mails and whisper leads are turned on separately on the Recruiting settings page.",
         get = function() return Module("recruit").sv.enabled end,
         set = SetRecruit,
         settings = function() OpenPanel(Module("recruit").panel) end,
