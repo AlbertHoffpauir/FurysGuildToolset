@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.13.05"
+GT.version = "2026.12.13.15"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -181,6 +181,9 @@ local function BuildDefaults()
     return defaults
 end
 
+-- 2026.12.13.13 (ESOUI review): EVENT_PLAYER_ACTIVATED is registered once this addon has loaded.
+local OnPlayerActivated
+
 local function OnAddOnLoaded(_, addonName)
     if addonName ~= GT.name then return end
     EVENT_MANAGER:UnregisterForEvent(GT.name, EVENT_ADD_ON_LOADED)
@@ -205,9 +208,10 @@ local function OnAddOnLoaded(_, addonName)
     GT.sv.mailQueue = nil -- v0.2.3: automatic mail removed; drop anything left queued
     GT.Report:Initialize()
     GT.RegisterSlashCommands()
+    EVENT_MANAGER:RegisterForEvent(GT.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 end
 
-local function OnPlayerActivated()
+function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(GT.name, EVENT_PLAYER_ACTIVATED)
     GT.Settings:Build()
     if GT.sv.defaultsOff then
@@ -248,7 +252,12 @@ function GT:DoFullReset()
     if modules.hoppers then modules.hoppers.records = {}; modules.hoppers.joins = {} end
     if modules.log then modules.log.packed = {}; modules.log.entries = nil; modules.log.oldLogSince = nil end
     -- 1.34.47: the per-day numbers too, or the sales read again were counted twice.
-    if modules.trader then modules.trader.weeks = {}; modules.trader.days = {} end
+    -- 2026.12.13.10: the trader weeks and their reading places are kept once for all accounts.
+    -- Their places are read again from the look-back period; "details read" stays, as before.
+    local shared = FuryGMT_SV[GetWorldName()]["$Shared"]
+    if shared and shared.trader then
+        shared.trader.weeks, shared.trader.days, shared.trader.cursors = {}, {}, {}
+    end
     ReloadUI("ingame")
 end
 
@@ -335,4 +344,3 @@ function GT.RegisterSlashCommands()
 end
 
 EVENT_MANAGER:RegisterForEvent(GT.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)
-EVENT_MANAGER:RegisterForEvent(GT.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)

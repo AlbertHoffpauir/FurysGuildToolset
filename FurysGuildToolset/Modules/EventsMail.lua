@@ -1,4 +1,5 @@
--- Weekly mail (2026.12.13.01-.02, Albert): the Events tab's second view. You copy the week from the
+-- Weekly mail (2026.12.13.01-.02, Albert): the Events tab's second view; since 2026.12.13.10 the
+-- Guild mail section of the Communications tab (Crier.lua). You copy the week from the
 -- sesh calendar page (the day numbers, event names and times), paste it here, and the Toolset
 -- writes one guild mail from it with your mail template. Send gives it to the whole guild (or the
 -- ranks you pick) with the game's guild mail, and deletes the last weekly mail the Toolset sent in
@@ -38,27 +39,73 @@ local DEFAULT_TEMPLATE = {
     invite = "",
     -- 2026.12.13.04 (Albert: "you're not going to let this other guild's addon out fancy you?"):
     layout = "day",                               -- day = a [Wednesday, Dec 16] header per day; line = one line per event
-    colors = "gold",                              -- gold / fury / none
+    colors = "gold",                              -- 2026.12.13.04 only; read by MailLook when headColor etc. are missing
     heading = "[ {guild}: This week's events ]",  -- the first line; empty = none
-    icon = true,                                  -- the calendar icon in front of the heading
-}
--- The mail's colors: h = heading, day headers and the subject; n = the label of a note at the
--- top ("Special:"); the last lines are always dimmed gray.
-local MAIL_COLORS = {
-    gold = { h = "E8C66B", n = "7FB2FF" },
-    fury = { h = "A08CFF", n = "5CC2FF" },
+    icon = true,                                  -- 2026.12.13.04 only (see colors)
 }
 local MAIL_DIM = "9A9A9A"
-local MAIL_ICON = "|t32:32:EsoUI/Art/Icons/MapKey/mapkey_events.dds|t"
+-- 2026.12.13.06 (Albert: "options for Colors and Icons"): a heading color and a note color, each
+-- picked from this list, and one of these icons at one of three sizes. Old templates (colors /
+-- icon) read as before: see MailLook. Every icon here is one Fury addons already draw.
+local PALETTE = {
+    { id = "violet", label = "Fury violet", hex = "A08CFF" },
+    { id = "gold", label = "Gold", hex = "E8C66B" },
+    { id = "sky", label = "Sky blue", hex = "5CC2FF" },
+    { id = "green", label = "Green", hex = "7BD88F" },
+    { id = "teal", label = "Teal", hex = "4FD1C5" },
+    { id = "red", label = "Red", hex = "FF6B6B" },
+    { id = "orange", label = "Orange", hex = "FFA94D" },
+    { id = "pink", label = "Pink", hex = "FF8AD8" },
+    { id = "white", label = "White", hex = "FFFFFF" },
+    { id = "silver", label = "Silver", hex = "B8B8C8" },
+    { id = "none", label = "None (no color)" },
+}
+local MAIL_ICONS = {
+    { id = "calendar", label = "Calendar", path = "EsoUI/Art/Icons/MapKey/mapkey_events.dds" },
+    { id = "guilds", label = "Guilds", path = "EsoUI/Art/MainMenu/menuBar_guilds_up.dds" },
+    { id = "heraldry", label = "Heraldry", path = "EsoUI/Art/Guild/tabIcon_heraldry_up.dds" },
+    { id = "achievement", label = "Achievement", path = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds" },
+    { id = "champion", label = "Champion star", path = "EsoUI/Art/Champion/champion_icon.dds" },
+    { id = "mail", label = "Mail", path = "EsoUI/Art/MainMenu/menuBar_mail_up.dds" },
+    { id = "housing", label = "Housing", path = "EsoUI/Art/Icons/mapKey/mapKey_housing.dds" },
+    { id = "tank", label = "Tank shield", path = "EsoUI/Art/LFG/LFG_tank_up.dds" },
+    { id = "aldmeri", label = "Aldmeri banner", path = "EsoUI/Art/Guild/guildBanner_icon_aldmeri.dds" },
+    { id = "daggerfall", label = "Daggerfall banner", path = "EsoUI/Art/Guild/guildBanner_icon_daggerfall.dds" },
+    { id = "ebonheart", label = "Ebonheart banner", path = "EsoUI/Art/Guild/guildBanner_icon_ebonheart.dds" },
+    { id = "none", label = "No icon" },
+}
+local ICON_SIZES = {
+    { id = 24, label = "Small" },
+    { id = 32, label = "Medium" },
+    { id = 40, label = "Large" },
+}
+local function FindById(list, id)
+    for _, item in ipairs(list) do if item.id == id then return item end end
+end
+-- The template's colors and icon: the new fields, or what the old ones (2026.12.13.04) meant.
+local function MailLook(tpl)
+    local old = tpl.colors
+    local head = tpl.headColor or (old == "fury" and "violet") or (old == "none" and "none") or "gold"
+    local note = tpl.noteColor or (old == "none" and "none") or "sky"
+    local icon = tpl.iconId or ((tpl.icon == false) and "none") or "calendar"
+    local size = tonumber(tpl.iconSize) or 32
+    local h, n, i = FindById(PALETTE, head), FindById(PALETTE, note), FindById(MAIL_ICONS, icon)
+    return h and h.hex, n and n.hex, i and i.path and string.format("|t%d:%d:%s|t", size, size, i.path)
+end
+-- 2026.12.13.07 (Albert: "more options for Look"): six looks, and empty days shown or skipped.
 local LAYOUT_CHOICES = {
-    { id = "day", label = "By day (day headers)" },
+    { id = "day", label = "By day [brackets]" },
+    { id = "banner", label = "Banner days" },
+    { id = "agenda", label = "Agenda" },
+    { id = "timefirst", label = "Time first" },
+    { id = "compact", label = "Compact (a line per day)" },
     { id = "line", label = "One line per event" },
 }
-local COLOR_CHOICES = {
-    { id = "gold", label = "Gold headings" },
-    { id = "fury", label = "Fury violet headings" },
-    { id = "none", label = "No colors" },
+local EMPTY_CHOICES = {
+    { id = "skip", label = "Empty days: Skip" },
+    { id = "show", label = "Empty days: No events" },
 }
+local NO_EVENTS = "No events"
 local ZONE_CHOICES = {
     { id = "Central", label = "Central" }, { id = "Eastern", label = "Eastern" },
     { id = "Mountain", label = "Mountain" }, { id = "Pacific", label = "Pacific" },
@@ -185,7 +232,7 @@ end
 -- weekOnly keeps today and the 7 days after it (the same weekday next week included).
 -- notes = this week's lines for the top ("Special: ..."), guildName fills {guild}.
 -- Returns subject, body, the number of events in it.
-function Events.MailText(events, tpl, today, weekOnly, notes, guildName)
+function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedFirst, pastedLast)
     tpl = tpl or DEFAULT_TEMPLATE
     local from = DayNumber(today.y, today.m, today.d)
     local kept, lo, hi = {}, nil, nil
@@ -204,20 +251,20 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName)
         if na ~= nb then return na < nb end
         return order[a] < order[b]
     end)
-    local colors = MAIL_COLORS[tpl.colors]
+    local headHex, noteHex, iconCode = MailLook(tpl)
     local function Color(hex, text)
-        if not colors or text == "" then return text end
+        if not hex or text == "" then return text end
         return "|c" .. hex .. text .. "|r"
     end
     local zone = Trim(tpl.zone)
-    local byDay = tpl.layout ~= "line"
+    local byDay = tpl.layout ~= "line"   -- every look but One line per event says the time zone once, at the end
     local parts = {}
 
     -- The heading, with the calendar icon.
     local heading = Trim((tpl.heading or ""):gsub("{guild}", function() return guildName or "" end))
     heading = Trim(heading:gsub("%[%s*:%s*", "[ "))   -- "{guild}: " with no guild name
     if heading ~= "" then
-        parts[#parts + 1] = (tpl.icon and (MAIL_ICON .. " ") or "") .. Color(colors and colors.h, heading)
+        parts[#parts + 1] = (iconCode and (iconCode .. " ") or "") .. Color(headHex, heading)
     end
 
     -- This week's notes, each its own paragraph; "Label: text" gets a colored label.
@@ -226,34 +273,100 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName)
         if line ~= "" then
             local label, rest = line:match("^([^:]+):%s*(.*)$")
             if label and #label <= 20 then
-                parts[#parts + 1] = Color(colors and colors.n, label .. ":") .. (rest ~= "" and (" " .. rest) or "")
+                parts[#parts + 1] = Color(noteHex, label .. ":") .. (rest ~= "" and (" " .. rest) or "")
             else
                 parts[#parts + 1] = line
             end
         end
     end
 
-    -- The events.
-    if byDay then
-        local block, lastDay
-        for _, ev in ipairs(kept) do
-            local n = DayNumber(ev.y, ev.m, ev.d)
-            if n ~= lastDay then
-                if block then parts[#parts + 1] = table.concat(block, "\n") end
-                block = { Color(colors and colors.h, string.format("[%s, %s %d]", DAY_LONG[WeekdayOf(ev.y, ev.m, ev.d) + 1], MONTH_SHORT[ev.m], ev.d)) }
-                lastDay = n
-            end
-            block[#block + 1] = (ev.time and (ev.time .. " - ") or "") .. ev.title
+    -- The events, a day at a time: every day from the first to the last with "No events" on
+    -- the empty ones, or only the days that have events.
+    local days, byNumber = {}, {}
+    for _, ev in ipairs(kept) do
+        local n = DayNumber(ev.y, ev.m, ev.d)
+        if not byNumber[n] then
+            byNumber[n] = { n = n, y = ev.y, m = ev.m, d = ev.d, events = {} }
+            days[#days + 1] = byNumber[n]
         end
-        if block then parts[#parts + 1] = table.concat(block, "\n") end
-    else
+        table.insert(byNumber[n].events, ev)
+    end
+    if tpl.emptyDays == "show" and lo then
+        -- 2026.12.13.09 (Albert: "No events just skips empty days like Skip does"): show every day
+        -- the paste covers (the sesh calendar's day numbers, Dec 14-19), not only the days between
+        -- the first and the last event; with Show: Next 7 days, only the ones in that week.
+        local a, b = lo, hi
+        if pastedFirst and pastedLast then
+            local pf = DayNumber(pastedFirst.y, pastedFirst.m, pastedFirst.d)
+            local pl = DayNumber(pastedLast.y, pastedLast.m, pastedLast.d)
+            local start = pastedFirst
+            if weekOnly and pf < from then pf, start = from, today end
+            if weekOnly and pl > from + 7 then pl = from + 7 end
+            if pf < a.n then a = { n = pf, y = start.y, m = start.m, d = start.d } end
+            if pl > b.n then b = { n = pl } end
+        end
+        lo, hi = a, { n = b.n }
+        days = {}
+        local y, m, d = a.y, a.m, a.d
+        for n = a.n, b.n do
+            days[#days + 1] = byNumber[n] or { n = n, y = y, m = m, d = d, events = {} }
+            hi = { n = n, y = y, m = m, d = d }
+            d = d + 1
+            if d > DaysIn(y, m) then d = 1; y, m = NextMonth(y, m) end
+        end
+    end
+    local layout = tpl.layout or "day"
+    local function DayName(day, long)
+        local w = WeekdayOf(day.y, day.m, day.d) + 1
+        return string.format("%s %s %d", long and DAY_LONG[w] or DAY_SHORT[w], MONTH_SHORT[day.m], day.d)
+    end
+    local function TimeTitle(ev, gap) return (ev.time and (ev.time .. gap) or "") .. ev.title end
+    if layout == "line" then
         local lines = {}
-        for _, ev in ipairs(kept) do
-            local when = string.format("%s %s %d", DAY_SHORT[WeekdayOf(ev.y, ev.m, ev.d) + 1], MONTH_SHORT[ev.m], ev.d)
-            if ev.time then when = when .. ", " .. ev.time .. (zone ~= "" and (" " .. zone) or "") end
-            lines[#lines + 1] = Color(colors and colors.h, when) .. " - " .. ev.title
+        for _, day in ipairs(days) do
+            for _, ev in ipairs(day.events) do
+                local when = DayName(day)
+                if ev.time then when = when .. ", " .. ev.time .. (zone ~= "" and (" " .. zone) or "") end
+                lines[#lines + 1] = Color(headHex, when) .. " - " .. ev.title
+            end
+            if #day.events == 0 then lines[#lines + 1] = Color(headHex, DayName(day)) .. " - " .. NO_EVENTS end
         end
         if #lines > 0 then parts[#parts + 1] = table.concat(lines, "\n") end
+    elseif layout == "timefirst" then
+        local lines = {}
+        for _, day in ipairs(days) do
+            for _, ev in ipairs(day.events) do
+                lines[#lines + 1] = Color(headHex, ev.time or "--") .. "  -  " .. DayName(day) .. "  -  " .. ev.title
+            end
+            if #day.events == 0 then lines[#lines + 1] = Color(headHex, "--") .. "  -  " .. DayName(day) .. "  -  " .. NO_EVENTS end
+        end
+        if #lines > 0 then parts[#parts + 1] = table.concat(lines, "\n") end
+    elseif layout == "compact" then
+        local lines = {}
+        for _, day in ipairs(days) do
+            local list = {}
+            for _, ev in ipairs(day.events) do list[#list + 1] = TimeTitle(ev, " ") end
+            lines[#lines + 1] = Color(headHex, DayName(day) .. ":") .. " " .. (#list > 0 and table.concat(list, " / ") or NO_EVENTS)
+        end
+        if #lines > 0 then parts[#parts + 1] = table.concat(lines, "\n") end
+    elseif layout == "agenda" then
+        local lines = {}
+        for _, day in ipairs(days) do
+            lines[#lines + 1] = Color(headHex, DayName(day, true))
+            for _, ev in ipairs(day.events) do lines[#lines + 1] = "   \194\187 " .. TimeTitle(ev, "  ") end
+            if #day.events == 0 then lines[#lines + 1] = "   \194\187 " .. NO_EVENTS end
+        end
+        if #lines > 0 then parts[#parts + 1] = table.concat(lines, "\n") end
+    else   -- day, banner: a block per day
+        for _, day in ipairs(days) do
+            local w = WeekdayOf(day.y, day.m, day.d) + 1
+            local head = string.format("%s, %s %d", DAY_LONG[w], MONTH_SHORT[day.m], day.d)
+            head = layout == "banner" and ("== " .. head:upper() .. " ==") or ("[" .. head .. "]")
+            local block = { Color(headHex, head) }
+            for _, ev in ipairs(day.events) do block[#block + 1] = TimeTitle(ev, " - ") end
+            if #day.events == 0 then block[#block + 1] = NO_EVENTS end
+            parts[#parts + 1] = table.concat(block, "\n")
+        end
     end
 
     -- The last lines, dimmed. By day the time zone is said once here instead of on each time.
@@ -266,14 +379,14 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName)
         end
     end
     local footText = Trim(table.concat(foot, "\n"))
-    if footText ~= "" then parts[#parts + 1] = colors and ("|c" .. MAIL_DIM .. footText .. "|r") or footText end
+    if footText ~= "" then parts[#parts + 1] = (headHex or noteHex) and ("|c" .. MAIL_DIM .. footText .. "|r") or footText end
 
     local dates = DateRange(lo, hi)
     local subject = Trim((tpl.subject or ""):gsub("{dates}", dates))
     subject = Trim(subject:gsub("%(%s*%)", ""))
     -- A colored subject only when the codes still fit the game's subject limit.
-    if colors and subject ~= "" and ZoUTF8StringLength(subject) + 10 <= MAIL_MAX_SUBJECT_CHARACTERS then
-        subject = "|c" .. colors.h .. subject .. "|r"
+    if headHex and subject ~= "" and ZoUTF8StringLength(subject) + 10 <= MAIL_MAX_SUBJECT_CHARACTERS then
+        subject = "|c" .. headHex .. subject .. "|r"
     end
     return subject, table.concat(parts, "\n\n"), #kept
 end
@@ -284,7 +397,6 @@ function Events:MailSV()
     local sv = self.sv
     sv.mail = sv.mail or {}
     local m = sv.mail
-    m.view = m.view or "sheet"
     m.ranks = m.ranks or {}
     m.tpl = m.tpl or {}
     m.remind = m.remind or {}
@@ -295,7 +407,6 @@ function Events:MailSV()
     return m
 end
 
-function Events:MailView() return self.sv.enabled and self:MailSV().view == "mail" end
 
 local function CanMail(guildId)
     return guildId ~= nil and DoesPlayerHaveGuildPermission(guildId, GUILD_PERMISSION_SEND_DELETE_GUILD_MAILER)
@@ -432,7 +543,7 @@ function Events:MailProblem(guildId, subject, body)
     if not CanMail(guildId) then
         return string.format("You don't have the guild mail permission in %s (the guild's ranks settings: send and delete guild mail).", U.GuildName(guildId))
     end
-    if Trim(subject) == "" and Trim(body) == "" then return "The mail is empty. Paste the calendar and click Read paste first." end
+    if Trim(subject) == "" and Trim(body) == "" then return "The mail is empty. Paste the calendar first." end
     if ZoUTF8StringLength(subject) > MAIL_MAX_SUBJECT_CHARACTERS then
         return string.format("The subject is too long (%d of %d characters).", ZoUTF8StringLength(subject), MAIL_MAX_SUBJECT_CHARACTERS)
     end
@@ -522,15 +633,6 @@ end
 
 -- The tab -----------------------------------------------------------------------------------------
 
-function Events:ViewButton()
-    local m = self:MailSV()
-    return GT.Report.ChoiceButton("View: ", {
-        { id = "sheet", label = "Sign-up sheet", tip = "The pasted sign-up sheet, checked against your group." },
-        { id = "mail", label = "Weekly mail" },
-    }, m.view, "Sign-up sheet: the pasted sign-ups checked against your group. Weekly mail: turn the week's events from the sesh calendar into one guild mail.",
-        function(id) m.view = id end)
-end
-
 function Events:MailFooter()
     local m = self:MailSV()
     local guildId = self:MailGuild()
@@ -540,7 +642,7 @@ function Events:MailFooter()
         guilds[#guilds + 1] = { id = id, label = name, text = CanMail(id) and name or ("|c8A86B0" .. name .. " (no guild mail permission)|r") }
     end
     table.sort(guilds, function(a, b) return zo_strlower(a.label) < zo_strlower(b.label) end)
-    local footer = { self:ViewButton() }
+    local footer = {}
     if #guilds > 0 then
         footer[#footer + 1] = GT.Report.ChoiceButton("Guild: ", guilds, guildId,
             "The guild that gets the mail. Guilds where your rank can't send guild mail are dimmed. Each guild has its own template, ranks and reminder.",
@@ -590,21 +692,23 @@ function Events:MailClear()
     GT.Report:RefreshIfShown()
 end
 
-function Events:MailRead()
+-- quiet: written as you type or paste (2026.12.13.10), so no "No events found" line.
+function Events:MailRead(quiet)
     local m = self:MailSV()
     local ui = self.mailUI
     if ui and ui.done then m.paste = ui.paste:GetText() end
     local today = Today()
-    local events = Events.ParseCalendar(m.paste or "", today)
+    local events, pastedFirst, pastedLast = Events.ParseCalendar(m.paste or "", today)
     if #events == 0 then
+        if quiet then return end
         U.Print("No events found in the paste. On the sesh calendar page, copy from the first day number down to the last event, then Ctrl+V here.")
         return
     end
     local guildId = self:MailGuild()
-    local subject, body, count = Events.MailText(events, self:MailTemplate(guildId), today, m.week, m.notes, guildId and U.GuildName(guildId))
+    local subject, body, count = Events.MailText(events, self:MailTemplate(guildId), today, m.week, m.notes, guildId and U.GuildName(guildId), pastedFirst, pastedLast)
     m.subject, m.body = subject, body
     self:MailFillBoxes()
-    if count == 0 then
+    if count == 0 and not quiet then
         U.Print("None of the %d events read are in the next 7 days. Pick Show: Everything pasted to use them all.", #events)
     end
     GT.Report:RefreshIfShown()
@@ -674,17 +778,25 @@ function Events:BuildMailPanel(parent)
     local pasteHint = Label("$(parent)PasteHint", root, "Ctrl+V", T.FONT_SMALL, T.MUTED)
     pasteHint:SetAnchor(BOTTOMRIGHT, ui.pasteHead, BOTTOMLEFT, LEFT_W, 0)
     ui.pasteBack, ui.paste = EditBox("$(parent)Paste", root, true, MAX_PASTE,
-        "On the sesh calendar page, select from the first day number down to the last event, copy (Ctrl+C) and paste it here (Ctrl+V). Each day number, event name and time is read. Then click Read paste.")
+        "On the sesh calendar page, select from the first day number down to the last event, copy (Ctrl+C) and paste it here (Ctrl+V). Each day number, event name and time is read, and the mail on the right is written right away.")
     ui.pasteBack:SetAnchor(TOPLEFT, ui.pasteHead, BOTTOMLEFT, 0, 6)
     ui.pasteBack:SetAnchor(BOTTOMRIGHT, root, BOTTOMLEFT, LEFT_W, -262)
-    ui.paste:SetHandler("OnTextChanged", function(control) self:MailSV().paste = control:GetText() end)
+    -- 2026.12.13.10 (Albert: friendlier): no Read paste button; a changed paste or note writes the
+    -- mail half a second later. Only a real change: filling the boxes from the saved text doesn't.
+    local function Changed(field, text)
+        local m = self:MailSV()
+        if (m[field] or "") == text then return end
+        m[field] = text
+        EVENT_MANAGER:UnregisterForUpdate("FurysGuildToolset_EventsMailRead")
+        EVENT_MANAGER:RegisterForUpdate("FurysGuildToolset_EventsMailRead", 500, function()
+            EVENT_MANAGER:UnregisterForUpdate("FurysGuildToolset_EventsMailRead")
+            self:MailRead(true)
+        end)
+    end
+    ui.paste:SetHandler("OnTextChanged", function(control) Changed("paste", control:GetText()) end)
 
     ui.show = T.DropDown("$(parent)Show", root)
     ui.show:SetAnchor(TOPLEFT, ui.pasteBack, BOTTOMLEFT, 0, 8)
-    ui.read = T.Button("$(parent)Read", root, "Read paste", function() self:MailRead() end,
-        "Reads the paste and writes the mail on the right with this guild's template. You can still change the mail by hand before you send it.")
-    ui.read:SetDimensions(130, 28)
-    ui.read:SetAnchor(TOPRIGHT, ui.pasteBack, BOTTOMRIGHT, 0, 8)
 
     -- Left: this week's notes for the top of the mail (2026.12.13.04).
     ui.notesHead = Label("$(parent)NotesHead", root, "Notes at the top", T.FONT_BODY, T.SUB)
@@ -692,11 +804,11 @@ function Events:BuildMailPanel(parent)
     local notesHint = Label("$(parent)NotesHint", root, "this week only, one per line", T.FONT_SMALL, T.MUTED)
     notesHint:SetAnchor(BOTTOMRIGHT, ui.notesHead, BOTTOMLEFT, LEFT_W, 0)
     ui.notesBack, ui.notes = EditBox("$(parent)Notes", root, true, 400,
-        "Lines for the top of this week's mail, like \"Special: Holiday screenshot hunt (see Discord)\". The word before the colon is colored. Not saved in the template, so old notes don't hang around: Clear empties them. Click Read paste to put them in the mail.")
+        "Lines for the top of this week's mail, like \"Special: Holiday screenshot hunt (see Discord)\". The word before the colon is colored. Not saved in the template, so old notes don't hang around: Clear empties them. The mail is written again as you type.")
     ui.notesBack:SetHeight(64)
     ui.notesBack:SetAnchor(TOPLEFT, ui.notesHead, BOTTOMLEFT, 0, 4)
     ui.notesBack:SetAnchor(TOPRIGHT, ui.notesHead, BOTTOMLEFT, LEFT_W, 4)
-    ui.notes:SetHandler("OnTextChanged", function(control) self:MailSV().notes = control:GetText() end)
+    ui.notes:SetHandler("OnTextChanged", function(control) Changed("notes", control:GetText()) end)
 
     -- Left: 3. the reminder.
     ui.remindHead = Label("$(parent)RemindHead", root, "3. Reminder", T.FONT_HEADER, T.BLUE)
@@ -716,13 +828,13 @@ function Events:BuildMailPanel(parent)
     ui.count = Label("$(parent)Count", root, "", T.FONT_SMALL, T.SUB)
     ui.count:SetAnchor(BOTTOMRIGHT, root, TOPRIGHT, 0, ui.mailHead:GetTextHeight())
     ui.subjectBack, ui.subject = EditBox("$(parent)Subject", root, false, MAIL_MAX_SUBJECT_CHARACTERS,
-        "The mail's subject. Read paste fills it from the template; you can change it.")
+        "The mail's subject, filled from the template when you paste; you can change it.")
     ui.subjectBack:SetHeight(30)
     ui.subjectBack:SetAnchor(TOPLEFT, ui.mailHead, BOTTOMLEFT, 0, 6)
     ui.subjectBack:SetAnchor(TOPRIGHT, root, TOPRIGHT, 0, ui.mailHead:GetTextHeight() + 6)
     ui.subject:SetHandler("OnTextChanged", function(control) self:MailSV().subject = control:GetText() end)
     ui.bodyBack, ui.body = EditBox("$(parent)Body", root, true, BODY_BOX_CHARS,
-        "The mail as it will go out. Read paste fills it; you can change it. A guild mail holds " .. MAIL_MAX_BODY_CHARACTERS .. " characters.")
+        "The mail as it will go out, written when you paste; you can change it (a new paste or note writes it again). A guild mail holds " .. MAIL_MAX_BODY_CHARACTERS .. " characters.")
     ui.bodyBack:SetAnchor(TOPLEFT, ui.subjectBack, BOTTOMLEFT, 0, 8)
     ui.bodyBack:SetAnchor(BOTTOMRIGHT, root, BOTTOMRIGHT, 0, -40)
     ui.body:SetHandler("OnTextChanged", function(control)
@@ -758,8 +870,8 @@ end
 -- The mail as the game will show it: a pop-up label shows the colors and the icon.
 function Events:MailPreview()
     local m = self:MailSV()
-    if Trim(m.body) == "" then U.Print("Nothing to preview yet: paste the calendar and click Read paste.") return end
-    GT.Theme.Confirm(Trim(m.subject) ~= "" and ((m.subject or "") .. "|r") or "Preview", (m.body or "") .. "|r", "Close", function() end)
+    if Trim(m.body) == "" then U.Print("Nothing to preview yet: paste the calendar first.") return end
+    GT.Theme.Confirm(Trim(m.subject) ~= "" and ((m.subject or "") .. "|r") or "Preview", (m.body or "") .. "|r", "Send...", function() self:AskSendMail() end)   -- 2026.12.13.08: Cancel closes; one Close button was a twin of Cancel
 end
 
 function Events:MailFillBoxes()
@@ -782,7 +894,7 @@ function Events:MailRefreshPanel()
     T.SetDrop(ui.show, { prefix = "Show: ", value = m.week and "week" or "all",
         choices = { { id = "week", label = "Next 7 days" }, { id = "all", label = "Everything pasted" } },
         tip = "Next 7 days: only events from today to the same day next week go in the mail, so pasting a whole month still makes one week. Everything pasted: all of them.",
-        onPick = function(id) m.week = (id == "week"); self:MailRefreshPanel() end })
+        onPick = function(id) m.week = (id == "week"); self:MailRead(true); self:MailRefreshPanel() end })
 
     local r = self:MailReminder(guildId)
     local function Changed()
@@ -819,13 +931,9 @@ function Events:MailRefreshPanel()
     self:MailFillBoxes()
 end
 
--- Called by the report window: the Weekly mail view shows this panel instead of the list.
+-- Called by the Communications tab (Crier.lua): its Guild mail section shows this panel.
 function Events:MailPanelShown(shown, area)
     if not shown then
-        if self.mailUI then self.mailUI.root:SetHidden(true) end
-        return false
-    end
-    if not self:MailView() then
         if self.mailUI then self.mailUI.root:SetHidden(true) end
         return false
     end
@@ -847,7 +955,7 @@ function Events:MailTemplateWindow()
     local win = FurysGuildToolset_EventsMailTemplate
     SCENE_MANAGER:RegisterTopLevel(win, false)
     local ui = { win = win }
-    local X, LABEL_W, W = 16, 130, 600
+    local X, LABEL_W, W = 16, 130, 660
     local function Row(name, text, anchorTo, gap)
         local label = Label("$(parent)" .. name .. "Label", win, text, T.FONT_BODY, T.SUB)
         label:SetWidth(LABEL_W)
@@ -885,11 +993,19 @@ function Events:MailTemplateWindow()
     local lookLabel = Row("Look", "Look", headingLabel, 20)
     ui.layout = T.DropDown("$(parent)LayoutDrop", win)
     ui.layout:SetAnchor(LEFT, lookLabel, RIGHT, 0, 0)
-    ui.colors = T.DropDown("$(parent)ColorsDrop", win)
-    ui.colors:SetAnchor(LEFT, ui.layout, RIGHT, 8, 0)
-    local iconLabel = Row("Icon", "Icon", lookLabel, 20)
+    ui.empty = T.DropDown("$(parent)EmptyDrop", win)
+    ui.empty:SetAnchor(LEFT, ui.layout, RIGHT, 8, 0)
+    -- 2026.12.13.06: heading color + note color, icon + icon size.
+    local colorsLabel = Row("Colors", "Colors", lookLabel, 20)
+    ui.headColor = T.DropDown("$(parent)HeadColorDrop", win)
+    ui.headColor:SetAnchor(LEFT, colorsLabel, RIGHT, 0, 0)
+    ui.noteColor = T.DropDown("$(parent)NoteColorDrop", win)
+    ui.noteColor:SetAnchor(LEFT, ui.headColor, RIGHT, 8, 0)
+    local iconLabel = Row("Icon", "Icon", colorsLabel, 20)
     ui.icon = T.DropDown("$(parent)IconDrop", win)
     ui.icon:SetAnchor(LEFT, iconLabel, RIGHT, 0, 0)
+    ui.iconSize = T.DropDown("$(parent)IconSizeDrop", win)
+    ui.iconSize:SetAnchor(LEFT, ui.icon, RIGHT, 8, 0)
     local hint = Label("$(parent)Hint", win, "{dates} = the week's dates.  {guild} = the guild's name.  {invite} = the Discord invite.  A line whose field is empty is left out.  Colors and the icon count toward the 700 characters.  Saved for this guild.", T.FONT_SMALL, T.MUTED)
     hint:SetWidth(W - 2 * X)
     hint:SetAnchor(TOPLEFT, iconLabel, BOTTOMLEFT, 0, 18)
@@ -915,18 +1031,45 @@ function Events:OpenMailTemplate()
     ui.foot:SetText(t.foot)
     ui.invite:SetText(t.invite)
     ui.heading:SetText(t.heading)
-    ui.layoutValue, ui.colorsValue, ui.iconValue = t.layout, t.colors, t.icon and "on" or "off"
+    ui.layoutValue = t.layout
+    ui.emptyValue = t.emptyDays or "skip"
+    -- Old templates (one Colors choice, icon on/off) open with what they meant.
+    ui.headValue = t.headColor or (t.colors == "fury" and "violet") or (t.colors == "none" and "none") or "gold"
+    ui.noteValue = t.noteColor or (t.colors == "none" and "none") or "sky"
+    ui.iconValue = t.iconId or ((t.icon == false) and "none") or "calendar"
+    ui.sizeValue = tonumber(t.iconSize) or 32
+    local function ColorChoices(prefix)
+        local list = {}
+        for _, c in ipairs(PALETTE) do
+            list[#list + 1] = { id = c.id, label = prefix .. (c.hex and ("|c" .. c.hex .. c.label .. "|r") or c.label) }
+        end
+        return list
+    end
+    local iconChoices = {}
+    for _, i in ipairs(MAIL_ICONS) do
+        iconChoices[#iconChoices + 1] = { id = i.id, label = i.path and string.format("|t20:20:%s|t %s", i.path, i.label) or i.label }
+    end
     local function SetLook()
         local T = GT.Theme
         T.SetDrop(ui.layout, { value = ui.layoutValue, choices = LAYOUT_CHOICES, allId = false, min = 210,
-            tip = "By day: a [Wednesday, Dec 16] header for each day with its events under it, and the time zone said once at the end. One line per event: Wed Dec 16, 8 PM Central - Event.",
+            tip = "How the events are laid out. By day: a [Wednesday, Dec 16] header with the day's events under it. Banner days: == WEDNESDAY, DEC 16 == headers. Agenda: the day's name, its events indented under it. Time first: 8 PM  -  Wed Dec 16  -  Event. Compact: one line per day, its events joined with /. One line per event: Wed Dec 16, 8 PM Central - Event. All but the last say the time zone once, at the end.",
             onPick = function(id) ui.layoutValue = id; SetLook() end })
-        T.SetDrop(ui.colors, { value = ui.colorsValue, choices = COLOR_CHOICES, allId = false, min = 200,
-            tip = "The color of the heading, the day headers and the subject. Note labels (Special:) get a blue; the last lines are always dimmed. No colors sends plain text.",
-            onPick = function(id) ui.colorsValue = id; SetLook() end })
-        T.SetDrop(ui.icon, { value = ui.iconValue, choices = { { id = "on", label = "Calendar icon" }, { id = "off", label = "No icon" } }, allId = false, min = 180,
-            tip = "A calendar icon in front of the heading line. It costs about 50 of the 700 characters.",
+        T.SetDrop(ui.empty, { value = ui.emptyValue, choices = EMPTY_CHOICES, allId = false, min = 205,
+            tip = "Days with no events (every day the paste covers): leave them out, or show them with \"No events\" so the mail covers the whole week. Each shown empty day costs about 25 of the 700 characters.",
+            onPick = function(id) ui.emptyValue = id; SetLook() end })
+        T.SetDrop(ui.headColor, { value = ui.headValue, choices = ColorChoices("Heading: "), allId = false, min = 205,
+            tip = "The color of the heading line, the day headers and the subject. The last lines are always dimmed gray. Every color costs the same characters.",
+            onPick = function(id) ui.headValue = id; SetLook() end })
+        T.SetDrop(ui.noteColor, { value = ui.noteValue, choices = ColorChoices("Notes: "), allId = false, min = 205,
+            tip = "The color of a note's label at the top of the mail, the word before the colon (Special:).",
+            onPick = function(id) ui.noteValue = id; SetLook() end })
+        T.SetDrop(ui.icon, { value = ui.iconValue, choices = iconChoices, allId = false, min = 205,
+            tip = "The picture in front of the heading line. An icon costs about 50 of the 700 characters.",
             onPick = function(id) ui.iconValue = id; SetLook() end })
+        T.SetDrop(ui.iconSize, { value = ui.sizeValue, choices = ICON_SIZES, allId = false, min = 140, prefix = "Size: ",
+            tip = "How big the icon is drawn in the mail: Small, Medium or Large.",
+            onPick = function(id) ui.sizeValue = id; SetLook() end })
+        ui.iconSize:SetHidden(ui.iconValue == "none")
     end
     SetLook()
     local function SetZone()
@@ -948,8 +1091,11 @@ function Events:SaveMailTemplate()
     t.zone = ui.zoneValue or ""
     t.heading = Trim(ui.heading:GetText())
     t.layout = ui.layoutValue or "day"
-    t.colors = ui.colorsValue or "gold"
-    t.icon = ui.iconValue ~= "off"
+    t.emptyDays = ui.emptyValue or "skip"
+    t.headColor = ui.headValue or "gold"
+    t.noteColor = ui.noteValue or "sky"
+    t.iconId = ui.iconValue or "calendar"
+    t.iconSize = ui.sizeValue or 32
     SCENE_MANAGER:HideTopLevel(ui.win)
     if Trim(self:MailSV().paste) ~= "" then self:MailRead() end
 end
@@ -984,7 +1130,6 @@ function Events.MailDueTime(r, now)
 end
 
 function Events:AnyMailReminder()
-    if not self.sv.enabled then return false end
     for _, r in pairs(self:MailSV().remind) do
         if r.rep and r.rep ~= "off" then return true end
     end
@@ -1059,9 +1204,9 @@ function Events:AnswerMailReminder(answer)
         m.later[key] = nil
     end
     if answer == "open" then
-        m.view = "mail"
         m.guild = ui.guildId
-        GT.Report:Show("events")
+        GT.sv.commSection = "mail"
+        GT.Report:Show("crier")
     end
 end
 

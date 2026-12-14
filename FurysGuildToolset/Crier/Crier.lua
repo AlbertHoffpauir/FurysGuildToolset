@@ -706,17 +706,69 @@ function module:TabSetPanelShown(shown, area)
     return true
 end
 
--- "Crier" tab in the report window, so the crier is easy to find from /gt.
+-- 2026.12.13.10 (Albert: option C, "rename the tab Communications"): the Crier tab is now
+-- Communications, with two sections picked by buttons under the tabs: Saved messages (the Crier
+-- menu) and Guild mail (the weekly guild mail, GT.Events in EventsMail.lua).
+local SECTIONS = {
+    { id = "messages", label = "Saved messages", width = 170, tip = "Your guild, zone and whisper messages. Click one to load it into chat." },
+    { id = "mail", label = "Guild mail", width = 150, tip = "The week's events from the sesh calendar as one guild mail, with a template per guild and a reminder." },
+}
+
+local function Section() return GT.sv.commSection == "mail" and "mail" or "messages" end
+
+function module:SectionBar()
+    if self.sectionBar then return self.sectionBar end
+    local bar = WINDOW_MANAGER:CreateControl("FurysGuildToolset_CommSections", FurysGuildToolset_Report, CT_CONTROL)
+    bar:SetDimensions(330, 30)
+    bar:SetHidden(true)
+    local buttons, previous = {}, nil
+    for _, section in ipairs(SECTIONS) do
+        local id = section.id
+        -- Drawn like the tabs above (words with a violet line under the one you're on).
+        local button = GT.Theme.Tab("FurysGuildToolset_CommSection_" .. id, bar)
+        button:SetDimensions(section.width, 28)
+        if previous then button:SetAnchor(LEFT, previous, RIGHT, 4, 0) else button:SetAnchor(LEFT, bar, LEFT, 0, 0) end
+        button:SetText(section.label)
+        button:SetHandler("OnClicked", function()
+            GT.sv.commSection = id
+            GT.Report:Refresh()
+        end)
+        GT.Report.SetTip(button, section.tip)
+        buttons[id] = button
+        previous = button
+    end
+    self.sectionBar, self.sectionButtons = bar, buttons
+    return bar
+end
+
+function module:UpdateSectionBar()
+    local current = Section()
+    for id, button in pairs(self.sectionButtons or {}) do GT.Theme.TabActive(button, id == current) end
+end
+
+function module:CommPanelShown(shown, area)
+    local mail = shown and Section() == "mail"
+    if mail then
+        if GC.active and GC.window then GC.Undock() end
+        return GT.Events:MailPanelShown(true, area)
+    end
+    GT.Events:MailPanelShown(false)
+    return self:TabSetPanelShown(shown, area)
+end
+
 function module:RegisterTab()
     GT.Report:RegisterTab({
         id = "crier",
-        title = "Crier",
-        tip = "Your guild, zone and whisper messages. Click one to load it into chat.",
-        GetSummary = function() return self:TabSummary() end,
-        -- While active, the tab shows the Crier menu itself instead of a list.
-        SetPanelShown = function(shown, area) return self:TabSetPanelShown(shown, area) end,
-        GetRows = function() return self:TabRows() end,
+        title = "Communications",
+        tip = "Saved messages: your guild, zone and whisper messages; click one to load it into chat. Guild mail: the week's events as one guild mail.",
+        GetSummary = function() if Section() == "mail" then return GT.Events:MailSummary() end return self:TabSummary() end,
+        -- Saved messages shows the Crier menu itself instead of a list; Guild mail its own page.
+        SetPanelShown = function(shown, area) return self:CommPanelShown(shown, area) end,
+        GetRows = function() if Section() == "mail" then return {} end return self:TabRows() end,
+        sectionBar = function() return self:SectionBar() end,
+        UpdateSectionBar = function() self:UpdateSectionBar() end,
         footer = function()
+            if Section() == "mail" then return GT.Events:MailFooter() end
             if not GC.active then return {} end
             return {
                 { label = "Pop out menu", tip = "Opens the Crier menu in its own small window.",
@@ -727,7 +779,7 @@ function module:RegisterTab()
                   fn = function() GC.OpenSettings() end },
             }
         end,
-        GetExportLines = function() return self:TabExportLines() end,
+        GetExportLines = function() if Section() == "mail" then return GT.Events:MailExportLines() end return self:TabExportLines() end,
     })
 end
 
@@ -736,7 +788,7 @@ function module:BuildSettings(options)
     options[#options + 1] = { type = "submenu", name = "Guild Crier", controls = {
         { type = "description", text = function()
             if not GC.active then return PAUSED_TEXT end
-            return "The crier's messages, rotation and reminder have their own settings page: \"Fury's Guild Toolset - Crier\" in the Add-Ons list. Open the message menu with /crier, /gt crier, the Crier tab in /gt, or a keybind (Controls > Keybindings > Fury's Guild Toolset)."
+            return "The crier's messages, rotation and reminder have their own settings page: \"Fury's Guild Toolset - Crier\" in the Add-Ons list. Open the message menu with /crier, /gt crier, the Communications tab in /gt, or a keybind (Controls > Keybindings > Fury's Guild Toolset)."
         end },
         { type = "button", name = "Open Crier settings", width = "half",
           tooltip = "Opens the Crier's own settings page for messages, rotation and reminder.",

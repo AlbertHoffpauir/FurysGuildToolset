@@ -15,6 +15,7 @@
 --           button that opens a menu the arrow too. The rest sit on the right, Export / copy last.
 --       searchable = true,                             -- optional: shows the search box, tab.searchText holds it
 --       searchable = "rows",                           -- 2026.12.11.08: the window itself keeps the rows whose text has it
+--       sectionBar = control or function,              -- optional (2026.12.13.10): section buttons under the tabs (+ UpdateSectionBar)
 --       topBar = control or function,                  -- optional (1.23.0): controls in the title row, shown only on this tab
 --       subBar = control or function, UpdateSubBar = function() end,  -- optional (1.34.21): a bar above the footer buttons
 --       UpdateTopBar = function() end,                 -- optional: refreshes them (may hide them)
@@ -514,7 +515,6 @@ function Report:Initialize()
     T.Window(FurysGuildToolset_RemoveDialog, { bg = "BG", plain = true, font = T.FONT_SECTION })
     -- 1.34.48: the small windows get the same title bar, in a smaller size.
     T.Window(FurysGuildToolset_DatePicker, { bg = "BG", small = true })
-    T.Window(FurysGuildToolset_EventsCode, { bg = "BG", small = true })
     T.Window(FurysGuildToolset_EventsMailTemplate, { bg = "BG", small = true })   -- 2026.12.13.01
     T.Window(FurysGuildToolset_EventsMailRemind, { bg = "BG", small = true })
     -- 1.34.48: Fury Night buttons and text boxes in the windows made in XML.
@@ -1382,6 +1382,25 @@ function Report:Refresh()
     self.search:SetHidden(not tab.searchable)
     if tab.searchable and self.searchBox:GetText() ~= (tab.searchText or "") then
         self.searchBox:SetText(tab.searchText or "")
+    end
+    -- 2026.12.13.10: a tab can have section buttons under the tabs (Communications: Saved messages /
+    -- Guild mail); the summary line moves down under them.
+    local section
+    for _, other in ipairs(self.tabs) do
+        local bar = other.sectionBar and Resolve(other.sectionBar)
+        if bar then
+            if other == tab then section = bar else bar:SetHidden(true) end
+        end
+    end
+    self.summary:ClearAnchors()
+    if section then
+        section:ClearAnchors()
+        section:SetAnchor(TOPLEFT, FurysGuildToolset_ReportTabs, BOTTOMLEFT, 0, 8)
+        section:SetHidden(false)
+        self.summary:SetAnchor(TOPLEFT, section, BOTTOMLEFT, 0, 8)
+        if tab.UpdateSectionBar then tab.UpdateSectionBar() end
+    else
+        self.summary:SetAnchor(TOPLEFT, FurysGuildToolset_ReportTabs, BOTTOMLEFT, 0, 6)
     end
     for _, other in ipairs(self.tabs) do
         local bar = Resolve(other.topBar)

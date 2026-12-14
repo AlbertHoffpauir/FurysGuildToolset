@@ -331,13 +331,18 @@ local function WatchedJoins()
 end
 
 -- A join shows on the tile at once, not after the next minute.
-EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_GUILD_MEMBER_ADDED, function()
-    Reset("watched")
-    zo_callLater(function() CC:Changed("FurysGuildToolset.watched") end, 1000)
-end)
-EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_GUILD_MEMBER_REMOVED, function()
-    Reset("watched")
-    Reset("inactive")
+-- 2026.12.13.13 (ESOUI review): registered once this addon has loaded, not while the file loads.
+EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_ADD_ON_LOADED, function(_, addonName)
+    if addonName ~= GT.name then return end
+    EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_CCWatched", EVENT_ADD_ON_LOADED)
+    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_GUILD_MEMBER_ADDED, function()
+        Reset("watched")
+        zo_callLater(function() CC:Changed("FurysGuildToolset.watched") end, 1000)
+    end)
+    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_GUILD_MEMBER_REMOVED, function()
+        Reset("watched")
+        Reset("inactive")
+    end)
 end)
 
 CC:RegisterTile({

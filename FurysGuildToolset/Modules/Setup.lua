@@ -162,15 +162,15 @@ local FEATURES = {
     },
     {
         id = "crier", name = "Guild Crier", always = true, tab = "crier",
-        text = "Your saved guild, zone and whisper messages. Click one to load it into chat; you press Enter.",
-        tip = "Always on. Open it from the Crier tab, with /crier or with a keybind.",
+        text = "Your saved guild, zone and whisper messages (click one to load it into chat; you press Enter), and the weekly guild mail.",
+        tip = "Always on. Open it from the Communications tab, with /crier or with a keybind.",
         settings = OpenCrierSettings,
     },
 }
 
 -- 1.31.0 (Albert): the report window's settings gear opens the settings of the tab you're on.
 -- Tabs that share a feature's settings; any other tab opens the main settings page.
-local TAB_SETTINGS_ALIAS = { sales = "trader", auto = "bank" }
+local TAB_SETTINGS_ALIAS = { sales = "trader", auto = "bank", group = "events" }
 
 local function FeatureForTab(tabId)
     local want = TAB_SETTINGS_ALIAS[tabId] or tabId

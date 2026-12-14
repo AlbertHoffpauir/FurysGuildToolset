@@ -1287,7 +1287,7 @@ function Events:RegisterTab()
     GT.Report:RegisterTab({
         id = "events",
         title = function() return self:TabTitle() end,
-        tip = "Sign-ups from a sign-up sheet in Discord (sesh or any guild's own), checked against who is in your group: who is missing, open slots, invites, guild ads, a Group Finder listing, and (View: Weekly mail) the week's events from the sesh calendar as one guild mail.",
+        tip = "Sign-ups from a sign-up sheet in Discord (sesh or any guild's own), checked against who is in your group: who is missing, open slots, invites, guild ads, a Group Finder listing.",
         GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "Events") end,
         about = {
             "Fills your guild events from Discord sign-ups: paste a sign-up sheet and see who is in your group, who is missing and which slots are open.",
@@ -1299,10 +1299,20 @@ function Events:RegisterTab()
         columns = Events.columns,
         footer = function() return self:TabFooter() end,
         GetExportLines = function() return self:TabExportLines() end,
-        topBar = function() return self:CodeBar() end,
-        UpdateTopBar = function() self:UpdateCodeBar() end,
-        -- 2026.12.13.01: View: Weekly mail shows its own panel instead of the list (EventsMail.lua).
-        SetPanelShown = function(shown, area) return self:MailPanelShown(shown, area) end,
+    })
+    -- 2026.12.13.10 (Albert, options A + C): Auto group has a tab of its own, right after Events,
+    -- and follows Events' on / off. The weekly guild mail is on the Communications tab (Crier.lua).
+    local function OffText() return GT:FeatureOffText(self.sv.enabled, "Events") end
+    GT.Report:RegisterTab({
+        id = "group",
+        title = function() return self.sv.enabled and self.sv.autoInvite and "Auto group (" .. (self.codePaused and "FULL" or "ON") .. ")" or "Auto group" end,
+        tip = "Invite by code: anyone who types your code in guild chat or whispers it to you gets a group invite, as far as Fill to says.",
+        GetOffText = OffText,
+        GetSummary = function() return self.sv.enabled and ("Invite by code: " .. self:CodeStateText() .. ".") or "" end,
+        GetRows = function() return {} end,
+        footer = function() return self:GroupFooter() end,
+        GetExportLines = function() return { "Invite by code\t" .. self:CodeStateText(), "Code\t" .. self:CodeText() } end,
+        SetPanelShown = function(shown, area) return self:GroupPanelShown(shown, area) end,
     })
 end
 
@@ -1321,7 +1331,6 @@ end
 
 function Events:TabSummary()
     if not self.sv.enabled then return "" end
-    if self:MailView() then return self:MailSummary() end
     local state = self:State()
     if not state then
         return "Copy a sign-up sheet in Discord (a sesh post or your guild's own, from the title down to the last name), click Paste sign-ups and press Ctrl+V. No sheet yet? Paste sign-ups > Copy template gives you a blank one."
@@ -1401,7 +1410,6 @@ end
 
 function Events:TabRows()
     if not self.sv.enabled then return {} end
-    if self:MailView() then return {} end
     local state = self:State()
     if not state then return {} end
     local rows = {}
@@ -1486,22 +1494,19 @@ end
 
 function Events:TabFooter()
     if not self.sv.enabled then return {} end
-    if self:MailView() then return self:MailFooter() end
+    -- 2026.12.13.10 (Albert: the buttons can be consolidated): Advertise, Copy for Discord and
+    -- Group Finder are one Find people menu.
     return {
-        self:ViewButton(),   -- 2026.12.13.01: Sign-up sheet / Weekly mail
-        { label = "Paste sign-ups", width = 150, tip = "Opens a box to paste a sign-up sheet into (Ctrl+V): a sesh post or any guild's own sheet. Replaces the event shown now. The box also has Copy template (a blank sheet for Discord) and Discord time (turns a date and time into a time code that shows in everyone's own time zone).", fn = function() self:AskPaste() end },
-        { label = "Clear", width = 90, tip = "Clears the event shown now, for when it's over. The accounts you matched to Discord names are kept for the next event.", fn = function() self:ClearEvent() end },
+        { label = "Paste sign-ups", width = 150, main = true, tip = "Opens a box to paste a sign-up sheet into (Ctrl+V): a sesh post or any guild's own sheet. Replaces the event shown now. The box also has Copy template (a blank sheet for Discord) and Discord time (turns a date and time into a time code that shows in everyone's own time zone).", fn = function() self:AskPaste() end },
         { label = "Invite online", width = 140, tip = "Sends a group invite to every sign-up who is online and not in your group (not Standby), one invite each. Asks first, naming them.", fn = function() self:InviteOnline() end },
-        { label = "Advertise in guilds", width = 170, tip = "Puts an ad in the chat box of each guild ticked in the Events settings, one guild after another. You press Enter for each. Pick the kind: sign-ups (before the group forms) or replacements (once it forms). The one that fits now is first. Names are written as @mentions, and roles as @Tank / @Healer / @DPS / @MT (the sheet's own role names), so Discord pings them when you send it.",
-          fn = function(control) self:AdMenu(control, function(mode) self:Advertise(mode) end) end },
-        { label = "Group Finder", width = 140, tip = "Shows a Group Finder listing for the open slots (title, description, CP and roles from the post) to check. Nothing is listed until you press Create listing.", fn = function() self:AskListing() end },
-        { label = "Copy for Discord", width = 170, tip = "Shows a message to copy into Discord: the open sign-up slots (before the group forms), or the missing names and the slots to fill now (once it forms). The one that fits now is first. Ping missing sign-ups gives a short message for only the people who signed up and aren't in your group (not Standby or Absent), as @mentions.",
-          fn = function(control) self:AdMenu(control, function(mode) self:CopyForDiscord(mode) end, true) end },
+        { label = "Find people", width = 150, menu = true,
+          tip = "Advertise in guilds: puts an ad in the chat box of each guild ticked in the Events settings, one after another (you press Enter for each). Copy for Discord: a message to copy into Discord, with names as @mentions. Group Finder: a listing for the open slots to check before it's created.",
+          fn = function(control) self:FindPeopleMenu(control) end },
+        { label = "Clear", width = 90, tip = "Clears the event shown now, for when it's over. The accounts you matched to Discord names are kept for the next event.", fn = function() self:ClearEvent() end },
     }
 end
 
 function Events:TabExportLines()
-    if self:MailView() then return self:MailExportLines() end
     local lines = { "Signed up as\tDiscord name\tAccount\tRank\tStatus\tGroup role\tCP" }
     local state = self.sv.enabled and self:State()
     if not state then return lines end
@@ -2027,44 +2032,11 @@ end
 
 -- Invite code ------------------------------------------------------------------------------
 
--- On/off button and code box in the window's title row, on the Events tab only (1.23.0, Albert:
--- the settings page is too far away for this). The same saved settings as the settings page.
+-- 2026.12.13.10 (Albert: "the Events tab has outgrown its purpose", option A): Events, Auto group
+-- and Guild mail are three tabs. Auto group is the old title-row Invite by code button plus its
+-- Options window, on one page.
 local CODE_MAX_CHARS = 30
-local CODE_SIZES = {
-    { name = "IA", count = 2, width = 70 },
-    { name = "Group", count = 4, width = 100 },
-    { name = "Trial", count = 12, width = 100 },
-}
-
--- 1.25.7 (Albert): the title row keeps only the status button; everything else is in the
--- Invite by code window it opens (FurysGuildToolset_EventsCode, UI/EventsInput.xml).
-function Events:CodeBar()
-    if self.codeBar then return self.codeBar end
-    local bar = WINDOW_MANAGER:CreateControl("FurysGuildToolset_EventsCodeBar", FurysGuildToolset_Report, CT_CONTROL)
-    bar:SetDimensions(340, 30)
-    bar:SetAnchor(RIGHT, FurysGuildToolset_ReportSettings, LEFT, -12, 0)
-    bar:SetDrawLayer(DL_CONTROLS)
-    bar:SetHidden(true)
-
-    -- 1.25.11 (Albert): the status button turns it on or off; Options opens the window.
-    local options = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Options", bar, "ZO_DefaultButton"))
-    options:SetDimensions(100, 28)
-    options:SetAnchor(RIGHT, bar, RIGHT, 0, 0)
-    options:SetText("Options")
-    options:SetHandler("OnClicked", function() self:ToggleCodeWindow() end)
-    GT.Report.SetTip(options, "Opens the Invite by code window: the code, how big the group gets (IA / Group / Trial), kicking offline members, and how it all works.")
-
-    local toggle = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Toggle", bar, "ZO_DefaultButton"))
-    toggle:SetDimensions(230, 28)
-    toggle:SetAnchor(RIGHT, options, LEFT, -6, 0)
-    toggle:SetHandler("OnClicked", function() self:SetCodeOn(not self.sv.autoInvite) end)
-    GT.Report.SetTip(toggle, function()
-        return "Invite by code: " .. self:CodeStateText() .. "\n" .. self:CodeStatus() .. "\n\nClick to turn it " .. (self.sv.autoInvite and "off" or "on") .. ". Turned on here with nothing picked, it's a Dynamic group: it fills the group, pauses while it's full and starts again when a spot opens. With a pasted event it fills the event's group and turns off. Options has the code, Dynamic group, the IA / Group / Trial sizes and kicking offline members."
-    end)
-
-    self.codeBar, self.codeToggle = bar, toggle
-    return bar
-end
+local CODE_SIZES = { ia = 2, group = 4, trial = 12 }
 
 -- "ON", "FULL" (paused, the group is full) or "OFF".
 function Events:CodeStateText()
@@ -2077,57 +2049,81 @@ function Events:CodeText()
     return self.sv.inviteCode or Events.defaults.inviteCode
 end
 
-function Events:UpdateCodeBar()
-    local bar = self:CodeBar()
-    -- Nothing to switch while the Events tab itself is off.
-    if not self.sv.enabled then
-        bar:SetHidden(true)
-        if self.codeWindow then SCENE_MANAGER:HideTopLevel(self.codeWindow) end
-        return
-    end
-    if self.sv.autoInvite and self.codePaused then
-        self.codeToggle:SetText("Invite by code: |cFFC857FULL|r")
-    elseif self.sv.autoInvite then
-        self.codeToggle:SetText("Invite by code: |c5EE6A0ON|r")
+-- Fill to: what Turn on does. Saved; with none saved, the pasted event when there is one, else
+-- Dynamic group. "event" with no current event pasted counts as Dynamic group.
+function Events:CodeFill()
+    local fill = self.sv.codeFill
+    local open = self:CodeWindow() == "open"
+    if not fill then fill = open and "dynamic" or "event" end
+    if fill == "event" and open then fill = "dynamic" end
+    return fill
+end
+
+function Events:CodeTurnOn()
+    local fill = self:CodeFill()
+    if CODE_SIZES[fill] then
+        if self.sv.autoInvite and self.sv.codeSize == CODE_SIZES[fill] then return end
+        self:PickCodeSize(CODE_SIZES[fill])
     else
-        self.codeToggle:SetText("Invite by code: |cFFA45COFF|r")
+        self:SetCodeOn(true, nil, fill == "dynamic")
     end
-    self:UpdateCodeWindow()
 end
 
--- The Invite by code window ------------------------------------------------------------------
-
+-- Anything that opened the old Invite by code window: the Auto group tab.
 function Events:ToggleCodeWindow()
-    local win = self:CodeWindowControl()
-    if not win:IsHidden() then
-        SCENE_MANAGER:HideTopLevel(win)
-        return
-    end
-    self:UpdateCodeWindow()
-    U.ShowOnTop(win)
+    GT.Report:Show("group")
 end
 
-function Events:CodeWindowControl()
-    if self.codeWindow then return self.codeWindow end
+-- Called by the report window: the Auto group tab shows its page instead of a list.
+function Events:GroupPanelShown(shown, area)
+    if not shown or not self.sv.enabled then
+        if self.codeUI and self.codeUI.root then self.codeUI.root:SetHidden(true) end
+        return false
+    end
+    local ui = self.codeUI or self:BuildCodePanel(area:GetParent())
+    if not ui.done then ui.root:SetHidden(true) return false end   -- a failed build: show the list
+    ui.root:ClearAnchors()
+    ui.root:SetAnchor(TOPLEFT, area, TOPLEFT, 0, 4)
+    ui.root:SetAnchor(BOTTOMRIGHT, area, BOTTOMRIGHT, 0, 0)
+    ui.root:SetHidden(false)
+    self:UpdateCodeWindow()
+    return true
+end
+
+function Events:GroupFooter()
+    if not self.sv.enabled then return {} end
+    return {
+        { label = self.sv.autoInvite and "Turn off" or "Turn on", width = 130, main = true,
+          tip = "Turns Invite by code on (as Fill to says) or off.",
+          fn = function() if self.sv.autoInvite then self:SetCodeOn(false) else self:CodeTurnOn() end end },
+        { label = "Copy code ad", width = 150, tip = "Puts a short line in the chat box telling people to type the code for an invite. You press Enter.",
+          fn = function() self:CopyCodeAd() end },
+    }
+end
+
+function Events:BuildCodePanel(parent)
     local T = GT.Theme
-    local win = FurysGuildToolset_EventsCode
-    SCENE_MANAGER:RegisterTopLevel(win, false)
+    -- Built once only, like the mail panel: codeUI first, done at the end.
+    local root = WINDOW_MANAGER:CreateControl("FurysGuildToolset_EventsGroupPanel", parent, CT_CONTROL)
+    local ui = { root = root }
+    self.codeUI = ui
+    local LEFT_W, ROW_LABEL = 560, 150
     local function Label(name, text, font, color)
-        local label = WINDOW_MANAGER:CreateControl("$(parent)" .. name, win, CT_LABEL)
+        local label = WINDOW_MANAGER:CreateControl("$(parent)" .. name, root, CT_LABEL)
         label:SetFont(font or "$(ANTIQUE_FONT)|18|soft-shadow-thin")
         label:SetText(text or "")
         T.Paint(label, color or T.TEXT)
         return label
     end
     local function Button(name, width, tip, fn)
-        local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_DefaultButton"))
+        local button = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, root, "ZO_DefaultButton"))
         button:SetDimensions(width, 28)
         button:SetHandler("OnClicked", fn)
         GT.Report.SetTip(button, tip)
         return button
     end
     local function Box(name, width, maxChars, tip)
-        local back = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, win, "ZO_SingleLineEditBackdrop_Keyboard")
+        local back = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)" .. name, root, "ZO_SingleLineEditBackdrop_Keyboard")
         back:SetDimensions(width, 28)
         local box = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Box", back, "ZO_DefaultEditForBackdrop")
         box:SetMaxInputChars(maxChars)
@@ -2137,122 +2133,114 @@ function Events:CodeWindowControl()
         GT.Report.SetTip(box, tip)
         return back, box
     end
-    local LEFT_X, W = 16, 640
+    local function Row(name, text, above, gap)
+        local label = Label(name, text, nil, T.SUB)
+        label:SetWidth(ROW_LABEL)
+        label:SetAnchor(TOPLEFT, above, BOTTOMLEFT, 0, gap)
+        return label
+    end
 
-    -- Status: what the code does right now.
-    local status = Label("Status", "", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
-    status:SetWidth(W - 2 * LEFT_X)
-    status:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X, 50)   -- 1.34.48: under the title bar
-
-    -- On / off.
-    local onOff = Button("OnOff", 200, function()
-        return string.format("Turns Invite by code on or off. While it's on, anyone who types %s (upper or lower case) in the chat of a guild ticked for ads (Events settings), or whispers it to you, gets a group invite. With no event pasted: anyone, up to a full group. With an event pasted: right away, before the group forms too (until 2 hours after the start), up to its group size, and not when their CP is under the sheet's requirement. Only while you lead the group or are solo. With no event pasted (Dynamic group) it pauses when the group is full and picks up again by itself when someone leaves; for a pasted event it fills the group and turns off. (The IA / Group / Trial buttons fill to that size and stop.) Starts turned off at every login, and turns itself off when you leave the group or it breaks up.", self:CodeText())
-    end, function() self:SetCodeOn(not self.sv.autoInvite) end)
-    onOff:SetAnchor(TOPLEFT, status, BOTTOMLEFT, 0, 12)
+    -- Left: Invite by code ON / OFF and the Turn on button.
+    ui.head = Label("Head", "Invite by code", T.FONT_HEADER, T.BLUE)
+    ui.head:SetAnchor(TOPLEFT, root, TOPLEFT, 0, 0)
+    ui.state = Label("State", "")
+    ui.state:SetAnchor(LEFT, ui.head, RIGHT, 14, 0)
+    ui.onOff = Button("OnOff", 140, function()
+        return string.format("Turns Invite by code on or off. While it's on, anyone who types %s (upper or lower case) in the chat of a guild ticked for ads (Events settings), or whispers it to you, gets a group invite, while you lead the group or are solo. Fill to says how far it goes. Starts turned off at every login, and turns itself off when you leave the group or it breaks up.", self:CodeText())
+    end, function()
+        if self.sv.autoInvite then self:SetCodeOn(false) else self:CodeTurnOn() end
+    end)
+    ui.onOff:SetAnchor(LEFT, ui.state, RIGHT, 14, 0)
+    ui.status = Label("Status", "", T.FONT_SMALL, T.MUTED)
+    ui.status:SetWidth(LEFT_W)
+    ui.status:SetAnchor(TOPLEFT, ui.head, BOTTOMLEFT, 0, 8)
 
     -- The code.
-    local codeLabel = Label("CodeLabel", "Code")
-    codeLabel:SetAnchor(TOPLEFT, onOff, BOTTOMLEFT, 0, 18)
-    local codeBack, codeBox = Box("Code", 140, CODE_MAX_CHARS, "The invite code: the whole chat message has to be this (upper or lower case). Type a new one and press Enter. {code} in the ads.")
-    codeBack:SetAnchor(LEFT, codeLabel, RIGHT, 10, 0)
-    codeBox:SetHandler("OnEscape", function(control)
+    local codeLabel = Row("CodeLabel", "Code", ui.status, 16)
+    ui.codeBack, ui.codeBox = Box("Code", 160, CODE_MAX_CHARS, "The invite code: the whole chat message has to be this (upper or lower case). Type a new one and press Enter. {code} in the ads.")
+    ui.codeBack:SetAnchor(LEFT, codeLabel, RIGHT, 0, 0)
+    ui.codeBox:SetHandler("OnEscape", function(control)
         control:SetText(self:CodeText())
         control:LoseFocus()
     end)
-    codeBox:SetHandler("OnFocusLost", function(control) self:SetCode(control:GetText()) end)
+    ui.codeBox:SetHandler("OnFocusLost", function(control) self:SetCode(control:GetText()) end)
 
-    -- Group size (no event pasted).
-    local sizeLabel = Label("SizeLabel", "Fill the group:")
-    sizeLabel:SetAnchor(TOPLEFT, codeLabel, BOTTOMLEFT, 0, 22)
-    -- 1.25.12 (Albert): Dynamic group, the same as Turn on with nothing picked (no event).
-    local dynamic = Button("Dynamic", 150, function()
-        if self.sv.autoInvite and self.sv.codeDynamic then return "Dynamic group is on. Click to turn Invite by code off." end
-        return "Dynamic group: invites anyone who types the code until the group is full (a pasted event's size, or 12), then pauses (FULL) and starts inviting again by itself when a spot opens, until you turn it off. Turning Invite by code on with nothing picked does the same when no event is pasted."
-    end, function()
-        if self.sv.autoInvite and self.sv.codeDynamic then self:SetCodeOn(false) else self:SetCodeOn(true, nil, true) end
-    end)
-    dynamic:SetAnchor(LEFT, sizeLabel, RIGHT, 10, 0)
-    local sizeButtons, previous = {}, dynamic
-    for _, size in ipairs(CODE_SIZES) do
-        local button = Button("Size" .. size.count, size.width, function()
-            if self.sv.autoInvite and self.sv.codeSize == size.count then
-                return string.format("Inviting by code until your group has %d. Click to stop.", size.count)
-            end
-            return string.format("%s: turns Invite by code on until your group has %d (you included), whether you're solo or already grouped, then stops: at %d it turns off by itself (or when you leave or disband the group). For when no event is pasted; a pasted event uses its own group size.", size.name, size.count, size.count)
-        end, function() self:PickCodeSize(size.count) end)
-        button:SetAnchor(LEFT, previous, RIGHT, 4, 0)
-        button.furySize = size
-        sizeButtons[#sizeButtons + 1] = button
-        previous = button
-    end
-    local sizeNote = Label("SizeNote", "", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
-    sizeNote:SetAnchor(LEFT, dynamic, RIGHT, 10, 0)
+    -- Fill to: one drop-down for Dynamic group, the event's group and IA / Group / Trial.
+    local fillLabel = Row("FillLabel", "Fill to", codeLabel, 20)
+    ui.fill = T.DropDown("$(parent)Fill", root)
+    ui.fill:SetAnchor(LEFT, fillLabel, RIGHT, 0, 0)
 
     -- Kick offline members.
-    local kick = Button("Kick", 200, "Kick offline members: while Invite by code is on (or paused because the group is full) and you lead the group, anyone in the group offline for the minutes set here is removed from the group, so their spot opens for someone who types the code. A chat line says who and why. Starts turned off. Also in the Events settings.",
+    local kickLabel = Row("KickLabel", "Offline members", fillLabel, 20)
+    ui.kick = Button("Kick", 170, "Kick offline members: while Invite by code is on (or paused because the group is full) and you lead the group, anyone in the group offline for the minutes set here is removed from the group, so their spot opens for someone who types the code. A chat line says who and why. Starts turned off. Also in the Events settings.",
         function() self:SetKickOffline(not self.sv.kickOffline) end)
-    kick:SetAnchor(TOPLEFT, sizeLabel, BOTTOMLEFT, 0, 22)
+    ui.kick:SetAnchor(LEFT, kickLabel, RIGHT, 0, 0)
     local afterLabel = Label("KickAfter", "after")
-    afterLabel:SetAnchor(LEFT, kick, RIGHT, 10, 0)
-    local minutesBack, minutesBox = Box("Minutes", 50, 2, "Minutes someone has to be offline before they're removed (1 to 60). Counted from when the addon first sees them offline. Press Enter to save.")
-    minutesBack:SetAnchor(LEFT, afterLabel, RIGHT, 8, 0)
-    minutesBox:SetTextType(TEXT_TYPE_NUMERIC_UNSIGNED_INT)
-    minutesBox:SetHandler("OnFocusLost", function(control) self:SetKickMinutes(control:GetText()) end)
-    local minutesLabel = Label("KickMinutes", "minutes offline")
-    minutesLabel:SetAnchor(LEFT, minutesBack, RIGHT, 8, 0)
+    afterLabel:SetAnchor(LEFT, ui.kick, RIGHT, 10, 0)
+    ui.minutesBack, ui.minutesBox = Box("Minutes", 50, 2, "Minutes someone has to be offline before they're removed (1 to 60). Counted from when the addon first sees them offline. Press Enter to save.")
+    ui.minutesBack:SetAnchor(LEFT, afterLabel, RIGHT, 8, 0)
+    ui.minutesBox:SetTextType(TEXT_TYPE_NUMERIC_UNSIGNED_INT)
+    ui.minutesBox:SetHandler("OnFocusLost", function(control) self:SetKickMinutes(control:GetText()) end)
+    local minutesLabel = Label("KickMinutes", "minutes")
+    minutesLabel:SetAnchor(LEFT, ui.minutesBack, RIGHT, 8, 0)
 
-    -- 1.25.8 (Albert): how the two ways of turning it on differ.
+    -- Right: how it works.
     local how = Label("How", "|cECEAF8How it works|r\n"
-        .. "|cECEAF8Dynamic group|r: invites anyone who types the code until the group is full (a pasted event's size, or 12). Then it pauses (FULL) and starts inviting again by itself when a spot opens, until you turn it off. Turning it on with nothing picked does this too.\n"
-        .. "|cECEAF8IA / Group / Trial|r: fills the group to that size and then stops: Invite by code turns off.\n"
-        .. "|cECEAF8A pasted event|r: Turn on fills the event's group (its size and CP, starting right away, before it forms too) and then turns off. Pick Dynamic group to keep it going.\n"
-        .. "Either way it turns off when you leave the group or it breaks up, and at every login. Kick offline only works while it's on or paused.",
-        "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
-    how:SetWidth(W - 2 * LEFT_X)
-    how:SetAnchor(TOPLEFT, kick, BOTTOMLEFT, 0, 18)
+        .. "Anyone who types the code in the chat of a guild ticked for ads, or whispers it to you, gets a group invite while you lead the group or are solo.\n\n"
+        .. "|cECEAF8Dynamic group|r: invites until the group is full (a pasted event's size, or 12), pauses (FULL) and starts again by itself when a spot opens, until you turn it off.\n"
+        .. "|cECEAF8The event's group|r: fills the pasted event's group (its size and CP, right away, before it forms too), then turns off.\n"
+        .. "|cECEAF8IA / Group / Trial|r: fills the group to 2 / 4 / 12, then turns off.\n\n"
+        .. "It always turns off when you leave the group or it breaks up, and at every login. Kick offline only works while it's on or paused.\n\n"
+        .. "The guilds that listen for the code, and the ad texts, are in Guild Toolset settings > Events.",
+        T.FONT_SMALL, T.MUTED)
+    how:SetAnchor(TOPLEFT, root, TOPLEFT, LEFT_W + 40, 4)
+    how:SetAnchor(TOPRIGHT, root, TOPRIGHT, 0, 4)
 
-    local hint = Label("Hint", "The guilds that listen for the code, and the ad texts, are in the Events settings.", "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED)
-    hint:SetWidth(W - 2 * LEFT_X)
-    hint:SetAnchor(TOPLEFT, how, BOTTOMLEFT, 0, 10)
-
-    self.codeWindow = win
-    self.codeUI = { status = status, onOff = onOff, codeBox = codeBox, sizeButtons = sizeButtons, sizeNote = sizeNote, dynamic = dynamic,
-        kick = kick, minutesBox = minutesBox }
-    return win
+    ui.done = true
+    return ui
 end
 
 function Events:UpdateCodeWindow()
     local ui = self.codeUI
-    if not ui then return end
+    if not (ui and ui.done) then return end
+    local T = GT.Theme
     local state = self:CodeStateText()
     local color = (state == "ON" and "5EE6A0") or (state == "OFF" and "FFA45C") or "FFC857"
-    ui.status:SetText(string.format("|cECEAF8Now:|r |c%s%s|r. %s", color, state, self:CodeStatus()))
+    ui.state:SetText(string.format("|c%s%s|r", color, state))
+    ui.status:SetText(self.sv.autoInvite and self:CodeStatus() or ("Off. Turn on: " .. self:CodeStatus()))
     ui.onOff:SetText(self.sv.autoInvite and "Turn off" or "Turn on")
     if not ui.codeBox:HasFocus() then ui.codeBox:SetText(self:CodeText()) end
-    -- The size buttons only matter with no (current) event pasted.
-    local open = self:CodeWindow() == "open"
-    for _, button in ipairs(ui.sizeButtons) do
-        local size = button.furySize
-        button:SetHidden(not open)
-        if self.sv.autoInvite and self.sv.codeSize == size.count then
-            button:SetText(string.format("|c5EE6A0%s (%d)|r", size.name, size.count))
-        else
-            button:SetText(string.format("%s (%d)", size.name, size.count))
-        end
+    local choices = {}
+    local kind, info = self:CodeWindow()
+    if kind == "event" then
+        choices[#choices + 1] = { id = "event", label = string.format("The event's group (%d), then off", self:CodeLimit(true)),
+            tip = "Fills " .. tostring(info.ev.title) .. "'s group, then turns off." }
     end
-    if self.sv.autoInvite and self.sv.codeDynamic then
-        ui.dynamic:SetText("|c5EE6A0Dynamic group|r")
-    else
-        ui.dynamic:SetText("Dynamic group")
-    end
-    ui.sizeNote:SetHidden(open)
-    ui.sizeNote:SetText(open and "" or "or Turn on: fills the event's group, then off")
+    choices[#choices + 1] = { id = "dynamic", label = "Dynamic group: keep it full" }
+    choices[#choices + 1] = { id = "ia", label = "IA (2), then off" }
+    choices[#choices + 1] = { id = "group", label = "Group (4), then off" }
+    choices[#choices + 1] = { id = "trial", label = "Trial (12), then off" }
+    T.SetDrop(ui.fill, { value = self:CodeFill(), choices = choices, allId = false, min = 280,
+        tip = "How far Invite by code goes when you turn it on. Picked while it's on, it switches right away.",
+        onPick = function(id)
+            self.sv.codeFill = id
+            if self.sv.autoInvite then self:CodeTurnOn() else self:UpdateCodeWindow() end
+        end })
     if self.sv.kickOffline then
         ui.kick:SetText("Kick offline: |c5EE6A0ON|r")
     else
         ui.kick:SetText("Kick offline: |cFFA45COFF|r")
     end
     if not ui.minutesBox:HasFocus() then ui.minutesBox:SetText(tostring(self.sv.kickOfflineMinutes or Events.defaults.kickOfflineMinutes)) end
+end
+
+-- An ad for the code, put in the chat box (you press Enter).
+function Events:CopyCodeAd()
+    if CHAT_SYSTEM:IsTextEntryOpen() then
+        U.Print("You're typing in chat. Send or close that first, then try again.")
+        return
+    end
+    StartChatInput(string.format("Want in? Type %s in guild chat or whisper it to me for a group invite.", self:CodeText()))
 end
 
 function Events:SetKickOffline(on)
@@ -2377,7 +2365,7 @@ end
 function Events:SetCode(text)
     local code = zo_strtrim(text or "")
     if code == "" then
-        if self.codeUI then self.codeUI.codeBox:SetText(self:CodeText()) end
+        if self.codeUI and self.codeUI.done then self.codeUI.codeBox:SetText(self:CodeText()) end
         return
     end
     if code == self:CodeText() then return end
@@ -2617,9 +2605,8 @@ end
 
 -- Asks which kind of ad: sign-ups for the slots nobody has taken (before the group forms) or
 -- replacements for what the group is missing now. The one that fits the time comes first.
-function Events:AdMenu(control, fn, missing)
-    local state = self:State()
-    if not state then U.Print("Paste a sign-up sheet first."); return end
+-- The ad / Discord choices: sign-ups or join now (the one that fits first), plus Ping missing.
+function Events:AdItems(state, missing)
     local signup, now = self:NeedText(state, state.openSignup), self:NeedText(state, state.openNow)
     local items
     if next(state.openNow) == nil then
@@ -2637,11 +2624,25 @@ function Events:AdMenu(control, fn, missing)
         local n = #state.missing
         items[#items + 1] = { mode = "missing", label = n > 0 and string.format("Ping missing sign-ups (%d)", n) or "Ping missing sign-ups (nobody missing)" }
     end
-    ClearMenu()
-    for _, item in ipairs(items) do
-        local mode = item.mode
-        AddCustomMenuItem(item.label, function() fn(mode) end)
+    return items
+end
+
+-- 2026.12.13.10: Find people: Advertise in guilds and Copy for Discord as submenus, Group Finder.
+function Events:FindPeopleMenu(control)
+    local state = self:State()
+    if not state then U.Print("Paste a sign-up sheet first."); return end
+    local function Sub(missing, fn)
+        local entries = {}
+        for _, item in ipairs(self:AdItems(state, missing)) do
+            local mode = item.mode
+            entries[#entries + 1] = { label = item.label, callback = function() fn(mode) end }
+        end
+        return entries
     end
+    ClearMenu()
+    AddCustomSubMenuItem("Advertise in guilds", Sub(false, function(mode) self:Advertise(mode) end))
+    AddCustomSubMenuItem("Copy for Discord", Sub(true, function(mode) self:CopyForDiscord(mode) end))
+    AddCustomMenuItem("Group Finder listing", function() self:AskListing() end)
     ShowMenu(control)
 end
 
@@ -3399,7 +3400,7 @@ function Events:SettingsControls()
         { type = "editbox", name = "Guild ad for sign-ups", tooltip = "Before the group forms: Advertise in guilds puts this in each ticked guild's chat box. {need} is the sign-up slots nobody has taken. Up to 350 characters.",
           getFunc = function() return sv.signupAdText or Events.defaults.signupAdText end, setFunc = function(v) sv.signupAdText = v end, default = Events.defaults.signupAdText },
         { type = "checkbox", name = "Invite by code",
-          tooltip = "Anyone who types the invite code (upper or lower case) in the chat of a guild ticked below, or whispers it to you, gets a group invite. With no event pasted: anyone, up to a full group. With an event pasted: right away, before the group forms too (until 2 hours after the start time), up to its group size, and not when their CP is under the post's requirement. Only while you lead the group or are solo. Put {code} in the replacement ad so people know it. Also on the Events tab: the Invite by code button opens a window with all of this. Starts turned off at every login and /reloadui. Turned on with no event pasted, or with the Dynamic group button in the Invite by code window, it is a Dynamic group: it pauses while your group is full and picks up again when someone leaves. Turned on with an event pasted, it fills the event's group and turns off; the IA / Group / Trial buttons fill to that size and turn it off. It also turns itself off when you leave the group or it breaks up.",
+          tooltip = "Anyone who types the invite code (upper or lower case) in the chat of a guild ticked below, or whispers it to you, gets a group invite. With no event pasted: anyone, up to a full group. With an event pasted: right away, before the group forms too (until 2 hours after the start time), up to its group size, and not when their CP is under the post's requirement. Only while you lead the group or are solo. Put {code} in the replacement ad so people know it. Also on the Events tab, Auto group section, with all of this on one page. Starts turned off at every login and /reloadui. Fill to (Auto group section) picks how far it goes: Dynamic group pauses while your group is full and picks up again when someone leaves; the event's group fills a pasted event's group and turns off; IA / Group / Trial fill to that size and turn it off. It also turns itself off when you leave the group or it breaks up.",
           getFunc = function() return sv.autoInvite end, setFunc = function(v) if v ~= sv.autoInvite then self:SetCodeOn(v) end end, default = false },
         { type = "checkbox", name = "Kick offline members",
           tooltip = "While Invite by code is on (or paused because the group is full) and you lead the group: anyone in the group who has been offline for the minutes below is removed from the group, so their spot opens for someone who types the code. A chat line says who and why. Starts turned off.",

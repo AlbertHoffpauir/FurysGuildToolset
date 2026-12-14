@@ -25,13 +25,11 @@ local KNOWN_FLIP = 1794924000
 TraderWeek.defaults = {
     enabled = false,     -- every feature starts turned off on a new install (Albert, 1.3.0)
     keepWeeks = 12,
-    weeks = {},          -- [guildId] = { [weekStart] = week totals }
+    -- 2026.12.13.10: weeks, days and detailsDone live in TraderWeek.data, one copy for all your
+    -- accounts (see SharedData below), no longer in each account's settings.
     bankGold = {},       -- [guildId] = { amount =, ts = } last count, taken when that guild bank is opened
     flipAnchor = nil,    -- end of a trader week as reported by the game
     filter = { guildId = 0, view = "weeks" },                                        -- Trader tab
-    -- 1.34.42: sale details for the Trader tab's new views, for ticked guilds only:
-    days = {},           -- [guildId] = { [local midnight] = { n =, q =, v =, x = } }
-    detailsDone = {},    -- [guildId] = true once the sales already counted were read again for the details
     memberFilter = { guildId = 0, weekOffset = 0, sort = "value", desc = true },      -- Member sales tab
 }
 
@@ -41,10 +39,83 @@ local WEEK_FIELDS = { "sales", "qty", "value", "tax", "goldIn", "goldInN", "gold
 -- 1.34.42: how many trader weeks keep per-item and per-buyer totals (days and hours: every kept week)
 local DETAIL_WEEKS = 4
 
+-- 2026.12.13.10 (Albert: store each guild's trader weeks once): the totals of a guild were
+-- saved again on every account in that guild, up to three copies of the same 1 MB. Now they
+-- sit once per megaserver in FuryGMT_SV[world]["$Shared"].trader, for all your accounts:
+--   weeks [guildId] = { [weekStart] = week totals }
+--   days [guildId] = { [local midnight] = { n =, q =, v =, x = } }   (1.34.42 sale details)
+--   detailsDone [guildId] = true once the sales already counted were read again for the details
+--   cursors ["weekly:<LibHistoire key>"] = last event id read (Core/History.lua), so the totals
+--   and the place reading got to always travel together.
+local function SharedData()
+    local world = FuryGMT_SV[GetWorldName()]
+    world["$Shared"] = world["$Shared"] or {}
+    local shared = world["$Shared"]
+    shared.trader = shared.trader or {}
+    local data = shared.trader
+    data.weeks = data.weeks or {}
+    data.days = data.days or {}
+    data.detailsDone = data.detailsDone or {}
+    data.cursors = data.cursors or {}
+    return data
+end
+
+-- The guild id in a "weekly:" reader key ("weekly:NA Megaserver/927751/1").
+local function CursorGuild(key)
+    local id = key:match("^weekly:[^/]*/(%d+)/")
+    return id and tonumber(id)
+end
+
+-- The newest event id read for a guild in a list of reader places (0 = none).
+local function Newest(cursors, guildId)
+    local newest = 0
+    for key, eventId in pairs(cursors) do
+        if type(eventId) == "number" and CursorGuild(key) == guildId and eventId > newest then newest = eventId end
+    end
+    return newest
+end
+
+-- Moves this account's old copy into the shared store. A guild's totals travel with the places
+-- reading got to, so nothing is counted twice: the reader goes on from the place saved with the
+-- totals that were kept. Of the copies your accounts hold, the one read furthest wins (event ids
+-- only grow); an older copy is simply dropped.
+local function MoveOldCopy(sv, data)
+    local cursors = GT.sv.historyCursor or {}
+    local guilds = {}
+    for _, list in ipairs({ sv.weeks or {}, sv.days or {}, sv.detailsDone or {} }) do
+        for guildId in pairs(list) do guilds[guildId] = true end
+    end
+    for key in pairs(cursors) do
+        local guildId = CursorGuild(key)
+        if guildId then guilds[guildId] = true end
+    end
+    for guildId in pairs(guilds) do
+        local mine, theirs = Newest(cursors, guildId), Newest(data.cursors, guildId)
+        local stored = theirs > 0 or data.weeks[guildId] ~= nil
+        if not stored or mine > theirs then
+            data.weeks[guildId] = sv.weeks and sv.weeks[guildId]
+            data.days[guildId] = sv.days and sv.days[guildId]
+            data.detailsDone[guildId] = sv.detailsDone and sv.detailsDone[guildId]
+            for key in pairs(data.cursors) do
+                if CursorGuild(key) == guildId then data.cursors[key] = nil end
+            end
+            for key, eventId in pairs(cursors) do
+                if CursorGuild(key) == guildId then data.cursors[key] = eventId end
+            end
+        end
+    end
+    for key in pairs(cursors) do
+        if key:sub(1, 7) == "weekly:" then cursors[key] = nil end
+    end
+    sv.weeks, sv.days, sv.detailsDone = nil, nil, nil
+end
+
 function TraderWeek:Initialize(sv)
     self.sv = sv
-    sv.days = sv.days or {}
-    sv.detailsDone = sv.detailsDone or {}
+    self.data = SharedData()
+    MoveOldCopy(sv, self.data)
+    GT.readerCursors = GT.readerCursors or {}
+    GT.readerCursors[self.historyReader] = self.data.cursors
     self:Prune()
     self:RegisterTab()
     -- 1.34.67: bank gold is counted only with trader totals turned on (the switch needs a reload).
@@ -61,19 +132,19 @@ end
 
 -- Today's sales in a guild (since midnight on your PC's clock): sales, tax, and true once the
 -- trader history reader has caught up (false = still reading).
--- 1.34.77: read from the saved per-day totals (sv.days, the Trader tab's "Sales per day"), which the
+-- 1.34.77: read from the saved per-day totals (data.days, the Trader tab's "Sales per day"), which the
 -- regular reader keeps across logins. Before, a separate login pass counted today's sales again,
 -- kept them only in memory, and could miss the ones from earlier in the day (Command Center showed
 -- "today 0" while guild history showed 8 sales).
 function TraderWeek:Today(guildId)
-    local d = self.sv.days[guildId] and self.sv.days[guildId][self.DayStart(GetTimeStamp())]
+    local d = self.data.days[guildId] and self.data.days[guildId][self.DayStart(GetTimeStamp())]
     return d and d.n or 0, d and d.x or 0, GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_TRADER, guildId, "weekly")
 end
 
 -- Sale details (1.34.42) ------------------------------------------------------------------
 -- Per trader week: w.items [item name] = { n = sales, q = items, v = sold for, x = tax, l = a link },
 -- w.buyers [@name] = { n, v, x }, w.hours [0-23, your PC's clock] = { n, v, x }; and per guild,
--- sv.days [local midnight] = { n, q, v, x }. Only for guilds ticked in the guild settings.
+-- data.days [local midnight] = { n, q, v, x }. Only for guilds ticked in the guild settings.
 
 TraderWeek.liveIds = {}    -- [guildId] = { [eventId] = true }: sales the regular reader counted this session
 
@@ -120,7 +191,7 @@ function TraderWeek:StartDetailPass()
     local lib = LibHistoire
     if lib:IsGuildHistorySystemDisabled() then return end
     for _, guildId in ipairs(U.GetGuildIds()) do
-        if not self.sv.detailsDone[guildId] and GT:IsAlertGuild(guildId) then self:ReadDetails(lib, guildId) end
+        if not self.data.detailsDone[guildId] and GT:IsAlertGuild(guildId) then self:ReadDetails(lib, guildId) end
     end
 end
 
@@ -142,8 +213,8 @@ function TraderWeek:ReadDetails(lib, guildId)
     end)
     processor:SetRegisteredForFutureEventsCallback(function()
         processor:Stop()
-        if self.sv.detailsDone[guildId] then return end
-        self.sv.detailsDone[guildId] = true
+        if self.data.detailsDone[guildId] then return end
+        self.data.detailsDone[guildId] = true
         local function Merge(into, from)
             for key, e in pairs(from) do
                 local t = into[key]
@@ -166,8 +237,8 @@ function TraderWeek:ReadDetails(lib, guildId)
                 end
             end
         end
-        self.sv.days[guildId] = self.sv.days[guildId] or {}
-        Merge(self.sv.days[guildId], days[guildId] or {})
+        self.data.days[guildId] = self.data.days[guildId] or {}
+        Merge(self.data.days[guildId], days[guildId] or {})
         GT.Report:RefreshIfShown()
     end)
     processor:Start()
@@ -213,7 +284,7 @@ end
 function TraderWeek:Prune()
     local cutoff = self:CurrentWeekStart() - (self.sv.keepWeeks - 1) * WEEK
     local detailCutoff = self:CurrentWeekStart() - (DETAIL_WEEKS - 1) * WEEK
-    for _, weeks in pairs(self.sv.weeks) do
+    for _, weeks in pairs(self.data.weeks) do
         for start, w in pairs(weeks) do
             if start < cutoff then
                 weeks[start] = nil
@@ -223,7 +294,7 @@ function TraderWeek:Prune()
             end
         end
     end
-    for _, days in pairs(self.sv.days or {}) do
+    for _, days in pairs(self.data.days or {}) do
         for day in pairs(days) do
             if day < cutoff then days[day] = nil end
         end
@@ -231,11 +302,11 @@ function TraderWeek:Prune()
 end
 
 function TraderWeek:GetWeek(guildId, start, create)
-    local weeks = self.sv.weeks[guildId]
+    local weeks = self.data.weeks[guildId]
     if not weeks then
         if not create then return nil end
         weeks = {}
-        self.sv.weeks[guildId] = weeks
+        self.data.weeks[guildId] = weeks
     end
     local w = weeks[start]
     if not w and create then
@@ -277,7 +348,7 @@ function TraderWeek:OnHistoryEvent(guildId, category, info)
         m.s, m.v, m.x = m.s + 1, m.v + info.price, m.x + info.tax
         self.liveIds[guildId] = self.liveIds[guildId] or {}
         self.liveIds[guildId][info.eventId] = true
-        self:AddDetails(guildId, info, w, self.sv.days)
+        self:AddDetails(guildId, info, w, self.data.days)
 
     elseif category == GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY then
         if info.currencyType ~= CURT_MONEY then return end
@@ -470,7 +541,7 @@ end
 function TraderWeek:OldestWeekStart()
     local oldest
     for _, guildId in ipairs(self:GetGuildsShown(self.sv.memberFilter)) do
-        for start in pairs(self.sv.weeks[guildId] or {}) do
+        for start in pairs(self.data.weeks[guildId] or {}) do
             if not oldest or start < oldest then oldest = start end
         end
     end
@@ -640,7 +711,7 @@ function TraderWeek:GetMemberList()
         else
             -- All weeks: add up each member's totals over every stored week.
             local byName = {}
-            for _, w in pairs(self.sv.weeks[guildId] or {}) do
+            for _, w in pairs(self.data.weeks[guildId] or {}) do
                 for name, m in pairs(w.members) do
                     local total = byName[name]
                     if not total then
@@ -1225,7 +1296,7 @@ V.days = {
         local list, guilds = {}, self:GetGuildsShown()
         local showGuild = #guilds > 1
         for _, guildId in ipairs(guilds) do
-            for day, e in pairs(self.sv.days[guildId] or {}) do
+            for day, e in pairs(self.data.days[guildId] or {}) do
                 if day + 86400 > from and day < to then
                     list[#list + 1] = { day = day, g = guildId, n = e.n, q = e.q, v = e.v, x = e.x,
                         label = WithGuild(os.date("%a %b %d", day), { g = guildId }, showGuild) }

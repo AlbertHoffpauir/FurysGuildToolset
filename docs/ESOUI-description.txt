@@ -33,7 +33,7 @@
 [B]Keyboard and mouse:[/B] made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
 
 [B]Requires:[/B] [B]LibHistoire[/B] (AddOn version 1112 or newer) and [B]LibAddonMenu-2.0[/B] (version 43 or newer).
-[B]Also requires:[/B] [URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.11.01 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] by votan (version 7.3.0 or newer), for the right-click menus. Minion 3 does not install libraries for you: in Minion, search for all four by name (or get them from ESOUI). Without them, this addon will not load.
+[B]Also requires:[/B] [URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.12.08 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] by votan (version 7.3.0 or newer), for the right-click menus. Minion 3 does not install libraries for you: in Minion, search for all four by name (or get them from ESOUI). Without them, this addon will not load.
 
 [B]Optional:[/B] [URL="https://www.esoui.com/downloads/info5131.html"]Fury's Command Center[/URL] shows this addon's counts on its strip and a card in its window.
 
@@ -72,7 +72,7 @@ The full command list and keybinds are in the [URL="https://github.com/AlbertHof
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Questions[/B][/COLOR][/FONT][/SIZE]
 [B]Will it kick, blacklist or invite people on its own?[/B]
-Kick, blacklist and Group Finder listings always need your click, and kicks and blacklists ask to confirm. It can do three things by itself, and only if you turn them on: demote (auto-demote), invite someone who types your event invite code (Invite by code on the Events page), and invite someone who whispers a recruiting keyword (Invite automatically under Recruiting).
+Kick, blacklist and Group Finder listings always need your click, and kicks and blacklists ask to confirm. It can do three things by itself, and only if you turn them on: demote (auto-demote), invite someone who types your event invite code (Invite by code on the Auto group tab), and invite someone who whispers a recruiting keyword (Invite automatically under Recruiting).
 
 [B]I just installed it and already have a pile of alerts. Did it do anything?[/B]
 No. The first time, it looks back 30 days so you can review older withdrawals. Nothing is done to anyone for those.

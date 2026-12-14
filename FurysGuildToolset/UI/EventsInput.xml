@@ -73,31 +73,10 @@
                 </Button>
             </Controls>
         </TopLevelControl>
-        <!-- 1.25.7 (Albert): the Invite by code window, opened from the status button in the
-             Events tab's title row. Its buttons and boxes are made in Events:CodeWindowControl. -->
-        <TopLevelControl name="FurysGuildToolset_EventsCode" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
-            <Dimensions x="640" y="500" />
-            <Anchor point="CENTER" />
-            <Controls>
-                <Backdrop name="$(parent)BG" centerColor="0F0E1F" edgeColor="4A3D99" alpha="1">
-                    <AnchorFill />
-                    <Edge edgeSize="2" />
-                </Backdrop>
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="Invite by code">
-                    <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
-                </Label>
-                <Button name="$(parent)Close" inherits="ZO_CloseButton">
-                    <Anchor point="TOPRIGHT" offsetX="-10" offsetY="10" />
-                    <OnClicked>SCENE_MANAGER:HideTopLevel(FurysGuildToolset_EventsCode)</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Close. Invite by code keeps running as it is.")</OnMouseEnter>
-                    <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
-                </Button>
-            </Controls>
-        </TopLevelControl>
         <!-- 2026.12.13.01: Weekly mail's template window and its reminder pop-up. Their boxes and
              buttons are made in EventsMail.lua (Events:MailTemplateWindow, Events:ShowMailReminder). -->
         <TopLevelControl name="FurysGuildToolset_EventsMailTemplate" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
-            <Dimensions x="600" y="520" />
+            <Dimensions x="660" y="570" />
             <Anchor point="CENTER" />
             <Controls>
                 <Backdrop name="$(parent)BG" centerColor="0F0E1F" edgeColor="4A3D99" alpha="1">

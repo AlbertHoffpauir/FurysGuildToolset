@@ -360,7 +360,9 @@ function History:StartProcessor(lib, guildId, def)
         return false
     end
 
-    local cursors = GT.sv.historyCursor
+    -- 2026.12.13.10: a reader can keep its places somewhere else (the Trader week's are shared
+    -- by all your accounts, with the totals they belong to).
+    local cursors = GT.readerCursors and GT.readerCursors[def.reader] or GT.sv.historyCursor
     -- The main reader keeps LibHistoire's key; other readers prefix it with their name.
     local key = processor:GetKey()
     if def.reader ~= MAIN_READER then key = def.reader .. ":" .. key end
