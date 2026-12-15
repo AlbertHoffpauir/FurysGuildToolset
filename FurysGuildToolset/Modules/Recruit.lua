@@ -241,7 +241,7 @@ function Recruit:UpdateBar()
 end
 
 function Recruit:BarTip()
-    return "Recruiting status. Zones: zones you posted in that are still on cooldown, out of every zone the tour can visit. Ad: which saved ad is in use (shown when you have more than one; click it to switch to the next one). Applications: pending guild applications (click it to open them). Whispers: whether whispers with your keywords become leads. Drag to move; turn it off in /gtsettings under Recruiting."
+    return "Recruiting status. Zones: zones you posted in that are still on cooldown, out of every zone the tour can visit. Ad: which saved ad is in use (shown when you have more than one; click it to switch to the next one). Applications: pending guild applications (click it to open them). Whispers: whether whispers with your keywords become leads. Drag to move; turn it off in /fgtsettings under Recruiting."
 end
 
 function Recruit:SaveBarPosition()
@@ -390,9 +390,30 @@ function Recruit:BuildZoneList()
     self.zones, self.zoneIds, self.leftOut = zones, ids, leftOut
 end
 
+-- 2026.12.13.19 (Albert's C1): an ad only counts out in a zone's open world, towns included.
+-- A house, group dungeon, trial, arena, battleground, delve or public dungeon is not: zone chat
+-- there stays in that place. Delves and public dungeons have "dungeon" maps (the check the
+-- game's own map uses); the map is moved to where you stand first, unless the world map is open.
+-- Returns what to call the place you're in when it isn't open world, or nil when it is.
+function Recruit:NotTourZone()
+    if GetCurrentZoneHouseId() ~= 0 then return "a house" end
+    if IsActiveWorldBattleground() then return "a battleground" end
+    if IsPlayerInRaid() then return "a trial" end
+    if IsActiveWorldGroupOwnable() or GetCurrentZoneDungeonDifficulty() ~= DUNGEON_DIFFICULTY_NONE then
+        return "a group dungeon or arena"
+    end
+    if not ZO_WorldMap_IsWorldMapShowing() and SetMapToPlayerLocation() == SET_MAP_RESULT_MAP_CHANGED then
+        CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged")
+    end
+    if GetMapContentType() == MAP_CONTENT_DUNGEON then return "a delve or public dungeon" end
+    return nil
+end
+
 -- The zone you are standing in, as the tour counts it: the zone itself when it is on the tour
--- list, otherwise the zone it belongs to (a delve or a city inside a zone counts as that zone).
+-- list, otherwise the zone it belongs to (a city inside a zone counts as that zone).
+-- 0 when you aren't out in a zone's open world (see NotTourZone).
 function Recruit:CurrentZoneId()
+    if self:NotTourZone() then return 0 end
     self:Zones()
     local zoneId = GetZoneId(GetUnitZoneIndex("player"))
     if self.zoneIds and self.zoneIds[zoneId] then return zoneId end
@@ -548,7 +569,7 @@ end
 function Recruit:UseAd(n, quiet)
     local guildId = self:GuildId()
     if not self:HasAd(guildId, n) then
-        U.Print("Saved ad %d is empty. Write it in /gtsettings under Recruiting.", n)
+        U.Print("Saved ad %d is empty. Write it in /fgtsettings under Recruiting.", n)
         return
     end
     self.sv.adInUse[guildId] = n
@@ -561,7 +582,7 @@ end
 function Recruit:SwitchAd()
     local guildId = self:GuildId()
     if self:CountAds(guildId) < 2 then
-        U.Print("You have %d saved ad for %s. Save more ads in /gtsettings under Recruiting to switch between them.", self:CountAds(guildId), U.GuildName(guildId))
+        U.Print("You have %d saved ad for %s. Save more ads in /fgtsettings under Recruiting to switch between them.", self:CountAds(guildId), U.GuildName(guildId))
         return
     end
     self:UseAd(self:NextAdNumber())
@@ -596,12 +617,17 @@ local PASTE_WINDOW_SECONDS = 300
 -- Puts the ad in the zone chat box. Asks first if you posted in this zone too recently.
 function Recruit:PasteAd(skipCheck)
     if not self.sv.enabled then
-        U.Print("Zone ads are turned off. Turn on Recruiting in /gtsettings.")
+        U.Print("Zone ads are turned off. Turn on Recruiting in /fgtsettings.")
         return
     end
     local ad = self:AdText()
     if ad == "" then
-        U.Print("You haven't written a zone ad for %s yet. Write one in /gtsettings under Recruiting.", U.GuildName(self:GuildId()))
+        U.Print("You haven't written a zone ad for %s yet. Write one in /fgtsettings under Recruiting.", U.GuildName(self:GuildId()))
+        return
+    end
+    local place = self:NotTourZone()
+    if place then
+        U.Print("You're in %s. Zone chat there doesn't reach the zone. Leave first.", place)
         return
     end
     local zoneId = self:CurrentZoneId()
@@ -673,6 +699,7 @@ function Recruit:OnChat(channel, text, fromDisplayName)
     if channel == CHAT_CHANNEL_ZONE and fromDisplayName == me then
         if not self.sv.enabled then return end
         local zoneId = self:CurrentZoneId()
+        if zoneId == 0 then return end   -- not out in a zone: the post doesn't count
         local isAd, adNumber = self:IsAdPost(text, zoneId)
         if not isAd then return end
         self.pasted = nil
@@ -703,11 +730,11 @@ end
 
 function Recruit:StartTour()
     if not self.sv.enabled then
-        U.Print("Zone ads are turned off. Turn on Recruiting in /gtsettings.")
+        U.Print("Zone ads are turned off. Turn on Recruiting in /fgtsettings.")
         return
     end
     if self:AdText() == "" then
-        U.Print("You haven't written a zone ad for %s yet. Write one in /gtsettings under Recruiting.", U.GuildName(self:GuildId()))
+        U.Print("You haven't written a zone ad for %s yet. Write one in /fgtsettings under Recruiting.", U.GuildName(self:GuildId()))
         return
     end
     if self.sv.adRotate == "tour" and self:CountAds(self:GuildId()) > 1 then
@@ -721,10 +748,10 @@ function Recruit:StartTour()
         local left = self:CooldownLeft(zone.id)
         if left > 0 and not self.sv.skipZones[zone.id] then waiting[#waiting + 1] = zone.name .. " (" .. U.FormatDuration(left) .. ")" end
     end
-    U.Print("Zone tour started. Press Enter to post the ad; you'll travel to the next ready zone after each post. Use the tour key or /gt tour to stop.")
+    U.Print("Zone tour started. Press Enter to post the ad; you'll travel to the next ready zone after each post. Use the tour key or /fgt tour to stop.")
     if #waiting > 0 then U.Print("Left out while on cooldown: %s.", table.concat(waiting, ", ")) end
     local here = self:CurrentZoneId()
-    if self:CooldownLeft(here) == 0 and not self.sv.skipZones[here] then
+    if here ~= 0 and self:CooldownLeft(here) == 0 and not self.sv.skipZones[here] then
         self:PasteAd(true)
     else
         self:TravelNext()
@@ -1050,13 +1077,17 @@ end
 function Recruit:JoinNotice(guildId, name)
     local open, numMembers = self:OpenSlots(guildId)
     local line = string.format("%s joined %s. %d/%d members, %d open.", name, U.GuildName(guildId), numMembers, GUILD_MAX_MEMBERS, open)
+    -- 2026.12.13.25 (Albert): a plain join is informational; it is important only with a warning
+    local kind = "minor"
     if self.sv.nearlyFull > 0 and open <= self.sv.nearlyFull then
         line = line .. (open <= 0 and " |cFF6B86The guild is full.|r" or " |cFF6B86Nearly full.|r")
+        kind = "imp"
     end
     if self.sv.traderWarning and not self:HasTrader(guildId) then
         line = line .. " |cFFC857No trader hired this week.|r"
+        kind = "imp"
     end
-    U.Tell("recruit", "imp", line)
+    U.Tell("recruit", kind, line)
 end
 
 -- Roster history: invites you sent from the game's own menus, so "People I invited or
@@ -1478,7 +1509,7 @@ end
 
 function Recruit:TabOffText()
     if self:AnyOn() then return nil end
-    return "Recruiting is turned off. Click Set up below, or turn it on in /gtsettings under Recruiting."
+    return "Recruiting is turned off. Click Set up below, or turn it on in /fgtsettings under Recruiting."
 end
 
 function Recruit:TabSummary()
@@ -1636,7 +1667,7 @@ function Recruit:TabFooter()
     if self.view == "score" and self.sv.score then
         return {
             viewButton,
-            { label = "Switch ad", tip = "Puts the next saved ad in use (you can save up to five in /gtsettings under Recruiting). Right-click an ad above to pick one.",
+            { label = "Switch ad", tip = "Puts the next saved ad in use (you can save up to five in /fgtsettings under Recruiting). Right-click an ad above to pick one.",
               fn = function() self:SwitchAd() end },
             { label = "Clear scoreboard", tip = "Forgets every ad post and join counted so far. Asks first.", fn = function() self:ConfirmClearScore() end },
         }
@@ -1775,7 +1806,7 @@ function Recruit:BuildSettings(options)
         { type = "description", text = "Everything here starts turned off. Chat is never sent for you: ads and welcomes go into the chat box and you press Enter. Nobody is invited until you click Invite." },
         { type = "header", name = "Auto recruit" },
         { type = "checkbox", name = "Turn on Auto recruit (zone ads and the zone tour)",
-          tooltip = "Adds zone cooldowns and the zone tour to the Recruit tab (/gt recruit), plus keybinds to put the ad in chat, start or stop the tour, and travel to the next ready zone.",
+          tooltip = "Adds zone cooldowns and the zone tour to the Recruit tab (/fgt recruit), plus keybinds to put the ad in chat, start or stop the tour, and travel to the next ready zone.",
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; if not v then self:StopTour() end; refresh() end, default = d.enabled },
         { type = "dropdown", name = "Recruit for", choices = names, choicesValues = ids,
           tooltip = "The guild your zone ad, whisper leads and the Recruit tab are for.",
@@ -1844,7 +1875,7 @@ function Recruit:BuildSettings(options)
           getFunc = function() return sv.keywords end, setFunc = function(v) sv.keywords = v end, default = d.keywords },
         { type = "header", name = "New members" },
         { type = "checkbox", name = "Join notices",
-          tooltip = "A chat line when someone joins the guild you recruit for, or a guild you turned welcomes on for (if your rank there can invite), with the member count and open slots. Your other guilds get nothing.",
+          tooltip = "A chat line when someone joins the guild you recruit for, or a guild you turned welcomes on for (if your rank there can invite), with the member count and open slots. Your other guilds get nothing.\n\nA plain join is a minor chat line; it is important when it says the guild is nearly full or has no trader.",
           getFunc = function() return sv.joinNotice end, setFunc = function(v) sv.joinNotice = v; refresh() end, default = d.joinNotice },
         { type = "slider", name = "Warn when open slots are at or below", min = 0, max = 50, step = 1,
           tooltip = "The join notice says the guild is nearly full. 0 = never.",
@@ -1905,7 +1936,7 @@ end
 function Recruit.KeyAd() Recruit:PasteAd() end
 function Recruit.KeyTour() Recruit:ToggleTour() end
 function Recruit.KeyNextAd() Recruit:SwitchAd() end
-function Recruit.KeyNext() if Recruit.sv.enabled then Recruit:TravelNext() else U.Print("Zone ads are turned off. Turn on Recruiting in /gtsettings.") end end
+function Recruit.KeyNext() if Recruit.sv.enabled then Recruit:TravelNext() else U.Print("Zone ads are turned off. Turn on Recruiting in /fgtsettings.") end end
 GT.Recruit = Recruit
 Recruit.Link = Link     -- 2026.12.11.01: for Modules/Applications.lua
 Recruit.Short = Short

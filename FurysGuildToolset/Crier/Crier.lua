@@ -112,7 +112,7 @@ local function SendToChat(m)
         end
         if target:sub(1, 1) ~= "@" then target = "@" .. target end
     elseif not zone and not GuildLabel(GC.sv.guild) then
-        Say("You're not in guild #" .. GC.sv.guild .. ". Pick another guild in the menu or use /crier guild <1-5>.")
+        Say("You're not in guild #" .. GC.sv.guild .. ". Pick another guild in the menu or use /fcrier guild <1-5>.")
         return
     end
     local text = Fill(m.text)
@@ -184,19 +184,25 @@ end
 
 -- One round, as a list of messages: a message with weight w is in it w times, spread evenly
 -- (1.32.2), so its turns are never bunched up. The k-th turn of a message sits at
--- (k + phase) / w of the way through the round, where the phase is the message's place in the
--- list. Messages with the same weight therefore follow the order of the list, and a weight 3
--- message comes up at about every third of the round, from one round into the next as well.
+-- (k + phase) / w of the way through the round. 2026.12.13.23: the phase is the message's
+-- place among the messages with the SAME weight, spread over the whole round. Before, it was
+-- the place in the full list, so every heavier message had its first turn at the very start
+-- of the round and they all came up back to back. Messages with the same weight still follow
+-- the order of the list, and weight 1 messages are posted in list order as before.
 local function Sequence()
-    local rotating = {}
+    local rotating, count = {}, {}
     for _, m in ipairs(Messages()) do
-        if Weight(m) > 0 and m.text and m.text ~= "" then rotating[#rotating + 1] = m end
+        local w = Weight(m)
+        if w > 0 and m.text and m.text ~= "" then
+            count[w] = (count[w] or 0) + 1
+            rotating[#rotating + 1] = { m = m, w = w, rank = count[w] }
+        end
     end
     local slots = {}
-    for i, m in ipairs(rotating) do
-        local w = Weight(m)
-        for k = 0, w - 1 do
-            slots[#slots + 1] = { m = m, at = (k + (i - 1) / #rotating) / w, order = #slots }
+    for _, r in ipairs(rotating) do
+        local phase = (r.rank - 0.5) / count[r.w]
+        for k = 0, r.w - 1 do
+            slots[#slots + 1] = { m = r.m, at = (k + phase) / r.w, order = #slots }
         end
     end
     table.sort(slots, function(x, y)
@@ -571,12 +577,12 @@ end
 
 local function ShowHelp()
     Say("Guild Crier commands (part of Fury's Guild Toolset v" .. GT.version .. "):")
-    Say("/crier  open or close the message menu")
-    Say("/crier next  load the next rotation message")
-    Say("/crier guild 1-5  which guild to post to")
-    Say("/crier list  show all messages, categories and rotation share")
-    Say("/crier reset  restart the rotation")
-    Say("/crier settings  open the settings")
+    Say("/fcrier  open or close the message menu")
+    Say("/fcrier next  load the next rotation message")
+    Say("/fcrier guild 1-5  which guild to post to")
+    Say("/fcrier list  show all messages, categories and rotation share")
+    Say("/fcrier reset  restart the rotation")
+    Say("/fcrier settings  open the settings")
     Say("Keys: Controls > Keybindings > Fury's Guild Toolset")
 end
 
@@ -595,7 +601,7 @@ local function Slash(args)
             GC.RefreshHeader()
         else
             for i = 1, GetNumGuilds() do d(string.format("  %d. %s", i, GuildLabel(i) or "?")) end
-            Say("Currently guild #" .. GC.sv.guild .. ". Use /crier guild <1-5>.")
+            Say("Currently guild #" .. GC.sv.guild .. ". Use /fcrier guild <1-5>.")
         end
     elseif cmd == "list" then
         ShowList()
@@ -788,7 +794,7 @@ function module:BuildSettings(options)
     options[#options + 1] = { type = "submenu", name = "Guild Crier", controls = {
         { type = "description", text = function()
             if not GC.active then return PAUSED_TEXT end
-            return "The crier's messages, rotation and reminder have their own settings page: \"Fury's Guild Toolset - Crier\" in the Add-Ons list. Open the message menu with /crier, /gt crier, the Communications tab in /gt, or a keybind (Controls > Keybindings > Fury's Guild Toolset)."
+            return "The crier's messages, rotation and reminder have their own settings page: \"Fury's Guild Toolset - Crier\" in the Add-Ons list. Open the message menu with /fcrier, /fgt crier, the Communications tab in /fgt, or a keybind (Controls > Keybindings > Fury's Guild Toolset)."
         end },
         { type = "button", name = "Open Crier settings", width = "half",
           tooltip = "Opens the Crier's own settings page for messages, rotation and reminder.",
@@ -815,7 +821,7 @@ function module:OnPlayerActivated()
     GC.active = true
     EVENT_MANAGER:RegisterForEvent(GC.name, EVENT_GUILD_MEMBER_ADDED, OnMemberAdded)
     EVENT_MANAGER:RegisterForEvent(GC.name, EVENT_CHAT_MESSAGE_CHANNEL, GC.OnChatMessage)
-    GT.Theme.Slash(Slash, "/furycrier", "/crier")   -- 2026.12.08.01: /crier only when it is free
+    GT.Theme.Slash(Slash, "/furycrier", "/fcrier", "/crier")   -- 2026.12.08.01: /crier only when it is free
     GC.InitSettings()
     GC.StartTimer()
 end

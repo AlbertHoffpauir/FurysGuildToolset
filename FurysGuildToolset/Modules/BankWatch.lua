@@ -523,7 +523,7 @@ function BankWatch:AlertUncovered(oldCases)
 end
 
 function BankWatch:AlertCase(case, escalated)
-    U.Alert(zo_strformat("<<1>> <<2>> withdrew <<3>> from <<4>> <<5>>. /gt bank to review.",
+    U.Alert(zo_strformat("<<1>> <<2>> withdrew <<3>> from <<4>> <<5>>. /fgt bank to review.",
         escalated and "Escalated:" or "Bank alert:", case.name, FormatAmount(case.kind, case.total, case.unit),
         case.guildName, self:PeriodText(case)), { tab = "bank", level = "bad" })
 end
@@ -650,7 +650,7 @@ function BankWatch:AutoNote(case, entry)
         case.notedAt = GetTimeStamp()
         U.Tell("auto", "minor", "  Guild note: added \"%s\"", line)
     else
-        U.Tell("auto", "imp", "  Guild note: not added (%s). The Note button on /gt bank tries again.", reason)
+        U.Tell("auto", "imp", "  Guild note: not added (%s). The Note button on /fgt bank tries again.", reason)
     end
 end
 
@@ -693,10 +693,10 @@ function BankWatch:ShowLoginSummary()
             U.Print("%s %s took %s from %s", SEVERITY_LABEL[case.severity], case.name,
                 FormatAmount(case.kind, case.total, case.unit), case.guildName)
         end
-        if #newCases > 5 then U.Print("...and %d more. Type /gt bank to see them all.", #newCases - 5) end
+        if #newCases > 5 then U.Print("...and %d more. Type /fgt bank to see them all.", #newCases - 5) end
         if self.sv.openWindowOnLogin then GT.Report:Show("bank") end
     else
-        U.Print("Guild bank: %d %s you haven't looked at yet. Type /gt bank.", openCases, openCases == 1 and "alert" or "alerts")
+        U.Print("Guild bank: %d %s you haven't looked at yet. Type /fgt bank.", openCases, openCases == 1 and "alert" or "alerts")
     end
 end
 

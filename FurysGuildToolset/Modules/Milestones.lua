@@ -340,7 +340,7 @@ end
 -- chat box (2026.12.10.04: offline members are left alone).
 function Milestones:SayNext()
     if not self.sv.enabled then
-        U.Print("Member anniversaries are turned off. Turn them on in /gtsettings under Member anniversaries.")
+        U.Print("Member anniversaries are turned off. Turn them on in /fgtsettings under Member anniversaries.")
         return
     end
     local list = self:WaitingList()

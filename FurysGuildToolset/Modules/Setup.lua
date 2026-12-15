@@ -163,7 +163,7 @@ local FEATURES = {
     {
         id = "crier", name = "Guild Crier", always = true, tab = "crier",
         text = "Your saved guild, zone and whisper messages (click one to load it into chat; you press Enter), and the weekly guild mail.",
-        tip = "Always on. Open it from the Communications tab, with /crier or with a keybind.",
+        tip = "Always on. Open it from the Communications tab, with /fcrier or with a keybind.",
         settings = OpenCrierSettings,
     },
 }
@@ -455,7 +455,7 @@ end
 -- 1.34.84: how to use the addon once it is set up.
 function Setup:StepUse()
     local lines = {
-        "1. /gt opens the report window. You can also bind a key under Controls > Keybindings.",
+        "1. /fgt opens the report window. You can also bind a key under Controls > Keybindings.",
         "2. One tab per feature. A tab you have not turned on says so and has a Set up button.",
         "3. Right-click any row for what you can do with that member: whisper, mail, rank, kick. Every change asks first.",
         "4. Alerts come to you in chat and on screen while you play. Nothing ever happens to a member without your click.",
@@ -502,7 +502,7 @@ function Setup:StepDone()
           tooltip = "Reloads the interface (a few seconds) so what you changed starts, after a pop-up that lets you cancel.",
           func = function() self:Reload() end, disabled = function() return not self:NeedsReload() end },
         { type = "button", name = "Open the report window", width = "half",
-          tooltip = "Opens the report window (/gt), where you work: one tab per feature.",
+          tooltip = "Opens the report window (/fgt), where you work: one tab per feature.",
           func = function() GT.Report:Show() end },
         { type = "button", name = "Open settings", width = "half",
           tooltip = "Opens Guild Toolset settings, where every feature has its own box with all its details.",
@@ -513,7 +513,7 @@ function Setup:StepDone()
         { type = "button", name = "Video tutorial", width = "half",
           tooltip = "Opens the video tutorial in your web browser. The game asks first.",
           func = function() RequestOpenUnsafeURL(VIDEO_URL) end },
-        { type = "description", text = "Start here, in the report window's title bar, brings this guide back at any time (also /gt start)." },
+        { type = "description", text = "Start here, in the report window's title bar, brings this guide back at any time (also /fgt start)." },
     }
     return { title = "You're set", note = NOTE_LAST, controls = controls }
 end

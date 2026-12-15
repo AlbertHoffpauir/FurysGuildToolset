@@ -222,14 +222,18 @@ function HopperWatch:RecordLeave(guildId, name, ts, eventId, kicked)
 
     local stay = U.FormatDuration(ts - joinTs)
     local live = GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_ROSTER, guildId) and not self.rebuilding
+    -- 2026.12.13.26 (Albert, C5): one alert and one inbox notice, saying both things.
+    local watch = g.autoWatchlist and not oldFind and not self:GetWatch(name)
     if live then
-        U.Alert(zo_strformat("Hopper: <<1>> left <<2>> <<3>> after joining.", name, record.guildName, stay), { tab = "watchlist", level = "warn" })
+        local text = zo_strformat("Hopper: <<1>> left <<2>> <<3>> after joining.", name, record.guildName, stay)
+        if watch then text = text .. " Added to your watchlist." end
+        U.Alert(text, { tab = "watchlist", level = "warn" })
     end
-    if g.autoWatchlist and not oldFind and not self:GetWatch(name) then
+    if watch then
         local reason = zo_strformat("left <<1>> after <<2>> (<<3>>)", record.guildName, stay, os.date("%Y-%m-%d", ts))
         self:AddWatch(name, reason)
         GT.AutoLog:RecordWatchlist(guildId, name, zo_strformat("joined <<1>>, left <<2>> later on <<3>> (limit <<4>>h)",
-            U.FormatDate(joinTs), stay, U.FormatDate(ts), g.maxHours), live)
+            U.FormatDate(joinTs), stay, U.FormatDate(ts), g.maxHours))
     end
     GT.Report:RefreshIfShown()
 end
@@ -254,7 +258,7 @@ function HopperWatch:OnHistoryCaughtUp()
         if record.status == "open" and record.createdAt >= self.sessionStart and GT:IsAlertGuild(record.guildId) then fresh = fresh + 1 end
     end
     if fresh > 0 then
-        U.Alert(zo_strformat("<<1>> <<1[person/people]>> joined and left again quickly since your last login. /gt badguys", fresh), { tab = "watchlist", level = "warn" })
+        U.Alert(zo_strformat("<<1>> <<1[person/people]>> joined and left again quickly since your last login. /fgt badguys", fresh), { tab = "watchlist", level = "warn" })
         if self.sv.openWindowOnLogin and FurysGuildToolset_Report:IsHidden() then GT.Report:Show("watchlist") end
     end
     for _, seen in ipairs(self.returnedWhileAway) do
@@ -365,6 +369,15 @@ function HopperWatch:CountOpen()
         if record.status == "open" and GT:IsAlertGuild(record.guildId) then n = n + 1 end
     end
     return n
+end
+
+-- 2026.12.13.26: the open hops themselves, for the Command Center line.
+function HopperWatch:OpenRecords()
+    local list = {}
+    for _, record in ipairs(self.sv.records) do
+        if record.status == "open" and GT:IsAlertGuild(record.guildId) then list[#list + 1] = record end
+    end
+    return list
 end
 
 function HopperWatch:GetVisibleRecords()

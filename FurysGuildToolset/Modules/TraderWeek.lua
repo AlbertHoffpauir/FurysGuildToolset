@@ -1169,7 +1169,7 @@ local VIEWS = {
     { id = "traders", label = "Traders", tip = "Each trader you held, and whether its revenue (tax plus member deposits) paid for it." },
     { id = "days", label = "Sales per day", tip = "Sales and tax per day (midnight to midnight on your PC's clock). The best day is marked. Tuesdays show the whole day, from both sides of the trader change." },
     { id = "compare", label = "This week vs last", tip = "This trader week next to last week, for each guild. This week is still running." },
-    { id = "projection", label = "Projected week", tip = "Where this week's sales and tax end up at the pace so far, against what the trader cost." },
+    { id = "projection", label = "Projected week", tip = "Where this week's sales and tax end up at the pace so far, with what members deposited, against what the trader cost." },
     { id = "stats", label = "Average sale and sellers", tip = "Per trader week: sales, items, sellers, the average sale and the average tax per sale." },
     { id = "sellers", label = "Top sellers", tip = "Who sold the most at your trader. Right-click a seller to whisper or mail them." },
     { id = "items", label = "Top items", tip = "What sells at your trader, by sales, items and gold." },
@@ -1367,16 +1367,21 @@ V.compare = {
 V.projection = {
     sort = "label",
     columns = {
-        { title = "Guild", width = 200, sort = "label" },
-        { title = "Week done", width = 100, sort = "done", tip = "How much of this trader week has passed." },
-        { title = "Sales so far", width = 110, sort = "n" },
-        { title = "Tax so far", width = 120, sort = "x" },
-        { title = "Projected sales", width = 120, sort = "pn" },
-        { title = "Projected tax", width = 125, sort = "px", tip = "The tax so far, carried on at the same pace to the end of the week." },
+        { title = "Guild", width = 160, sort = "label" },
+        { title = "Week done", width = 90, sort = "done", tip = "How much of this trader week has passed." },
+        { title = "Sales so far", width = 100, sort = "n" },
+        { title = "Tax so far", width = 115, sort = "x" },
+        -- 2026.12.14.01 (Albert, A2): deposits get their own column and the tax-only result sits next
+        -- to the result with deposits, so the row adds up on screen. Projected sales moved to the hover.
+        -- 2026.12.14.02: narrower first columns so "With deposits" fits inside the window.
+        { title = "Projected tax", width = 120, sort = "px", tip = "The tax so far, carried on at the same pace to the end of the week." },
+        { title = "Deposits so far", width = 130, sort = "deposits", tip = "Gold members deposited this week so far. Not carried forward: deposits come in lumps." },
         { title = "Trader cost", width = 110, sort = "cost" },
-        { title = "Projected - cost", width = 140, sort = "left", tip = "Projected tax plus the member deposits so far, minus what the trader cost." },
+        { title = "Tax - cost", width = 140, sort = "taxleft", tip = "Projected tax minus what the trader cost: whether sales alone pay for the trader." },
+        { title = "With deposits", width = 160, sort = "left", tip = "Projected tax plus the deposits so far, minus what the trader cost." },
     },
-    values = { left = function(e) return e.left or -math.huge end, cost = function(e) return e.cost or -1 end },
+    values = { left = function(e) return e.left or -math.huge end, taxleft = function(e) return e.cost and (e.px - e.cost) or -math.huge end,
+        cost = function(e) return e.cost or -1 end },
     build = function(self)
         local list = {}
         local cur = self:CurrentWeekStart()
@@ -1398,8 +1403,9 @@ V.projection = {
         return list
     end,
     cells = function(e)
-        return { e.label, e.done .. "%", tostring(e.n), GoldCell(e.x), tostring(e.pn), GoldCell(e.px),
-            e.cost and GoldCell(e.cost) or (DIM .. "?|r"), e.left and BalanceCell(e.px + e.deposits, e.cost) or "" }
+        return { e.label, e.done .. "%", tostring(e.n), GoldCell(e.x), GoldCell(e.px), GoldCell(e.deposits),
+            e.cost and GoldCell(e.cost) or (DIM .. "?|r"), e.cost and BalanceCell(e.px, e.cost) or "",
+            e.left and BalanceCell(e.px + e.deposits, e.cost) or "" }
     end,
     tip = function(e)
         return string.format("%s: %d%% of the trader week has passed. At this pace the week ends near %d sales and %s tax.%s",

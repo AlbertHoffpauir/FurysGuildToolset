@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.13.15"
+GT.version = "2026.12.14.02"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -62,9 +62,9 @@ end
 -- perGuild: the feature also needs a guild ticked under Guilds to get alerts from.
 function GT:FeatureOffText(on, what, perGuild)
     if perGuild and not self:AnyAlertGuild() then
-        return "No guild is ticked to get alerts from. Click Set up below, or tick one in /gtsettings."
+        return "No guild is ticked to get alerts from. Click Set up below, or tick one in /fgtsettings."
     end
-    if not on then return what .. " is turned off. Click Set up below, or turn it on in /gtsettings." end
+    if not on then return what .. " is turned off. Click Set up below, or turn it on in /fgtsettings." end
     return nil
 end
 
@@ -215,7 +215,7 @@ function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(GT.name, EVENT_PLAYER_ACTIVATED)
     GT.Settings:Build()
     if GT.sv.defaultsOff then
-        GT.Theme.Welcome(GT.sv, "welcomeShown", "Everything starts turned off. Type /gt to get started: a short Start here guide helps you pick your guilds and turn on the features you want.")
+        GT.Theme.Welcome(GT.sv, "welcomeShown", "Everything starts turned off. Type /fgt to get started: a short Start here guide helps you pick your guilds and turn on the features you want.")
     end
     GT:ForEachModule("OnPlayerActivated")
     GT.History:Start()
@@ -318,29 +318,30 @@ function GT.RegisterSlashCommands()
             for _, guildId in ipairs(GT.Util.GetGuildIds()) do
                 GT.Util.Print("%s: alerts %s", GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId) and "|c5EE6A0on|r" or "|cFF6B86off|r")
             end
-            GT.Util.Print("Change this in Guild Toolset settings > 1. Guilds to get alerts from (/gtsettings).")
+            GT.Util.Print("Change this in Guild Toolset settings > 1. Guilds to get alerts from (/fgtsettings).")
         elseif arg == "settings" then
             GT.Settings:Open()
         else
             GT.Util.Print("Fury's Guild Toolset v%s commands:", GT.version)
-            GT.Util.Print("/gt  open the report window")
-            GT.Util.Print("/gt start  open the Start here guide: your guilds, your features and the first settings")
+            GT.Util.Print("/fgt  open the report window")
+            GT.Util.Print("/fgt start  open the Start here guide: your guilds, your features and the first settings")
             -- No "|" here: ESO treats it as a text-formatting character and hides it.
-            GT.Util.Print("/gt bank, /gt badguys, /gt history, /gt space, /gt members, /gt inactive, /gt trader, /gt sales, /gt auto, /gt recruit, /gt events  open a specific tab")
-            GT.Util.Print("/gt report @name  the Bank report: everything they took from and put in a guild bank, ready to copy for a ZOS ticket or Discord")
-            GT.Util.Print("/gt tour  start or stop the recruiting zone tour")
-            GT.Util.Print("/gt congrats  put the next member anniversary congratulation in chat")
-            GT.Util.Print("/gt raffle  open the Raffle tab;  /gt raffle add @name 3 (reason), /gt raffle remove @name 3 (reason)  change someone's tickets by hand;  /gt raffle rehearse  try the draw show with pretend winners")
-            GT.Util.Print("/gt crier (or /crier)  open the Guild Crier message menu")
-            GT.Util.Print("/gt guilds  show which guilds send alerts")
-            GT.Util.Print("/gt reset  rebuild bank alerts and hoppers from the History log with your current settings")
-            GT.Util.Print("/gt reset full  also wipe the History log, reload and download it again")
-            GT.Util.Print("/gt status  show what history has loaded and the biggest withdrawers")
-            GT.Util.Print("/gt settings  open the settings panel")
+            GT.Util.Print("/fgt bank, /fgt badguys, /fgt history, /fgt space, /fgt members, /fgt inactive, /fgt trader, /fgt sales, /fgt auto, /fgt recruit, /fgt events  open a specific tab")
+            GT.Util.Print("/fgt report @name  the Bank report: everything they took from and put in a guild bank, ready to copy for a ZOS ticket or Discord")
+            GT.Util.Print("/fgt tour  start or stop the recruiting zone tour")
+            GT.Util.Print("/fgt congrats  put the next member anniversary congratulation in chat")
+            GT.Util.Print("/fgt raffle  open the Raffle tab;  /fgt raffle add @name 3 (reason), /fgt raffle remove @name 3 (reason)  change someone's tickets by hand;  /fgt raffle rehearse  try the draw show with pretend winners")
+            GT.Util.Print("/fgt crier (or /fcrier)  open the Guild Crier message menu")
+            GT.Util.Print("/fgt guilds  show which guilds send alerts")
+            GT.Util.Print("/fgt reset  rebuild bank alerts and hoppers from the History log with your current settings")
+            GT.Util.Print("/fgt reset full  also wipe the History log, reload and download it again")
+            GT.Util.Print("/fgt status  show what history has loaded and the biggest withdrawers")
+            GT.Util.Print("/fgt settings  open the settings panel")
         end
     end
     -- 2026.12.08.01: /furygt is the addon's own command; /gt is only taken when it is free.
-    GT.Theme.Slash(Slash, "/furygt", "/gt")
+    -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
+    GT.Theme.Slash(Slash, "/furygt", "/fgt", "/gt")
 end
 
 EVENT_MANAGER:RegisterForEvent(GT.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

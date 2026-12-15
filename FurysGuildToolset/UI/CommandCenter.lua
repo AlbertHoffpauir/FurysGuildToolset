@@ -172,6 +172,76 @@ CC:RegisterTile({
 })
 
 ------------------------------------------------------------------------------
+-- 2026.12.13.26 (Albert): every "new" count on a Guild Toolset tab also shows here. Bank already
+-- had its line; these two are Bad Guys (new bank hoppers) and History (automatic actions to
+-- review). Both on at install, like New bank alerts.
+------------------------------------------------------------------------------
+local function NewHoppers()
+    local hoppers = GT.modules.hoppers
+    if not (hoppers and hoppers.sv and hoppers.sv.enabled) then return nil end
+    return hoppers:OpenRecords()
+end
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.newHoppers",
+    addon = ADDON,
+    name = "New bank hoppers",
+    glyph = "EsoUI/Art/Contacts/tabIcon_ignored_up.dds",
+    essential = true,
+    order = 22,
+    action = { name = "Review", tip = "Opens the Bad Guys tab, where you blacklist or dismiss them." },
+    count = function()
+        local list = NewHoppers()
+        return list and #list or 0, "bad"
+    end,
+    line = function()
+        local list = NewHoppers()
+        if not list then return "Bank hopper report is turned off" end
+        if #list == 0 then return "No new bank hoppers" end
+        if #list == 1 then
+            local r = list[1]
+            return string.format("1 new bank hopper: %s left %s after %s", r.name, r.guildName or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
+        end
+        local counts = {}
+        for _, r in ipairs(list) do counts[r.guildId] = (counts[r.guildId] or 0) + 1 end
+        return string.format("%d new bank hoppers (%s)", #list, PerGuild(counts))
+    end,
+    tip = function()
+        local list = NewHoppers()
+        if not list then return "Members who joined one of your guilds and left again soon after. Turn on \"Enable hopper report\" in Guild Toolset settings > Bank hoppers and watchlist." end
+        if #list == 0 then return "Members who joined one of your guilds and left again soon after, often to empty the bank, that you haven't blacklisted or dismissed yet. None right now." end
+        local lines = { "Joined and left again soon after, nothing done yet:" }
+        for i, r in ipairs(list) do
+            if i > 8 then lines[#lines + 1] = string.format("...and %d more", #list - 8); break end
+            lines[#lines + 1] = string.format("%s left %s after %s", r.name, r.guildName or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
+        end
+        lines[#lines + 1] = "Click to open the Bad Guys tab."
+        return table.concat(lines, "\n")
+    end,
+    open = function() GT.Report:Show("watchlist") end,
+})
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.autoReview",
+    addon = ADDON,
+    name = "Automatic actions to review",
+    glyph = "EsoUI/Art/MainMenu/menuBar_journal_up.dds",
+    essential = true,
+    order = 24,
+    action = { name = "Review", tip = "Opens History on the Auto category, showing only the ones you haven't reviewed." },
+    count = function() return GT.AutoLog:CountNew(), "warn" end,
+    line = function()
+        local n = GT.AutoLog:CountNew()
+        if n == 0 then return "No automatic actions to review" end
+        local newest = GT.AutoLog:NewestNewText() or ""
+        if n == 1 then return "1 automatic action to review: " .. newest end
+        return string.format("%d automatic actions to review, newest: %s", n, newest)
+    end,
+    tip = "Things Guild Toolset did on its own (auto-demotes, demotions it skipped, the auto-demote limit) that you haven't reviewed yet. Click to see them in History, Category: Auto. Right-click a row there and pick Mark reviewed.",
+    open = function() GT.AutoLog:ShowNew() end,
+})
+
+------------------------------------------------------------------------------
 -- 2026.12.11.03 (Albert): guild banks, the same lines as the top of the Bank tab: how full each
 -- bank is, stacks taken today and put back, the last restack. Starts turned off (not essential).
 -- The count is how many banks are nearly full.
@@ -646,3 +716,7 @@ if CC.RegisterTimeline then
         end,
     })
 end
+
+-- 2026.12.13.21: the Auto invite tile (ON / FULL / OFF). LibFury registers it once, for whichever
+-- Fury addon that shows Auto invite asks first (this one or Fury's Quality of Life).
+LibFury.Invite:Tile(CC, ADDON)

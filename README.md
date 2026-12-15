@@ -30,7 +30,7 @@ You don't need to read this whole page to get going. On a new install, the Start
 - Nothing turns on by itself. A few switches are tagged (suggested) as a good first setup for an officer, but each one is your own click.
 - The steps: tick the guilds you look after, pick your features, set up one guild (days offline per rank, bank warn and demote limits), the Guild rules page, LibHistoire, and how to use the report window.
 - The last step lists what you turned on and what still needs a reload, with a Reload button.
-- Already using it? Click **Start here** next to the window title, or type `/gt start`.
+- Already using it? Click **Start here** next to the window title, or type `/fgt start`.
 
 ### Get your data out of the game
 ESO keeps your guild's records locked inside the game. Here, every tab has an **Export / copy** button: the member list, inactive members, bank alerts, hoppers, the watchlist, the bank and roster history, trader weeks and member sales all come out as text you paste straight into Excel, Google Sheets or Discord.  
@@ -42,7 +42,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 **Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode.  
 
 **Requires:** **LibHistoire** (AddOn version 1112 or newer) and **LibAddonMenu-2.0** (version 43 or newer).  
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.12.08 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) by votan (version 7.3.0 or newer), for the right-click menus. Minion 3 does not install libraries for you: in Minion, search for all four by name (or get them from ESOUI). Without them, this addon will not load.  
+**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.12.08 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) by votan (version 7.3.0 or newer), for the right-click menus; and [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) by votan, Sharlikran and Dack (3.1.6 or newer), which spreads the addon's background work over frames, as much each frame as your computer has time for. Minion 3 does not install libraries for you: in Minion, search for all five by name (or get them from ESOUI). Without them, this addon will not load.  
 
 **Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window (applications, bank alerts, warn or demote due, inactive members, watched players, the raffle, anniversaries and trader sales). With its inbox turned on, this addon's alerts also leave a line there, so you can catch up on what happened while you were away.  
 
@@ -64,8 +64,8 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 ## Getting started
 
-1. Install **LibHistoire**, **LibAddonMenu-2.0**, **LibCustomMenu** and **LibFury** (see Requires above). The addon won't load without them.
-2. Log in and type `/gt`. On a new install the **Start here** guide opens with the window (later: the **Start here** button next to the window title, or `/gt start`). It is a short guide to get you started; every choice in it is also in Guild Toolset settings (`/gtsettings`), with all the details.
+1. Install **LibHistoire**, **LibAddonMenu-2.0**, **LibCustomMenu**, **LibAsync** and **LibFury** (see Requires above). The addon won't load without them.
+2. Log in and type `/fgt`. On a new install the **Start here** guide opens with the window (later: the **Start here** button next to the window title, or `/fgt start`). It is a short guide to get you started; every choice in it is also in Guild Toolset settings (`/fgtsettings`), with all the details.
 3. Step 1: tick the guilds you look after. Bank, hopper, inactivity and bank space alerts only happen in these.
 4. Step 2: turn on the features you want. Hover one for what it does. A few are tagged (suggested): a good first setup, but nothing turns on unless you click it.
 5. Step 3: set up one guild's basics: inactivity limits for each rank and the bank warn and demote levels. Each guild's full rules are on the Guild rules settings page; **Copy rules from** gives a guild the same rules as another in one click.
@@ -104,24 +104,26 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **The settings pages**
 
-- Esc > Settings > Add-Ons, or `/gtsettings`. There are six pages, all starting with "Fury's Guild Toolset":
+- Esc > Settings > Add-Ons, or `/fgtsettings`. There are six pages, all starting with "Fury's Guild Toolset":
 - **Fury's Guild Toolset** (main page): four groups of boxes. Set up first (1. Guilds to get alerts from, 2. First scan and rescan), Bank, Members and trader, and Pages of their own, with a button that opens each of the other pages.
 - **- Guild rules:** a **Rules for (guild)** box for each ticked guild, with the same nine numbered parts in every box, and Rescan alerts at the top.
 - **- Recruiting**, **- Raffle**, **- Events** and **- Crier:** everything for those features.
 
 **Commands**
 
-- `/gt`: open or close the report window.
-- `/gt start`: open the Start here guide.
-- `/gt bank, badguys, history, members, inactive, trader, sales, auto, recruit, raffle, events, crier`: open that tab.
-- `/gtsettings` (or `/gt settings`): open the settings.
-- `/gt report @name`: open the Bank report for that member.
-- `/gt tour`: start or stop the recruiting zone tour.
-- `/gt raffle add @name 3 (reason)` and `/gt raffle remove @name 3`: change someone's raffle tickets by hand.
-- `/gt congrats`: put the next member anniversary congratulation in chat.
-- `/crier`: the Guild Crier menu. `/crier next` posts the next message, `/crier reset` restarts the rotation.
-- `/gt status`: how much history has loaded per guild, and the biggest withdrawers. `/gt guilds`: which guilds have alerts on.
-- `/gt reset`: rebuild the alerts from the logged history with your current settings (what you already did is kept). `/gt reset full`: wipe the log and trader totals and download the look-back period again (settings and watchlist are kept; it asks first, because it reloads the UI).
+The old names (`/gt`, `/gtsettings`, `/crier`) still work.
+
+- `/fgt`: open or close the report window.
+- `/fgt start`: open the Start here guide.
+- `/fgt bank, badguys, history, members, inactive, trader, sales, auto, recruit, raffle, events, crier`: open that tab.
+- `/fgtsettings` (or `/fgt settings`): open the settings.
+- `/fgt report @name`: open the Bank report for that member.
+- `/fgt tour`: start or stop the recruiting zone tour.
+- `/fgt raffle add @name 3 (reason)` and `/fgt raffle remove @name 3`: change someone's raffle tickets by hand.
+- `/fgt congrats`: put the next member anniversary congratulation in chat.
+- `/fcrier`: the Guild Crier menu. `/fcrier next` posts the next message, `/fcrier reset` restarts the rotation.
+- `/fgt status`: how much history has loaded per guild, and the biggest withdrawers. `/fgt guilds`: which guilds have alerts on.
+- `/fgt reset`: rebuild the alerts from the logged history with your current settings (what you already did is kept). `/fgt reset full`: wipe the log and trader totals and download the look-back period again (settings and watchlist are kept; it asks first, because it reloads the UI).
 
 **Keybinds**
 
@@ -141,7 +143,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 **Use it**
 
 - You get a chat and on-screen alert as it happens while you're online, and a summary at login.
-- The **Bank** tab (`/gt bank`) lists everyone over a limit: how many stacks and items they took, and how many came back. Alerts you haven't looked at yet are marked **NEW**; the tag goes away when you leave the tab or close the window, or with **Mark seen** (right-click) or **Mark all seen**. Seen alerts stay in the list until you deal with them. Hover for the full item list.
+- The **Bank** tab (`/fgt bank`) lists everyone over a limit: how many stacks and items they took, and how many came back. Alerts you haven't looked at yet are marked **NEW**; the tag goes away when you leave the tab or close the window, or with **Mark seen** (right-click) or **Mark all seen**. Seen alerts stay in the list until you deal with them. Hover for the full item list.
 - Right-click an alert for **Whisper**, **Mail**, **Warn** (by whisper or mail), **Demote**, **Set rank**, **Add to guild note**, **Kick**, **Kick and blacklist** and **Dismiss**. Anything that changes the guild asks first.
 - Warn and Demote open a filled-in message: the date, what they took, and your bank rules (from the Crier's "Guild Bank 101" message unless you write your own). Every text can be changed in the guild's rules.
 
@@ -150,7 +152,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 - A stack put back whole within 72 hours (adjustable) doesn't count. A partly used stack still counts. An alert that drops under every limit once stacks come back (for example after someone restacks the bank) leaves the list by itself.
 - Deposits never count, so stocking the bank never triggers anything.
 - The first time, the addon looks back 30 days (change it with **First run: look back**, up to 365 days, before a guild is first read). Old withdrawals show up as alerts to review; nothing is done to anyone for them.
-- After changing limits, click **Rescan alerts** (main page) or type `/gt reset`.
+- After changing limits, click **Rescan alerts** (main page) or type `/fgt reset`.
 
 ## Auto-demote and the Auto tab
 
@@ -165,7 +167,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 **Use it**
 
 - Each auto-demote is explained in chat: old and new rank, the rule they hit, and each withdrawal.
-- **History > Auto** (`/gt auto`; Show, Guild and search narrow it) keeps everything the addon did by itself, with the reason: auto-demotes, demotion mails and hoppers added to the watchlist. It shows whether the server confirmed the new rank and the mail. If a mail failed, right-click to send it.
+- **History > Auto** (`/fgt auto`; Show, Guild and search narrow it) keeps everything the addon did by itself, with the reason: auto-demotes, demotion mails and hoppers added to the watchlist. It shows whether the server confirmed the new rank and the mail. If a mail failed, right-click to send it.
 
 **Good to know**
 
@@ -179,7 +181,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **Members tab**
 
-- `/gt members`: every member's rank, time in guild, time at rank, last online and guild note (hover a row for their last promotion). Join and rank dates come from all the roster history LibHistoire has saved for the guild and from the toolset's own History log (the first time, reading it can take a minute); anyone who joined or got their rank before the oldest history it has shows **before** that date. Drop-downs pick **Show** (Everyone, Online or Offline), **Rank**, **Group** and **Guild**; search and sort. Offline members are drawn a bit faded, so the ones online now stand out.
+- `/fgt members`: every member's rank, time in guild, time at rank, last online and guild note (hover a row for their last promotion). Join and rank dates come from all the roster history LibHistoire has saved for the guild and from the toolset's own History log (the first time, reading it can take a minute); anyone who joined or got their rank before the oldest history it has shows **before** that date. Drop-downs pick **Show** (Everyone, Online or Offline), **Rank**, **Group** and **Guild**; search and sort. Offline members are drawn a bit faded, so the ones online now stand out.
 - Right-click a member to whisper or mail them, **Set rank**, **Kick** or **Kick and blacklist**. Each change asks first.
 
 **Turn on inactivity alerts**
@@ -193,13 +195,13 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 - Turn on **Member anniversaries** on the main settings page (or in the Start here guide) and reload. It starts turned off.
 - When a member of a guild you get alerts from reaches 30, 90 or 365 days in the guild (your own list of days, plus every year after if you like), a congratulation goes in that guild's chat box for you to press Enter. While you're typing you get a [Say congrats] link instead.
 - Rather pick the moment yourself? Turn off **Put it in the chat box by itself**: you get one chat line with up to 3 [Say congrats] links you click one at a time (once per login), and **Ding when one is waiting** plays a short sound with it.
-- By default it waits until the member is online, so they see it. Waiting congratulations are on the **Anniversaries** button on the Members tab (the Command Center tile opens that list), and `/gt congrats` (or a keybind) puts the next one for someone online in chat. A name stays on the list until your own line naming them shows in guild chat, so pressing Esc loses nothing.
+- By default it waits until the member is online, so they see it. Waiting congratulations are on the **Anniversaries** button on the Members tab (the Command Center tile opens that list), and `/fgt congrats` (or a keybind) puts the next one for someone online in chat. A name stays on the list until your own line naming them shows in guild chat, so pressing Esc loses nothing.
 - Write your own message: `{member}`, `{guild}`, `{time}` ("30 days" or "1 year") and `{days}` are filled in.
 - Join dates come from roster history (Time in guild on the Members tab), so members who joined before your oldest roster history are left out. A milestone counts on the day or up to 3 days later, and each one is offered once.
 
 **Inactive tab**
 
-- `/gt inactive`: members over the limit for their rank, how long they have been in the guild, and how many guild slots each guild has open (out of 500).
+- `/fgt inactive`: members over the limit for their rank, how long they have been in the guild, and how many guild slots each guild has open (out of 500).
 - Right-click for a **"we miss you" mail**, a blank mail, **Set rank**, **Kick**, **Kick and blacklist** or **Dismiss**. A dismissed member comes back if they go over the limit again after logging in.
 - Tip: pick Rank: Recruit and sort by Offline to go through recruits from most to least inactive.
 
@@ -234,7 +236,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **Use it**
 
-- The **Bad Guys** tab (`/gt badguys`) is one list, one row per person. **Level**: **Blacklisted** (the game's blacklist of those guilds), **Hopper (new)** (joined and left within your limit) or **Watch** (your own watchlist, shared by all your guilds, blocks nothing). **Blacklisted by** names the officer who blacklisted them (one name per guild), read from the guild history and kept for good; it says unknown for anyone blacklisted before the history saved on your PC starts. **Note** holds blacklist notes, hops and your watch reason. **Show**, **Guild** and the search box narrow the list.
+- The **Bad Guys** tab (`/fgt badguys`) is one list, one row per person. **Level**: **Blacklisted** (the game's blacklist of those guilds), **Hopper (new)** (joined and left within your limit) or **Watch** (your own watchlist, shared by all your guilds, blocks nothing). **Blacklisted by** names the officer who blacklisted them (one name per guild), read from the guild history and kept for good; it says unknown for anyone blacklisted before the history saved on your PC starts. **Note** holds blacklist notes, hops and your watch reason. **Show**, **Guild** and the search box narrow the list.
 - Right-click to dismiss a hop, watch, whisper, mail, kick or blacklist. Blacklisting fills in the hopper note or watch reason. **Blacklist all new hoppers** does them all, asking once.
 - You get an alert when someone watched or blacklisted joins one of your guilds.
 
@@ -244,7 +246,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **Use it**
 
-- Right-click a member in any tab > **Bank report for @name**, or type `/gt report @name`. Nothing to turn on.
+- Right-click a member in any tab > **Bank report for @name**, or type `/fgt report @name`. Nothing to turn on.
 - The top shows when they joined and who invited them (or accepted their application), when they left or were kicked and by whom, how long they were in the guild, and their rank.
 - Four boxes add it up: items taken, put back, gold taken and what they deposited and the time span.
 - Every event with whether it was put back, or **View: by item**.
@@ -263,7 +265,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **Use it**
 
-- `/gt history` opens it. The **Category** drop-down at the bottom picks **All**, then **Alliance War, Auto, Bank gold, Bank items, Customization, Roster, Trader** or **Unlocks**.
+- `/fgt history` opens it. The **Category** drop-down at the bottom picks **All**, then **Alliance War, Auto, Bank gold, Bank items, Customization, Roster, Trader** or **Unlocks**.
 - The drop-downs next to it pick:
 
 - **Type**: the game's own subcategories (Deposits, Withdrawals, Hired trader) and finer ones, like Joined, Kicked, Promotions and demotions, Kicks and blacklist, or **Withdrawals not put back**.
@@ -324,13 +326,13 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **Trader tab**
 
-- `/gt trader`: for each guild and trader week (from the Tuesday trader change): your trader, sales and tax, what the trader really cost (every bid marked won or refunded), revenue against cost in green or red, and gold in and out.
+- `/fgt trader`: for each guild and trader week (from the Tuesday trader change): your trader, sales and tax, what the trader really cost (every bid marked won or refunded), revenue against cost in green or red, and gold in and out.
 - **View** picks the list: Weeks, Traders (did each trader's revenue pay for it), Sales per day, This week vs last, Projected week, Average sale and sellers, Top sellers, Top items, Top buyers and Sales by hour. Click a column header to sort, use the search box to filter, and **When** to pick the weeks. Items and buyers are kept for the last 4 weeks, only for the guilds ticked in the guild settings.
 - The top line shows your current trader, today's sales and tax, the bank gold and when traders change next.
 
 **Member sales (Trader > View)**
 
-- `/gt sales`: what each member sold in the guild store and the tax it earned, for one week or all stored weeks.
+- `/fgt sales`: what each member sold in the guild store and the tax it earned, for one week or all stored weeks.
 - Right-click to whisper, mail (sellers get a filled-in congratulations note), shout them out in guild chat, or kick them. **Post top ten** puts the top sellers in the guild chat box.
 
 ## Guild Crier
@@ -339,8 +341,8 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **Use it**
 
-- `/crier` (or the Communications tab, Saved messages, or a keybind) opens the menu. Click a message to put it in the chat box, then press Enter.
-- `/crier next` (or a keybind) posts the next message in the rotation. The rotation goes through your list in order and nothing is left out or bunched up: in a round every message is posted as often as its weight says, and the turns of a heavier message are spread evenly, never in a row. It remembers its place between reloads, logins and characters, and a reminder message you didn't send comes back at the next reminder.
+- `/fcrier` (or the Communications tab, Saved messages, or a keybind) opens the menu. Click a message to put it in the chat box, then press Enter.
+- `/fcrier next` (or a keybind) posts the next message in the rotation. The rotation goes through your list in order and nothing is left out or bunched up: in a round every message is posted as often as its weight says, and the turns of a heavier message are spread evenly, never in a row. It remembers its place between reloads, logins and characters, and a reminder message you didn't send comes back at the next reminder.
 
 **Set it up**
 
@@ -355,7 +357,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **Set it up**
 
-- Open the **Recruiting** settings page (or the button under Recruiting in `/gtsettings`).
+- Open the **Recruiting** settings page (or the button under Recruiting in `/fgtsettings`).
 - Pick the guild you recruit for, write up to five zone ads for each guild (`{guild}` becomes the guild's name), and turn on the parts you want.
 
 **Saved ads**
@@ -380,7 +382,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 - **Put ad in chat** (a button on the Recruit tab, or a keybind) puts your ad in zone chat; press Enter. That zone then goes on cooldown (15 minutes to start with, up to 4 hours), and posting there too soon asks first.
 - **Start tour:** each time you press Enter on your ad, you travel to the next ready zone, through a guildmate, a friend or a house you own there, and the ad is waiting when you arrive. Nothing moves until you post. If a jump fails, it tries the next person, then the next zone. If you're in combat, it waits until combat clears and then travels.
-- The **Recruit** tab (`/gt recruit`) lists every zone as ready or on cooldown. Right-click one to travel there, clear its cooldown or leave it out of the tour. **Reset zone timers** at the bottom of the tab (or right-click any zone) clears the cooldown on every zone at once, after asking.
+- The **Recruit** tab (`/fgt recruit`) lists every zone as ready or on cooldown. Right-click one to travel there, clear its cooldown or leave it out of the tour. **Reset zone timers** at the bottom of the tab (or right-click any zone) clears the cooldown on every zone at once, after asking.
 
 **Invites and leads**
 
@@ -404,13 +406,13 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **Set it up**
 
-- Open the **Raffle** settings page (or the button in the Raffle box of Guild Toolset settings, `/gtsettings`) and turn on **Turn on the raffle**; reload when asked.
+- Open the **Raffle** settings page (or the button in the Raffle box of Guild Toolset settings, `/fgtsettings`) and turn on **Turn on the raffle**; reload when asked.
 - Pick the raffle guild (or "(no guild)" for mail only), and whether **guild bank deposits**, **mailed gold** or both buy tickets.
 - List the prizes, one per line: the first goes to the winner of draw 1, and so on. Set the ticket price, winners, one win per person, an optional limit per person, and when sales start and end: **Pick start date and time** and **Pick end date and time** open a calendar where you click a day and set the time.
 
 **Run it**
 
-- On the **Raffle** tab (`/gt raffle`), click **Start sales now** (or let your start time arrive). The tab counts down to the end.
+- On the **Raffle** tab (`/fgt raffle`), click **Start sales now** (or let your start time arrive). The tab counts down to the end.
 - The top line keeps a running total: tickets sold, the number of buyers and the gold paid for them.
 - **Announce in guild** puts the announcement in the guild chat box; **Text for Discord** gives you text to paste into Discord, with one line per holder with their ticket numbers. Both include the running totals, and so do the winners posts.
 - Each deposit or mail buys its amount divided by the ticket price; the rest is dropped (with 1,000g tickets, 5,600g buys 5). Plain donations count too.
@@ -424,7 +426,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 - When sales end, click **Draw winners** (or **End and draw now** while sales run). Each draw picks a random ticket.
 - **Ending soon** (raffle settings, starts turned off): a pop-up once per raffle when its sales enter the last hours you pick (12 by default), so you can remind the guild.
 - **Ticket confirmations** (raffle settings, starts turned off): a mail to each ticket holder saying their order was received, whether they paid by bank deposit or by mail, with how many tickets they hold, their numbers and when sales end. **Send confirmations** at the top of the Raffle tab mails everyone who hasn't had one for all their tickets yet: it asks first, then sends them one at a time in the background (about one every 15 seconds, normal postage); click it again to stop. The Result column shows who is confirmed. **When a payment arrives** picks what happens for each new payment: nothing (you use the button), a chat line with a **[Mail confirmation]** link that opens the mail for you to press Send, or **Send it automatically**. Right-click a buyer to mail one confirmation or mark them confirmed by hand. The subject and text are yours to change.
-- **Draw show** (in the raffle settings, starts turned off): **Draw winners** opens the show window waiting, with nothing drawn yet, so it can sit on screen (or on stream) until you are ready. **Start** draws the winners; then the window counts down, spins through the buyers' names and reveals each winner with a fanfare, one at a time, with a word line (READY, COUNTDOWN, DRAWING, WINNER) and a ticked box for each winner shown. **Next winner** starts the next one. **Full screen** covers the whole screen for streaming, and **Restore window** brings the window back, at any time, even mid-show (Raffle settings > Draw show: open in full screen remembers your choice). Closing the show before Start draws nothing. The report window steps aside during the show so it doesn't give the winners away on stream. **Replay draw show** on the Raffle tab plays it again. **Rehearse draw show** (Raffle tab, raffle settings, or `/gt raffle rehearse`) opens the same way; its Start picks pretend winners, so you can try it (and full screen) before going live: nothing is drawn, saved, posted or mailed.
+- **Draw show** (in the raffle settings, starts turned off): **Draw winners** opens the show window waiting, with nothing drawn yet, so it can sit on screen (or on stream) until you are ready. **Start** draws the winners; then the window counts down, spins through the buyers' names and reveals each winner with a fanfare, one at a time, with a word line (READY, COUNTDOWN, DRAWING, WINNER) and a ticked box for each winner shown. **Next winner** starts the next one. **Full screen** covers the whole screen for streaming, and **Restore window** brings the window back, at any time, even mid-show (Raffle settings > Draw show: open in full screen remembers your choice). Closing the show before Start draws nothing. The report window steps aside during the show so it doesn't give the winners away on stream. **Replay draw show** on the Raffle tab plays it again. **Rehearse draw show** (Raffle tab, raffle settings, or `/fgt raffle rehearse`) opens the same way; its Start picks pretend winners, so you can try it (and full screen) before going live: nothing is drawn, saved, posted or mailed.
 - **Winners to guild chat** and **Winners for Discord** post the results. Right-click a winner to mail them their prize, or to draw a replacement if they can't take it.
 - **New / other raffles > New raffle** puts the finished raffle away and opens the settings for the next one.
 
@@ -441,17 +443,17 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **Turn it on**
 
-- Open the **Events** settings page (or the button in the Events box of Guild Toolset settings, `/gtsettings`) and tick **Turn on Events**.
+- Open the **Events** settings page (or the button in the Events box of Guild Toolset settings, `/fgtsettings`) and tick **Turn on Events**.
 - Under **Guilds to advertise in**, tick the guilds that should get your ads for open slots.
 - **Group forms (minutes before start)** is when your group starts forming (15 minutes before the start time by default). Before then, ads ask people to sign up. From then on, they ask for replacements.
-- Turn **Invite by code** on and set your **Invite code** if people who type the code in guild chat should get a group invite (see Fill the empty slots). It has its own **Auto group** tab, right after Events (the tab says **Auto group (ON)** or **(FULL)** while it runs): **Turn on** / **Turn off**, the **Code** box, **Fill to** and kicking offline members, with How it works beside them. **Fill to** picks how far it goes: **Dynamic group** fills the group (to a pasted event's size, or 12), then pauses (**FULL**) and starts listening again by itself when a spot opens, until you turn it off; **The event's group** (only with an event pasted) fills the event's group and then turns off; **IA (2)**, **Group (4)** and **Trial (12)** fill the group to that size and then turn off. Picked while it's on, it switches right away. **Copy code ad** puts a short line telling people to type the code in your chat box. It turns off when you leave or disband the group, and always starts turned off when you log in or reload.
-- **Kick offline members** (starts turned off; on the Auto group tab and in the Events settings): while Invite by code is on or paused and you lead the group, anyone in the group who has been offline for the minutes you set (10 to start with) is removed from the group, so the spot opens for someone who types the code. A chat line says who and how long they were offline.
+- **Auto invite** (invite by code) has its own **Auto invite** tab, right after Events (the tab says **Auto invite (ON)** or **(FULL)** while it runs): **Turn on** / **Turn off**, the **Code** box, **Fill to**, **Listen in** and kicking offline members, with How it works beside them. It lives in LibFury, so Fury's Quality of Life shows the same thing in a window of its own: one setting and one listener for both. **Fill to** picks how far it goes: **Dynamic group** fills the group (to a pasted event's size, or 12), then pauses (**FULL**) and starts listening again by itself when a spot opens, until you turn it off; **The event's group** (only with an event pasted) fills the event's group and then turns off; **IA (2)**, **Group (4)** and **Trial (12)** fill the group to that size and then turn off. Picked while it's on, it switches right away. **Listen in** picks the chats where the code counts: **All**, **Public chat** (say, yell and every zone channel) and each of your guilds (their officer chat too); whispers always count. The first time you tick Public chat with a short code, a one-time note says what that means. **Copy code ad** puts a short line telling people to type the code in your chat box. It turns off when you leave or disband the group, and always starts turned off when you log in or reload.
+- **Kick offline members** (starts turned off; on the Auto invite tab): while Auto invite is on or paused and you lead the group, anyone in the group who has been offline for the minutes you set (10 to start with) is removed from the group, so the spot opens for someone who types the code. A chat line says who and how long they were offline.
 - Change the whisper, mail and guild ad texts if you like (one ad for sign-ups, one for replacements). {name}, {event}, {time} (how long until it starts, like "3d 4h 30m from now", right in every time zone), {date}, {need}, {cp}, {code} and {me} are filled in for you.
 
 **Read the sign-ups**
 
 - In Discord, select the sign-up sheet (a sesh post or your guild's own) from its title down to the last name under the last role, and press Ctrl+C.
-- On the **Events** tab (`/gt events`), click **Paste sign-ups**, click in the box, press Ctrl+V, then **Read sign-ups**. Chat tells you how many sign-ups it read, when the event starts in your time, and how many it matched to accounts.
+- On the **Events** tab (`/fgt events`), click **Paste sign-ups**, click in the box, press Ctrl+V, then **Read sign-ups**. Chat tells you how many sign-ups it read, when the event starts in your time, and how many it matched to accounts.
 - **sesh posts:** the addon reads the title, time, CP requirement ("160 CP"), required addons, and every sign-up section with its limit: "Tank (1 / 2)", "DPS (1 / 8)", "Standby (0)" or "Attendees (4)". Any number of tanks or DPS works, and so does a section with no limit. sesh's **Waitlisted (3)** right under a role's names is that role's waitlist (shown as "DPS waitlist"), and **Standby** is for people who can play any role. Neither is counted as missing or sent an invite. Once the group forms, Copy for Discord pings the waitlist of a role that is short, and Standby when any role is.
 - **Your own sheet:** line 1 is always the title. Tags have a colon: **Time:** with the time zone written out ("Time: Sat Nov 28 1:00 PM CT", "Time: 2026-11-28 13:00 CT" or "Time: 28.11.2026 13:00 CET"; CT, ET, PT, CET, UTC+2 and others work, and summer time is taken care of), **CP:** ("CP: 600") and **Duration:**. Roles are "Name (have / need)" with the names under them, one per line, as @name or "Name (@Account)". Lines the addon doesn't know are skipped, and lines above the first role are the description.
 - Role names with Tank, Heal or DPS in them count as those group roles. Any other role name (Plar, Kite, Portal) is your own role and counts toward the group size. **Standby**, **Tentative**, **Absent** and sesh's **Fills** are never roles. For a class or any event with no roles, use one line **Attending (0 / 20)** (or just "Attending" for no limit) with the names under it.
@@ -477,7 +479,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 **Fill the empty slots**
 
-- With **Invite by code** on, anyone who types your invite code in the chat of a guild you advertise in, or whispers it to you, gets a group invite. With no event pasted, that works any time, up to a full group. With an event pasted, it starts as soon as you turn it on, before the group forms too (until 2 hours after the start time), and stops at the event's group size. The replacement ad tells people the code; while Invite by code is off, the ad leaves the code out. Nobody is invited when the group is full, when you aren't the group leader, or when their CP (as their guild shows it) is under the post's requirement; you get a chat line saying why instead.
+- With **Auto invite** on, anyone who types your invite code in a chat you listen in, or whispers it to you, gets a group invite (in the chats ticked under Listen in on the Auto invite tab). With no event pasted, that works any time, up to a full group. With an event pasted, it starts as soon as you turn it on, before the group forms too (until 2 hours after the start time), and stops at the event's group size. The replacement ad tells people the code; while Invite by code is off, the ad leaves the code out. Nobody is invited when the group is full, when you aren't the group leader, or when their CP (as their guild shows it) is under the post's requirement; you get a chat line saying why instead.
 - **Find people** at the bottom of the Events tab holds the three ways to fill slots: **Advertise in guilds** and **Copy for Discord** (each with its own short menu) and **Group Finder listing**.
 - **Advertise in guilds** puts an ad in the chat box of each ticked guild, one after another. Press Enter for each. Pick the kind from the menu: **Ask for sign-ups** (before the event, for the slots nobody signed up for) or **Ask for replacements, join now** (once the group forms, for no-shows and empty slots). The one that fits the time is first.
 - **Group Finder** shows a listing to check: the first line is its title (the event's name, cut to the Group Finder's limit of 5 words, letters and spaces only), the rest the sheet's description. It picks the trial from the post ("Sunspire", "vSS") and lists it as Veteran unless the post says normal (or "nSS") and switches your difficulty to match, the playstyle (Educational when the post says trainer or training, Speed Run for a zerg or loot run, Standard otherwise), Voice Chat Required with VOICE REQUIRED in the description (and in the title when the game takes it) when the post says learn, sets the CP minimum, and sets the group's roles to the sign-up limits (2 tanks, 2 healers, 8 DPS for a trial when the post doesn't say). Edit it, then press **Create listing**. You accept applicants in the game's Group Finder window.
@@ -497,7 +499,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 ## Questions
 
 **Will it kick, blacklist or invite people on its own?**  
-Kick, blacklist and Group Finder listings always need your click, and kicks and blacklists ask to confirm. It can do three things by itself, and only if you turn them on: demote (auto-demote), invite someone who types your event invite code (Invite by code on the Auto group tab), and invite someone who whispers a recruiting keyword (Invite automatically under Recruiting).  
+Kick, blacklist and Group Finder listings always need your click, and kicks and blacklists ask to confirm. It can do three things by itself, and only if you turn them on: demote (auto-demote), invite someone who types your event invite code (Invite by code on the Auto invite tab), and invite someone who whispers a recruiting keyword (Invite automatically under Recruiting).  
 
 **I just installed it and already have a pile of alerts. Did it do anything?**  
 No. The first time, it looks back 30 days so you can review older withdrawals. Nothing is done to anyone for those.  
@@ -506,7 +508,7 @@ No. The first time, it looks back 30 days so you can review older withdrawals. N
 Addons can't send chat messages. Press Enter to send it. Mails open filled in and you press Send.  
 
 **My bankers keep getting flagged.**  
-Add their rank name or @name to the ignore lists in that guild's rules (Guild rules page), then type `/gt reset`.  
+Add their rank name or @name to the ignore lists in that guild's rules (Guild rules page), then type `/fgt reset`.  
 
 **I don't see a Rules for section for my guild.**  
 Tick it under Guilds to get alerts from in Guild Toolset settings (or in step 1 of the Start here guide) and reload. The Rules for sections are on the Guild rules page.  

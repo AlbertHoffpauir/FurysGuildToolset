@@ -4,6 +4,8 @@
 --       title = function() return "Bank (3)" end,     -- string or function
 --       tip = "What this tab shows",                   -- optional hover text for the tab button
 --       GetSummary = function() return "..." end,      -- optional line under the tabs
+--       OnSummaryClicked = function() end,             -- optional: a click on that line (2026.12.13.26)
+--       summaryClickTip = "..." or function,          -- optional: its hover words
 --       GetOffText = function() return GT:FeatureOffText(on, "Name") end,  -- optional: shown while the feature is off
 --       about = { "line", ... },                       -- optional (1.27.0): what the tab is for, listed while it has no rows
 --       about = { lines } or function, aboutTitle = "..." or function,  -- optional: shown while the tab has no rows
@@ -504,7 +506,15 @@ function Report:Initialize()
     self.summary:SetMouseEnabled(true)
     Report.SetTip(self.summary, function()
         if self.summary:WasTruncated() then return self.summary:GetText() end
-        return nil
+        -- 2026.12.13.26: a tab whose top line can be clicked says what a click does.
+        local tab = self:GetTab(self.currentTab)
+        return tab and Resolve(tab.summaryClickTip) or nil
+    end)
+    -- 2026.12.13.26 (History "N automatic actions to review"): optional tab.OnSummaryClicked.
+    self.summary:SetHandler("OnMouseUp", function(_, button, upInside)
+        if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+        local tab = self:GetTab(self.currentTab)
+        if tab and tab.OnSummaryClicked then tab.OnSummaryClicked() end
     end)
     -- Fury Night look for every window (colors and fonts are set here, not in the XML).
     local T = GT.Theme
@@ -675,7 +685,7 @@ function Report:Initialize()
         start:SetAnchor(LEFT, FurysGuildToolset_ReportTitle, RIGHT, GT.Theme.StartOffset(FurysGuildToolset_Report), 0)
         start:SetText("Start here")
         start:SetHandler("OnClicked", function() GT:GetModule("setup"):ShowWalkthrough() end)
-        Report.SetTip(start, "A short guide to get you started: your guilds, the features you want, one guild's basics and LibHistoire. Every choice is also in Guild Toolset settings, with the details. Also /gt start.")
+        Report.SetTip(start, "A short guide to get you started: your guilds, the features you want, one guild's basics and LibHistoire. Every choice is also in Guild Toolset settings, with the details. Also /fgt start.")
         self.startButton = start
     end
     -- The other Fury addons, one click each, in the title bar (LibFury).
@@ -1639,7 +1649,7 @@ end
 
 function Report.SettingsTip(control)
     Report.ShowTip(control, "Opens " .. GT:GetModule("setup"):SettingsPageForTab(Report.currentTab) ..
-        " for this tab. /gtsettings always opens the main settings page.")
+        " for this tab. /fgtsettings always opens the main settings page.")
 end
 
 function Report.OnSearchChanged(editBox)
@@ -1693,7 +1703,9 @@ end
 -- Exactly what the current tab shows: its name, the summary line, then one line per row.
 function Report:GetVisibleLines(tab)
     local lines = { PlainText(Resolve(tab.title)) .. " - " .. os.date("%Y-%m-%d %H:%M") }
-    local summary = tab.GetSummary and PlainText(tab.GetSummary()) or ""
+    -- 2026.12.13.26: a tab can leave its click hint out of the copy (History's "to review" line).
+    local getSummary = tab.GetExportSummary or tab.GetSummary
+    local summary = getSummary and PlainText(getSummary()) or ""
     if summary ~= "" then lines[#lines + 1] = summary end
     local rows = tab.GetRows() or {}
     if #rows == 0 then lines[#lines + 1] = "Nothing to review." end

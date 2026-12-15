@@ -246,7 +246,22 @@ function HT:Register(log)
         searchable = true,
         searchText = self.filter.search or "",
         OnSearchChanged = function(text) self.filter.search = text end,
-        GetSummary = function() return self:IsAuto() and GT.AutoLog:TabSummary() or self:Summary() end,
+        GetSummary = function()
+            if self:IsAuto() then return GT.AutoLog:TabSummary() end
+            local hint, summary = self:NewHint(), self:Summary()
+            if hint == "" then return summary end
+            return summary ~= "" and (hint .. "\n" .. summary) or hint
+        end,
+        GetExportSummary = function() return self:IsAuto() and GT.AutoLog:TabSummary() or self:Summary() end,
+        -- 2026.12.13.26 (Albert, C1): a click on the top line, while it names new automatic
+        -- actions, shows them.
+        OnSummaryClicked = function()
+            if not self:IsAuto() and GT.AutoLog:CountNew() > 0 then GT.AutoLog:ShowNew() end
+        end,
+        summaryClickTip = function()
+            if self:IsAuto() or GT.AutoLog:CountNew() == 0 then return nil end
+            return "Click to show the automatic actions you haven't reviewed yet (Category: Auto, Show: New)."
+        end,
         GetRows = function() return self:IsAuto() and GT.AutoLog:TabRows() or self:Rows() end,
         columns = function() return self:IsAuto() and GT.AutoLog:TabColumns() or self:Columns() end,
         sortKey = function()
@@ -261,6 +276,21 @@ function HT:Register(log)
         end,
         GetExportLines = function() return self:IsAuto() and GT.AutoLog:TabExportLines() or self:ExportLines() end,
     })
+end
+
+-- 2026.12.13.26 (Albert, C1): the History tab's "(N new)" counts Auto entries not reviewed yet.
+-- On every other category the top line says so first, and a click on it shows them.
+function HT:NewHint()
+    local n = GT.AutoLog:CountNew()
+    if n == 0 then return "" end
+    local newest = GT.AutoLog:NewestNewText() or ""
+    local text
+    if n == 1 then
+        text = string.format("1 automatic action to review: %s.", newest)
+    else
+        text = string.format("%d automatic actions to review, newest: %s.", n, newest)
+    end
+    return "|c5CC2FFNEW|r  " .. text .. "  |c9FDCFFClick here to show it.|r"
 end
 
 function HT:IsAuto()

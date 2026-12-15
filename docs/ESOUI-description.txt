@@ -5,6 +5,7 @@
 [*][COLOR="#B4B0D8"]Guild history is read through [B]LibHistoire[/B] by sirinsidiator (Artistic License 2.0).[/COLOR]
 [*][COLOR="#B4B0D8"]Settings pages use [B]LibAddonMenu-2.0[/B] by Seerah and sirinsidiator.[/COLOR]
 [*][COLOR="#B4B0D8"]Right-click menus use [B]LibCustomMenu[/B] by votan.[/COLOR]
+[*][COLOR="#B4B0D8"]Background work runs on [B]LibAsync[/B] by votan, Sharlikran and Dack.[/COLOR]
 [*][COLOR="#B4B0D8"]Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.[/COLOR]
 [*][COLOR="#B4B0D8"]Thanks to Dack for code review feedback on how guild history should be read.[/COLOR]
 [*][COLOR="#B4B0D8"]The zone tour (Recruit tab) is built from the idea of [B]AutoRecruit[/B] by peniku8 and SirNightstorm. The code is my own; thank you for the idea.[/COLOR]
@@ -33,7 +34,7 @@
 [B]Keyboard and mouse:[/B] made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
 
 [B]Requires:[/B] [B]LibHistoire[/B] (AddOn version 1112 or newer) and [B]LibAddonMenu-2.0[/B] (version 43 or newer).
-[B]Also requires:[/B] [URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.12.08 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] by votan (version 7.3.0 or newer), for the right-click menus. Minion 3 does not install libraries for you: in Minion, search for all four by name (or get them from ESOUI). Without them, this addon will not load.
+[B]Also requires:[/B] [URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.13.05 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] by votan (version 7.3.0 or newer), for the right-click menus; and [URL="https://www.esoui.com/downloads/info2125-LibAsync.html"]LibAsync[/URL] by votan, Sharlikran and Dack (3.1.6 or newer), which spreads the addon's background work over frames, as much each frame as your computer has time for. Minion 3 does not install libraries for you: in Minion, search for all five by name (or get them from ESOUI). Without them, this addon will not load.
 
 [B]Optional:[/B] [URL="https://www.esoui.com/downloads/info5131.html"]Fury's Command Center[/URL] shows this addon's counts on its strip and a card in its window.
 
@@ -56,23 +57,23 @@
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Getting started[/B][/COLOR][/FONT][/SIZE]
 [LIST=1]
-[*]Install LibHistoire, LibAddonMenu-2.0, LibCustomMenu and LibFury (see Requires above).
-[*]Log in and type [FONT="Courier New"][B]/gt[/B][/FONT]. On a new install the [B]Start here[/B] guide opens with the window and walks you through setup in 7 short steps. Nothing turns on unless you click it.
+[*]Install LibHistoire, LibAddonMenu-2.0, LibCustomMenu, LibAsync and LibFury (see Requires above).
+[*]Log in and type [FONT="Courier New"][B]/fgt[/B][/FONT]. On a new install the [B]Start here[/B] guide opens with the window and walks you through setup in 7 short steps. Nothing turns on unless you click it.
 [*]Hover any button, tab or row for a tip. Right-click any row for what you can do with it. A tab whose feature is off has a [B]Set up[/B] button.
 [/LIST]
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Commands[/B][/COLOR][/FONT][/SIZE]
 [LIST]
-[*][FONT="Courier New"][B]/gt[/B][/FONT]: open or close the report window.
-[*][FONT="Courier New"][B]/gt start[/B][/FONT]: open the Start here guide.
-[*][FONT="Courier New"][B]/gtsettings[/B][/FONT]: open the settings.
-[*][FONT="Courier New"][B]/crier[/B][/FONT]: the Guild Crier menu.
+[*][FONT="Courier New"][B]/fgt[/B][/FONT]: open or close the report window.
+[*][FONT="Courier New"][B]/fgt start[/B][/FONT]: open the Start here guide.
+[*][FONT="Courier New"][B]/fgtsettings[/B][/FONT]: open the settings.
+[*][FONT="Courier New"][B]/fcrier[/B][/FONT]: the Guild Crier menu.
 [/LIST]
 The full command list and keybinds are in the [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset#readme"]guide[/URL].
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Questions[/B][/COLOR][/FONT][/SIZE]
 [B]Will it kick, blacklist or invite people on its own?[/B]
-Kick, blacklist and Group Finder listings always need your click, and kicks and blacklists ask to confirm. It can do three things by itself, and only if you turn them on: demote (auto-demote), invite someone who types your event invite code (Invite by code on the Auto group tab), and invite someone who whispers a recruiting keyword (Invite automatically under Recruiting).
+Kick, blacklist and Group Finder listings always need your click, and kicks and blacklists ask to confirm. It can do three things by itself, and only if you turn them on: demote (auto-demote), invite someone who types your event invite code (Invite by code on the Auto invite tab), and invite someone who whispers a recruiting keyword (Invite automatically under Recruiting).
 
 [B]I just installed it and already have a pile of alerts. Did it do anything?[/B]
 No. The first time, it looks back 30 days so you can review older withdrawals. Nothing is done to anyone for those.

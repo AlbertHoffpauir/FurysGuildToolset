@@ -149,10 +149,10 @@ function Settings:AppendGuildRules(options)
     options[#options + 1] = { type = "description",
         text = "Every guild you ticked has its own rules here, so a strict trading guild and a relaxed social guild can run side by side. Open a guild's box, set it up, then copy it to the next guild. Only ticked guilds show: Guild Toolset settings > 1. Guilds to get alerts from." }
     options[#options + 1] = { type = "button", name = "Start here", width = "half",
-        tooltip = "Opens the short guide that gets you started (/gt start). Its steps Set up one guild and Each guild has its own rules are about this page.",
+        tooltip = "Opens the short guide that gets you started (/fgt start). Its steps Set up one guild and Each guild has its own rules are about this page.",
         func = function() GT:GetModule("setup"):ShowWalkthrough() end }
     options[#options + 1] = { type = "button", name = "Open the report window", width = "half",
-        tooltip = "Opens the report window (/gt).", func = function() GT.Report:Show() end }
+        tooltip = "Opens the report window (/fgt).", func = function() GT.Report:Show() end }
     options[#options + 1] = { type = "button", name = "Rescan alerts", width = "half",
         tooltip = "Rebuilds bank alerts and the hopper report from the History log using your current rules. No reload needed. Use it after changing limits or who to ignore.",
         func = function() GT:Rescan() end }
@@ -257,15 +257,17 @@ function Settings:Build()
         registerForDefaults = true,
     }
     self.panel = LAM:RegisterAddonPanel("FurysGuildToolset_Settings", panelData)
+    -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
+    if SLASH_COMMANDS["/fgtsettings"] == nil then SLASH_COMMANDS["/fgtsettings"] = function() LAM:OpenToPanel(self.panel) end end
     GT.Theme.StylePanel(self.panel)   -- 1.34.48: glyph and Prose Antique title
 
     local top = {
-        { type = "description", text = "An officer's toolkit. /gt opens the report window. Alerts come to you in chat and on screen while you play, and nothing happens to a member without your click. Each feature below sits in its own box: click a box to open it." },
+        { type = "description", text = "An officer's toolkit. /fgt opens the report window. Alerts come to you in chat and on screen while you play, and nothing happens to a member without your click. Each feature below sits in its own box: click a box to open it." },
         { type = "button", name = "Start here", width = "half",
-          tooltip = "Opens a short guide that gets you started (/gt start): your guilds, the features you want, one guild's basics, the Guild rules page and LibHistoire. Every choice there is also here.",
+          tooltip = "Opens a short guide that gets you started (/fgt start): your guilds, the features you want, one guild's basics, the Guild rules page and LibHistoire. Every choice there is also here.",
           func = function() GT:GetModule("setup"):ShowWalkthrough() end },
         { type = "button", name = "Open the report window", width = "half",
-          tooltip = "Opens the report window (/gt), where you work: one tab per feature.",
+          tooltip = "Opens the report window (/fgt), where you work: one tab per feature.",
           func = function() GT.Report:Show() end },
     }
     local options = {}

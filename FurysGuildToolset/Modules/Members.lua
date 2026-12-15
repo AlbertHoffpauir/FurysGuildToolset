@@ -182,7 +182,7 @@ function Members:OnPlayerActivated()
         zo_callLater(function()
             local n = #self:GetInactive()
             if n > 0 then
-                U.Alert(zo_strformat("<<1>> <<1[member has/members have]>> been offline longer than your limit. /gt inactive", n))
+                U.Alert(zo_strformat("<<1>> <<1[member has/members have]>> been offline longer than your limit. /fgt inactive", n))
             end
         end, 5000)
     end

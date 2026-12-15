@@ -35,6 +35,11 @@ function AutoLog:Initialize(sv)
             e.mail, e.mailReason = "failed", "interrupted by a reload or logout"
         end
     end
+    -- 2026.12.13.26 (Albert, B1): a hopper put on the watchlist is already counted as new on the
+    -- Bad Guys tab, so it never counts as new here too (older entries lose the mark once).
+    for _, e in ipairs(sv.entries) do
+        if e.kind == "watchlist" then e.new = nil end
+    end
     self:Prune()   -- 2026.12.11.05: no tab of its own; History shows it as the Auto category
     self.alertEntries = {}
     -- Registering with the scene manager makes Esc close the alert and shows the mouse cursor.
@@ -56,7 +61,7 @@ function AutoLog:OnPlayerActivated()
     end
     local n = self:CountNew()
     if n > 0 then
-        U.Tell("auto", "imp", "%d automatic %s you haven't reviewed. Type /gt auto.", n, n == 1 and "action" or "actions")
+        U.Tell("auto", "imp", "%d automatic %s you haven't reviewed. Type /fgt auto.", n, n == 1 and "action" or "actions")
     end
 end
 
@@ -159,7 +164,7 @@ function AutoLog:RecordDemotion(info)
         self:ShowAlert(entry)
     else
         self:Notice(zo_strformat("Auto-demoted <<1>>", entry.who),
-            zo_strformat("<<1>> to <<2>> in <<3>>. Took <<4>>. /gt auto", entry.fromRank or "?", entry.toRank, entry.guild, entry.amount),
+            zo_strformat("<<1>> to <<2>> in <<3>>. Took <<4>>. /fgt auto", entry.fromRank or "?", entry.toRank, entry.guild, entry.amount),
             SOUNDS.GENERAL_ALERT_ERROR)
     end
     U.Tell("auto", "imp", "|cFFA45CAUTO-DEMOTED|r %s in %s: %s to %s.", entry.who, entry.guild, entry.fromRank or "?", entry.toRank)
@@ -170,11 +175,11 @@ function AutoLog:RecordDemotion(info)
         U.Tell("auto", "imp", "    %s  %s", Time(list[i].ts), list[i].text)
     end
     local hidden = #list + more - CHAT_WITHDRAWALS
-    if hidden > 0 then U.Tell("auto", "imp", "    ...and %d more. Full list: /gt auto, hover the row.", hidden) end
+    if hidden > 0 then U.Tell("auto", "imp", "    ...and %d more. Full list: /fgt auto, hover the row.", hidden) end
     if entry.mail == "queued" then
         U.Tell("auto", "imp", "  Mail: the demotion mail will be sent automatically. You'll get a notice when the server confirms it.")
     else
-        U.Tell("auto", "imp", "  Mail: automatic mail is off. Right-click it on /gt auto or /gt bank and pick Send the demotion mail.")
+        U.Tell("auto", "imp", "  Mail: automatic mail is off. Right-click it on /fgt auto or /fgt bank and pick Send the demotion mail.")
     end
     return entry
 end
@@ -212,8 +217,8 @@ function AutoLog:MailResult(entry, ok, reason)
     else
         entry.mail, entry.mailReason = "failed", reason or "unknown"
         self:Notice(zo_strformat("Demotion mail to <<1>> FAILED", entry.who),
-            zo_strformat("<<1>>. Right-click it on /gt auto and pick Send the demotion mail.", entry.mailReason), SOUNDS.GENERAL_ALERT_ERROR)
-        U.Tell("auto", "imp", "|cFF6B86Mail failed|r: the demotion mail to %s was not sent (%s). Right-click it on /gt auto or /gt bank and pick Send the demotion mail.",
+            zo_strformat("<<1>>. Right-click it on /fgt auto and pick Send the demotion mail.", entry.mailReason), SOUNDS.GENERAL_ALERT_ERROR)
+        U.Tell("auto", "imp", "|cFF6B86Mail failed|r: the demotion mail to %s was not sent (%s). Right-click it on /fgt auto or /fgt bank and pick Send the demotion mail.",
             entry.who, entry.mailReason)
         U.Inbox(string.format("Demotion mail to %s failed (%s). Send it again from History > Auto.", entry.who, entry.mailReason), "bad", "auto")
     end
@@ -234,19 +239,39 @@ end
 
 function AutoLog:RecordCapReached(limit)
     self:Add({ kind = "cap", reason = string.format("auto-demote limit of %d per session reached", limit) })
-    self:Notice("Auto-demote limit reached", string.format("%d this session. The rest wait in /gt bank.", limit), SOUNDS.GENERAL_ALERT_ERROR)
+    self:Notice("Auto-demote limit reached", string.format("%d this session. The rest wait in /fgt bank.", limit), SOUNDS.GENERAL_ALERT_ERROR)
     U.Inbox(string.format("Auto-demote limit reached (%d this session). The rest wait on the Bank tab.", limit), "warn", "bank")
 end
 
--- Hopper added to the watchlist. notify = false while history is still catching up.
-function AutoLog:RecordWatchlist(guildId, name, reason, notify)
-    self:Add({ kind = "watchlist", g = guildId, guild = U.GuildName(guildId), who = name, reason = reason })
-    if not notify then
-        self.sv.entries[#self.sv.entries].new = nil
-        return
+-- Hopper added to the watchlist. 2026.12.13.26 (Albert, B1 + C5): kept here for the record only.
+-- It doesn't count as new (Bad Guys counts the hopper), and the hopper's own alert says it was
+-- added to the watchlist, so there is no second chat line or inbox notice.
+function AutoLog:RecordWatchlist(guildId, name, reason)
+    local entry = self:Add({ kind = "watchlist", g = guildId, guild = U.GuildName(guildId), who = name, reason = reason })
+    entry.new = nil
+end
+
+-- 2026.12.13.26 (Albert, C1): words for the newest entry not reviewed yet, for the History line
+-- and the Command Center: "Auto-demoted @Name in Guild". nil when nothing is new.
+local KIND_WORD = { demote = "Auto-demoted", skipped = "Not demoted", cap = "Auto-demote limit reached", watchlist = "Watchlisted" }
+function AutoLog:NewestNewText()
+    local entries = self.sv.entries
+    for i = #entries, 1, -1 do
+        local e = entries[i]
+        if e.new then
+            local text = KIND_WORD[e.kind] or e.kind or "Action"
+            if e.who then text = text .. " " .. e.who end
+            if e.guild then text = text .. " in " .. e.guild end
+            return text
+        end
     end
-    U.Tell("watch", "minor", "Added %s to your watchlist automatically: %s.", name, reason)
-    U.Inbox(string.format("Added %s to your watchlist automatically: %s.", name, reason), "warn", "watchlist")
+    return nil
+end
+
+-- Opens History on the Auto category with only the new entries showing.
+function AutoLog:ShowNew()
+    self:Filter().show = "new"
+    GT.Report:Show("auto")
 end
 
 -- Report tab ------------------------------------------------------------------
@@ -479,7 +504,7 @@ function AutoLog:BuildSettings(options)
           end
           return false
       end, controls = {
-        { type = "description", text = "Every automatic action (auto-demote, the automatic demotion mail, hoppers added to the watchlist) is announced in chat with the reason and kept in History > Auto (/gt auto). Whether each guild auto-demotes and sends the demotion mail is set in each guild's box on the Guild rules page." },
+        { type = "description", text = "Every automatic action (auto-demote, the automatic demotion mail, hoppers added to the watchlist) is announced in chat with the reason and kept in History > Auto (/fgt auto). Whether each guild auto-demotes and sends the demotion mail is set in each guild's box on the Guild rules page." },
         GT.Settings:RulesButton("Opens the Guild rules page, where auto-demote and the automatic demotion mail are turned on or off for each guild."),
         { type = "checkbox", name = "Alert window for auto-demotes",
           tooltip = "Opens a big alert window when someone is auto-demoted. It stays on screen until you close it with its Close button, the X or Esc. Several demotions in a row are listed in the same window. Off: a short notice that fades by itself instead.",

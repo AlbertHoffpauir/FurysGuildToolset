@@ -40,7 +40,7 @@ end
 function U.Inbox(text, level, tab)
     local CC = FurysCommandCenter
     if not (CC and CC.Post) then return end
-    text = tostring(text):gsub(" Open /gt %a+ and click", " Click"):gsub(" /gt %a+ to review%.", ""):gsub("%s*/gt %a+%.?$", "")
+    text = tostring(text):gsub(" Open /f?gt %a+ and click", " Click"):gsub(" /f?gt %a+ to review%.", ""):gsub("%s*/f?gt %a+%.?$", "")
     CC:Post({ addon = GT.Theme.MENU_NAME, text = text, level = level,
               open = function() GT.Report:Show(tab) end })
 end

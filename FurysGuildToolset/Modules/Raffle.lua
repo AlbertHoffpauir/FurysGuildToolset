@@ -516,7 +516,7 @@ function Raffle:Tick()
             elseif status == "selling" then
                 U.Tell("raffle", "minor", "%s ticket sales have started.", self:Tag(r))
             elseif status == "closed" then
-                U.Alert(string.format("%s ticket sales have ended. Open /gt raffle and click Draw winners.", self:Tag(r)), { tab = "raffle", level = "bad" })
+                U.Alert(string.format("%s ticket sales have ended. Open /fgt raffle and click Draw winners.", self:Tag(r)), { tab = "raffle", level = "bad" })
             end
             changed = true
         end
@@ -2860,7 +2860,7 @@ function Raffle:Slash(args)
     if verb == "add" or verb == "remove" then
         local name, count, why = rest:match("^(%S+)%s+(%d+)%s*(.*)$")
         if not name then
-            U.Print("Usage: /gt raffle %s @name 3 (optional reason)", verb)
+            U.Print("Usage: /fgt raffle %s @name 3 (optional reason)", verb)
             return
         end
         if not self.sv.enabled then U.Print("The raffle is turned off. Turn it on in the raffle settings."); return end
@@ -3012,7 +3012,7 @@ end
 -- which New raffle and Raffle settings open. Since 1.10.0 the main page only points to it.
 function Raffle:BuildSettings(options)
     self.panel = GT.Settings:AddPage("Raffle", "Raffle", self:SettingsControls(), false)
-    GT.Settings:AddPointer(options, "Raffle", "Turning the raffle on, prizes, ticket price, sale times and running several raffles are on their own page: \"Fury's Guild Toolset - Raffle\" in the Add-Ons list. The Raffle settings button on the Raffle tab (/gt raffle) opens it too.",
+    GT.Settings:AddPointer(options, "Raffle", "Turning the raffle on, prizes, ticket price, sale times and running several raffles are on their own page: \"Fury's Guild Toolset - Raffle\" in the Add-Ons list. The Raffle settings button on the Raffle tab (/fgt raffle) opens it too.",
         function() self:OpenSettings() end, function() return self.sv.enabled end)
 end
 
@@ -3028,7 +3028,7 @@ function Raffle:SettingsControls()
     local function SalesLocked() return R().draw ~= nil or self:Started(R()) end
     local names, ids = self:GuildChoices()
     return {
-        { type = "description", text = "Sell raffle tickets for gold deposited into a guild bank or mailed to you, then draw the winners in the Raffle tab (/gt raffle). Changes here apply to the raffle shown on the Raffle tab until its winners are drawn. To run several raffles at once, use New / other raffles on the Raffle tab." },
+        { type = "description", text = "Sell raffle tickets for gold deposited into a guild bank or mailed to you, then draw the winners in the Raffle tab (/fgt raffle). Changes here apply to the raffle shown on the Raffle tab until its winners are drawn. To run several raffles at once, use New / other raffles on the Raffle tab." },
         { type = "checkbox", name = "Turn on the raffle", tooltip = "Reads guild bank gold deposits (through LibHistoire) and gold mails when you open your mailbox, and shows the Raffle tab.",
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v end, default = false, requiresReload = true },
         { type = "checkbox", name = "Chat line when someone buys tickets", tooltip = "Prints a line in your chat when a bank deposit during the sale buys tickets. Counted mails always get a line, since you are at your mailbox then. Only you see it.",
@@ -3066,7 +3066,7 @@ function Raffle:SettingsControls()
           getFunc = function() return sv.showSound end, setFunc = function(v) sv.showSound = v end, default = true, disabled = function() return not sv.show end },
         { type = "checkbox", name = "Draw show: open in full screen", tooltip = "The draw show covers the whole screen, for streaming. The Full screen and Restore window buttons on the show switch it at any time and change this setting too.",
           getFunc = function() return sv.showFull end, setFunc = function(v) sv.showFull = v; if self.showState then self:ShowLayout() end end, default = false, disabled = function() return not sv.show end },
-        { type = "button", name = "Rehearse draw show", tooltip = "Plays the draw show with pretend winners, so you can try it before going live (also /gt raffle rehearse). Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
+        { type = "button", name = "Rehearse draw show", tooltip = "Plays the draw show with pretend winners, so you can try it before going live (also /fgt raffle rehearse). Nothing is drawn, saved, posted or mailed, and the real draw is not affected.",
           func = function() self:RehearseShow(self:Cur()) end },
         { type = "header", name = "Prizes, price and sale times", tip = "The raffle you are setting up: its guild, prizes, ticket price and when sales start and end." },
         { type = "description", title = "Setting up", text = function()
