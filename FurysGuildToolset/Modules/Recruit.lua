@@ -1114,14 +1114,42 @@ end
 
 -- Puts the welcome in the guild's chat box, if you aren't typing and the cooldown is over.
 -- Otherwise you get a chat line with a link that does it when you're ready.
+--
+-- 2026.12.14.03 (Albert): one welcome for everyone. While a welcome this put in the chat box is
+-- still there unsent (Enter clears the box; clicking away closes it but keeps the text), the next
+-- join in that guild is added to it: "Welcome @A, @B and @C". Too long for chat = a link instead.
+local function NameList(names)
+    if #names == 1 then return names[1] end
+    return table.concat(names, ", ", 1, #names - 1) .. " and " .. names[#names]
+end
+
 function Recruit:WelcomeInChat(guildId, name, fromLink)
     local welcome = self:WelcomeFor(guildId)
     local channel = GuildChannel(guildId)
     if not (welcome and channel) or zo_strtrim(welcome.text or "") == "" then return end
+    local b = self.welcomeBatch
+    if b and b.guildId == guildId and CHAT_SYSTEM.textEntry:GetText() == b.text then
+        if b.has[name] then
+            GT.Theme.ChatThenGame(b.text, channel)
+            return
+        end
+        local names = { unpack(b.names) }
+        names[#names + 1] = name
+        local text = Fill(welcome.text, guildId, NameList(names))
+        if #text <= MAX_CHAT then
+            b.names, b.has[name], b.text = names, true, text
+            self.lastWelcome[guildId] = GetTimeStamp()
+            GT.Theme.ChatThenGame(text, channel)   -- no chat line each time: the box shows the names
+            return
+        end
+        U.Tell("recruit", "imp", "%s joined %s. %s", name, U.GuildName(guildId), Link("Say welcome", "welcome", guildId, name))
+        return
+    end
     local text = Fill(welcome.text, guildId, name)
     local recent = self.lastWelcome[guildId] and (GetTimeStamp() - self.lastWelcome[guildId] < self.sv.welcomeCooldownMinutes * 60)
     if fromLink or (not recent and not CHAT_SYSTEM:IsTextEntryOpen()) then
         self.lastWelcome[guildId] = GetTimeStamp()
+        self.welcomeBatch = { guildId = guildId, names = { name }, has = { [name] = true }, text = text }
         GT.Theme.ChatThenGame(text, channel)   -- 2026.12.12.03: cursor away once sent or dropped
         if not fromLink then U.Print("Welcome for %s is in the %s chat box. Press Enter to post it.", name, U.GuildName(guildId)) end
     else

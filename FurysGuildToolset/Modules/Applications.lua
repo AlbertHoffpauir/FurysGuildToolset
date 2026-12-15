@@ -525,6 +525,14 @@ function Recruit:AppMenu(r)
     end
     items[#items + 1] = { label = "Show the whole application", tip = "Shows what they wrote in a small window, selected, so you can read it or press Ctrl+C to copy it.",
         fn = function() GT.Report:ShowCopy((r.m and r.m ~= "") and r.m or "(No message.)") end }
+    -- 2026.12.14.03 (Albert): the join welcome from here too, for a missed Enter. Same as the
+    -- Members tab item: only fills the chat box, never sends. Not for declined, withdrawn or expired.
+    local welcome = (r.st == "p" or r.st == "a" or r.st == "j") and self:WelcomeFor(g)
+    if welcome and zo_strtrim(welcome.text or "") ~= "" then
+        items[#items + 1] = { label = "Say welcome in guild chat", tip = "Puts this guild's welcome for " .. name .. " in the "
+            .. U.GuildName(g) .. " chat box. Press Enter to post it.",
+            fn = function() self:WelcomeInChat(g, name, true) end }
+    end
     for _, item in ipairs(GT.Report.ContactItems(name, { guildId = g })) do items[#items + 1] = item end
     if r.st ~= "p" then
         items[#items + 1] = { label = "Remove from the log", tip = "Forgets this application. Nothing changes in the game.",
