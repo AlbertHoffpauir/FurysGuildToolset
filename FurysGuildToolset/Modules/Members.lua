@@ -570,7 +570,9 @@ function Members:GetMemberRow(m)
         key = m.name .. "|" .. m.guildId, sel = { name = m.name, guildId = m.guildId } }   -- 2026.12.11.09: Ctrl-click / Shift-click
     -- 2026.12.07.02 (Albert): your own row gets the items that work on yourself (Copy, Bank report).
     if m.name == GetDisplayName() then
-        return GT.Report.AddMenu(row, GT.Report.ContactItems(m.name, { guildId = m.guildId }))
+        local items = GT.Report.ContactItems(m.name, { guildId = m.guildId })
+        items[#items + 1] = self:NoteItem(m)   -- 2026.12.15.01: your own note too (nil = left out)
+        return GT.Report.AddMenu(row, items)
     end
     return GT.Report.AddMenu(row, self:MemberItems(m, false))
 end
@@ -704,6 +706,71 @@ function Members:Dismiss(m)
     GT.Report:RefreshIfShown()
 end
 
+-- 2026.12.14.07 (Albert): invite to group, the way the game's own guild roster does it
+-- (TryGroupInviteByName with the character they're on). Online members only, not you, not
+-- someone already in your group, and only while the game lets you change your group.
+local function InGroup(name)
+    local wanted = zo_strlower(name)
+    for i = 1, GetGroupSize() do
+        if zo_strlower(GetUnitDisplayName(GetGroupUnitTagByIndex(i))) == wanted then return true end
+    end
+    return false
+end
+
+local function CanGroupInvite(guildId, name)
+    if name == GetDisplayName() or not IsGroupModificationAvailable() or InGroup(name) then return false end
+    local index = GetGuildMemberIndexFromDisplayName(guildId, name)
+    if not index then return false end
+    local _, _, _, status = GetGuildMemberInfo(guildId, index)
+    local hasCharacter = GetGuildMemberCharacterInfo(guildId, index)
+    return status ~= PLAYER_STATUS_OFFLINE and hasCharacter
+end
+
+local function GroupInvite(guildId, name)
+    if not CanGroupInvite(guildId, name) then return false end
+    local _, character = GetGuildMemberCharacterInfo(guildId, GetGuildMemberIndexFromDisplayName(guildId, name))
+    TryGroupInviteByName(character, false, true)
+    return true
+end
+
+-- 2026.12.15.01 (Albert): the rest of the game roster's right-click items. Edit note opens the
+-- game's own Edit Note box (same guild note the roster shows); Promote/Demote go one rank
+-- through the usual Set rank confirm; Tales of Tribute and Add friend work like the roster's.
+local function EditNote(guildId, name)
+    local index = GetGuildMemberIndexFromDisplayName(guildId, name)
+    if not index then U.Print("%s is no longer in %s.", name, U.GuildName(guildId)) return end
+    local _, note = GetGuildMemberInfo(guildId, index)
+    ZO_Dialogs_ShowDialog("EDIT_NOTE", { displayName = name, note = note or "", changedCallback = function(displayName, newNote)
+        local i = GetGuildMemberIndexFromDisplayName(guildId, displayName)   -- again: the roster can change while the box is open
+        if not i then U.Print("%s is no longer in %s. Nothing was written.", displayName, U.GuildName(guildId)) return end
+        SetGuildMemberNote(guildId, i, newNote)
+        zo_callLater(function() GT.Report:RefreshIfShown() end, 1000)
+    end })
+end
+
+function Members:NoteItem(m)
+    if not U.HasPermission(m.guildId, GUILD_PERMISSION_NOTE_EDIT) then return nil end
+    return { label = "Edit note", tip = "Opens the game's Edit Note box for " .. m.name .. "'s guild note in " .. U.GuildName(m.guildId) .. ".",
+        fn = function() EditNote(m.guildId, m.name) end }
+end
+
+-- Promote / Demote one rank, only where your rank allows it (like the game's roster).
+local function StepItems(m, done)
+    local items = {}
+    local cur = U.GetMemberRank(m.guildId, m.name)
+    local mine = U.GetMemberRank(m.guildId, GetDisplayName())
+    if not cur or not mine or cur <= mine then return items end
+    if cur - 1 > mine and U.HasPermission(m.guildId, GUILD_PERMISSION_PROMOTE) then
+        items[#items + 1] = { label = "Promote (asks first)", tip = "Up one rank, to " .. GetFinalGuildRankName(m.guildId, cur - 1) .. ".",
+            fn = function() A.SetRank(m.guildId, m.name, cur - 1, done) end }
+    end
+    if cur < GetNumGuildRanks(m.guildId) and U.HasPermission(m.guildId, GUILD_PERMISSION_DEMOTE) then
+        items[#items + 1] = { label = "Demote (asks first)", tip = "Down one rank, to " .. GetFinalGuildRankName(m.guildId, cur + 1) .. ".",
+            fn = function() A.SetRank(m.guildId, m.name, cur + 1, done) end }
+    end
+    return items
+end
+
 -- Menu items shared by the Members and Inactive rows. Every change still asks for confirmation.
 -- inactive: Inactive tab (they're offline, so no whisper; Kick counts as a kick for inactivity
 -- and can send the "welcome back" mail).
@@ -723,6 +790,18 @@ function Members:MemberItems(m, inactive)
         Add(GT.Report.HouseItem(m.name))
     else
         for _, item in ipairs(GT.Report.ContactItems(m.name, { noRemove = true, guildId = m.guildId })) do Add(item) end
+        if m.online and m.name ~= GetDisplayName() and IsGroupModificationAvailable() and not InGroup(m.name) then   -- full check at the click
+            Add({ label = "Invite to group", tip = "Sends " .. m.name .. " a group invite, like the game's guild roster.",
+                fn = function() GroupInvite(m.guildId, m.name) end })
+        end
+        if m.online and not ZO_IsTributeLocked() then
+            Add({ label = "Invite to Tales of Tribute", tip = "Sends " .. m.name .. " a Tales of Tribute invite, like the game's guild roster.",
+                fn = function() InviteToTributeByDisplayName(m.name) end })
+        end
+        if not IsFriend(m.name) then
+            Add({ label = "Add friend", tip = "Opens the game's friend request box for " .. m.name .. ".",
+                fn = function() ZO_Dialogs_ShowDialog("REQUEST_FRIEND", { name = m.name }) end })
+        end
         Add({ label = "Whisper the contact text", fn = function() A.Warn(m.name, subject, text, "whisper") end })
         Add({ label = "Mail the contact text", fn = function() A.Warn(m.name, subject, text, "mail") end })
         -- 2026.12.11.12 (Albert): the join welcome again, for when Enter was missed. Only for
@@ -737,6 +816,9 @@ function Members:MemberItems(m, inactive)
             Add({ label = "Give raffle tickets", submenu = function() return GT.Raffle:GiftEntries(m.name) end })
         end
     end
+    local note = self:NoteItem(m)
+    if note then Add(note) end
+    for _, item in ipairs(StepItems(m, done)) do Add(item) end
     Add({ label = "Set rank", submenu = function() return A.RankEntries(m.guildId, m.name, done) end })
     Add({ label = "Kick (asks first)", divider = true, fn = function()
         A.Kick(m.guildId, m.name, false, nil, done, inactive and { days = math.floor(m.offlineSecs / DAY), limitDays = m.limitDays } or nil)
@@ -790,6 +872,20 @@ end
 -- then go one member at a time (GT.Report:RunBulk).
 function Members:BulkItems(list)
     local items = { GT.Report.CopyNamesItem(list) }
+    -- 2026.12.14.07: group invites work across guilds (one per person, 1.5 s apart).
+    local invite = {}
+    for _, entry in ipairs(list) do
+        if CanGroupInvite(entry.guildId, entry.name) then invite[#invite + 1] = entry end
+    end
+    if #invite > 0 then
+        items[#items + 1] = { label = string.format("Invite %d to group", #invite),
+            tip = "Sends a group invite to each picked member who is online and not in your group yet.",
+            fn = function()
+                GT.Report:RunBulk(GT.Report:GetTab("members"), "Group invites", invite, function(entry)
+                    return GroupInvite(entry.guildId, entry.name)
+                end)
+            end }
+    end
     local guildId = list[1] and list[1].guildId
     for _, entry in ipairs(list) do
         if entry.guildId ~= guildId then guildId = nil break end

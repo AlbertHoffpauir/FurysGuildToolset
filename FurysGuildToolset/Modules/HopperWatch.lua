@@ -702,6 +702,13 @@ function HopperWatch:WatchlistTabSummary()
 end
 
 function HopperWatch:RegisterTabs()
+    -- 2026.12.15 (ESOUI checker): a named local function, not a multi-line table field.
+    local function WatchSort(key)
+        local sort = self.watchSort or { key = "added", desc = true }
+        if sort.key == key then sort.desc = not sort.desc else sort = { key = key, desc = key == "added" } end
+        self.watchSort = sort
+        GT.Report:RefreshIfShown()
+    end
     GT.Report:RegisterTab({
         id = "watchlist",
         -- 1.34.25: Blacklist (was Watchlist). 2026.12.11.04 (Albert): Bad Guys, with the Bank hoppers tab in it.
@@ -729,12 +736,7 @@ function HopperWatch:RegisterTabs()
             local sort = self.watchSort or { key = "added", desc = true }
             return sort.key, sort.desc
         end,
-        OnSort = function(key)
-            local sort = self.watchSort or { key = "added", desc = true }
-            if sort.key == key then sort.desc = not sort.desc else sort = { key = key, desc = key == "added" } end
-            self.watchSort = sort
-            GT.Report:RefreshIfShown()
-        end,
+        OnSort = WatchSort,
         GetSummary = function() return self:WatchlistTabSummary() end,
         GetExportLines = function() return self:WatchlistTabExportLines() end,
         GetRows = function() return self:WatchlistTabRows() end,

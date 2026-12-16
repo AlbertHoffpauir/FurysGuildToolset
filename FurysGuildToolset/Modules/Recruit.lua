@@ -976,7 +976,7 @@ end
 
 -- Invites and leads ----------------------------------------------------------
 
-function Recruit:Invite(guildId, name)
+function Recruit:Invite(guildId, name, text)
     if not U.HasPermission(guildId, GUILD_PERMISSION_INVITE) then
         U.Print("Your rank in %s can't invite.", U.GuildName(guildId))
         return
@@ -988,6 +988,10 @@ function Recruit:Invite(guildId, name)
     GuildInvite(guildId, name)
     self.sv.invited[guildId .. ":" .. name] = GetTimeStamp()
     self:NoteContact(guildId, name)
+    -- 2026.12.14.06 (Albert): invites to people who whispered a keyword go in the Applications log.
+    local lead = self.sv.leadList[name]
+    text = text or (lead and lead.text)
+    if text then self:AppInvited(guildId, name, text) end
     self.sv.leadList[name] = nil
     U.Print("Invited %s to %s.", name, U.GuildName(guildId))
     GT.Report:RefreshIfShown()
@@ -1025,7 +1029,7 @@ function Recruit:CheckLead(name, text)
         local sent = self.sv.invited[guildId .. ":" .. name]
         if sent and GetTimeStamp() - sent < REINVITE_SECONDS then return end
         U.Tell("recruit", "minor", "%s whispered \"%s\".", name, text)
-        self:Invite(guildId, name)
+        self:Invite(guildId, name, text)
         return
     end
     self.sv.leadList[name] = { at = GetTimeStamp(), text = text }

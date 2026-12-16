@@ -2515,7 +2515,7 @@ function Events:PickTrial(ev)
     local numDifficulties = GetGroupFinderUserTypeGroupListingNumPrimaryOptions(DRAFT)
     local difficulty = (veteran and numDifficulties >= 2) and 2 or 1
     for i = 1, numDifficulties do
-        local name = zo_strlower(GetGroupFinderUserTypeGroupListingPrimaryOptionByIndex(DRAFT, i) or "")
+        local name = zo_strlower(GetGroupFinderUserTypeGroupListingPrimaryOptionByIndex(DRAFT, i))
         if (veteran and name:find("veteran")) or (not veteran and name:find("normal")) then difficulty = i end
     end
     -- The trial list needs an options update after the difficulty (1.16.7 without it found no
@@ -2526,7 +2526,7 @@ function Events:PickTrial(ev)
 
     local options = {}
     for i = 1, GetGroupFinderUserTypeGroupListingNumSecondaryOptions(DRAFT) do
-        local name = GetGroupFinderUserTypeGroupListingSecondaryOptionByIndex(DRAFT, i) or ""
+        local name = GetGroupFinderUserTypeGroupListingSecondaryOptionByIndex(DRAFT, i)
         options[i] = { name = name, key = Norm((name:gsub("%b()", ""))) }
     end
     local pick

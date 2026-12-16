@@ -32,7 +32,7 @@ local function Plural(n, one, many) return n == 1 and one or many end
 local function Applications()
     local total, counts = 0, {}
     for _, guildId in ipairs(U.GetGuildIds()) do
-        local n = GetGuildFinderNumGuildApplications(guildId) or 0
+        local n = GetGuildFinderNumGuildApplications(guildId)
         counts[guildId] = n
         total = total + n
     end
@@ -55,7 +55,7 @@ local function BestGuild()
     local best, most = nil, 0
     for _, guildId in ipairs(U.GetGuildIds()) do
         if DoesPlayerHaveGuildPermission(guildId, GUILD_PERMISSION_MANAGE_APPLICATIONS) then
-            local n = GetGuildFinderNumGuildApplications(guildId) or 0
+            local n = GetGuildFinderNumGuildApplications(guildId)
             if not best or n > most then best, most = guildId, n end
         end
     end
@@ -91,7 +91,7 @@ CC:RegisterTile({
         local items = {}
         for _, guildId in ipairs(U.GetGuildIds()) do
             if DoesPlayerHaveGuildPermission(guildId, GUILD_PERMISSION_MANAGE_APPLICATIONS) then
-                local n = GetGuildFinderNumGuildApplications(guildId) or 0
+                local n = GetGuildFinderNumGuildApplications(guildId)
                 items[#items + 1] = { string.format("Applications: %s (%d)", U.GuildName(guildId), n), function() OpenApplications(guildId) end }
             end
         end

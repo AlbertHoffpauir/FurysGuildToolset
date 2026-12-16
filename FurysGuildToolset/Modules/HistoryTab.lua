@@ -221,12 +221,26 @@ function HT:Register(log)
     self.live = {}
     self:MigrateFilter()
     self.filter = self.sv.filter
+    -- 2026.12.15 (ESOUI checker): the tab's longer handlers are named local functions, not
+    -- multi-line table fields (the checker reads `UpperCaseName = function(` lines as globals).
+    local function TabOffText()
+        if self:IsAuto() then return nil end
+        return GT:FeatureOffText(self.sv.enabled, "The history log")
+    end
+    local function TabSummary()
+        if self:IsAuto() then return GT.AutoLog:TabSummary() end
+        local hint, summary = self:NewHint(), self:Summary()
+        if hint == "" then return summary end
+        return summary ~= "" and (hint .. "\n" .. summary) or hint
+    end
+    -- 2026.12.13.26 (Albert, C1): a click on the top line, while it names new automatic
+    -- actions, shows them.
+    local function TabSummaryClicked()
+        if not self:IsAuto() and GT.AutoLog:CountNew() > 0 then GT.AutoLog:ShowNew() end
+    end
     GT.Report:RegisterTab({
         id = "log",
-        GetOffText = function()
-            if self:IsAuto() then return nil end
-            return GT:FeatureOffText(self.sv.enabled, "The history log")
-        end,
+        GetOffText = TabOffText,
         tip = "The guild history of your ticked guilds in one place: roster, activity, milestones, bank items, bank gold, trader sales and Alliance War, like the game's guild history, with search, dates and the put back matching.",
         title = function()
             local n = GT.AutoLog:CountNew()
@@ -246,18 +260,9 @@ function HT:Register(log)
         searchable = true,
         searchText = self.filter.search or "",
         OnSearchChanged = function(text) self.filter.search = text end,
-        GetSummary = function()
-            if self:IsAuto() then return GT.AutoLog:TabSummary() end
-            local hint, summary = self:NewHint(), self:Summary()
-            if hint == "" then return summary end
-            return summary ~= "" and (hint .. "\n" .. summary) or hint
-        end,
+        GetSummary = TabSummary,
         GetExportSummary = function() return self:IsAuto() and GT.AutoLog:TabSummary() or self:Summary() end,
-        -- 2026.12.13.26 (Albert, C1): a click on the top line, while it names new automatic
-        -- actions, shows them.
-        OnSummaryClicked = function()
-            if not self:IsAuto() and GT.AutoLog:CountNew() > 0 then GT.AutoLog:ShowNew() end
-        end,
+        OnSummaryClicked = TabSummaryClicked,
         summaryClickTip = function()
             if self:IsAuto() or GT.AutoLog:CountNew() == 0 then return nil end
             return "Click to show the automatic actions you haven't reviewed yet (Category: Auto, Show: New)."

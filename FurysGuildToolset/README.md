@@ -182,7 +182,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 **Members tab**
 
 - `/fgt members`: every member's rank, time in guild, time at rank, last online and guild note (hover a row for their last promotion). Join and rank dates come from all the roster history LibHistoire has saved for the guild and from the toolset's own History log (the first time, reading it can take a minute); anyone who joined or got their rank before the oldest history it has shows **before** that date. Drop-downs pick **Show** (Everyone, Online or Offline), **Rank**, **Group** and **Guild**; search and sort. Offline members are drawn a bit faded, so the ones online now stand out.
-- Right-click a member to whisper or mail them, **Set rank**, **Kick** or **Kick and blacklist**. Each change asks first.
+- Right-click a member to whisper or mail them, **Invite to group**, **Invite to Tales of Tribute**, **Add friend**, **Edit note** (the game's own note box), **Promote**, **Demote**, **Set rank**, **Kick** or **Kick and blacklist**. Each rank change and kick asks first.
 
 **Turn on inactivity alerts**
 
@@ -202,7 +202,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 **Inactive tab**
 
 - `/fgt inactive`: members over the limit for their rank, how long they have been in the guild, and how many guild slots each guild has open (out of 500).
-- Right-click for a **"we miss you" mail**, a blank mail, **Set rank**, **Kick**, **Kick and blacklist** or **Dismiss**. A dismissed member comes back if they go over the limit again after logging in.
+- Right-click for a **"we miss you" mail**, a blank mail, **Edit note**, **Promote**, **Demote**, **Set rank**, **Kick**, **Kick and blacklist** or **Dismiss**. A dismissed member comes back if they go over the limit again after logging in.
 - Tip: pick Rank: Recruit and sort by Offline to go through recruits from most to least inactive.
 
 **Good to know**

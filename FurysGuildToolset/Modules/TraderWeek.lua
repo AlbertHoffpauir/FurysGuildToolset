@@ -1758,6 +1758,27 @@ function TraderWeek:RegisterTab()
         return list
     end
 
+    -- 2026.12.15 (ESOUI checker): the longer handlers are named local functions, not multi-line
+    -- table fields (the checker reads `UpperCaseName = function(` lines as globals).
+    local function TabSort(key)
+        if Members() then self:MemberTabSort(mf, key) return end
+        local view = self.views[f.view]
+        if not view then return end
+        local sort = f.sorts[f.view] or { key = view.sort, desc = view.sort ~= "label" }
+        if sort.key == key then sort.desc = not sort.desc else sort.key, sort.desc = key, key ~= "label" end
+        f.sorts[f.view] = sort
+    end
+    local function TabRows()
+        if not Members() then return self:TabRows() end
+        -- the search box matches the member's name
+        local rows, search = self:GetMemberRows(), zo_strlower(zo_strtrim(f.search or ""))
+        if search == "" then return rows end
+        local kept = {}
+        for _, row in ipairs(rows) do
+            if zo_strlower(Plain(row.cells[1])):find(search, 1, true) then kept[#kept + 1] = row end
+        end
+        return kept
+    end
     GT.Report:RegisterTab({
         id = "trader",
             GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "Trader and sales tracking") end,
@@ -1785,29 +1806,12 @@ function TraderWeek:RegisterTab()
             if view then return view.sort, view.sort ~= "label" end
             return nil, false
         end,
-        OnSort = function(key)
-            if Members() then self:MemberTabSort(mf, key) return end
-            local view = self.views[f.view]
-            if not view then return end
-            local sort = f.sorts[f.view] or { key = view.sort, desc = view.sort ~= "label" }
-            if sort.key == key then sort.desc = not sort.desc else sort.key, sort.desc = key, key ~= "label" end
-            f.sorts[f.view] = sort
-        end,
+        OnSort = TabSort,
         searchable = true,
         searchText = f.search,
         OnSearchChanged = function(text) f.search = text end,
         GetSummary = function() return Members() and self:GetMemberSummary() or self:GetSummary() end,
-        GetRows = function()
-            if not Members() then return self:TabRows() end
-            -- the search box matches the member's name
-            local rows, search = self:GetMemberRows(), zo_strlower(zo_strtrim(f.search or ""))
-            if search == "" then return rows end
-            local kept = {}
-            for _, row in ipairs(rows) do
-                if zo_strlower(Plain(row.cells[1])):find(search, 1, true) then kept[#kept + 1] = row end
-            end
-            return kept
-        end,
+        GetRows = TabRows,
         footer = function()
             -- 2026.12.11.08: View, When, Guild (the same order as every tab), then actions.
             local buttons = {
