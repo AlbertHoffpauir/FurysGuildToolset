@@ -967,10 +967,22 @@ function Members:BulkKick(guildId, list)
         return
     end
     local skipped = #list - #targets
+    -- 2026.12.17.02: members with a guild note are listed with it, so nobody on vacation gets kicked by mistake.
+    local notes = {}
+    for _, entry in ipairs(targets) do
+        local note = GT.Actions.MemberNote(guildId, entry.name)
+        if note ~= "" then notes[#notes + 1] = entry.name .. ": " .. note end
+    end
+    if #notes > 8 then
+        local more = #notes - 8
+        for i = #notes, 9, -1 do notes[i] = nil end
+        notes[9] = string.format("and %d more with a note", more)
+    end
+    local noteText = (#notes > 0) and ("\n\n|cFFC040These have a member note. Read them before you kick:|r\n" .. table.concat(notes, "\n")) or ""
     GT.Theme.Confirm("Kick from " .. U.GuildName(guildId),
-        string.format("Kick %d %s from %s?\n\n%s%s\n\nNo mail is sent and nobody is blacklisted: use a row's own menu for that. They are removed one at a time, about %d seconds in all.",
+        string.format("Kick %d %s from %s?\n\n%s%s%s\n\nNo mail is sent and nobody is blacklisted: use a row's own menu for that. They are removed one at a time, about %d seconds in all.",
             #targets, #targets == 1 and "member" or "members", U.GuildName(guildId), GT.Report.NameList(targets),
-            skipped > 0 and string.format("\n\n%d left out (at or above your rank).", skipped) or "",
+            skipped > 0 and string.format("\n\n%d left out (at or above your rank).", skipped) or "", noteText,
             math.ceil(#targets * GT.Report.BULK_GAP_MS / 1000)),
         "Kick " .. #targets, function()
             GT.Report:RunBulk(GT.Report:GetTab("members"), "Kick from " .. U.GuildName(guildId), targets, function(entry)

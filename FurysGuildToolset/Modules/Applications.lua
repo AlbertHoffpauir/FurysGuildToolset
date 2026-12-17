@@ -427,6 +427,7 @@ end
 
 function Recruit:SetView(view)
     self.view = view
+    self.sv.view = view   -- 2026.12.17.01: remembered between logins (List tab standard)
     -- 2026.12.11.08: every view has the search box; Applications searches its own way.
     if self.tabDef then
         if view == "apps" then self.tabDef.searchable = true else self.tabDef.searchable = "rows" end

@@ -49,6 +49,7 @@ Recruit.defaults = {
     adInUse = {},             -- 1.34.0: [guildId] = number of the saved ad that goes in chat
     adRotate = "off",         -- 1.34.0: "off", "post" (next saved ad after every post) or "tour" (next ad each tour)
     score = false,            -- 1.34.0: recruit scoreboard: which zones and ads bring in new members
+    view = "zones",           -- 2026.12.17.01: last view picked on the Recruit tab ("zones", "score" or "apps"), kept between logins
     scoreMinutes = 30,        -- a join counts for an ad posted in the new member's zone this many minutes before
     scoreDays = 30,           -- the scoreboard covers this many days
     adPosts = {},             -- packed "ts:zoneId:adKey", one per ad post, kept 90 days
@@ -95,6 +96,7 @@ function Recruit:Initialize(sv)
     self.view = "zones"    -- 1.34.0: or "score" (the scoreboard)
     self:Prune()
     self:RegisterTab()
+    self:SetView(sv.view or "zones")   -- 2026.12.17.01: open on the view you used last
     self:Listen()
     -- The chat links serve the raffle and member anniversaries too, and only run when you click one.
     LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_MOUSE_UP_EVENT, self.OnLink, self)
