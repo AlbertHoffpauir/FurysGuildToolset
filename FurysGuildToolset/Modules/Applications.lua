@@ -689,6 +689,7 @@ function Recruit:AppFooter()
         footer[#footer + 1] = GT.Report.ChoiceButton("Guild: ", choices, sv.appGuild,
             "Which guilds' applications to show (guilds with none are left out).", function(value) sv.appGuild = value end, true)
     end
+    footer[#footer + 1] = self:InviteButton(GT.Report.OneGuild(sv.appGuild))
     footer[#footer + 1] = { label = "Accept all pending", tip = "Accepts every pending application in the guild shown (pick one with the Guild button if more than one has some). Asks once first, then accepts them one by one.",
         fn = function() self:AcceptAll() end }
     footer[#footer + 1] = { label = "Open game page", tip = "Opens the game's own Guild > Recruitment > Applications page.",
