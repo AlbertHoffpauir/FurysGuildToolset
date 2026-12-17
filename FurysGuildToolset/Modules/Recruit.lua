@@ -987,7 +987,7 @@ function Recruit:Invite(guildId, name, text)
         U.Print("%s is already in %s.", name, U.GuildName(guildId))
         return
     end
-    GuildInvite(guildId, name)
+    GuildInvite(guildId, name)   -- 2026.12.17.03: the hook in Applications.lua logs it as a plain invite
     self.sv.invited[guildId .. ":" .. name] = GetTimeStamp()
     self:NoteContact(guildId, name)
     -- 2026.12.14.06 (Albert): invites to people who whispered a keyword go in the Applications log.

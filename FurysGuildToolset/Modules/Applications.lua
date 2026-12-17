@@ -49,14 +49,14 @@ local STATUS = {
     w = { word = "Withdrawn",   color = "8A86B0" },
     x = { word = "Expired",     color = "8A86B0" },
     j = { word = "Joined (invite)", color = "5CC2FF" },
-    i = { word = "Invited (whisper)", color = "FFC857" },
+    i = { word = "Invited", color = "FFC857" },   -- 2026.12.17.03: every invite you send, not only whisper ones
     n = { word = "No answer", color = "8A86B0" },
 }
 local SHOW = {
     { id = "pending", label = "Pending first" }, { id = "all", label = "All, newest first" },
     { id = "p", label = "Pending" }, { id = "a", label = "Accepted" }, { id = "d", label = "Declined" },
     { id = "w", label = "Withdrawn" }, { id = "x", label = "Expired" }, { id = "j", label = "Joined (invite)" },
-    { id = "i", label = "Invited (whisper)" }, { id = "n", label = "No answer" },
+    { id = "i", label = "Invited" }, { id = "n", label = "No answer" },
 }
 
 local function Key(guildId, name) return guildId .. ":" .. zo_strlower(name) end
@@ -87,6 +87,12 @@ function Recruit:ListenApps()
     if self.sv.appLog then
         if self.appsListening then return end
         self.appsListening = true
+        -- 2026.12.17.03: every invite you send (game menu, chat name menu, this addon). A hook
+        -- can't be taken off, so it is set the first time the log is on; AppInvited checks the switch.
+        if not self.inviteHooked then
+            self.inviteHooked = true
+            ZO_PreHook("GuildInvite", function(guildId, name) self:AppInvited(guildId, name) end)
+        end
         self.appData = self.appData or {}
         local function Arrived(_, guildId) self.appData[guildId] = true; self:AppScan(guildId); self:AppChanged() end
         EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_FINDER_GUILD_NEW_APPLICATIONS, Arrived)
@@ -170,13 +176,17 @@ function Recruit:AppScan(guildId)
 end
 
 -- 2026.12.14.06: a whisper invite you sent. An open application for them stays as it is.
+-- 2026.12.17.03 (Albert: an invite from the game's own menu didn't show): every invite you send
+-- is logged; text = what they whispered, nil for a plain invite (src "i").
 function Recruit:AppInvited(guildId, name, text)
     if not self.sv.appLog then return end
     name = U.NormalizeName(name)
+    if U.IsMember(guildId, name) then return end
     local key, now = Key(guildId, name), GetTimeStamp()
     local r = self.sv.apps[key]
     if r and r.st == "p" then return end
-    self.sv.apps[key] = { g = guildId, n = name, seen = now, at = now, st = "i", src = "w", m = text,
+    if not text and r and r.st == "i" and r.src == "w" then return end   -- keep what they whispered
+    self.sv.apps[key] = { g = guildId, n = name, seen = now, at = now, st = "i", src = text and "w" or "i", m = text,
         by = GetDisplayName(), times = (r and r.times or 0) + 1 }
     self:AppChanged()
 end
@@ -496,17 +506,17 @@ function Recruit:AppColumns()
         { title = "Account", width = 170, tip = "The @account that applied." },
         { title = "Character", width = 160, tip = "The character they applied with." },
         { title = "Level", width = 80, tip = "Champion points, or level below 50." },
-        { title = "Applied", width = 150, tip = "When they applied: the game gives each application a fixed number of days, so this is its end time minus those days (never later than when this addon first saw it). For a whisper invite: when you invited them." },
-        { title = "Status", width = 150, tip = "Pending (with time left), Accepted, Declined, Blacklisted, Withdrawn (gone early with nobody acting), Expired (ran out of time), Joined (invite) (came in by invite), Invited (whisper) (you invited them after they whispered a keyword; waiting for their answer) or No answer (that invite is gone and they didn't join)." },
-        { title = "By", width = 130, tip = "Who accepted, declined or blacklisted them: you at once, other officers from guild history (for guilds ticked under Guilds to get alerts from). For a whisper invite: you." },
+        { title = "Applied", width = 150, tip = "When they applied: the game gives each application a fixed number of days, so this is its end time minus those days (never later than when this addon first saw it). For an invite: when you invited them." },
+        { title = "Status", width = 150, tip = "Pending (with time left), Accepted, Declined, Blacklisted, Withdrawn (gone early with nobody acting), Expired (ran out of time), Joined (invite) (came in by invite), Invited (you invited them; waiting for their answer) or No answer (that invite is gone and they didn't join)." },
+        { title = "By", width = 130, tip = "Who accepted, declined or blacklisted them: you at once, other officers from guild history (for guilds ticked under Guilds to get alerts from). For an invite: you." },
     }
     columns[#columns + 1] = { title = "Application", width = Fill(columns), tip = "What they wrote (for a whisper invite, what they whispered). Hover a row to read all of it." }
     return columns
 end
 
 function Recruit:AppTip(r)
-    if r.src == "w" then
-        local lines = { r.n, "Whispered a keyword; you invited them " .. When(r.seen) }
+    if r.src == "w" or r.src == "i" then
+        local lines = { r.n, (r.src == "w" and "Whispered a keyword; you invited them " or "You invited them ") .. When(r.seen) }
         if r.st ~= "i" then lines[#lines + 1] = StatusText(r, true) .. (r.done and (", " .. When(r.done)) or "") end
         lines[#lines + 1] = ""
         lines[#lines + 1] = "\"" .. (r.m or "") .. "\""
@@ -530,7 +540,7 @@ function Recruit:AppRows()
     self:AppScanAll()
     local rows = {}
     for _, r in ipairs(self:AppList()) do
-        local text = (r.m and r.m ~= "") and Recruit.Short(r.m, 90) or "|c8A86B0(no message)|r"
+        local text = (r.m and r.m ~= "") and Recruit.Short(r.m, 90) or (r.src == "i" and "|c8A86B0(you invited them)|r" or "|c8A86B0(no message)|r")
         local row = { cells = { U.GuildName(r.g), r.n, r.c or "", LevelText(r), When(r.at or r.seen), StatusText(r), r.by or "", text },
             sortKeys = { [4] = (r.cp or 0) + (r.lv or 0), [5] = -(r.at or r.seen) },
             faded = r.st ~= "p" and r.st ~= "i",
@@ -712,7 +722,7 @@ function Recruit:AppSettings(controls)
     local sv, dflt = self.sv, self.defaults
     controls[#controls + 1] = { type = "header", name = "Applications log" }
     controls[#controls + 1] = { type = "checkbox", name = "Keep a log of guild applications", requiresReload = true,
-        tooltip = "Saves every application to your guilds that the game shows you: @account, character, level, what they wrote, when they applied and what was done with it (accepted, declined, blacklisted, withdrawn, expired, joined by invite), and by whom. Invites you send to people who whispered one of your recruiting keywords are listed too, as Invited (whisper). See it with View: Applications on the Recruit tab, or click Applications on the status bar. Right-click a row to accept (one click), decline (asks first), whisper, mail or blacklist. Who acted comes from guild history for guilds ticked under Guilds to get alerts from.",
+        tooltip = "Saves every application to your guilds that the game shows you: @account, character, level, what they wrote, when they applied and what was done with it (accepted, declined, blacklisted, withdrawn, expired, joined by invite), and by whom. Invites you send are listed too, as Invited (with what they whispered, if they whispered one of your recruiting keywords). See it with View: Applications on the Recruit tab, or click Applications on the status bar. Right-click a row to accept (one click), decline (asks first), whisper, mail or blacklist. Who acted comes from guild history for guilds ticked under Guilds to get alerts from.",
         getFunc = function() return sv.appLog end, setFunc = function(v) sv.appLog = v; self:ListenApps(); GT.Report:RefreshIfShown() end, default = dflt.appLog }
     controls[#controls + 1] = { type = "slider", name = "Keep closed applications for (days)", min = 7, max = 365, step = 1,
         tooltip = "Accepted, declined, withdrawn and expired applications are forgotten after this many days. Pending ones always stay.",
