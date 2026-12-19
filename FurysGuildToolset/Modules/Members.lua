@@ -530,10 +530,10 @@ function Members:GetMemberRow(m)
     local function Since(ts)
         if ts then
             if all then return U.FormatDuration(GetTimeStamp() - ts) end
-            return U.FormatDuration(GetTimeStamp() - ts) .. "  |cB4B0D8" .. FormatDay(ts) .. "|r"
+            return U.FormatDuration(GetTimeStamp() - ts) .. "  |c" .. GT.Theme.HEX.SUB .. FormatDay(ts) .. "|r"
         end
-        if all then return "|cB4B0D8" .. (oldest and (GetString(FURYSGUILDTOOLSET_BEFORE)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r" end
-        return "|cB4B0D8" .. (oldest and (GetString(FURYSGUILDTOOLSET_BEFORE_2) .. FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r"
+        if all then return "|c" .. GT.Theme.HEX.SUB .. (oldest and (GetString(FURYSGUILDTOOLSET_BEFORE)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r" end
+        return "|c" .. GT.Theme.HEX.SUB .. (oldest and (GetString(FURYSGUILDTOOLSET_BEFORE_2) .. FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r"
     end
     local online = m.online and (GetString(FURYSGUILDTOOLSET_ONLINE_NOW))
         or (U.FormatDuration(m.offlineSecs) .. GetString(FURYSGUILDTOOLSET_AGO_3) .. FormatDay(m.lastOnline) .. "|r")
@@ -551,8 +551,8 @@ function Members:GetMemberRow(m)
         Since(rec and rec.changed),
         online,
     }
-    if all then cells[#cells + 1] = "|cB4B0D8" .. U.GuildName(m.guildId) .. "|r" end
-    cells[#cells + 1] = "|cB4B0D8" .. OneLine(m.note) .. "|r"
+    if all then cells[#cells + 1] = "|c" .. GT.Theme.HEX.SUB .. U.GuildName(m.guildId) .. "|r" end
+    cells[#cells + 1] = "|c" .. GT.Theme.HEX.SUB .. OneLine(m.note) .. "|r"
     local who = {}
     for _, part in ipairs({ m.character, self:LevelText(m), self:ClassName(m), self:AllianceName(m) }) do
         if part ~= "" then who[#who + 1] = part end
@@ -921,19 +921,19 @@ function Members:InGuildCell(m)
     local rec = self:GetRankInfo(m.guildId, m.name)
     if rec and rec.joined then return U.FormatDuration(GetTimeStamp() - rec.joined) end
     local oldest = self.sv.oldest[m.guildId]
-    return "|cB4B0D8" .. (oldest and (GetString(FURYSGUILDTOOLSET_BEFORE_2) .. FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r"
+    return "|c" .. GT.Theme.HEX.SUB .. (oldest and (GetString(FURYSGUILDTOOLSET_BEFORE_2) .. FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r"
 end
 
 function Members:GetInactiveRow(m)
     local cells = {
         m.name,
         "|c" .. self:GetRankColor(m.rankIndex) .. m.rankName .. "|r",
-        "|cB4B0D8" .. U.GuildName(m.guildId) .. "|r",
-        "|cFFA45C" .. U.FormatDuration(m.offlineSecs) .. "|r",
+        "|c" .. GT.Theme.HEX.SUB .. U.GuildName(m.guildId) .. "|r",
+        "|c" .. GT.Theme.HEX.ORANGE .. U.FormatDuration(m.offlineSecs) .. "|r",
         FormatDay(m.lastOnline),
         m.limitDays .. "d",
         self:InGuildCell(m),
-        "|cB4B0D8" .. OneLine(m.note) .. "|r",
+        "|c" .. GT.Theme.HEX.SUB .. OneLine(m.note) .. "|r",
     }
     local tooltip = table.concat({
         m.name .. " - " .. U.GuildName(m.guildId),
@@ -981,8 +981,8 @@ function Members:InviteeRows(searchText)
     local rows = {}
     local all = not self:GetGuildFilter()
     for _, m in ipairs(self:GetInvitees(searchText)) do
-        local cells = { "", "", "|c8A86B0" .. m.name .. "|r", GetString(FURYSGUILDTOOLSET_PENDING_INVITE_2), "", "", "", "", "", "" }
-        if all then cells[#cells + 1] = "|cB4B0D8" .. U.GuildName(m.guildId) .. "|r" end
+        local cells = { "", "", "|c" .. GT.Theme.HEX.MUTED .. m.name .. "|r", GetString(FURYSGUILDTOOLSET_PENDING_INVITE_2), "", "", "", "", "", "" }
+        if all then cells[#cells + 1] = "|c" .. GT.Theme.HEX.SUB .. U.GuildName(m.guildId) .. "|r" end
         cells[#cells + 1] = ""
         local row = { cells = cells, faded = true,
             tooltip = string.format(GetString(FURYSGUILDTOOLSET_INVITED_HASN_T_ANSWERED_YET_JOINS), m.name, U.GuildName(m.guildId), m.rankName) }

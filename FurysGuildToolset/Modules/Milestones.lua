@@ -233,7 +233,7 @@ end
 
 local function Link(label, ...)
     local data = table.concat({ LINK_TYPE, "congrats", ... }, ":")
-    return string.format("|c5CC2FF|H1:%s|h[%s]|h|r", data, label)
+    return string.format("|c" .. GT.Theme.HEX.BLUE .. "|H1:%s|h[%s]|h|r", data, label)
 end
 
 local MAX_LINKS = 3   -- 2026.12.09.08: links in one notice line; the rest are on the Members tab

@@ -13,7 +13,7 @@ function Settings:AddPage(id, title, controls, withDefaults)
     local panel = LAM:RegisterAddonPanel(name, {
         type = "panel",
         name = "Fury's Guild Toolset - " .. title,
-        displayName = "|cA08CFFFury's Guild Toolset: " .. title .. "|r",
+        displayName = "|c" .. GT.Theme.HEX.VIOLET .. "Fury's Guild Toolset: " .. title .. "|r",
         author = "Furyous",
         version = GT.version,
         website = GT.website,
@@ -248,7 +248,7 @@ function Settings:Build()
     local panelData = {
         type = "panel",
         name = "Fury's Guild Toolset",
-        displayName = "|cA08CFFFury's Guild Toolset|r",
+        displayName = "|c" .. GT.Theme.HEX.VIOLET .. "Fury's Guild Toolset|r",
         author = "Furyous",
         version = GT.version,
         website = GT.website,
@@ -281,6 +281,7 @@ function Settings:Build()
         func = function() GT:Rescan() end }
     GT:ForEachModule("BuildSettings", options)
     for _, option in ipairs(GT.Theme.ChatOptions()) do options[#options + 1] = option end   -- 2026.12.11: Chat messages box
+    for _, option in ipairs(GT.Theme.ThemeOptions()) do options[#options + 1] = option end   -- 2026.12.19: Theme (Fury's theme / ESO theme)
     -- 1.10.0: each guild's rules (limits, mails, auto-demote, inactivity, hoppers, bank space)
     -- moved to their own page.
     local rules = {}

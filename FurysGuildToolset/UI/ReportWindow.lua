@@ -83,7 +83,11 @@ local function Glow(button, on)
         glow:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, 3, 3)
         glow:SetEdgeTexture("", 1, 1, 2, 0)
         glow:SetCenterColor(0, 0, 0, 0)
-        glow:SetEdgeColor(0.87, 0.84, 1, 1)
+        if GT.Theme.ESO then
+            glow:SetEdgeColor(ZO_HIGHLIGHT_TEXT:UnpackRGBA())   -- 2026.12.19: the game's highlight in the ESO theme
+        else
+            glow:SetEdgeColor(0.87, 0.84, 1, 1)
+        end
         local timeline = ANIMATION_MANAGER:CreateTimeline()
         local fade = timeline:InsertAnimation(ANIMATION_ALPHA, glow, 0)
         fade:SetAlphaValues(0.1, 0.9)
@@ -521,7 +525,7 @@ function Report:Initialize()
     T.Window(FurysGuildToolset_Report, { bg = "BG" })
     T.Window(FurysGuildToolset_Export, { bg = "BG" })
     T.Window(FurysGuildToolset_EventsInput, { bg = "BG" })
-    T.Window(FurysGuildToolset_AutoAlert, { bg = "BG", plain = true, font = "$(ANTIQUE_FONT)|34|soft-shadow-thick" })
+    T.Window(FurysGuildToolset_AutoAlert, { bg = "BG", plain = true, font = GT.Theme.Font("$(ANTIQUE_FONT)|34|soft-shadow-thick") })
     T.Window(FurysGuildToolset_RemoveDialog, { bg = "BG", plain = true, font = T.FONT_SECTION })
     -- 1.34.48: the small windows get the same title bar, in a smaller size.
     T.Window(FurysGuildToolset_DatePicker, { bg = "BG", small = true })
@@ -579,14 +583,17 @@ function Report:Initialize()
     end)
 
     ZO_ScrollList_AddDataType(self.list, ROW_TYPE, "FurysGuildToolset_ReportRow", ROW_HEIGHT, function(control, data)
+        GT.ThemeRow(control, "FurysGuildToolset_ReportRow")
         self:SetupRow(control, data)
     end)
     ZO_ScrollList_AddDataType(self.list, COLUMN_ROW_TYPE, "FurysGuildToolset_ReportColumnRow", COLUMN_ROW_HEIGHT, function(control, data)
+        GT.ThemeRow(control, "FurysGuildToolset_ReportColumnRow")
         self:SetupColumnRow(control, data)
     end)
     for lines = 2, WRAP_MAX_LINES do
         ZO_ScrollList_AddDataType(self.list, WRAP_ROW_TYPE[lines], "FurysGuildToolset_ReportColumnRow",
             COLUMN_ROW_HEIGHT + (lines - 1) * WRAP_LINE_HEIGHT, function(control, data)
+            GT.ThemeRow(control, "FurysGuildToolset_ReportColumnRow")
             self:SetupColumnRow(control, data)
         end)
     end
@@ -669,7 +676,7 @@ function Report:Initialize()
             Report.SetTip(button, function()
                 local tip = Resolve(tab.tip)
                 local offText = tab.GetOffText and tab.GetOffText()
-                if offText then tip = (tip and (tip .. "\n") or "") .. "|cFFA45C" .. offText .. "|r" end
+                if offText then tip = (tip and (tip .. "\n") or "") .. "|c" .. GT.Theme.HEX.ORANGE .. offText .. "|r" end
                 return tip
             end)
             self.tabButtons[i] = button
@@ -840,7 +847,7 @@ end
 local function PrettyCell(text)
     if type(text) ~= "string" or text == "" then return text end
     if text:find("^%-?[%d,]+g$") then
-        return "|cF2C94C" .. text:sub(1, -2) .. "|r " .. GT.Theme.COIN
+        return "|c" .. GT.Theme.HEX.GOLD .. text:sub(1, -2) .. "|r " .. GT.Theme.COIN
     end
     local colored = text:match("^(|c%x%x%x%x%x%x%-?[%d,]+)g|r$")
     if colored then return colored .. "|r " .. GT.Theme.COIN end
@@ -939,7 +946,7 @@ function Report:FitColumns(rows, columns, right)
         self.measureHead:SetFont(GT.Theme.FONT_HEADER)
         self.measureHead:SetHidden(true)
     end
-    self.measure:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    self.measure:SetFont(GT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
     local need, fixed, grows = {}, {}, {}
     for i, column in ipairs(columns) do
         fixed[i] = column.head ~= nil or column.width < 48
@@ -993,7 +1000,7 @@ end
 function Report:CountLines(row, columns)
     if not self.measure then
         self.measure = WINDOW_MANAGER:CreateControl("FurysGuildToolset_ReportMeasure", FurysGuildToolset_Report, CT_LABEL)
-        self.measure:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+        self.measure:SetFont(GT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
         self.measure:SetHidden(true)
     end
     local lines = 1
@@ -1181,7 +1188,7 @@ function Report.OnRowMouseEnter(control)
         for i = 1, MAX_COLUMNS do
             local label = control:GetNamedChild("Col" .. i)
             if label and not label:IsHidden() and label:WasTruncated() then
-                cut[#cut + 1] = "|c5CC2FF" .. data.columns[i].title .. ":|r " .. label:GetText()
+                cut[#cut + 1] = "|c" .. GT.Theme.HEX.BLUE .. data.columns[i].title .. ":|r " .. label:GetText()
             end
         end
         if #cut > 0 then
@@ -1262,7 +1269,7 @@ function Report:Refresh()
         if button then
             -- 1.27.0: a tab whose feature is turned off has a dimmed title.
             local title = Resolve(tab.title)
-            if tab.GetOffText and tab.GetOffText() then title = "|c8A86B0" .. title .. "|r" end
+            if tab.GetOffText and tab.GetOffText() then title = "|c" .. GT.Theme.HEX.MUTED .. title .. "|r" end
             button:SetText(title)
             GT.Theme.TabActive(button, tab.id == self.currentTab)
         end
@@ -1316,7 +1323,7 @@ function Report:Refresh()
         summary = (summary ~= "" and (summary .. "  ") or "") .. GetString(FURYSGUILDTOOLSET_CTRL_CLICK_OR_SHIFT_CLICK_PICKS)
     end
     if offText then
-        summary = "|cFFA45C" .. offText .. "|r" .. (summary ~= "" and ("  " .. summary) or "")
+        summary = "|c" .. GT.Theme.HEX.ORANGE .. offText .. "|r" .. (summary ~= "" and ("  " .. summary) or "")
     elseif isEmpty then
         summary = (summary ~= "" and (summary .. "  ") or "") .. (Resolve(tab.emptyText) or GetString(FURYSGUILDTOOLSET_NOTHING_TO_REVIEW))
     end
@@ -1329,8 +1336,8 @@ function Report:Refresh()
     if isEmpty and tab.about then
         columns = nil
         -- 1.34.19: a tab can put its own title and lines here (the Raffle tab shows the raffle).
-        rows = { { text = "|c5CC2FF" .. (Resolve(tab.aboutTitle) or GetString(FURYSGUILDTOOLSET_WHAT_THIS_TAB_IS_FOR)) .. "|r" } }
-        for _, line in ipairs(Resolve(tab.about)) do rows[#rows + 1] = { text = "|cB4B0D8" .. line .. "|r" } end
+        rows = { { text = "|c" .. GT.Theme.HEX.BLUE .. (Resolve(tab.aboutTitle) or GetString(FURYSGUILDTOOLSET_WHAT_THIS_TAB_IS_FOR)) .. "|r" } }
+        for _, line in ipairs(Resolve(tab.about)) do rows[#rows + 1] = { text = "|c" .. GT.Theme.HEX.SUB .. line .. "|r" } end
         if offText then
             rows[#rows + 1] = { text = GetString(FURYSGUILDTOOLSET_IT_ISN_T_RUNNING_YET_CLICK) }
         end
@@ -1741,7 +1748,7 @@ local function CopyBox(name, win, shown, maxChars)
     if copyBox then return copyBox end
     local T = GT.Theme
     copyBox = WINDOW_MANAGER:CreateControl(name, win, CT_EDITBOX)
-    copyBox:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    copyBox:SetFont(GT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
     copyBox:SetDimensions(1, 1)
     copyBox:SetAlpha(0)
     copyBox:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)

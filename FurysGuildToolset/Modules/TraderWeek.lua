@@ -574,7 +574,7 @@ local function GoldCell(amount)
     -- 1.34.79: in Stealth mode every gold cell reads the same, zeros included, so a column
     -- does not show who has an amount and who has none
     if LibFury:HidesGold() then return LibFury.MASK_TEXT end
-    if amount == 0 then return "|c8A86B00|r" end
+    if amount == 0 then return "|c" .. GT.Theme.HEX.MUTED .. "0|r" end
     return U.FormatGold(amount)
 end
 
@@ -587,10 +587,10 @@ end
 local function BalanceCell(tax, cost)
     local diff = tax - cost
     if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- 1.34.79: no sign, color or percent either
-    if cost == 0 and tax == 0 then return "|c8A86B00|r" end
+    if cost == 0 and tax == 0 then return "|c" .. GT.Theme.HEX.MUTED .. "0|r" end
     local pct = Percent(tax, cost)
     local text = (diff >= 0 and "+" or "-") .. U.FormatGold(math.abs(diff)) .. (pct and string.format(" (%d%%)", pct) or "")
-    return (diff >= 0 and "|c5EE6A0" or "|cFF6B86") .. text .. "|r"
+    return (diff >= 0 and "|c" .. GT.Theme.HEX.GOOD or "|c" .. GT.Theme.HEX.BAD) .. text .. "|r"
 end
 
 local RESULT_LABEL = { won = GetString(FURYSGUILDTOOLSET_WON_2), lost = GetString(FURYSGUILDTOOLSET_LOST_REFUNDED), pending = GetString(FURYSGUILDTOOLSET_BIDDING_OPEN) }
@@ -656,12 +656,12 @@ function TraderWeek:GetWeekRows()
                 if o.pending then
                     costCell, balanceCell = GetString(FURYSGUILDTOOLSET_BIDDING), ""
                 elseif not o.costKnown then
-                    costCell, balanceCell = "|cB4B0D8?|r", ""
+                    costCell, balanceCell = "|c" .. GT.Theme.HEX.SUB .. "?|r", ""
                 else
                     costCell, balanceCell = GoldCell(o.cost), BalanceCell(Revenue(w), o.cost)
                 end
                 rows[#rows + 1] = {
-                    cells = { label, o.won or "|cB4B0D8-|r", tostring(w.sales), GoldCell(w.tax), GoldCell(w.goldIn), costCell,
+                    cells = { label, o.won or "|c" .. GT.Theme.HEX.SUB .. "-|r", tostring(w.sales), GoldCell(w.tax), GoldCell(w.goldIn), costCell,
                               balanceCell, GoldCell(GoldOut(w, o)) },
                     tooltip = self:WeekTooltip(guildId, start, w, o, self:GetWeek(guildId, start - WEEK)),
                 }
@@ -954,7 +954,7 @@ function TraderWeek:GetMemberRows()
     for _, e in ipairs(list) do
         local m = e.m
         rows[#rows + 1] = {
-            cells = { showGuild and (e.name .. "  |cB4B0D8" .. U.GuildName(e.g) .. "|r") or e.name, tostring(m.s), GoldCell(m.v),
+            cells = { showGuild and (e.name .. "  |c" .. GT.Theme.HEX.SUB .. U.GuildName(e.g) .. "|r") or e.name, tostring(m.s), GoldCell(m.v),
                       GoldCell(m.x), GoldCell(m.gi), tostring(m.si), GoldCell(m.go), tostring(m.so) },
             tooltip = string.format(GetString(FURYSGUILDTOOLSET_SOLD_LISTINGS_FOR_TAX_GAVE_AND),
                 e.name, U.GuildName(e.g), m.s, U.FormatGold(m.v), U.FormatGold(m.x), U.FormatGold(m.gi), m.si, m.qi,
@@ -1025,7 +1025,7 @@ function TraderWeek:GetTraderRows()
             if st.prev then
                 local prevPerWeek = st.prev.rev / st.prev.weeks
                 local pct = Percent(perWeek - prevPerWeek, prevPerWeek)
-                vs = pct and string.format("%s%+d%%|r", pct >= 0 and "|c5EE6A0" or "|cFF6B86", pct) or ""
+                vs = pct and string.format("%s%+d%%|r", pct >= 0 and "|c" .. GT.Theme.HEX.GOOD or "|c" .. GT.Theme.HEX.BAD, pct) or ""
             end
             local range = ShortDate(st.first) .. " - " .. ShortDate(st.last + WEEK)
             local tip = { string.format("%s, %s: %d %s", U.GuildName(guildId), st.name, st.weeks, st.weeks == 1 and (GetString(FURYSGUILDTOOLSET_WEEK_2)) or GetString(FURYSGUILDTOOLSET_WEEKS_2)),
@@ -1037,8 +1037,8 @@ function TraderWeek:GetTraderRows()
                     U.FormatGold(math.floor(st.prev.rev / st.prev.weeks)), st.prev.weeks, st.prev.weeks == 1 and (GetString(FURYSGUILDTOOLSET_WEEK_2)) or GetString(FURYSGUILDTOOLSET_WEEKS_2))
             end
             rows[#rows + 1] = {
-                cells = { showGuild and (st.name .. "  |cB4B0D8" .. U.GuildName(guildId) .. "|r") or st.name,
-                          string.format("%s (%d)", range, st.weeks), st.costKnown and GoldCell(st.cost) or "|cB4B0D8?|r",
+                cells = { showGuild and (st.name .. "  |c" .. GT.Theme.HEX.SUB .. U.GuildName(guildId) .. "|r") or st.name,
+                          string.format("%s (%d)", range, st.weeks), st.costKnown and GoldCell(st.cost) or "|c" .. GT.Theme.HEX.SUB .. "?|r",
                           GoldCell(st.rev), st.costKnown and BalanceCell(st.rev, st.cost) or "",
                           tostring(math.floor(st.sales / st.weeks)), GoldCell(perWeek), vs },
                 tooltip = table.concat(tip, "\n"),
@@ -1198,8 +1198,8 @@ local PERIODS = {
 -- Each view: columns (with sort keys), a default sort, build() -> entries, and per entry
 -- cells / tip / sort values. All sorting and the search box are handled in ViewRows.
 
-local DIM = "|cB4B0D8"
-local GOOD, BAD = "|c5EE6A0", "|cFF6B86"
+local DIM = "|c" .. GT.Theme.HEX.SUB
+local GOOD, BAD = "|c" .. GT.Theme.HEX.GOOD, "|c" .. GT.Theme.HEX.BAD
 
 local function Plain(text)
     return (tostring(text or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""))
@@ -1595,7 +1595,7 @@ V.hours = {
     end,
     cells = function(e, total)
         local bar = e.most > 0 and string.rep("||", math.floor(e.n * 30 / e.most + 0.5))   -- "||" shows one bar or ""
-        return { e.label, tostring(e.n), GoldCell(e.v), GoldCell(e.x), GoldCell(Avg(e.v, e.n)), Share(e.n, total), "|cA08CFF" .. bar .. "|r" }
+        return { e.label, tostring(e.n), GoldCell(e.v), GoldCell(e.x), GoldCell(Avg(e.v, e.n)), Share(e.n, total), "|c" .. GT.Theme.HEX.VIOLET .. bar .. "|r" }
     end,
     tip = function(e) return string.format(GetString(FURYSGUILDTOOLSET_SALES_FOR), e.label, e.n, U.FormatGold(e.v)) end,
 }
@@ -1604,7 +1604,7 @@ V.hours = {
 -- Bids: your list (Modules/TraderBids.lua) next to the game's weekly bids. Bid history: what your
 -- guild's own bids did, from the bids and refunds the Weeks view already reads. Plain facts only.
 
-local NOTE_COLOR = { ok = "|c5EE6A0", warn = "|cFFC857", wait = "|cB4B0D8" }
+local NOTE_COLOR = { ok = "|c" .. GT.Theme.HEX.GOOD, warn = "|c" .. GT.Theme.HEX.WARN, wait = "|c" .. GT.Theme.HEX.SUB }
 
 -- The one guild the Bids buttons act on: the one picked, else the only guild shown where you may bid.
 function TraderWeek:BidGuild()
@@ -1699,7 +1699,7 @@ V.bids = {
     end,
     cells = function(e)
         return { e.rank and tostring(e.rank) or "", e.label, e.key ~= "" and e.key or GetString(FURYSGUILDTOOLSET_UNKNOWN_2),
-            e.planned > 0 and GoldCell(e.planned) or "|c8A86B0-|r", e.placed and GoldCell(e.placed) or "|c8A86B0-|r",
+            e.planned > 0 and GoldCell(e.planned) or "|c" .. GT.Theme.HEX.MUTED .. "-|r", e.placed and GoldCell(e.placed) or "|c" .. GT.Theme.HEX.MUTED .. "-|r",
             e.who or "", e.at and os.date("%a %H:%M", e.at) or "", (NOTE_COLOR[e.state] or "") .. e.note .. "|r" }
     end,
     tip = function(e)
@@ -1820,9 +1820,9 @@ V.history = {
         return list
     end,
     cells = function(e)
-        local function Dim(n) return n > 0 and tostring(n) or "|c8A86B00|r" end
+        local function Dim(n) return n > 0 and tostring(n) or "|c" .. GT.Theme.HEX.MUTED .. "0|r" end
         return { e.label, e.key ~= "" and e.key or GetString(FURYSGUILDTOOLSET_UNKNOWN_2), tostring(e.bids), Dim(e.won), Dim(e.lost), Dim(e.notopened),
-            e.wonAt and GoldCell(e.wonAt) or GetString(FURYSGUILDTOOLSET_NEVER_2), e.lostAt and GoldCell(e.lostAt) or "|c8A86B0-|r",
+            e.wonAt and GoldCell(e.wonAt) or GetString(FURYSGUILDTOOLSET_NEVER_2), e.lostAt and GoldCell(e.lostAt) or "|c" .. GT.Theme.HEX.MUTED .. "-|r",
             e.last and string.format("%s, %s", ShortDate(e.last.start), e.last.result == "notopened" and (GetString(FURYSGUILDTOOLSET_NOT_OPENED_2)) or e.last.result) or "" }
     end,
     tip = function(e)

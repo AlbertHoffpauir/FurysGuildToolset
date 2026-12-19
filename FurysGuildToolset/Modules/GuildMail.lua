@@ -64,7 +64,7 @@ function GM:GuildButton()
     local guilds = {}
     for _, id in ipairs(U.GetGuildIds()) do
         local name = U.GuildName(id)
-        guilds[#guilds + 1] = { id = id, label = name, text = CanMail(id) and name or ("|c8A86B0" .. name .. GetString(FURYSGUILDTOOLSET_NO_GUILD_MAIL_PERMISSION)) }
+        guilds[#guilds + 1] = { id = id, label = name, text = CanMail(id) and name or ("|c" .. GT.Theme.HEX.MUTED .. name .. GetString(FURYSGUILDTOOLSET_NO_GUILD_MAIL_PERMISSION)) }
     end
     table.sort(guilds, function(a, b) return zo_strlower(a.label) < zo_strlower(b.label) end)
     if #guilds == 0 then return nil end

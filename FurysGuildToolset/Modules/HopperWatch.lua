@@ -461,7 +461,7 @@ function HopperWatch:ByText(entry, plain)
         local who = ban.who or (plain and (GetString(FURYSGUILDTOOLSET_UNKNOWN)) or GetString(FURYSGUILDTOOLSET_UNKNOWN_2))
         if several then
             local guild = "(" .. U.GuildName(ban.guildId) .. ")"
-            who = who .. " " .. (plain and guild or ("|c8A86B0" .. guild .. "|r"))
+            who = who .. " " .. (plain and guild or ("|c" .. GT.Theme.HEX.MUTED .. guild .. "|r"))
         end
         parts[#parts + 1] = who
     end
@@ -483,7 +483,7 @@ function HopperWatch:BanText(entry, plain)
     for _, ban in ipairs(entry.bans) do
         local guild = U.GuildName(ban.guildId)
         local note = ban.note ~= "" and ban.note or "no note"
-        parts[#parts + 1] = plain and (guild .. ": " .. note) or ("|cFF6B86" .. guild .. ":|r " .. note)
+        parts[#parts + 1] = plain and (guild .. ": " .. note) or ("|c" .. GT.Theme.HEX.BAD .. guild .. ":|r " .. note)
     end
     return table.concat(parts, plain and "; " or "  ")
 end

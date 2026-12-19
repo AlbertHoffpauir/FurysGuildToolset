@@ -30,11 +30,11 @@ GT.HistoryTab = HT
 local MAX_ROWS_SHOWN = 2000
 local LIVE_MAX_AGE = 120   -- seconds a category read from LibHistoire is reused before it's read again
 
-local COLOR_OUT = "|cFFC857"
-local COLOR_IN = "|c5EE6A0"
-local COLOR_BAD = "|cFF6B86"
-local COLOR_SUB = "|cB4B0D8"
-local COLOR_DIM = "|c8A86B0"
+local COLOR_OUT = "|c" .. GT.Theme.HEX.WARN
+local COLOR_IN = "|c" .. GT.Theme.HEX.GOOD
+local COLOR_BAD = "|c" .. GT.Theme.HEX.BAD
+local COLOR_SUB = "|c" .. GT.Theme.HEX.SUB
+local COLOR_DIM = "|c" .. GT.Theme.HEX.MUTED
 
 -- Categories -------------------------------------------------------------------
 

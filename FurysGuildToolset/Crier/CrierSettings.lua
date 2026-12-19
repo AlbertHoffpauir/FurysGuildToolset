@@ -667,7 +667,7 @@ function GC.InitSettings()
         panel = LAM:RegisterAddonPanel("FurysGuildToolset_CrierPanel", {
             type = "panel",
             name = "Fury's Guild Toolset - Crier",
-            displayName = "|cA08CFFFury's Guild Toolset: Guild Crier|r",
+            displayName = "|c" .. GT.Theme.HEX.VIOLET .. "Fury's Guild Toolset: Guild Crier|r",
             author = "Furyous",
             version = GT.version,
             website = GT.website,

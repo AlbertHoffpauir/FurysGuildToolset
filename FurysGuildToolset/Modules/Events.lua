@@ -1394,7 +1394,7 @@ function Events:TabSummary()
         local name = section.flex and (section.name .. GetString(FURYSGUILDTOOLSET_ANY_ROLE)) or section.name
         parts[#parts + 1] = string.format("%s %d%s%s", name, count, section.max and ("/" .. section.max) or "", here)
     end
-    local line = string.format("|cECEAF8%s|r%s.  %s.", ev.title, ev.time and (", " .. ev.time) or "", table.concat(parts, "; "))
+    local line = string.format("|c" .. GT.Theme.HEX.TEXT .. "%s|r%s.  %s.", ev.title, ev.time and (", " .. ev.time) or "", table.concat(parts, "; "))
     if (ev.minCP or 0) > 0 then line = line .. string.format(GetString(FURYSGUILDTOOLSET_CP_3), ev.minCP) end
     local signup, now = self:NeedText(state, state.openSignup), self:NeedText(state, state.openNow)
     if next(state.openNow) == nil then
@@ -1413,7 +1413,7 @@ end
 
 local function CpText(info, minCP)
     if not info.cp then return "" end
-    if minCP and minCP > 0 and info.cp < minCP then return "|cFF6B86" .. info.cp .. "|r" end
+    if minCP and minCP > 0 and info.cp < minCP then return "|c" .. GT.Theme.HEX.BAD .. info.cp .. "|r" end
     return tostring(info.cp)
 end
 
@@ -1440,7 +1440,7 @@ function Events:TabRows()
     local minCP = state.ev.minCP
     for _, info in ipairs(state.entries) do
         local person = info.person
-        local accountText = info.account or "|cB4B0D8?|r"
+        local accountText = info.account or "|c" .. GT.Theme.HEX.SUB .. "?|r"
         local tip
         if info.how == "name" then
             tip = string.format(GetString(FURYSGUILDTOOLSET_WAS_MATCHED_TO_BY_NAME_RIGHT), person.raw, info.account)
@@ -1898,7 +1898,7 @@ end
 
 local function SuggestionLabel(entry)
     local where = #entry.places > 0 and table.concat(entry.places, ", ") or GetString(FURYSGUILDTOOLSET_RECENT_CONTACT)
-    local label = string.format("%s  |c8A86B0%s|r", entry.name, where)
+    local label = string.format("%s  |c" .. GT.Theme.HEX.MUTED .. "%s|r", entry.name, where)
     if entry.online then label = label .. GetString(FURYSGUILDTOOLSET_ONLINE) end
     return label
 end

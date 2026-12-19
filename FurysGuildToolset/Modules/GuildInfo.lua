@@ -25,7 +25,7 @@ GT.GuildInfo = GI
 local EVENT_NS = "FurysGuildToolset_GuildInfo"
 local RANK_DIALOG = "FURYSGUILDTOOLSET_RANKNAME"
 local CHAT_MAX = 350   -- what the chat box takes
-local DIM, WARN = "|c8A86B0", "|cFFA45C"
+local DIM, WARN = "|c" .. GT.Theme.HEX.MUTED, "|c" .. GT.Theme.HEX.ORANGE
 
 local GUILD_CHANNELS = {
     CHAT_CHANNEL_GUILD_1, CHAT_CHANNEL_GUILD_2, CHAT_CHANNEL_GUILD_3,
@@ -58,7 +58,7 @@ end
 
 local function Count(text, max)
     local n = ZoUTF8StringLength(text or "")
-    if n > max then return string.format("|cFF6B86%d / %d|r", n, max) end
+    if n > max then return string.format("|c" .. GT.Theme.HEX.BAD .. "%d / %d|r", n, max) end
     return string.format("%d / %d", n, max)
 end
 

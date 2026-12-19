@@ -1487,7 +1487,7 @@ function Raffle:ShowLayout()
     p.Solid:SetHidden(not full)
 
     local function Line(label, size, y)
-        label:SetFont(ShowFont(size))
+        label:SetFont(GT.Theme.Font(ShowFont(size)))
         label:ClearAnchors()
         label:SetAnchor(TOP, win, TOP, 0, y)
         label:SetWidth(L.width)
@@ -1518,7 +1518,7 @@ function Raffle:ShowLayout()
         p[key]:SetDimensions(L.bw, L.bh)
         -- 1.34.70 (Albert: the Start text looked blurry): Start and Next winner are light buttons,
         -- so their text has no shadow (Theme LIB 32).
-        p[key]:SetFont(T.ButtonFont(L.button, key == "Start" or key == "Next"))
+        p[key]:SetFont(GT.Theme.Font(T.ButtonFont(L.button, key == "Start" or key == "Next")))
     end
     self:ShowPlaceButtons()
     -- The name again, at the new size.
@@ -1559,10 +1559,10 @@ function Raffle:ShowSetBig(text)
     self.showBigText = text
     p.Big:SetText(GT.Theme.Scrub(text))   -- 1.34.78: Stealth mode (LibFury)
     local size = L.big
-    p.Big:SetFont(ShowFont(size))
+    p.Big:SetFont(GT.Theme.Font(ShowFont(size)))
     while p.Big:GetTextWidth() > L.width and size > 16 do
         size = size * 0.88
-        p.Big:SetFont(ShowFont(size))
+        p.Big:SetFont(GT.Theme.Font(ShowFont(size)))
     end
 end
 
@@ -2106,7 +2106,7 @@ function Raffle:TabSummary()
     if r.useBank and r.guildId ~= 0 then where[#where + 1] = U.GuildName(r.guildId) .. GetString(FURYSGUILDTOOLSET_BANK) end
     if r.useMail then where[#where + 1] = "mail" .. (Keyword(r) ~= "" and string.format(" (\"%s\")", r.mailSubject) or "") end
     local warnings = ""
-    for _, text in ipairs(self:Warnings(r)) do warnings = warnings .. "  |cFFA45C" .. text .. "|r" end
+    for _, text in ipairs(self:Warnings(r)) do warnings = warnings .. "  |c" .. GT.Theme.HEX.ORANGE .. text .. "|r" end
     -- 1.29.0: mailed ticket gold you passed on to the bank, and what you still hold.
     local owed = r.passMail and self:Routing().owed or 0
     if tally.passed > 0 then extra = extra .. string.format(GetString(FURYSGUILDTOOLSET_MAILED_GOLD_YOU_PUT_IN_THE), U.FormatGold(tally.passed)) end
@@ -2572,7 +2572,7 @@ function Raffle:TabRows()
     local tally = self:GetTally(r)
     local rows = {}
     for _, b in ipairs(tally.list) do
-        local adjust = b.adjust ~= 0 and string.format(" |cB4B0D8(%+d)|r", b.adjust) or ""
+        local adjust = b.adjust ~= 0 and string.format(" |c" .. GT.Theme.HEX.SUB .. "(%+d)|r", b.adjust) or ""
         local row = {
             cells = {
                 b.who,
@@ -2610,7 +2610,7 @@ function Raffle:UnassignedState(u)
     if u.how == "hand" then
         return u.r and string.format(GetString(FURYSGUILDTOOLSET_COUNTED_FOR_BY_YOU), self:Name(u.r)) or GetString(FURYSGUILDTOOLSET_COUNTED_FOR_A_RAFFLE_YOU_PUT)
     end
-    return "|cFFA45C" .. u.why .. "|r"
+    return "|c" .. GT.Theme.HEX.ORANGE .. u.why .. "|r"
 end
 
 function Raffle:UnassignedMenu(u)

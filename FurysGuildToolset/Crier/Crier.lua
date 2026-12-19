@@ -14,12 +14,14 @@ GC.newest = {}   -- guildId -> @name of the newest member seen this session
 
 local MAX_CHAT = 350
 
--- Fury Night colors (LibFury): violet section heads, blue on hover
-local GOLD      = { 0.627, 0.549, 1.000, 1 }   -- violet A08CFF
-local GOLD_HI   = { 0.361, 0.761, 1.000, 1 }   -- blue 5CC2FF
-local TEXT      = { 0.925, 0.918, 0.973, 1 }   -- ECEAF8
-local DIM       = { 0.706, 0.690, 0.847, 1 }   -- B4B0D8
-local BG        = { 0.059, 0.055, 0.122, 1 }   -- 0F0E1F
+-- Fury Night colors (LibFury): violet section heads, blue on hover. 2026.12.19: from the theme, so the
+-- ESO theme gets the game's colors (Fury's theme: A08CFF, 5CC2FF, ECEAF8, B4B0D8, 0F0E1F as before).
+local function RGBA(key) local c = GT.Theme.RGB[key] return { c[1], c[2], c[3], 1 } end
+local GOLD      = RGBA("VIOLET")
+local GOLD_HI   = RGBA("BLUE")
+local TEXT      = RGBA("TEXT")
+local DIM       = RGBA("SUB")
+local BG        = RGBA("PANEL")
 
 local WIN_W, WIN_H = 540, 600
 
@@ -295,7 +297,7 @@ local function Color(ctrl, c) ctrl:SetColor(c[1], c[2], c[3], c[4]) end
 
 local function MakeLabel(name, parent, font, color, text)
     local l = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    l:SetFont(font)
+    l:SetFont(GT.Theme.Font(font))
     Color(l, color)
     l:SetText(text or "")
     return l
@@ -388,7 +390,7 @@ local function BuildWindow()
     local bg = WINDOW_MANAGER:CreateControl("FurysGuildToolset_CrierWindowBG", win, CT_BACKDROP)
     bg:SetAnchorFill(win)
     bg:SetCenterColor(BG[1], BG[2], BG[3], BG[4])
-    bg:SetEdgeColor(0.290, 0.239, 0.600, 1)   -- 4A3D99
+    bg:SetEdgeColor(GT.Theme.EDGE:UnpackRGBA())   -- 4A3D99 in Fury's theme
     bg:SetEdgeTexture("", 2, 2, 2)
 
     local title = MakeLabel("FurysGuildToolset_CrierWindowTitle", win, "$(ANTIQUE_FONT)|20|soft-shadow-thick", TEXT, "Fury's Guild Crier")
@@ -500,7 +502,7 @@ function GC.RefreshRows()
             end
             local closed = GC.sv.collapsed[cat]
             head.cat = cat
-            head:SetText((closed and ICON_CLOSED or ICON_OPEN) .. cat .. string.format(" |c8A86B0(%d)|r", #groups[cat]))
+            head:SetText((closed and ICON_CLOSED or ICON_OPEN) .. cat .. string.format(" |c" .. GT.Theme.HEX.MUTED .. "(%d)|r", #groups[cat]))
             Place(head, gi == 1 and 0 or 12)
 
             local hasWhisper = false
@@ -565,7 +567,7 @@ local function ShowList()
         local w = Weight(m)
         local share = (total > 0 and w > 0) and string.format(GetString(FURYSGUILDTOOLSET_ROTATION), math.floor(w / total * 100 + 0.5)) or GetString(FURYSGUILDTOOLSET_MENU_ONLY)
         local len = #(m.text or "")
-        local flag = len > MAX_CHAT and (" |cFF6B86[" .. len .. GetString(FURYSGUILDTOOLSET_CHARS_TOO_LONG)) or ""
+        local flag = len > MAX_CHAT and (" |c" .. GT.Theme.HEX.BAD .. "[" .. len .. GetString(FURYSGUILDTOOLSET_CHARS_TOO_LONG)) or ""
         local preview = (m.text or ""):sub(1, 50)
         if len > 50 then preview = preview .. "..." end
         d(string.format("  %d. [%s] %s%s  %s", i, m.cat or "Messages", share, flag, preview))
@@ -673,7 +675,7 @@ function module:TabRows()
             if (m.chan or "") ~= "" then tag = tag .. ", " .. m.chan end
             if Weight(m) > 0 then tag = tag .. GetString(FURYSGUILDTOOLSET_ROTATION_X) .. Weight(m) end
             rows[#rows + 1] = {
-                text = "|cA08CFF[" .. tag .. "]|r " .. m.text,
+                text = "|c" .. GT.Theme.HEX.VIOLET .. "[" .. tag .. "]|r " .. m.text,
                 tooltip = m.text,
                 actions = { { label = GetString(FURYSGUILDTOOLSET_POST), tip = GetString(FURYSGUILDTOOLSET_LOADS_THIS_MESSAGE_INTO_CHAT_PRESS),
                     fn = function() SendToChat(msg) end } },
@@ -693,7 +695,7 @@ function module:TabExportLines()
 end
 
 function module:TabSummary()
-    if not GC.active then return "|cFFC857" .. PAUSED_TEXT .. "|r" end
+    if not GC.active then return "|c" .. GT.Theme.HEX.WARN .. PAUSED_TEXT .. "|r" end
     local reminder = (GC.sv.timerMinutes or 0) > 0 and (GetString(FURYSGUILDTOOLSET_REMINDER_EVERY) .. GC.sv.timerMinutes .. GetString(FURYSGUILDTOOLSET_MIN)) or GetString(FURYSGUILDTOOLSET_REMINDER_OFF)
     return GetString(FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU) .. reminder .. ")."
 end

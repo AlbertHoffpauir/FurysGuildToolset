@@ -190,9 +190,9 @@ function Recruit:UpdateBar()
         self.barHud.Set(true, false)
     end
     -- No nested colors: each piece gets its own |c...|r.
-    local function Gray(t) return "|cB4B0D8" .. t .. "|r" end
+    local function Gray(t) return "|c" .. GT.Theme.HEX.SUB .. t .. "|r" end
     local guildId = self:GuildId()
-    local parts = { "|cA08CFF" .. ((guildId and guildId ~= 0) and U.GuildName(guildId) or GetString(FURYSGUILDTOOLSET_NO_GUILD_2)) .. "|r" }
+    local parts = { "|c" .. GT.Theme.HEX.VIOLET .. ((guildId and guildId ~= 0) and U.GuildName(guildId) or GetString(FURYSGUILDTOOLSET_NO_GUILD_2)) .. "|r" }
     if self.touring then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_TOUR_ON) end
     if self.sv.enabled then
         local done, total = self:ZoneProgress()
@@ -208,7 +208,7 @@ function Recruit:UpdateBar()
     local appsText = ""
     if guildId and guildId ~= 0 then
         local apps = GetGuildFinderNumGuildApplications(guildId)
-        appsText = Gray(GetString(FURYSGUILDTOOLSET_APPLICATIONS_3)) .. (apps > 0 and ("|cFFC857" .. apps .. "|r") or "0")
+        appsText = Gray(GetString(FURYSGUILDTOOLSET_APPLICATIONS_3)) .. (apps > 0 and ("|c" .. GT.Theme.HEX.WARN .. apps .. "|r") or "0")
     end
     local rest = {}
     if self.sv.leads then
@@ -341,7 +341,7 @@ end
 
 local function Link(label, action, ...)
     local data = table.concat({ LINK_TYPE, action, ... }, ":")
-    return string.format("|c5CC2FF|H1:%s|h[%s]|h|r", data, label)
+    return string.format("|c" .. GT.Theme.HEX.BLUE .. "|H1:%s|h[%s]|h|r", data, label)
 end
 
 -- Guild slots ----------------------------------------------------------------
