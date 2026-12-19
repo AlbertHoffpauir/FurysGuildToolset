@@ -2484,23 +2484,51 @@ function Events:CopyForDiscord(mode)
     U.Print("The Discord message is in the copy window. Click Select all, press Ctrl+C, and paste it into Discord.")
 end
 
--- 2026.12.19.01 (Albert): Copy for ESO Logs. One short line for the Archon app's "description
--- for the report" box. ESO Logs fills the {tags} when the log uploads: {zone} = the trial,
--- {progressDescription} = the best pull ("Boss (12%, 32 pulls)").
+-- 2026.12.19.01 (Albert): Copy for ESO Logs. One line for the Archon app's "description for
+-- the report" box, in the form he types by hand: "vLC Friday Fun Run with nUber".
+-- 2026.12.19.02: ESO Logs did not fill in its {zone}/{progressDescription} tags for ESO logs
+-- (tested by Albert), so GT writes the trial itself.
+
+-- "vLC" for the trial you are in now, else for the trial the sheet names; nil when neither.
+function Events:TrialShortName(ev)
+    local zoneKey = Norm(zo_strformat("<<C:1>>", GetZoneNameById(GetZoneId(GetUnitZoneIndex("player")))))
+    for short, key in pairs(TRIAL_ALIASES) do
+        if key == zoneKey then
+            local veteran = GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_VETERAN
+            return (veteran and "v" or "n") .. zo_strupper(short)
+        end
+    end
+    local veteran, aliases = Events.WantsVeteran(ev)
+    if aliases[1] then
+        for short, key in pairs(TRIAL_ALIASES) do
+            if key == aliases[1] then return (veteran and "v" or "n") .. zo_strupper(short) end
+        end
+    end
+    return nil
+end
+
 function Events:EsoLogsText(state)
+    local ev = state.ev
     -- The sesh title, without emoji (4-byte UTF-8) or extra spaces.
-    local title = zo_strtrim(((state.ev.title or ""):gsub("[\240-\244][\128-\191][\128-\191][\128-\191]", ""):gsub("%s+", " ")))
+    local title = zo_strtrim((Printable(ev.title):gsub("%s+", " ")))
     if title == "" or title == "Sign-up sheet" then title = "Trial" end
+    -- The trial in front, unless the title already starts with one ("vLC ...").
+    local first = zo_strlower(title:match("^(%a+)") or "")
+    local named = (first:sub(1, 1) == "v" or first:sub(1, 1) == "n") and TRIAL_ALIASES[first:sub(2)]
+    local short = not named and self:TrialShortName(ev)
+    if short then title = short .. " " .. title end
     -- Guild: the first guild ticked for Advertise in the Events settings, unless the title names it.
-    local guildName
     for i = 1, GetNumGuilds() do
         local guildId = GetGuildId(i)
-        if self.sv.adGuilds[guildId] then guildName = U.GuildName(guildId); break end
+        if self.sv.adGuilds[guildId] then
+            local guildName = U.GuildName(guildId)
+            if not zo_strlower(title):find(zo_strlower(guildName), 1, true) then
+                title = title .. " with " .. guildName
+            end
+            break
+        end
     end
-    if guildName and not zo_strlower(title):find(zo_strlower(guildName), 1, true) then
-        title = guildName .. " " .. title
-    end
-    return title .. " \194\183 {zone} \194\183 {progressDescription}"
+    return title
 end
 
 function Events:CopyForEsoLogs()
@@ -2510,7 +2538,7 @@ function Events:CopyForEsoLogs()
     Report.exportParts = { self:EsoLogsText(state) }
     Report.exportTitle = "Copy for ESO Logs"
     Report.exportTitles = nil
-    Report.exportHint = "Select all, Ctrl+C, paste into the Archon app's report description box. ESO Logs fills in {zone} and {progressDescription} when the log uploads."
+    Report.exportHint = "Select all, Ctrl+C, paste into the Archon app's report description box. The trial comes from where you are now, or else from the sign-up sheet."
     Report.exportIndex = 1
     U.ShowOnTop(FurysGuildToolset_Export)
     Report:ShowExportPart(0)
