@@ -848,6 +848,74 @@ function Members:MemberItems(m, inactive)
     return items
 end
 
+-- 2026.12.19.08 (Albert): the member items on names in the Events tab too. The Events menu
+-- already has Whisper, Invite, Mail, Copy, Set rank and Kick, so these are the rest of the
+-- Members tab's items. EventItems: the ones that don't depend on a guild. EventGuildItems: Edit
+-- note, Promote, Demote, Make guild master and Say welcome, for each of your guilds they are in
+-- (with the guild's name after the label when there is more than one). Every change still asks.
+local function MemberIn(guildId, name)
+    local index = GetGuildMemberIndexFromDisplayName(guildId, name)
+    if not index then return nil end
+    local _, _, _, status = GetGuildMemberInfo(guildId, index)
+    return { guildId = guildId, name = name, online = status ~= PLAYER_STATUS_OFFLINE, offlineSecs = 0 }
+end
+
+local function TheirGuilds(name)
+    local found = {}
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        local m = MemberIn(guildId, name)
+        if m then found[#found + 1] = m end
+    end
+    return found
+end
+
+function Members:EventItems(name)
+    if not name or name == "" or name == GetDisplayName() then return {} end
+    local items = {}
+    local function Add(item) if item then items[#items + 1] = item end end
+    local online = false
+    for _, m in ipairs(TheirGuilds(name)) do online = online or m.online end
+    if online and not ZO_IsTributeLocked() then
+        Add({ label = GetString(FURYSGUILDTOOLSET_INVITE_TO_TALES_OF_TRIBUTE), tip = GetString(FURYSGUILDTOOLSET_SENDS) .. name .. GetString(FURYSGUILDTOOLSET_A_TALES_OF_TRIBUTE_INVITE_LIKE),
+            fn = function() InviteToTributeByDisplayName(name) end })
+    end
+    if not IsFriend(name) then
+        Add({ label = GetString(FURYSGUILDTOOLSET_ADD_FRIEND), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_FRIEND_REQUEST) .. name .. ".",
+            fn = function() ZO_Dialogs_ShowDialog("REQUEST_FRIEND", { name = name }) end })
+    end
+    Add(GT.Report.TravelItem(name))
+    Add(GT.Report.HouseItem(name))
+    Add(GT.BankReport.MenuItem(name))
+    if #GT.Raffle:GiftRaffles() > 0 then
+        Add({ label = GetString(FURYSGUILDTOOLSET_GIVE_RAFFLE_TICKETS), submenu = function() return GT.Raffle:GiftEntries(name) end })
+    end
+    return items
+end
+
+function Members:EventGuildItems(name)
+    if not name or name == "" or name == GetDisplayName() then return {} end
+    local guilds = TheirGuilds(name)
+    local items = {}
+    local done = function() GT.Report:RefreshIfShown() end
+    for _, m in ipairs(guilds) do
+        local suffix = #guilds > 1 and (" (" .. U.GuildName(m.guildId) .. ")") or ""
+        local function Add(item)
+            if not item then return end
+            item.label = item.label .. suffix
+            items[#items + 1] = item
+        end
+        local welcome = GT.Recruit:WelcomeFor(m.guildId)
+        if welcome and zo_strtrim(welcome.text or "") ~= "" then
+            Add({ label = GetString(FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT), tip = GetString(FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR) .. name .. GetString(FURYSGUILDTOOLSET_IN_THE)
+                .. U.GuildName(m.guildId) .. GetString(FURYSGUILDTOOLSET_CHAT_BOX_PRESS_ENTER_TO_POST),
+                fn = function() GT.Recruit:WelcomeInChat(m.guildId, name, true) end })
+        end
+        Add(self:NoteItem(m))
+        for _, item in ipairs(StepItems(m, done)) do Add(item) end
+    end
+    return items
+end
+
 -- Short "In guild" cell for the Inactive tab: "120.4d", or "before 2026-10-19" in grey.
 function Members:InGuildCell(m)
     local rec = self:GetRankInfo(m.guildId, m.name)

@@ -1488,6 +1488,10 @@ function Events:MenuItems(info, state)
         items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_MAIL_2) .. account, fn = function() A.Warn(account, Fill(self.sv.mailSubject, values), Fill(self.sv.mailText, values), "mail") end }
     end
     if account then items[#items + 1] = GT.Report.CopyItem(account) end
+    -- 2026.12.19.08 (Albert): the Members tab's other items (friend, travel, raffle tickets...).
+    if account and account ~= GetDisplayName() then
+        items[#items + 1] = { inPlace = true, expand = function() return GT.modules.members:EventItems(account) end }
+    end
     if info.person.base ~= "" and info.person.base ~= account then items[#items + 1] = GT.Report.CopyItem(info.person.base) end
     if info.how ~= "picked" and not info.person.account then
         -- 2026.12.13.05 (release checks: searching every member for each unmatched name on every
@@ -1510,6 +1514,8 @@ function Events:MenuItems(info, state)
     -- 1.34.24 (Albert): Kick and Kick and blacklist, worked out when the menu opens.
     if account and account ~= GetDisplayName() then
         -- 1.34.52 (Albert): Set rank, for each guild where you may change their rank.
+        -- 2026.12.19.08 (Albert): Promote, Demote, Edit note and the rest, as on the Members tab.
+        items[#items + 1] = { expand = function() return GT.modules.members:EventGuildItems(account) end }
         items[#items + 1] = { expand = function() return GT.Report.RankItems(account) end }
         items[#items + 1] = { expand = function() return GT.Report.RemoveItems(account) end }
     end
