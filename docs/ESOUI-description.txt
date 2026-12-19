@@ -17,7 +17,7 @@
 
 [CENTER][SIZE="6"][FONT="Georgia"][COLOR="#A08CFF"][B]Fury's Guild Toolset[/B][/COLOR][/FONT][/SIZE]
 [SIZE="3"][COLOR="#5CC2FF"][I]Bank, roster, trader, recruiting, raffles and events. One window, your rules.[/I][/COLOR][/SIZE][/CENTER]
-[CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [URL="https://www.esoui.com/downloads/info5236-FurysArmory.html"]Armory[/URL]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Tracker[/URL]   |   [URL="https://www.esoui.com/downloads/info5131.html"]Command Center[/URL]   |   [COLOR="#A08CFF"][B]Guild Toolset[/B][/COLOR]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Ledger[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5134-FurysTankTools.html"]Tank Tools[/URL][/SIZE][/CENTER]
+[CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [URL="https://www.esoui.com/downloads/info5236-FurysArmory.html"]Armory Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Tracker[/URL]   |   [URL="https://www.esoui.com/downloads/info5131.html"]Command Center[/URL]   |   [COLOR="#A08CFF"][B]Guild Toolset[/B][/COLOR]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Ledger[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5134-FurysTankTools.html"]Tank Toolset[/URL][/SIZE][/CENTER]
 
 [QUOTE][CENTER][SIZE="5"][FONT="Georgia"][B][URL="https://www.youtube.com/live/IoDgDIp34fA"]Watch the video tutorial[/URL][/B][/FONT][/SIZE]
 [COLOR="#B4B0D8"]New to the toolset? See how everything works, start to finish.[/COLOR]
@@ -34,8 +34,14 @@
 [/LIST]
 [B]Keyboard and mouse:[/B] made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
 
-[B]Requires:[/B] [B]LibHistoire[/B] (AddOn version 1112 or newer) and [B]LibAddonMenu-2.0[/B] (version 43 or newer).
-[B]Also requires:[/B] [URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.13.05 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] by votan (version 7.3.0 or newer), for the right-click menus; and [URL="https://www.esoui.com/downloads/info2125-LibAsync.html"]LibAsync[/URL] by votan, Sharlikran and Dack (3.1.6 or newer), which spreads the addon's background work over frames, as much each frame as your computer has time for. Minion 3 does not install libraries for you: in Minion, search for all five by name (or get them from ESOUI). Without them, this addon will not load.
+[B]What you need:[/B] five small libraries. They are free, and the addon won't load without them. Minion 3 does not add libraries for you, so search for each one in Minion and install it.
+[LIST]
+[*][B]LibHistoire[/B] (AddOn version 1112 or newer), by sirinsidiator. It downloads guild history.
+[*][URL="https://www.esoui.com/downloads/info7-LibAddonMenu.html"]LibAddonMenu-2.0[/URL] (version 43 or newer). It makes the settings pages.
+[*][URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.18.02 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
+[*][URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] (7.3.0 or newer), by votan. It makes the right-click menus.
+[*][URL="https://www.esoui.com/downloads/info2125-LibAsync.html"]LibAsync[/URL] (3.1.6 or newer), by votan, Sharlikran and Dack. It spreads the addon's work out so your game stays smooth.
+[/LIST]
 
 [B]Optional:[/B] [URL="https://www.esoui.com/downloads/info5131.html"]Fury's Command Center[/URL] shows this addon's counts on its strip and a card in its window.
 
@@ -46,6 +52,7 @@
 [*][COLOR="#A08CFF"][B]Members:[/B][/COLOR]  Your whole roster with everything the game's roster shows (status, alliance, rank, location, class, level) plus time in guild and time at rank, and everyone who has been gone too long for their rank.
 [*][COLOR="#A08CFF"][B]Hoppers:[/B][/COLOR]  Spot people who join, empty the bank and leave, and keep a watchlist across all your guilds.
 [*][COLOR="#A08CFF"][B]Bank report:[/B][/COLOR]  After a bank robbery, everything one member took and put back, with when they joined and left, ready to copy for Discord, another guild leader or a ZOS ticket.
+[*][COLOR="#A08CFF"][B]Guild bank junk:[/B][/COLOR]  Right-click junk in a guild bank to mark it. One button takes it all out, then deconstructs it, marks it as junk to sell, or destroys it.
 [*][COLOR="#A08CFF"][B]Restack:[/B][/COLOR]  One button at the guild bank puts part stacks back together to free bank slots. Your own items stay yours.
 [*][COLOR="#A08CFF"][B]History:[/B][/COLOR]  The game's guild history for your ticked guilds at once, with search, dates, and what was taken and what came back.
 [*][COLOR="#A08CFF"][B]Guild:[/B][/COLOR]  The game's guild screens in one tab: message of the day, About us, your Guild Finder listing, and ranks and permissions.
@@ -57,12 +64,15 @@
 [*][COLOR="#A08CFF"][B]Export:[/B][/COLOR]  Every tab has an [B]Export / copy[/B] button. Your guild's records come out as text you paste straight into Excel, Google Sheets or Discord.
 [/LIST][/QUOTE]
 
-[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Getting started[/B][/COLOR][/FONT][/SIZE]
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Your first five minutes[/B][/COLOR][/FONT][/SIZE]
 [LIST=1]
-[*]Install LibHistoire, LibAddonMenu-2.0, LibCustomMenu, LibAsync and LibFury (see Requires above).
-[*]Log in and type [FONT="Courier New"][B]/fgt[/B][/FONT]. On a new install the [B]Start here[/B] guide opens with the window and walks you through setup in 7 short steps. Nothing turns on unless you click it.
-[*]Hover any button, tab or row for a tip. Right-click any row for what you can do with it. A tab whose feature is off has a [B]Set up[/B] button.
+[*]Install the addon and the five libraries, then start the game.
+[*]Type [FONT="Courier New"][B]/fgt[/B][/FONT] in chat and press Enter. The report window opens.
+[*]The first time, the [B]Start here[/B] guide opens too. Follow it, one step at a time. Each step has the real switches in it, and nothing turns on unless you click it.
+[*]In the guide, tick the guilds you look after, then turn on what you want: the guild bank, your members, the trader, recruiting, events and raffles.
+[*]If the last step says something is waiting for a reload, click [B]Reload to apply[/B] (it asks first).
 [/LIST]
+Then work in the report window: one tab for each feature. Rest your mouse on any button, tab or row for a tip. Right-click any row to see what you can do. A tab whose feature is off has a [B]Set up[/B] button. Want the guide again? Click [B]Start here[/B] next to the window title, or type [FONT="Courier New"][B]/fgt start[/B][/FONT].
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Commands[/B][/COLOR][/FONT][/SIZE]
 [LIST]
@@ -71,7 +81,7 @@
 [*][FONT="Courier New"][B]/fgtsettings[/B][/FONT]: open the settings.
 [*][FONT="Courier New"][B]/fcrier[/B][/FONT]: the Guild Crier menu.
 [/LIST]
-The full command list and keybinds are in the [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset#readme"]guide[/URL].
+Keys: press Esc, click [B]Controls[/B], then click [B]Fury's Addons[/B]. The full command list is in the [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset#readme"]guide[/URL].
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Questions[/B][/COLOR][/FONT][/SIZE]
 [B]Will it kick, blacklist or invite people on its own?[/B]
