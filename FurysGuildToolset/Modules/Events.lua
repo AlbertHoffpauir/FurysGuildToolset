@@ -1498,8 +1498,12 @@ function Events:TabFooter()
         { label = "Paste sign-ups", width = 150, main = true, tip = "Opens a box to paste a sign-up sheet into (Ctrl+V): a sesh post or any guild's own sheet. Replaces the event shown now. The box also has Copy template (a blank sheet for Discord) and Discord time (turns a date and time into a time code that shows in everyone's own time zone).", fn = function() self:AskPaste() end },
         { label = "Invite online", width = 140, tip = "Sends a group invite to every sign-up who is online and not in your group (not Standby), one invite each. Asks first, naming them.", fn = function() self:InviteOnline() end },
         { label = "Find people", width = 150, menu = true,
-          tip = "Advertise in guilds: puts an ad in the chat box of each guild ticked in the Events settings, one after another (you press Enter for each). Copy for Discord: a message to copy into Discord, with names as @mentions. Copy for ESO Logs: a report description for the ESO Logs upload. Group Finder: a listing for the open slots to check before it's created.",
+          tip = "Advertise in guilds: puts an ad in the chat box of each guild ticked in the Events settings, one after another (you press Enter for each). Copy for Discord: a message to copy into Discord, with names as @mentions. Group Finder: a listing for the open slots to check before it's created.",
           fn = function(control) self:FindPeopleMenu(control) end },
+        -- 2026.12.19.03 (Albert): Copy for ESO Logs is its own button, not in Find people.
+        { label = "Copy for ESO Logs", width = 170,
+          tip = "The line for the ESO Logs report description, the way you'd type it: \"vLC Friday Fun Run with nUber\". The trial is the one you're in now (else the one the sign-up sheet names), then the event title, then the first guild ticked for Advertise in the Events settings. Paste it into the Archon app when you upload the log.",
+          fn = function() self:CopyForEsoLogs() end },
         -- 2026-12-17 (Albert: "clunky to move between them"): Auto invite on/off from here too,
         -- the same switch as the Auto invite tab's Turn on / Turn off.
         { label = Invite:IsOn() and "Turn off auto invite" or "Turn on auto invite", width = 190,
@@ -2180,7 +2184,6 @@ function Events:FindPeopleMenu(control)
     ClearMenu()
     AddCustomSubMenuItem("Advertise in guilds", Sub(false, function(mode) self:Advertise(mode) end))
     AddCustomSubMenuItem("Copy for Discord", Sub(true, function(mode) self:CopyForDiscord(mode) end))
-    AddCustomMenuItem("Copy for ESO Logs", function() self:CopyForEsoLogs() end)
     AddCustomMenuItem("Group Finder listing", function() self:AskListing() end)
     ShowMenu(control)
 end
