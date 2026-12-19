@@ -1268,11 +1268,37 @@ local function Relative(ts)
     return diff > 0 and (text .. GetString(FURYSGUILDTOOLSET_FROM_NOW)) or (GetString(FURYSGUILDTOOLSET_STARTED) .. text .. GetString(FURYSGUILDTOOLSET_AGO))
 end
 
+-- 2026.12.19.07 (Albert: an ad for "Saturday Vet Training Trials" got "which Trial?"): the trial
+-- the post names (full name like "Rockgrove", or a short name like vRG), as "vRG" (or "nRG" for
+-- Normal, read the same way as the Group Finder listing). nil when the post names none, or when
+-- the title already names it.
+local function TrialTag(ev)
+    local titleFlat = Norm(zo_strlower(ev.title or ""))
+    local flat = Norm(zo_strlower((ev.title or "") .. "\n" .. table.concat(ev.desc or {}, "\n")))
+    local veteran, aliases = Events.WantsVeteran(ev)
+    local code, at
+    for short, full in pairs(TRIAL_ALIASES) do
+        local pos = flat:find(full, 1, true)
+        if pos and (not at or pos < at) then code, at = short, pos end
+        for _, seen in ipairs(aliases) do
+            if seen == full and not code then code = short end
+        end
+    end
+    if not code or titleFlat:find(TRIAL_ALIASES[code], 1, true) then return nil end
+    local tag = (veteran and "v" or "n") .. zo_strupper(code)
+    for word in zo_strlower(ev.title or ""):gmatch("%a+") do
+        if word == zo_strlower(tag) then return nil end
+    end
+    return tag
+end
+Events.TrialTag = TrialTag
+
 function Events:Values(state, name, open)
     local ev = state.ev
     local need = self:NeedText(state, open)
+    local tag = TrialTag(ev)
     return {
-        event = ev.title, time = state.startTs and Relative(state.startTs) or ev.time or "now", date = ev.time or "", me = GetDisplayName(), name = name or "",
+        event = tag and string.format("%s (%s)", ev.title, tag) or ev.title, time = state.startTs and Relative(state.startTs) or ev.time or "now", date = ev.time or "", me = GetDisplayName(), name = name or "",
         need = need ~= "" and need or GetString(FURYSGUILDTOOLSET_MORE_PEOPLE),
         cp = (ev.minCP or 0) > 0 and string.format(GetString(FURYSGUILDTOOLSET_CP_2), ev.minCP) or "",
         code = Invite:Code(),
