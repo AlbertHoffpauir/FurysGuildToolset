@@ -1015,7 +1015,7 @@ SafeAddString(FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS, "ESO Logs 用にコピー", 1
 SafeAddString(FURYSGUILDTOOLSET_THE_LINE_FOR_THE_ESO_LOGS, "ESO Logs のレポート説明に入れる行を、手で入力するような形で作ります: \"vLC Friday Fun Run with nUber\"。トライアルは今いるもの (なければサインアップ表にあるもの)、次にイベントのタイトル、次にイベントの設定で「宣伝するギルド」に最初にチェックしたギルドです。ログをアップロードするときに Archon アプリに貼り付けてください。", 1)
 SafeAddString(FURYSGUILDTOOLSET_TURN_OFF_AUTO_INVITE, "自動招待をオフにする", 1)
 SafeAddString(FURYSGUILDTOOLSET_TURN_ON_AUTO_INVITE, "自動招待をオンにする", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL, "自動招待タブと同じく、自動招待をオン (募集人数に従う) またはオフにします。コード、募集人数などはそのタブで設定します。", 1)
+SafeAddString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL, "イベントのグループ用に自動招待をオン (募集人数はイベントのグループに切り替わります) またはオフにします。イベントを貼り付けていない場合は募集人数に従います。コードなどは自動招待タブで設定します。", 1)
 SafeAddString(FURYSGUILDTOOLSET_CLEAR, "クリア", 1)
 SafeAddString(FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR, "終わったイベントのために、今表示しているイベントを消去します。Discord 名に紐付けたアカウントは次のイベント用に残ります。", 1)
 SafeAddString(FURYSGUILDTOOLSET_IN_DISCORD_SELECT_THE_SIGN_UP, "Discord でサインアップ表 (sesh の投稿またはギルド独自のもの) をタイトルから最後の役割の最後の名前まで選択して Ctrl+C を押し、下の欄をクリックして Ctrl+V を押してください。", 1)

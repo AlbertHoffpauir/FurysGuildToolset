@@ -1508,7 +1508,14 @@ function Events:TabFooter()
         -- the same switch as the Auto invite tab's Turn on / Turn off.
         { label = Invite:IsOn() and (GetString(FURYSGUILDTOOLSET_TURN_OFF_AUTO_INVITE)) or GetString(FURYSGUILDTOOLSET_TURN_ON_AUTO_INVITE), width = 190,
           tip = GetString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL),
-          fn = function() Invite:Toggle() end },
+          -- 2026.12.19.05 (Albert): from the Events tab it fills the event's group, so Fill to
+          -- switches to The event's group (it kept the last pick from the Auto invite tab, a Group
+          -- of 4, and stopped at 4). With no event pasted it goes as Fill to says.
+          fn = function()
+              if Invite:IsOn() then Invite:TurnOff() return end
+              if Invite:Event() then Invite:SetFill("event") end
+              Invite:TurnOn()
+          end },
         { label = GetString(FURYSGUILDTOOLSET_CLEAR), width = 90, tip = GetString(FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR), fn = function() self:ClearEvent() end },
     }
 end

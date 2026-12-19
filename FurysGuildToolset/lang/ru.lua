@@ -1015,7 +1015,7 @@ SafeAddString(FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS, "Копировать для 
 SafeAddString(FURYSGUILDTOOLSET_THE_LINE_FOR_THE_ESO_LOGS, "Строка для описания отчёта ESO Logs, как вы бы её набрали: \"vLC Friday Fun Run with nUber\". Испытание — то, в котором вы сейчас (иначе то, что указано в листе записи), затем название события, затем первая гильдия, отмеченная для рекламы в настройках событий. Вставьте её в приложение Archon при загрузке лога.", 1)
 SafeAddString(FURYSGUILDTOOLSET_TURN_OFF_AUTO_INVITE, "Выключить автоприглашение", 1)
 SafeAddString(FURYSGUILDTOOLSET_TURN_ON_AUTO_INVITE, "Включить автоприглашение", 1)
-SafeAddString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL, "Включает (как задано в «Набирать до») или выключает автоприглашение, как вкладка «Автоприглашение». Код, «Набирать до» и остальное задаются на той вкладке.", 1)
+SafeAddString(FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL, "Включает автоприглашение для группы события («Набирать до» переключается на группу события) или выключает его. Если событие не вставлено, действует «Набирать до». Код и остальное задаются на вкладке «Автоприглашение».", 1)
 SafeAddString(FURYSGUILDTOOLSET_CLEAR, "Очистить", 1)
 SafeAddString(FURYSGUILDTOOLSET_CLEARS_THE_EVENT_SHOWN_NOW_FOR, "Очищает показанное сейчас событие, когда оно закончилось. Аккаунты, сопоставленные с именами Discord, сохраняются для следующего события.", 1)
 SafeAddString(FURYSGUILDTOOLSET_IN_DISCORD_SELECT_THE_SIGN_UP, "В Discord выделите лист записи (пост sesh или собственный лист вашей гильдии) от заголовка до последнего имени под последней ролью, нажмите Ctrl+C, затем щёлкните в поле ниже и нажмите Ctrl+V.", 1)
