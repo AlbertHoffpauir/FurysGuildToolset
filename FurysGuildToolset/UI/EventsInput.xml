@@ -42,7 +42,7 @@
                         </EditBox>
                     </Controls>
                 </Backdrop>
-                <Button name="$(parent)Cancel" inherits="ZO_DefaultButton" text="Cancel">
+                <Button name="$(parent)Cancel" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_CANCEL">
                     <Dimensions x="140" y="28" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-14" />
                     <OnClicked>FurysGuildToolset.Events:CloseInput()</OnClicked>
@@ -50,14 +50,14 @@
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
                 <!-- 1.25.0: only in the Paste sign-ups window. -->
-                <Button name="$(parent)Template" inherits="ZO_DefaultButton" text="Copy template" hidden="true">
+                <Button name="$(parent)Template" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_COPY_TEMPLATE" hidden="true">
                     <Dimensions x="170" y="28" />
                     <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-14" />
                     <OnClicked>FurysGuildToolset.Events:CopyTemplate()</OnClicked>
                     <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Shows how sign-up sheets are read (page 1), then examples to copy (Ctrl+C) and post in Discord: a trial with your own roles, a trial, a dungeon and a class with Attending. Pick one with Next part. Their parts mix freely. Sheets made from them read best here.")</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
-                <Button name="$(parent)Time" inherits="ZO_DefaultButton" text="Discord time" hidden="true">
+                <Button name="$(parent)Time" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_DISCORD_TIME" hidden="true">
                     <Dimensions x="160" y="28" />
                     <Anchor point="LEFT" relativeTo="$(parent)Template" relativePoint="RIGHT" offsetX="10" />
                     <OnClicked>FurysGuildToolset.Events:AskDiscordTime()</OnClicked>
@@ -83,7 +83,7 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="Mail template">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="FURYSGUILDTOOLSET_MAIL_TEMPLATE_2">
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
@@ -102,7 +102,7 @@
                     <AnchorFill />
                     <Edge edgeSize="2" />
                 </Backdrop>
-                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="Weekly events mail">
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|20|soft-shadow-thick" text="FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL">
                     <Anchor point="TOPLEFT" offsetX="16" offsetY="10" />
                 </Label>
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">

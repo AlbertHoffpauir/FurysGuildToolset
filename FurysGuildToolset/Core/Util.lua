@@ -82,7 +82,7 @@ function U.FormatDuration(seconds)
 end
 
 function U.FormatAgo(timestamp)
-    return U.FormatDuration(GetTimeStamp() - (timestamp or 0)) .. " ago"
+    return U.FormatDuration(GetTimeStamp() - (timestamp or 0)) .. GetString(FURYSGUILDTOOLSET_AGO)
 end
 
 function U.FormatDate(timestamp)
