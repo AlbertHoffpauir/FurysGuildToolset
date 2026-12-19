@@ -341,7 +341,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 **Use it**
 
-- In a guild bank, right-click an item and pick **Mark as guild bank junk**. The mark is for the item: every stack just like it counts, also ones put in later. Right-click it again to unmark it. **Unmark all** is in the settings box.
+- In a guild bank, right-click an item and pick **Mark as guild bank junk**. The mark is for the item's name: every item called the same counts (any trait, weight or quality, every writ of that kind), also ones put in later. Right-click it again to unmark it. **Unmark all** is in the settings box.
 - A **Clear guild bank junk** button shows on the key strip at the bottom of that guild bank, with how many marked stacks it holds. It asks first and says what will happen to each stack, then takes them out one at a time.
 - Items that can be deconstructed wait in your bag. At your next crafting station or deconstruction assistant that can take them, a **Deconstruct guild bank junk** button shows on the key strip.
 - Items a merchant buys are marked as junk in your bag, so they sell with the rest of your junk.

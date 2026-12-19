@@ -31,6 +31,11 @@ local MAX_TRIES = 5
 local SCAN_DELAY_MS = 1500  -- a big guild bank says "ready" a few times while it loads
 local FREE_SLOTS = 2
 
+-- What a mark is kept under (2026.12.19.06): the item's name, so every item called the same is junk.
+function Junk.Key(link)
+    return zo_strformat("<<1>>", GetItemLinkName(link))
+end
+
 local function Plural(n, one, many)
     return string.format("%d %s", n, n == 1 and one or many)
 end
@@ -39,13 +44,23 @@ end
 Junk.defaults = {
     enabled = false,   -- every feature starts turned off on a new install (Albert's rule)
     ask = true,        -- confirm before a clear-out or a deconstruct starts
-    marks = {},        -- [item link] = true: items marked as guild bank junk
+    marks = {},        -- [item name] = true: items marked as guild bank junk (2026.12.19.06: by name)
     decon = {},        -- [unique id string] = true: taken out, waiting for a crafting station
 }
 
 function Junk:Initialize(sv)
     self.sv = sv
     sv.marks = sv.marks or {}
+    -- 2026.12.19.06 (Albert): a mark is for every item with the same name (every writ, every
+    -- trait and weight), not one exact item. Marks saved as links become names.
+    local old = {}
+    for key in pairs(sv.marks) do
+        if key:find("|H", 1, true) then old[#old + 1] = key end
+    end
+    for _, key in ipairs(old) do
+        sv.marks[key] = nil
+        sv.marks[Junk.Key(key)] = true
+    end
     sv.decon = sv.decon or {}
     self:Listen()
 end
@@ -87,7 +102,7 @@ function Junk:OnMenu(inventorySlot)
     if bag ~= BAG_GUILDBANK then return end
     local link = GetItemLink(bag, slot)
     if link == "" or not self:Allowed(GetSelectedGuildBankId()) then return end
-    if self.sv.marks[link] then
+    if self.sv.marks[Junk.Key(link)] then
         AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_UNMARK_GUILD_BANK_JUNK), function() self:SetMark(link, false) end, MENU_ADD_OPTION_LABEL)
     else
         AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_MARK_AS_GUILD_BANK_JUNK), function() self:SetMark(link, true) end, MENU_ADD_OPTION_LABEL)
@@ -95,7 +110,7 @@ function Junk:OnMenu(inventorySlot)
 end
 
 function Junk:SetMark(link, on)
-    self.sv.marks[link] = on or nil
+    self.sv.marks[Junk.Key(link)] = on or nil
     U.Print(on and (GetString(FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_EVERY))
         or GetString(FURYSGUILDTOOLSET_IS_NO_LONGER_GUILD_BANK_JUNK), link)
     if IsGuildBankOpen() and not self.run then
@@ -172,7 +187,7 @@ function Junk:Scan()
     for _, data in pairs(SHARED_INVENTORY:GenerateFullSlotData(nil, BAG_GUILDBANK)) do
         local slot = data.slotIndex
         local link = GetItemLink(BAG_GUILDBANK, slot)
-        if self.sv.marks[link] then
+        if self.sv.marks[Junk.Key(link)] then
             self.list[#self.list + 1] = { slot = slot, link = link, id = GetItemInstanceId(BAG_GUILDBANK, slot),
                 count = GetSlotStackSize(BAG_GUILDBANK, slot) }
         end
