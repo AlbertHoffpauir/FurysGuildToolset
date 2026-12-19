@@ -1498,7 +1498,7 @@ function Events:TabFooter()
         { label = "Paste sign-ups", width = 150, main = true, tip = "Opens a box to paste a sign-up sheet into (Ctrl+V): a sesh post or any guild's own sheet. Replaces the event shown now. The box also has Copy template (a blank sheet for Discord) and Discord time (turns a date and time into a time code that shows in everyone's own time zone).", fn = function() self:AskPaste() end },
         { label = "Invite online", width = 140, tip = "Sends a group invite to every sign-up who is online and not in your group (not Standby), one invite each. Asks first, naming them.", fn = function() self:InviteOnline() end },
         { label = "Find people", width = 150, menu = true,
-          tip = "Advertise in guilds: puts an ad in the chat box of each guild ticked in the Events settings, one after another (you press Enter for each). Copy for Discord: a message to copy into Discord, with names as @mentions. Group Finder: a listing for the open slots to check before it's created.",
+          tip = "Advertise in guilds: puts an ad in the chat box of each guild ticked in the Events settings, one after another (you press Enter for each). Copy for Discord: a message to copy into Discord, with names as @mentions. Copy for ESO Logs: a report description for the ESO Logs upload. Group Finder: a listing for the open slots to check before it's created.",
           fn = function(control) self:FindPeopleMenu(control) end },
         -- 2026-12-17 (Albert: "clunky to move between them"): Auto invite on/off from here too,
         -- the same switch as the Auto invite tab's Turn on / Turn off.
@@ -2180,6 +2180,7 @@ function Events:FindPeopleMenu(control)
     ClearMenu()
     AddCustomSubMenuItem("Advertise in guilds", Sub(false, function(mode) self:Advertise(mode) end))
     AddCustomSubMenuItem("Copy for Discord", Sub(true, function(mode) self:CopyForDiscord(mode) end))
+    AddCustomMenuItem("Copy for ESO Logs", function() self:CopyForEsoLogs() end)
     AddCustomMenuItem("Group Finder listing", function() self:AskListing() end)
     ShowMenu(control)
 end
@@ -2481,6 +2482,39 @@ function Events:CopyForDiscord(mode)
     U.ShowOnTop(FurysGuildToolset_Export)
     Report:ShowExportPart(0)
     U.Print("The Discord message is in the copy window. Click Select all, press Ctrl+C, and paste it into Discord.")
+end
+
+-- 2026.12.19.01 (Albert): Copy for ESO Logs. One short line for the Archon app's "description
+-- for the report" box. ESO Logs fills the {tags} when the log uploads: {zone} = the trial,
+-- {progressDescription} = the best pull ("Boss (12%, 32 pulls)").
+function Events:EsoLogsText(state)
+    -- The sesh title, without emoji (4-byte UTF-8) or extra spaces.
+    local title = zo_strtrim(((state.ev.title or ""):gsub("[\240-\244][\128-\191][\128-\191][\128-\191]", ""):gsub("%s+", " ")))
+    if title == "" or title == "Sign-up sheet" then title = "Trial" end
+    -- Guild: the first guild ticked for Advertise in the Events settings, unless the title names it.
+    local guildName
+    for i = 1, GetNumGuilds() do
+        local guildId = GetGuildId(i)
+        if self.sv.adGuilds[guildId] then guildName = U.GuildName(guildId); break end
+    end
+    if guildName and not zo_strlower(title):find(zo_strlower(guildName), 1, true) then
+        title = guildName .. " " .. title
+    end
+    return title .. " \194\183 {zone} \194\183 {progressDescription}"
+end
+
+function Events:CopyForEsoLogs()
+    local state = self:State()
+    if not state then U.Print("Paste a sign-up sheet first."); return end
+    local Report = GT.Report
+    Report.exportParts = { self:EsoLogsText(state) }
+    Report.exportTitle = "Copy for ESO Logs"
+    Report.exportTitles = nil
+    Report.exportHint = "Select all, Ctrl+C, paste into the Archon app's report description box. ESO Logs fills in {zone} and {progressDescription} when the log uploads."
+    Report.exportIndex = 1
+    U.ShowOnTop(FurysGuildToolset_Export)
+    Report:ShowExportPart(0)
+    U.Print("The ESO Logs description is in the copy window. Click Select all, press Ctrl+C, and paste it into the Archon app when you upload.")
 end
 
 -- Group Finder ---------------------------------------------------------------------------
