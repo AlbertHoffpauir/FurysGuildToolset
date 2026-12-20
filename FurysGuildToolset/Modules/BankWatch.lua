@@ -180,8 +180,8 @@ end
 -- unit: "stacks" or "items" (what the total counted when the case was opened)
 local function FormatAmount(kind, total, unit)
     if kind == "gold" then return U.FormatGold(total) end
-    if unit == "stacks" then return zo_strformat("<<1>> <<1[stack/stacks]>>", total) end
-    return zo_strformat("<<1>> <<1[item/items]>>", total)
+    if unit == "stacks" then return zo_strformat(GetString(FURYSGUILDTOOLSET_N_STACKS), total) end
+    return zo_strformat(GetString(FURYSGUILDTOOLSET_N_ITEMS), total)
 end
 
 local function ItemName(link)
@@ -206,10 +206,11 @@ function BankWatch:InPeriod(ts, endTs, guildId)
 end
 
 -- "per day" or "in 24h", for alerts, rules and the status line.
-function BankWatch:PeriodLabel(guildId)
+-- english: for the member's guild note, which stays in English like the rest of that line.
+function BankWatch:PeriodLabel(guildId, english)
     local g = self:G(guildId)
-    if g.windowMode == "day" then return "per day" end
-    return string.format("in %dh", g.windowHours)
+    if g.windowMode == "day" then return english and "per day" or GetString(FURYSGUILDTOOLSET_PER_DAY) end
+    return string.format(english and "in %dh" or GetString(FURYSGUILDTOOLSET_IN_HOURS), g.windowHours)
 end
 
 function BankWatch:FindCase(guildId, name, kind, ts)
@@ -543,7 +544,7 @@ end
 -- reached) is announced and kept in the Auto tab with the withdrawals behind it.
 function BankWatch:DemoteRule(case)
     local _, demoteAt = self:GetThresholds(case.kind, case.guildId)
-    return zo_strformat("demote at <<1>> <<2>>", FormatAmount(case.kind, demoteAt, case.unit), self:PeriodLabel(case.guildId))
+    return zo_strformat(GetString(FURYSGUILDTOOLSET_DEMOTE_AT_RULE), FormatAmount(case.kind, demoteAt, case.unit), self:PeriodLabel(case.guildId))
 end
 
 -- The withdrawals counted in the case total (same window as OnHistoryEvent), oldest first.
@@ -752,7 +753,7 @@ function BankWatch:PrintStatus()
             U.Print(GetString(FURYSGUILDTOOLSET_ALERTS_OFF), U.GuildName(guildId))
         end
         U.Print(GetString(FURYSGUILDTOOLSET_WITHDRAWALS_LOGGED_MOST), totalWithdrawals[guildId] or 0,
-            self:PeriodLabel(guildId), #top > 0 and table.concat(top, ", ") or "none")
+            self:PeriodLabel(guildId), #top > 0 and table.concat(top, ", ") or GetString(FURYSGUILDTOOLSET_NONE))
     end
 end
 
@@ -795,8 +796,8 @@ end
 -- "on November 15" per day, or "in 24h" for a rolling window.
 function BankWatch:PeriodText(case)
     local g = self:G(case.guildId)
-    if g.windowMode == "day" then return "on " .. OffenseDate(case) end
-    return string.format("in %dh", g.windowHours)
+    if g.windowMode == "day" then return string.format(GetString(FURYSGUILDTOOLSET_ON_DATE), OffenseDate(case)) end
+    return string.format(GetString(FURYSGUILDTOOLSET_IN_HOURS), g.windowHours)
 end
 
 local MAIL_MAX = 700  -- ESO's mail body limit
@@ -851,7 +852,7 @@ function BankWatch:GetNoteLine(case)
     if case.status == "demoted" and case.autoDemoted then
         local _, demoteAt = self:GetThresholds(case.kind, case.guildId)
         status = string.format("Auto-demoted (limit %s %s)", case.kind == "gold" and ZO_CommaDelimitNumber(demoteAt) .. " gold" or tostring(demoteAt),
-            self:PeriodLabel(case.guildId))
+            self:PeriodLabel(case.guildId, true))
     end
     return text .. (status and (". " .. status .. ".") or ".")
 end
@@ -941,7 +942,7 @@ function BankWatch:CaseItems(case)
         end
         -- Both ways to warn; the one picked under "Warn by" in settings comes first.
         for _, method in ipairs(g.warnMethod == "mail" and { "mail", "whisper" } or { "whisper", "mail" }) do
-            Add({ label = GetString(FURYSGUILDTOOLSET_WARN_BY) .. method, fn = function() self:WarnCase(case, method) end })
+            Add({ label = GetString(FURYSGUILDTOOLSET_WARN_BY) .. (method == "mail" and GetString(FURYSGUILDTOOLSET_BY_MAIL) or GetString(FURYSGUILDTOOLSET_BY_WHISPER)), fn = function() self:WarnCase(case, method) end })
         end
         Add({ label = GetString(FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST), fn = function()
             A.Demote(case.guildId, case.name, g.demoteToRank, function()
@@ -1037,7 +1038,7 @@ end
 function BankWatch:TabColumns()
     local columns = {
         { title = GetString(FURYSGUILDTOOLSET_NEW_2), width = 44, tip = GetString(FURYSGUILDTOOLSET_NEW_YOU_HAVEN_T_SEEN_THIS) },
-        { title = GetString(FURYSGUILDTOOLSET_LEVEL), width = 70, tip = GetString(FURYSGUILDTOOLSET_WHICH_OF_YOUR_LIMITS_THEY_WENT) },
+        { title = GetString(FURYSGUILDTOOLSET_ALERT_LEVEL), width = 90, tip = GetString(FURYSGUILDTOOLSET_WHICH_OF_YOUR_LIMITS_THEY_WENT) },
         { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 160 },
         { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 140 },
         { title = GetString(FURYSGUILDTOOLSET_TOOK_2), width = 100, tip = GetString(FURYSGUILDTOOLSET_GOLD_TAKEN_OR_HOW_MANY_ITEMS) },

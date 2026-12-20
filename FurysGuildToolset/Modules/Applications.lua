@@ -500,7 +500,7 @@ function Recruit:AppSummary()
     end
     local parts = {}
     for _, st in ipairs({ "i", "a", "d", "b", "w", "x", "j", "n", "c" }) do
-        if counts[st] then parts[#parts + 1] = string.format("%d %s", counts[st], zo_strlower(STATUS[st].word)) end
+        if counts[st] then parts[#parts + 1] = string.format("%d %s", counts[st], U.Lower(STATUS[st].word)) end
     end
     local where = GT.Report.GuildsText(self.sv.appGuild, GetString(FURYSGUILDTOOLSET_ALL_YOUR_GUILDS))
     return string.format(GetString(FURYSGUILDTOOLSET_APPLICATIONS_PENDING_IN_THE_LOG_LAST),

@@ -109,9 +109,9 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_WEDNESDAY", "Wednesday") -- weekday name in
 ZO_CreateStringId("FURYSGUILDTOOLSET_THURSDAY", "Thursday") -- weekday name in guild mail day headers and date picker | short, ~10 chars | event schedule mail
 ZO_CreateStringId("FURYSGUILDTOOLSET_FRIDAY", "Friday") -- weekday name in guild mail day headers and date picker | short, ~10 chars | event schedule mail
 ZO_CreateStringId("FURYSGUILDTOOLSET_SATURDAY", "Saturday") -- weekday name in guild mail day headers and date picker | short, ~10 chars | event schedule mail
-ZO_CreateStringId("FURYSGUILDTOOLSET_DAY", "day") -- fragment: number .. word (code adds s for plural) | short | time spans
-ZO_CreateStringId("FURYSGUILDTOOLSET_HOUR", "hour") -- fragment: number .. word (code adds s for plural) | short | time spans
-ZO_CreateStringId("FURYSGUILDTOOLSET_MINUTE", "minute") -- unit word, joined as number .. word (code adds s for plural in date picker) | short | time spans
+ZO_CreateStringId("FURYSGUILDTOOLSET_DAY", "day") -- unit word for 1, joined as 1 .. word (date picker; plural is SPAN_DAYS) | short | time spans
+ZO_CreateStringId("FURYSGUILDTOOLSET_HOUR", "hour") -- unit word for 1, joined as 1 .. word (date picker; plural is SPAN_HOURS) | short | time spans
+ZO_CreateStringId("FURYSGUILDTOOLSET_MINUTE", "minute") -- unit word for 1, joined as 1 .. word (date picker; plural is SPAN_MINUTES); also raffle wait dialog | short | time spans
 ZO_CreateStringId("FURYSGUILDTOOLSET_THE_MONTH_BEFORE", "The month before.") -- date picker tooltip on the < button | wraps | calendar
 ZO_CreateStringId("FURYSGUILDTOOLSET_THE_MONTH_AFTER", "The month after.") -- date picker tooltip on the > button | wraps | calendar
 ZO_CreateStringId("FURYSGUILDTOOLSET_PICK", "Pick ") -- fragment: X .. weekday, month day .. dot, day cell tooltip | wraps | calendar
@@ -372,7 +372,7 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_ACCOUNT", "Account") -- column header in Ap
 ZO_CreateStringId("FURYSGUILDTOOLSET_THE_ACCOUNT_THAT_APPLIED", "The @account that applied.") -- column header tooltip | long, wraps | guild applications
 ZO_CreateStringId("FURYSGUILDTOOLSET_CHARACTER", "Character") -- column header in Applications list | 160 px, ~18 chars | guild applications
 ZO_CreateStringId("FURYSGUILDTOOLSET_THE_CHARACTER_THEY_APPLIED_WITH", "The character they applied with.") -- column header tooltip | long, wraps | guild applications
-ZO_CreateStringId("FURYSGUILDTOOLSET_LEVEL", "Level") -- column header (Applications: char level; Bank: alert level) | very tight, 70-80 px, ~9 chars | guild applications
+ZO_CreateStringId("FURYSGUILDTOOLSET_LEVEL", "Level") -- column header: character level or CP (Applications, Members) | very tight, 54-80 px, ~8 chars | roster
 ZO_CreateStringId("FURYSGUILDTOOLSET_CHAMPION_POINTS_OR_LEVEL_BELOW_50", "Champion points, or level below 50.") -- column header tooltip | long, wraps | guild applications, level
 ZO_CreateStringId("FURYSGUILDTOOLSET_APPLIED", "Applied") -- column header in Applications list | 150 px, ~18 chars | guild applications, date applied
 ZO_CreateStringId("FURYSGUILDTOOLSET_WHEN_THEY_APPLIED_THE_GAME_GIVES", "When they applied: the game gives each application a fixed number of days, so this is its end time minus those days (never later than when this addon first saw it). For an invite: when you invited them.") -- column header tooltip | long, wraps | guild applications, date applied
@@ -759,7 +759,7 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_DISMISSED", "|c8A86B0dismissed|r") -- cell 
 ZO_CreateStringId("FURYSGUILDTOOLSET_UNDER_LIMITS_AFTER_RETURNS", "|c5EE6A0under limits after returns|r") -- cell in State column, colored | ~120+ px, may be cut | bank alert state
 ZO_CreateStringId("FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE", "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank.\n\n<<6>>") -- default warning whisper or mail text, editable in settings | 700 chars mail max | bank warning
 ZO_CreateStringId("FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE_2", "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank.\n\n<<6>>\n\nYou have been demoted until you contact the Guild Leader or one of the officers to discuss this.") -- default demotion mail text, editable in settings | 700 chars mail max | bank demotion
-ZO_CreateStringId("FURYSGUILDTOOLSET_WITHDREW_FROM_FGT_BANK_TO_REVIEW", "<<1>> <<2>> withdrew <<3>> from <<4>> <<5>>. /fgt bank to review.") -- alert line: prefix, @name, amount, guild, period (English on DATE or in Nh) | no limit | bank alerts
+ZO_CreateStringId("FURYSGUILDTOOLSET_WITHDREW_FROM_FGT_BANK_TO_REVIEW", "<<1>> <<2>> withdrew <<3>> from <<4>> <<5>>. /fgt bank to review.") -- alert line: <<1>> prefix, <<2>> @name, <<3>> amount (N_STACKS/N_ITEMS), <<4>> guild, <<5>> period (ON_DATE or IN_HOURS) | no limit | bank alerts
 ZO_CreateStringId("FURYSGUILDTOOLSET_ESCALATED", "Escalated:") -- fragment: prefix of the alert line | short | bank alerts
 ZO_CreateStringId("FURYSGUILDTOOLSET_BANK_ALERT", "Bank alert:") -- fragment: prefix of the alert line | short | bank alerts
 ZO_CreateStringId("FURYSGUILDTOOLSET_X_PUT_BACK_WHOLE_AFTER", "|c5EE6A0%dx %s put back whole after %s|r") -- tip line: count, item, time span | no limit | guild bank returns
@@ -775,7 +775,7 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_IGNORED", " (ignored)") -- fragment: @name 
 ZO_CreateStringId("FURYSGUILDTOOLSET_IGNORING_TOP_RANKS", "  %s: %s, ignoring top %d ranks%s.") -- chat line: guild, limits text, rank count, optional suffix | no limit | bank limits
 ZO_CreateStringId("FURYSGUILDTOOLSET_PLUS_YOUR_NAME_RANK_LISTS", " plus your name/rank lists") -- fragment: last %s of the line above | short | bank limits
 ZO_CreateStringId("FURYSGUILDTOOLSET_ALERTS_OFF", "  %s: alerts off.") -- chat line: guild name | no limit | bank alerts
-ZO_CreateStringId("FURYSGUILDTOOLSET_WITHDRAWALS_LOGGED_MOST", "    %d withdrawals logged. Most %s: %s") -- chat line: count, period label, top names (none stays English) | no limit | bank alerts
+ZO_CreateStringId("FURYSGUILDTOOLSET_WITHDRAWALS_LOGGED_MOST", "    %d withdrawals logged. Most %s: %s") -- chat line: count, period label (PER_DAY or IN_HOURS), top names or NONE | no limit | bank alerts
 ZO_CreateStringId("FURYSGUILDTOOLSET_NOTE_THIS_MESSAGE_IS_CHARACTERS_ESO", "Note: this message is %d characters; ESO mail holds %d, so shorten the text in settings.") -- chat line | no limit | warning mail length
 ZO_CreateStringId("FURYSGUILDTOOLSET_A_MAIL_EXPLAINING_WHY_WILL_OPEN", "A mail explaining why will open for you to review and send.") -- note in demote confirm dialog | wraps | demotion mail
 ZO_CreateStringId("FURYSGUILDTOOLSET_SET_TO", "|c5EE6A0set to ") -- fragment: State cell X .. rank name .. |r | ~120+ px | bank alert state
@@ -790,7 +790,7 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_FROM_TO", "From %s to %s") -- row tip line,
 ZO_CreateStringId("FURYSGUILDTOOLSET_AND_MORE_KINDS", "...and %d more kinds") -- row tip line after a cut item list | no limit | bank alerts
 ZO_CreateStringId("FURYSGUILDTOOLSET_COUNTED_TOWARD_YOUR_LIMITS", "Counted toward your limits: %s") -- row tip line, amount | no limit | bank limits
 ZO_CreateStringId("FURYSGUILDTOOLSET_PUT_BACK_WHOLE_NOT_COUNTED_PARTLY", "Put back: %d whole (not counted), %d partly used (still counted)") -- row tip line | no limit | guild bank returns
-ZO_CreateStringId("FURYSGUILDTOOLSET_WARN_BY", "Warn by ") -- fragment: right-click menu entry X .. mail or whisper (English word) | ~25 chars | bank warning
+ZO_CreateStringId("FURYSGUILDTOOLSET_WARN_BY", "Warn by ") -- fragment: right-click menu entry Warn by .. BY_MAIL or BY_WHISPER | ~25 chars | bank warning
 ZO_CreateStringId("FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST", "Demote (asks first)") -- right-click menu entry | ~30 chars | guild rank demotion
 ZO_CreateStringId("FURYSGUILDTOOLSET_SET_RANK", "Set rank") -- right-click menu entry with submenu | ~20 chars | guild rank
 ZO_CreateStringId("FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN", "Add to guild note again") -- fragment: menu entry X .. (asks first) | ~40 chars | guild member note
@@ -1160,7 +1160,7 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_FIRST_LINE_THE_LISTING_S_TITLE", "First lin
 ZO_CreateStringId("FURYSGUILDTOOLSET_ACTIVITY", "Activity: ") -- fragment: joined as Activity: .. trial name .. . | short | game Group Finder listing
 ZO_CreateStringId("FURYSGUILDTOOLSET_ACTIVITY_CUSTOM_NO_TRIAL_NAMED_IN", "Activity: Custom (no trial named in the post). ") -- fragment: hint part when no trial is named | short | game Group Finder listing
 ZO_CreateStringId("FURYSGUILDTOOLSET_REQUIRES_CP", "Requires CP %d. ") -- fragment: hint part | short | Group Finder listing, champion points
-ZO_CreateStringId("FURYSGUILDTOOLSET_GROUP", "Group: ") -- fragment: drop-down label Group: Rank/None (group rows by rank), also group finder roles | ~10 chars | roster
+ZO_CreateStringId("FURYSGUILDTOOLSET_GROUP", "Group: ") -- fragment: Events Group finder roles line, Group: .. roles | ~10 chars | guild events
 ZO_CreateStringId("FURYSGUILDTOOLSET_THE_GROUP_FINDER_SHOWS_WHO_S", " (the Group Finder shows who's there and who's still needed).") -- fragment: joined after Group: .. roles | short | game Group Finder listing roles
 ZO_CreateStringId("FURYSGUILDTOOLSET_CREATE_LISTING", "Create listing") -- OK button of the input window | tight, ~140 px | game Group Finder listing
 ZO_CreateStringId("FURYSGUILDTOOLSET_CREATES_THE_GROUP_FINDER_LISTING_ACCEPT", "Creates the Group Finder listing. Accept applicants in the game's Group Finder window.") -- hover tip of Create listing | wraps | game Group Finder listing
@@ -1404,7 +1404,7 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY_IS_READ", "Message of th
 ZO_CreateStringId("FURYSGUILDTOOLSET_ABOUT_US_IS_READ_ONLY_YOUR", "About us is read-only: your rank needs Edit About Us.") -- note line under the boxes; names the game rank permission | wraps | guild About us permission
 ZO_CreateStringId("FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE", "Your rank in %s can't change this (it needs %s).") -- chat line, %s = guild, %s = permission name | no limit | guild rank permission
 ZO_CreateStringId("FURYSGUILDTOOLSET_NOTHING_CHANGED", "Nothing changed.") -- chat line | no limit | guild texts / listing
-ZO_CreateStringId("FURYSGUILDTOOLSET_SAVE_2", "Save ") -- confirm title fragment: X .. lowercased MOTD/About us name .. ? | one line, ~30 chars | guild home texts
+ZO_CreateStringId("FURYSGUILDTOOLSET_SAVE_2", "Save ") -- confirm title fragment: X .. lowercased MOTD/About us name (German keeps capitals) .. ? | one line, ~30 chars | guild home texts
 ZO_CreateStringId("FURYSGUILDTOOLSET_FOR_AS_EVERYONE_WILL_SEE_IT", "%s for %s, as everyone will see it:\n\n%s|r") -- confirm dialog body, %s = MOTD/About us, %s = guild, then the text | no limit | guild home texts
 ZO_CreateStringId("FURYSGUILDTOOLSET_EMPTY", "(empty)") -- placeholder for an empty text in confirm dialogs | short | guild texts
 ZO_CreateStringId("FURYSGUILDTOOLSET_SAVED_FOR", "%s saved for %s.") -- chat line, %s = MOTD/About us, %s = guild | no limit | guild home texts
@@ -1495,7 +1495,7 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_THIS_RANK_S_ICON", "this rank's icon") -- i
 ZO_CreateStringId("FURYSGUILDTOOLSET_ICON_2", "Icon ") -- fragment: icon submenu entry X .. icon number | menu, ~30 chars | guild ranks and permissions icon
 ZO_CreateStringId("FURYSGUILDTOOLSET_CHANGE_RANK_ICON", "Change rank icon?") -- confirm dialog title | one line, ~35 chars | guild ranks and permissions icon
 ZO_CreateStringId("FURYSGUILDTOOLSET_GIVE_IN_THIS_ICON", "Give %s in %s this icon?\n\n|t48:48:%s|t") -- confirm dialog text, %s = rank, guild, icon texture | wraps | guild ranks and permissions icon
-ZO_CreateStringId("FURYSGUILDTOOLSET_CHANGE", "Change") -- SHARED: confirm button (verb) and Trader tab column for weekly difference, 140 px | ~15 chars | ranks / trader
+ZO_CreateStringId("FURYSGUILDTOOLSET_CHANGE", "Change") -- Trader tab column header: difference from the week before | 140 px, ~15 chars | guild trader
 ZO_CreateStringId("FURYSGUILDTOOLSET_HAS_A_NEW_ICON", " has a new icon.") -- fragment: chat line rank name .. X | no limit | guild ranks and permissions icon
 ZO_CreateStringId("FURYSGUILDTOOLSET_MOVE_RANK", "Move rank?") -- confirm dialog title | one line, ~35 chars | guild ranks and permissions order
 ZO_CreateStringId("FURYSGUILDTOOLSET_MOVE_IN_MEMBERS_KEEP_THEIR_RANK", "Move %s %s %s in %s?\n\nMembers keep their rank; only the order changes. A higher place can promote and demote the ranks below it.") -- confirm dialog text, %s = rank, above/below, other rank, guild | wraps | guild ranks and permissions order
@@ -3461,3 +3461,30 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_WORD_JOINS", "joins") -- fragment: plural, 
 ZO_CreateStringId("FURYSGUILDTOOLSET_WORD_APPLICATION", "application") -- fragment: singular word after a count, %d %s | one word | recruiting (guild finder applications)
 ZO_CreateStringId("FURYSGUILDTOOLSET_WORD_APPLICATIONS", "applications") -- fragment: plural word after a count, %d %s | one word | recruiting (guild finder applications)
 ZO_CreateStringId("FURYSGUILDTOOLSET_PLURAL_S", "s") -- fragment: plural ending appended to zone in a confirm text | one letter | recruiting (reset zone timers)
+
+-- 2026.12.19.11: texts that were still English in the code (date picker plurals, Bank watch words, window tooltips)
+ZO_CreateStringId("FURYSGUILDTOOLSET_SPAN_DAYS", "%d days") -- date picker: length of an event, 2 or more | short | time spans
+ZO_CreateStringId("FURYSGUILDTOOLSET_SPAN_HOURS", "%d hours") -- date picker: length of an event, 2 or more | short | time spans
+ZO_CreateStringId("FURYSGUILDTOOLSET_SPAN_MINUTES", "%d minutes") -- date picker: length of an event, 2 or more | short | time spans
+ZO_CreateStringId("FURYSGUILDTOOLSET_GROUP_BY", "Group: ") -- Members tab drop-down label, rows grouped by Rank or None | ~10 chars | roster
+ZO_CreateStringId("FURYSGUILDTOOLSET_ALERT_LEVEL", "Level") -- Bank tab column header: how far over the limits (Warn, Demote, Kick) | 90 px, ~10 chars | bank alerts
+ZO_CreateStringId("FURYSGUILDTOOLSET_N_STACKS", "<<1>> <<1[stack/stacks]>>") -- amount in bank alerts, mails and the Bank tab; <<1>> = count | short | bank alerts
+ZO_CreateStringId("FURYSGUILDTOOLSET_N_ITEMS", "<<1>> <<1[item/items]>>") -- amount in bank alerts, mails and the Bank tab; <<1>> = count | short | bank alerts
+ZO_CreateStringId("FURYSGUILDTOOLSET_PER_DAY", "per day") -- bank limit period, after an amount (alerts, rules, status line) | short | bank alerts
+ZO_CreateStringId("FURYSGUILDTOOLSET_IN_HOURS", "in %dh") -- bank limit period, rolling hours; %d = hours | short | bank alerts
+ZO_CreateStringId("FURYSGUILDTOOLSET_ON_DATE", "on %s") -- bank alert: when it happened; %s = date like December 3 (English month names) | short | bank alerts
+ZO_CreateStringId("FURYSGUILDTOOLSET_DEMOTE_AT_RULE", "demote at <<1>> <<2>>") -- Auto tab Rule column: <<1>> = amount, <<2>> = period (per day) | ~40 chars | auto-demote rules
+ZO_CreateStringId("FURYSGUILDTOOLSET_BY_MAIL", "mail") -- right-click menu, after Warn by | short | bank warning
+ZO_CreateStringId("FURYSGUILDTOOLSET_BY_WHISPER", "whisper") -- right-click menu, after Warn by | short | bank warning
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_AND_OPENS_HISTORY", "Closes this alert and opens History > Auto with the full reason and every withdrawal (/fgt auto).") -- tooltip on the auto-demote alert button | no limit | auto-demote
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_ESC_DOES_THE", "Closes this alert (Esc does the same). Everything stays in History > Auto.") -- tooltip on the auto-demote alert close button | no limit | auto-demote
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_CLEAR_THE_SEARCH", "Clear the search") -- tooltip on the x in the search box | no limit | lists
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_BIG_EXPORTS_ARE_SPLIT_INTO_PARTS", "Big exports are split into parts. Shows the part before this one.") -- tooltip on Previous part in the export window | no limit | exports
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_SHOWS_THE_NEXT_PART_OF_THIS", "Shows the next part of this export.") -- tooltip on Next part in the export window | no limit | exports
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_SELECTS_ALL_THE_TEXT_THEN_PRESS", "Selects all the text. Then press Ctrl+C to copy it.") -- tooltip on Select all in the export window | no limit | exports
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_CLOSE_ESC_NOTHING_CHANGES", "Close (Esc). Nothing changes.") -- tooltip on the date picker close button | no limit | events
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_SAVING_ESC", "Close without saving (Esc)") -- tooltip on the close button of event input windows | no limit | events
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_SHOWS_HOW_SIGN_UP_SHEETS_ARE", "Shows how sign-up sheets are read (page 1), then examples to copy (Ctrl+C) and post in Discord: a trial with your own roles, a trial, a dungeon and a class with Attending. Pick one with Next part. Their parts mix freely. Sheets made from them read best here.") -- tooltip on the Examples button of the Events paste window | no limit | guild events sign-up sheets
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_TYPE_A_DATE_AND_TIME_LIKE", "Type a date and time (like Sat Nov 28 8:00 PM CT) and get a Discord time code to copy. Discord shows it in each reader's own time zone, with a countdown.") -- tooltip on the Discord time button; keep the example date exactly as written, it is the format the box reads | no limit | guild events
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_CLOSE_ASKS_AGAIN_IN_2_HOURS", "Close: asks again in 2 hours.") -- tooltip on the close button of the event reminder window | no limit | guild events
+ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_DOING_ANYTHING_ESC", "Close without doing anything (Esc)") -- tooltip on the close button of the remove/kick dialog | no limit | members

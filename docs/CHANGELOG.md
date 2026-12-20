@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.19.11
+- **Translations:** texts that were still English in the code now follow your game language: date picker lengths (no English "s" on plurals), Bank watch words (per day, in Xh, on a date, warn by mail/whisper, stacks and items, the demote rule), and the tooltips on window buttons. German keeps capital letters where the code wrote a word in lower case. The Bank tab Level column is wider. English is unchanged.
+- Also in this build (2026.12.19.10): context notes on every English text for translators, and German fixes after a review.
+
 ## 2026.12.19.09
 - **New: Theme box.** Pick "Fury's theme" or the "ESO theme" (the game's own look) for all Fury addons at once, or for Guild Toolset alone. Its windows, lists, Guild Crier, alerts and chat lines follow it after a reload of the UI. Needs LibFury 2026.12.19.05.
 - Also in this build (2026.12.19.05 to .08): Turn on auto invite fills to the event's group; trial tag in event posts; guild bank junk marks by item name; Members tab items on Events tab names.

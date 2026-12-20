@@ -269,7 +269,7 @@ function GI:AskSaveText(which)
     end
     if not self:AboutDirty(which) then U.Print(GetString(FURYSGUILDTOOLSET_NOTHING_CHANGED)) return end
     local title = isMotd and (GetString(FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY)) or GetString(FURYSGUILDTOOLSET_ABOUT_US)
-    GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_SAVE_2) .. zo_strlower(title) .. "?", string.format(GetString(FURYSGUILDTOOLSET_FOR_AS_EVERYONE_WILL_SEE_IT), title, U.GuildName(guildId),
+    GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_SAVE_2) .. U.Lower(title) .. "?", string.format(GetString(FURYSGUILDTOOLSET_FOR_AS_EVERYONE_WILL_SEE_IT), title, U.GuildName(guildId),
         text ~= "" and text or GetString(FURYSGUILDTOOLSET_EMPTY)), GetString(FURYSGUILDTOOLSET_SAVE), function()
         if isMotd then SetGuildMotD(guildId, text) else SetGuildDescription(guildId, text) end
         box.loaded = text

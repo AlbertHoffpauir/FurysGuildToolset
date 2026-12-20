@@ -1161,7 +1161,7 @@ function Report:LayoutHeader(tab, columns, right, canSort)
                 end
             end)
             local sortTip = (tabSorts or windowSorts)
-                and (GetString(FURYSGUILDTOOLSET_CLICK_TO_SORT_BY) .. column.title:lower() .. GetString(FURYSGUILDTOOLSET_CLICK_AGAIN_TO_REVERSE_THE_ORDER)) or nil
+                and (GetString(FURYSGUILDTOOLSET_CLICK_TO_SORT_BY) .. GT.Util.Lower(column.title) .. GetString(FURYSGUILDTOOLSET_CLICK_AGAIN_TO_REVERSE_THE_ORDER)) or nil
             Report.SetTip(label, column.tip and (sortTip and (column.tip .. "\n" .. sortTip) or column.tip) or sortTip)
             label:SetHidden(false)
             x = x + column.width + COLUMN_GAP

@@ -50,10 +50,14 @@ end
 local function Span(seconds)
     seconds = math.max(0, seconds)
     local d, h, m = math.floor(seconds / 86400), math.floor(seconds % 86400 / 3600), math.floor(seconds % 3600 / 60)
-    local function Part(n, word) return string.format("%d %s%s", n, word, n == 1 and "" or "s") end
-    if d > 0 then return h > 0 and (Part(d, GetString(FURYSGUILDTOOLSET_DAY)) .. " " .. Part(h, GetString(FURYSGUILDTOOLSET_HOUR))) or Part(d, GetString(FURYSGUILDTOOLSET_DAY)) end
-    if h > 0 then return m > 0 and (Part(h, GetString(FURYSGUILDTOOLSET_HOUR)) .. " " .. Part(m, GetString(FURYSGUILDTOOLSET_MINUTE))) or Part(h, GetString(FURYSGUILDTOOLSET_HOUR)) end
-    return Part(m, GetString(FURYSGUILDTOOLSET_MINUTE))
+    -- 2026.12.19.11: the plural is its own text in each language (no English "s" added).
+    local function Part(n, one, many) return n == 1 and string.format("%d %s", n, GetString(one)) or string.format(GetString(many), n) end
+    local function Day(n) return Part(n, FURYSGUILDTOOLSET_DAY, FURYSGUILDTOOLSET_SPAN_DAYS) end
+    local function Hour(n) return Part(n, FURYSGUILDTOOLSET_HOUR, FURYSGUILDTOOLSET_SPAN_HOURS) end
+    local function Minute(n) return Part(n, FURYSGUILDTOOLSET_MINUTE, FURYSGUILDTOOLSET_SPAN_MINUTES) end
+    if d > 0 then return h > 0 and (Day(d) .. " " .. Hour(h)) or Day(d) end
+    if h > 0 then return m > 0 and (Hour(h) .. " " .. Minute(m)) or Hour(h) end
+    return Minute(m)
 end
 
 function DP:Value()

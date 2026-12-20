@@ -367,7 +367,7 @@ function Members:GetRankFooter(filter, guildId)
         GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_RANK_3), self:RankChoices(guildId), filter.rank or "",
             GetString(FURYSGUILDTOOLSET_SHOW_ONLY_SOME_RANKS_RANKS_ARE),
             function(value) filter.rank = value end, true),
-        GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_GROUP), GROUP_CHOICES, filter.groupRank == true,
+        GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_GROUP_BY), GROUP_CHOICES, filter.groupRank == true,
             GetString(FURYSGUILDTOOLSET_RANK_KEEPS_EACH_RANK_TOGETHER_SORTED),
             function(id) filter.groupRank = id end),
     }
