@@ -43,10 +43,10 @@ end
 -- 1.34.84: state (optional) tells whether the feature is on, so its box says "on" or "off".
 function Settings:AddPointer(options, title, text, open, state)
     options[#options + 1] = { type = "submenu", name = title, state = state,
-      tooltip = GetString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE) .. title .. GetString(FURYSGUILDTOOLSET_BOX_ITS_SETTINGS_ARE_ON_A), controls = {
+      tooltip = string.format(GetString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_BOX), title), controls = {
         { type = "description", text = text },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_5) .. title .. GetString(FURYSGUILDTOOLSET_SETTINGS), width = "half",
-          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE) .. title .. GetString(FURYSGUILDTOOLSET_SETTINGS_PAGE_2), func = open },
+        { type = "button", name = string.format(GetString(FURYSGUILDTOOLSET_OPEN_SECTION_SETTINGS), title), width = "half",
+          tooltip = string.format(GetString(FURYSGUILDTOOLSET_OPENS_THE_SECTION_SETTINGS_PAGE), title), func = open },
     } }
 end
 
@@ -85,7 +85,7 @@ function Settings:DescribeGuildRanks(guildId)
     for rankIndex = 1, GetNumGuildRanks(guildId) do
         ranks[#ranks + 1] = string.format("%d %s", rankIndex, GetFinalGuildRankName(guildId, rankIndex))
     end
-    return GetString(FURYSGUILDTOOLSET_RANKS) .. table.concat(ranks, ", ")
+    return string.format(GetString(FURYSGUILDTOOLSET_RANKS_LIST), table.concat(ranks, ", "))
 end
 
 -- Per-guild modules, in the order their settings appear in a guild's Rules section.
@@ -120,7 +120,7 @@ local function PartText(part)
     return function()
         local module = GT:GetModule(part.off)
         if module.sv.enabled then return part.text end
-        return part.text .. GetString(FURYSGUILDTOOLSET_OFF_RIGHT_NOW_THIS_DOES_NOTHING) .. part.box .. ".|r"
+        return part.text .. string.format(GetString(FURYSGUILDTOOLSET_OFF_RIGHT_NOW_THIS_DOES_NOTHING_UNTIL), part.box)
     end
 end
 
@@ -198,8 +198,8 @@ function Settings:AppendGuildRules(options)
             local module = GT:GetModule(id)
             module:BuildGuildSettings(controls, gid)
         end
-        options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_RULES_FOR) .. U.GuildName(gid), controls = NumberParts(controls),
-            tooltip = GetString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_2) .. U.GuildName(gid) .. GetString(FURYSGUILDTOOLSET_NINE_NUMBERED_PARTS_COPY_BANK_LIMITS) }
+        options[#options + 1] = { type = "submenu", name = string.format(GetString(FURYSGUILDTOOLSET_RULES_FOR_GUILD), U.GuildName(gid)), controls = NumberParts(controls),
+            tooltip = string.format(GetString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_OR_HIDE_THE_RULES_FOR), U.GuildName(gid)) }
     end
 end
 

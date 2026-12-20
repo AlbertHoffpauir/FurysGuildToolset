@@ -32,15 +32,15 @@ local RULE_BY_LABEL = { [GetString(FURYSGUILDTOOLSET_OFFICER_LIMIT)] = RULE_OFFI
 -- 1.34.51 (Albert: "I want the missing columns from the base game roster on my member list"):
 -- status, alliance, rank icon, location, class and level, with the game's own icons.
 local STATUS_SHOWN = {
-    [PLAYER_STATUS_ONLINE] = { icon = "EsoUI/Art/Contacts/social_status_online.dds", name = GetString(FURYSGUILDTOOLSET_ONLINE_3), order = 1 },
-    [PLAYER_STATUS_AWAY] = { icon = "EsoUI/Art/Contacts/social_status_afk.dds", name = GetString(FURYSGUILDTOOLSET_AWAY), order = 2 },
+    [PLAYER_STATUS_ONLINE] = { icon = "EsoUI/Art/Contacts/social_status_online.dds", name = GetString(SI_PLAYERSTATUS1), order = 1 },
+    [PLAYER_STATUS_AWAY] = { icon = "EsoUI/Art/Contacts/social_status_afk.dds", name = GetString(SI_PLAYERSTATUS2), order = 2 },
     [PLAYER_STATUS_DO_NOT_DISTURB] = { icon = "EsoUI/Art/Contacts/social_status_dnd.dds", name = GetString(FURYSGUILDTOOLSET_DO_NOT_DISTURB), order = 3 },
-    [PLAYER_STATUS_OFFLINE] = { icon = "EsoUI/Art/Contacts/social_status_offline.dds", name = GetString(FURYSGUILDTOOLSET_OFFLINE_3), order = 4 },
+    [PLAYER_STATUS_OFFLINE] = { icon = "EsoUI/Art/Contacts/social_status_offline.dds", name = GetString(SI_PLAYERSTATUS4), order = 4 },
 }
 local ALLIANCE_SHOWN = {
-    [ALLIANCE_ALDMERI_DOMINION] = { icon = "EsoUI/Art/Guild/guildBanner_icon_aldmeri.dds", name = GetString(FURYSGUILDTOOLSET_ALDMERI_DOMINION) },
-    [ALLIANCE_DAGGERFALL_COVENANT] = { icon = "EsoUI/Art/Guild/guildBanner_icon_daggerfall.dds", name = GetString(FURYSGUILDTOOLSET_DAGGERFALL_COVENANT) },
-    [ALLIANCE_EBONHEART_PACT] = { icon = "EsoUI/Art/Guild/guildBanner_icon_ebonheart.dds", name = GetString(FURYSGUILDTOOLSET_EBONHEART_PACT) },
+    [ALLIANCE_ALDMERI_DOMINION] = { icon = "EsoUI/Art/Guild/guildBanner_icon_aldmeri.dds", name = zo_strformat("<<1>>", GetString(SI_ALLIANCE1)) },
+    [ALLIANCE_DAGGERFALL_COVENANT] = { icon = "EsoUI/Art/Guild/guildBanner_icon_daggerfall.dds", name = zo_strformat("<<1>>", GetString(SI_ALLIANCE3)) },
+    [ALLIANCE_EBONHEART_PACT] = { icon = "EsoUI/Art/Guild/guildBanner_icon_ebonheart.dds", name = zo_strformat("<<1>>", GetString(SI_ALLIANCE2)) },
 }
 local CLASS_SHOWN = {
     [1] = { icon = "EsoUI/Art/Icons/Class/class_dragonknight.dds", name = GetString(FURYSGUILDTOOLSET_DRAGONKNIGHT) },
@@ -232,32 +232,32 @@ end
 function Members:DescribeRankTime(member)
     local rec = self:GetRankInfo(member.guildId, member.name)
     if rec and rec.changed then
-        return U.FormatDuration(GetTimeStamp() - rec.changed) .. GetString(FURYSGUILDTOOLSET_SINCE) .. FormatDay(rec.changed) .. ")", rec.changed
+        return string.format(GetString(FURYSGUILDTOOLSET_DURATION_SINCE_DAY), U.FormatDuration(GetTimeStamp() - rec.changed), FormatDay(rec.changed)), rec.changed
     end
     local oldest = self.sv.oldest[member.guildId]
-    return oldest and (GetString(FURYSGUILDTOOLSET_SINCE_BEFORE) .. FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN), nil
+    return oldest and string.format(GetString(FURYSGUILDTOOLSET_SINCE_BEFORE_DAY), FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN), nil
 end
 
 -- "120.4d (since 2026-07-28)" or "since before 2026-10-19" when we never saw them join.
 function Members:DescribeJoined(member)
     local rec = self:GetRankInfo(member.guildId, member.name)
     if rec and rec.joined then
-        return U.FormatDuration(GetTimeStamp() - rec.joined) .. GetString(FURYSGUILDTOOLSET_SINCE) .. FormatDay(rec.joined) .. ")", rec.joined
+        return string.format(GetString(FURYSGUILDTOOLSET_DURATION_SINCE_DAY), U.FormatDuration(GetTimeStamp() - rec.joined), FormatDay(rec.joined)), rec.joined
     end
     local oldest = self.sv.oldest[member.guildId]
-    return oldest and (GetString(FURYSGUILDTOOLSET_SINCE_BEFORE) .. FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN), nil
+    return oldest and string.format(GetString(FURYSGUILDTOOLSET_SINCE_BEFORE_DAY), FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN), nil
 end
 
 function Members:DescribePromoted(member)
     local rec = self:GetRankInfo(member.guildId, member.name)
     if rec and rec.promoted then return FormatDay(rec.promoted), rec.promoted end
     local oldest = self.sv.oldest[member.guildId]
-    return oldest and (GetString(FURYSGUILDTOOLSET_NONE_SINCE) .. FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN), nil
+    return oldest and string.format(GetString(FURYSGUILDTOOLSET_NONE_SINCE_DAY), FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN), nil
 end
 
 function Members:DescribeOnline(member)
     if member.online then return GetString(FURYSGUILDTOOLSET_ONLINE_NOW) end
-    return FormatDay(member.lastOnline) .. " (" .. U.FormatDuration(member.offlineSecs) .. GetString(FURYSGUILDTOOLSET_AGO_2)
+    return string.format(GetString(FURYSGUILDTOOLSET_DAY_DURATION_AGO), FormatDay(member.lastOnline), U.FormatDuration(member.offlineSecs))
 end
 
 -- 2026.12.11.09: the Guild drop-down takes several ticks. This is the one guild picked, or nil
@@ -375,7 +375,7 @@ end
 
 -- 2026.12.11.08: Show replaces the Online only button. Saved as filter.show; before that,
 -- hideOffline = true meant Online.
-local SHOW_CHOICES = { { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYONE) }, { id = "offline", label = GetString(FURYSGUILDTOOLSET_OFFLINE_3) }, { id = "online", label = GetString(FURYSGUILDTOOLSET_ONLINE_3) } }
+local SHOW_CHOICES = { { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYONE) }, { id = "offline", label = GetString(SI_PLAYERSTATUS4) }, { id = "online", label = GetString(SI_PLAYERSTATUS1) } }
 function Members:ShowFilter()
     local f = self.sv.filter
     return f.show or (f.hideOffline and "online" or "all")
@@ -486,8 +486,8 @@ end
 
 function Members:LevelText(m)
     local level, points = m.level or 0, m.championPoints or 0
-    if level >= MAX_LEVEL and points > 0 then return GetString(FURYSGUILDTOOLSET_CP) .. points end
-    if level > 0 then return GetString(FURYSGUILDTOOLSET_LEVEL_2) .. level end
+    if level >= MAX_LEVEL and points > 0 then return string.format(GetString(FURYSGUILDTOOLSET_CP_POINTS), points) end
+    if level > 0 then return string.format(GetString(FURYSGUILDTOOLSET_LEVEL_N), level) end
     return ""
 end
 
@@ -533,10 +533,10 @@ function Members:GetMemberRow(m)
             return U.FormatDuration(GetTimeStamp() - ts) .. "  |c" .. GT.Theme.HEX.SUB .. FormatDay(ts) .. "|r"
         end
         if all then return "|c" .. GT.Theme.HEX.SUB .. (oldest and (GetString(FURYSGUILDTOOLSET_BEFORE)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r" end
-        return "|c" .. GT.Theme.HEX.SUB .. (oldest and (GetString(FURYSGUILDTOOLSET_BEFORE_2) .. FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r"
+        return "|c" .. GT.Theme.HEX.SUB .. (oldest and string.format(GetString(FURYSGUILDTOOLSET_BEFORE_DAY), FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r"
     end
     local online = m.online and (GetString(FURYSGUILDTOOLSET_ONLINE_NOW))
-        or (U.FormatDuration(m.offlineSecs) .. GetString(FURYSGUILDTOOLSET_AGO_3) .. FormatDay(m.lastOnline) .. "|r")
+        or string.format(GetString(FURYSGUILDTOOLSET_DURATION_AGO_DAY), U.FormatDuration(m.offlineSecs), FormatDay(m.lastOnline))
     local status, alliance, class = STATUS_SHOWN[m.status], ALLIANCE_SHOWN[m.alliance], CLASS_SHOWN[m.classId]
     local rankIcon = GetGuildRankSmallIcon(GetGuildRankIconIndex(m.guildId, m.rankIndex))
     local cells = {
@@ -559,14 +559,14 @@ function Members:GetMemberRow(m)
     end
     local tooltip = table.concat({
         m.name .. " - " .. U.GuildName(m.guildId),
-        GetString(FURYSGUILDTOOLSET_STATUS_2) .. self:StatusName(m),
-        GetString(FURYSGUILDTOOLSET_CHARACTER_2) .. ((#who > 0) and table.concat(who, ", ") or GetString(FURYSGUILDTOOLSET_UNKNOWN)),
-        GetString(FURYSGUILDTOOLSET_LOCATION_2) .. ((m.zone ~= "") and m.zone or GetString(FURYSGUILDTOOLSET_UNKNOWN)),
-        GetString(FURYSGUILDTOOLSET_IN_GUILD) .. self:DescribeJoined(m),
-        GetString(FURYSGUILDTOOLSET_RANK_3) .. m.rankName .. GetString(FURYSGUILDTOOLSET_HELD) .. self:DescribeRankTime(m),
-        GetString(FURYSGUILDTOOLSET_LAST_PROMOTED) .. self:DescribePromoted(m),
-        GetString(FURYSGUILDTOOLSET_LAST_ONLINE_2) .. (m.online and (GetString(FURYSGUILDTOOLSET_ONLINE_NOW_2)) or self:DescribeOnline(m)),
-        GetString(FURYSGUILDTOOLSET_NOTE_2) .. (m.note ~= "" and m.note or GetString(FURYSGUILDTOOLSET_NONE_3)),
+        string.format(GetString(FURYSGUILDTOOLSET_STATUS_TEXT), self:StatusName(m)),
+        string.format(GetString(FURYSGUILDTOOLSET_CHARACTER_TEXT), (#who > 0) and table.concat(who, ", ") or GetString(FURYSGUILDTOOLSET_UNKNOWN)),
+        string.format(GetString(FURYSGUILDTOOLSET_LOCATION_TEXT), (m.zone ~= "") and m.zone or GetString(FURYSGUILDTOOLSET_UNKNOWN)),
+        string.format(GetString(FURYSGUILDTOOLSET_IN_GUILD_TEXT), self:DescribeJoined(m)),
+        string.format(GetString(FURYSGUILDTOOLSET_RANK_HELD_TIME), m.rankName, self:DescribeRankTime(m)),
+        string.format(GetString(FURYSGUILDTOOLSET_LAST_PROMOTED_TEXT), self:DescribePromoted(m)),
+        string.format(GetString(FURYSGUILDTOOLSET_LAST_ONLINE_TEXT), m.online and GetString(FURYSGUILDTOOLSET_ONLINE_NOW_2) or self:DescribeOnline(m)),
+        string.format(GetString(FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(FURYSGUILDTOOLSET_NONE_3)),
     }, "\n")
     -- Offline members are drawn a bit faded so the ones online now stand out.
     local row = { cells = cells, tooltip = tooltip, faded = not m.online,
@@ -642,7 +642,7 @@ function Members:GetSlotSummary()
             parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_C_OPEN), U.GuildName(guildId), used, GUILD_MAX_MEMBERS, color, open)
         end
     end
-    return GetString(FURYSGUILDTOOLSET_SLOTS) .. table.concat(parts, ", ") .. "."
+    return string.format(GetString(FURYSGUILDTOOLSET_SLOTS_LIST), table.concat(parts, ", "))
 end
 
 function Members:GetInactive()
@@ -696,7 +696,7 @@ function Members:GetInactiveColumns()
         { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 160, sort = "name" },
         { title = GetString(FURYSGUILDTOOLSET_RANK), width = 115, sort = "rank" },
         { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 115, sort = "guild" },
-        { title = GetString(FURYSGUILDTOOLSET_OFFLINE_3), width = 70, sort = "offline", tip = GetString(FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_OFFLINE) },
+        { title = GetString(SI_PLAYERSTATUS4), width = 70, sort = "offline", tip = GetString(FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_OFFLINE) },
         { title = GetString(FURYSGUILDTOOLSET_LAST_ONLINE), width = 95, sort = "lastonline" },
         { title = GetString(FURYSGUILDTOOLSET_LIMIT), width = 45, sort = "limit", tip = GetString(FURYSGUILDTOOLSET_THE_INACTIVITY_LIMIT_FOR_THEIR_RANK) },
         { title = GetString(FURYSGUILDTOOLSET_IN_GUILD_2), width = 150, sort = "inguild", tip = GetString(FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_IN) },
@@ -753,7 +753,7 @@ end
 
 function Members:NoteItem(m)
     if not U.HasPermission(m.guildId, GUILD_PERMISSION_NOTE_EDIT) then return nil end
-    return { label = GetString(FURYSGUILDTOOLSET_EDIT_NOTE), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE) .. m.name .. GetString(FURYSGUILDTOOLSET_S_GUILD_NOTE_IN) .. U.GuildName(m.guildId) .. ".",
+    return { label = GetString(FURYSGUILDTOOLSET_EDIT_NOTE), tip = string.format(GetString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE_BOX_GUILD_NOTE), m.name, U.GuildName(m.guildId)),
         fn = function() EditNote(m.guildId, m.name) end }
 end
 
@@ -764,18 +764,18 @@ local function StepItems(m, done)
     local mine = U.GetMemberRank(m.guildId, GetDisplayName())
     if not cur or not mine or cur <= mine then return items end
     if cur - 1 > mine and U.HasPermission(m.guildId, GUILD_PERMISSION_PROMOTE) then
-        items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_PROMOTE_ASKS_FIRST), tip = GetString(FURYSGUILDTOOLSET_UP_ONE_RANK_TO) .. GetFinalGuildRankName(m.guildId, cur - 1) .. ".",
+        items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_PROMOTE_ASKS_FIRST), tip = string.format(GetString(FURYSGUILDTOOLSET_UP_ONE_RANK_TO_RANK), GetFinalGuildRankName(m.guildId, cur - 1)),
             fn = function() A.SetRank(m.guildId, m.name, cur - 1, done) end }
     end
     if cur < GetNumGuildRanks(m.guildId) and U.HasPermission(m.guildId, GUILD_PERMISSION_DEMOTE) then
-        items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST), tip = GetString(FURYSGUILDTOOLSET_DOWN_ONE_RANK_TO) .. GetFinalGuildRankName(m.guildId, cur + 1) .. ".",
+        items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST), tip = string.format(GetString(FURYSGUILDTOOLSET_DOWN_ONE_RANK_TO_RANK), GetFinalGuildRankName(m.guildId, cur + 1)),
             fn = function() A.SetRank(m.guildId, m.name, cur + 1, done) end }
     end
     -- 2026.12.17.05 (Albert, G9): the guild master hands the guild over, as on the game's roster
     -- (Promote on someone one rank below). Asks twice: ours first, then the game's own warning.
     if IsGuildRankGuildMaster(m.guildId, mine) and cur == mine + 1 then
         items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_MAKE_GUILD_MASTER_ASKS_TWICE),
-            tip = GetString(FURYSGUILDTOOLSET_MAKES) .. m.name .. GetString(FURYSGUILDTOOLSET_THE_GUILD_MASTER_OF) .. U.GuildName(m.guildId) .. GetString(FURYSGUILDTOOLSET_YOU_DROP_TO) .. GetFinalGuildRankName(m.guildId, cur) .. ".",
+            tip = string.format(GetString(FURYSGUILDTOOLSET_MAKES_NAME_THE_GUILD_MASTER_OF), m.name, U.GuildName(m.guildId), GetFinalGuildRankName(m.guildId, cur)),
             fn = function()
                 GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_MAKE_GUILD_MASTER), string.format(GetString(FURYSGUILDTOOLSET_MAKE_THE_GUILD_MASTER_OF_YOU),
                     m.name, U.GuildName(m.guildId), GetFinalGuildRankName(m.guildId, cur)), GetString(FURYSGUILDTOOLSET_CONTINUE), function()
@@ -802,22 +802,22 @@ function Members:MemberItems(m, inactive)
     local function Add(item) items[#items + 1] = item end
     if inactive then
         Add({ label = GetString(FURYSGUILDTOOLSET_MAIL_THE_WE_MISS_YOU_TEXT), fn = function() A.Warn(m.name, subject, text, "mail") end })
-        Add({ label = GetString(FURYSGUILDTOOLSET_MAIL_2) .. m.name, fn = function() A.Warn(m.name, "", "", "mail") end })
+        Add({ label = string.format(GetString(FURYSGUILDTOOLSET_MAIL_NAME), m.name), fn = function() A.Warn(m.name, "", "", "mail") end })
         Add(GT.Report.CopyItem(m.name))
         Add(GT.Report.TravelItem(m.name))
         Add(GT.Report.HouseItem(m.name))
     else
         for _, item in ipairs(GT.Report.ContactItems(m.name, { noRemove = true, guildId = m.guildId })) do Add(item) end
         if m.online and m.name ~= GetDisplayName() and IsGroupModificationAvailable() and not InGroup(m.name) then   -- full check at the click
-            Add({ label = GetString(FURYSGUILDTOOLSET_INVITE_TO_GROUP), tip = GetString(FURYSGUILDTOOLSET_SENDS) .. m.name .. GetString(FURYSGUILDTOOLSET_A_GROUP_INVITE_LIKE_THE_GAME),
+            Add({ label = GetString(FURYSGUILDTOOLSET_INVITE_TO_GROUP), tip = string.format(GetString(FURYSGUILDTOOLSET_SENDS_NAME_A_GROUP_INVITE), m.name),
                 fn = function() GroupInvite(m.guildId, m.name) end })
         end
         if m.online and not ZO_IsTributeLocked() then
-            Add({ label = GetString(FURYSGUILDTOOLSET_INVITE_TO_TALES_OF_TRIBUTE), tip = GetString(FURYSGUILDTOOLSET_SENDS) .. m.name .. GetString(FURYSGUILDTOOLSET_A_TALES_OF_TRIBUTE_INVITE_LIKE),
+            Add({ label = GetString(FURYSGUILDTOOLSET_INVITE_TO_TALES_OF_TRIBUTE), tip = string.format(GetString(FURYSGUILDTOOLSET_SENDS_NAME_A_TALES_OF_TRIBUTE_INVITE), m.name),
                 fn = function() InviteToTributeByDisplayName(m.name) end })
         end
         if not IsFriend(m.name) then
-            Add({ label = GetString(FURYSGUILDTOOLSET_ADD_FRIEND), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_FRIEND_REQUEST) .. m.name .. ".",
+            Add({ label = GetString(FURYSGUILDTOOLSET_ADD_FRIEND), tip = string.format(GetString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_FRIEND_REQUEST_BOX_FOR), m.name),
                 fn = function() ZO_Dialogs_ShowDialog("REQUEST_FRIEND", { name = m.name }) end })
         end
         Add({ label = GetString(FURYSGUILDTOOLSET_WHISPER_THE_CONTACT_TEXT), fn = function() A.Warn(m.name, subject, text, "whisper") end })
@@ -826,8 +826,7 @@ function Members:MemberItems(m, inactive)
         -- guilds with welcomes turned on (Guild Toolset - Recruiting settings > New members).
         local welcome = GT.Recruit:WelcomeFor(m.guildId)
         if welcome and zo_strtrim(welcome.text or "") ~= "" then
-            Add({ label = GetString(FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT), tip = GetString(FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR) .. m.name .. GetString(FURYSGUILDTOOLSET_IN_THE)
-                .. U.GuildName(m.guildId) .. GetString(FURYSGUILDTOOLSET_CHAT_BOX_PRESS_ENTER_TO_POST),
+            Add({ label = GetString(FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT), tip = string.format(GetString(FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN_CHAT), m.name, U.GuildName(m.guildId)),
                 fn = function() GT.Recruit:WelcomeInChat(m.guildId, m.name, true) end })
         end
         if #GT.Raffle:GiftRaffles() > 0 then
@@ -876,11 +875,11 @@ function Members:EventItems(name)
     local online = false
     for _, m in ipairs(TheirGuilds(name)) do online = online or m.online end
     if online and not ZO_IsTributeLocked() then
-        Add({ label = GetString(FURYSGUILDTOOLSET_INVITE_TO_TALES_OF_TRIBUTE), tip = GetString(FURYSGUILDTOOLSET_SENDS) .. name .. GetString(FURYSGUILDTOOLSET_A_TALES_OF_TRIBUTE_INVITE_LIKE),
+        Add({ label = GetString(FURYSGUILDTOOLSET_INVITE_TO_TALES_OF_TRIBUTE), tip = string.format(GetString(FURYSGUILDTOOLSET_SENDS_NAME_A_TALES_OF_TRIBUTE_INVITE), name),
             fn = function() InviteToTributeByDisplayName(name) end })
     end
     if not IsFriend(name) then
-        Add({ label = GetString(FURYSGUILDTOOLSET_ADD_FRIEND), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_FRIEND_REQUEST) .. name .. ".",
+        Add({ label = GetString(FURYSGUILDTOOLSET_ADD_FRIEND), tip = string.format(GetString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_FRIEND_REQUEST_BOX_FOR), name),
             fn = function() ZO_Dialogs_ShowDialog("REQUEST_FRIEND", { name = name }) end })
     end
     Add(GT.Report.TravelItem(name))
@@ -906,8 +905,7 @@ function Members:EventGuildItems(name)
         end
         local welcome = GT.Recruit:WelcomeFor(m.guildId)
         if welcome and zo_strtrim(welcome.text or "") ~= "" then
-            Add({ label = GetString(FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT), tip = GetString(FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR) .. name .. GetString(FURYSGUILDTOOLSET_IN_THE)
-                .. U.GuildName(m.guildId) .. GetString(FURYSGUILDTOOLSET_CHAT_BOX_PRESS_ENTER_TO_POST),
+            Add({ label = GetString(FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT), tip = string.format(GetString(FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN_CHAT), name, U.GuildName(m.guildId)),
                 fn = function() GT.Recruit:WelcomeInChat(m.guildId, name, true) end })
         end
         Add(self:NoteItem(m))
@@ -921,7 +919,7 @@ function Members:InGuildCell(m)
     local rec = self:GetRankInfo(m.guildId, m.name)
     if rec and rec.joined then return U.FormatDuration(GetTimeStamp() - rec.joined) end
     local oldest = self.sv.oldest[m.guildId]
-    return "|c" .. GT.Theme.HEX.SUB .. (oldest and (GetString(FURYSGUILDTOOLSET_BEFORE_2) .. FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r"
+    return "|c" .. GT.Theme.HEX.SUB .. (oldest and string.format(GetString(FURYSGUILDTOOLSET_BEFORE_DAY), FormatDay(oldest)) or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. "|r"
 end
 
 function Members:GetInactiveRow(m)
@@ -937,10 +935,10 @@ function Members:GetInactiveRow(m)
     }
     local tooltip = table.concat({
         m.name .. " - " .. U.GuildName(m.guildId),
-        GetString(FURYSGUILDTOOLSET_IN_GUILD) .. self:DescribeJoined(m),
-        GetString(FURYSGUILDTOOLSET_RANK_3) .. m.rankName .. GetString(FURYSGUILDTOOLSET_HELD) .. self:DescribeRankTime(m),
-        GetString(FURYSGUILDTOOLSET_LAST_ONLINE_2) .. FormatDay(m.lastOnline),
-        GetString(FURYSGUILDTOOLSET_NOTE_2) .. (m.note ~= "" and m.note or GetString(FURYSGUILDTOOLSET_NONE_3)),
+        string.format(GetString(FURYSGUILDTOOLSET_IN_GUILD_TEXT), self:DescribeJoined(m)),
+        string.format(GetString(FURYSGUILDTOOLSET_RANK_HELD_TIME), m.rankName, self:DescribeRankTime(m)),
+        string.format(GetString(FURYSGUILDTOOLSET_LAST_ONLINE_TEXT), FormatDay(m.lastOnline)),
+        string.format(GetString(FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(FURYSGUILDTOOLSET_NONE_3)),
     }, "\n")
     return GT.Report.AddMenu({ cells = cells, tooltip = tooltip }, self:MemberItems(m, true))
 end
@@ -988,7 +986,7 @@ function Members:InviteeRows(searchText)
             tooltip = string.format(GetString(FURYSGUILDTOOLSET_INVITED_HASN_T_ANSWERED_YET_JOINS), m.name, U.GuildName(m.guildId), m.rankName) }
         local items = {}
         if U.HasPermission(m.guildId, GUILD_PERMISSION_REMOVE) then
-            items[1] = { label = GetString(FURYSGUILDTOOLSET_CANCEL_INVITE_ASKS_FIRST), tip = GetString(FURYSGUILDTOOLSET_TAKES_BACK_THE_INVITE_TO) .. U.GuildName(m.guildId) .. GetString(FURYSGUILDTOOLSET_LIKE_THE_GAME_ROSTER_S_UNINVITE),
+            items[1] = { label = GetString(FURYSGUILDTOOLSET_CANCEL_INVITE_ASKS_FIRST), tip = string.format(GetString(FURYSGUILDTOOLSET_TAKES_BACK_THE_INVITE_TO_GUILD), U.GuildName(m.guildId)),
                 fn = function() GT.Recruit:AppUninvite(m.guildId, m.name) end }
         end
         for _, item in ipairs(GT.Report.ContactItems(m.name, { guildId = m.guildId, noRemove = true })) do items[#items + 1] = item end
@@ -1033,7 +1031,7 @@ function Members:BulkItems(list)
             local entries = {}
             for rankIndex = mine + 1, GetNumGuildRanks(guildId) do
                 local index = rankIndex
-                entries[#entries + 1] = { label = GetFinalGuildRankName(guildId, index) .. GetString(FURYSGUILDTOOLSET_ASKS_FIRST),
+                entries[#entries + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_RANK_ASKS_FIRST), GetFinalGuildRankName(guildId, index)),
                     callback = function() self:BulkSetRank(guildId, list, index) end }
             end
             if #entries == 0 then entries[1] = { label = GetString(FURYSGUILDTOOLSET_NO_RANK_BELOW_YOURS), callback = function() end, disabled = true } end
@@ -1076,12 +1074,12 @@ function Members:BulkSetRank(guildId, list, rankIndex)
     end
     local skipped = #list - #targets
     GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_SET_GUILD_RANK),
-        string.format(GetString(FURYSGUILDTOOLSET_SET_IN_TO_THEY_ARE_DONE), #targets,
-            #targets == 1 and (GetString(FURYSGUILDTOOLSET_MEMBER_3)) or GetString(FURYSGUILDTOOLSET_MEMBERS), U.GuildName(guildId), rankName, GT.Report.NameList(targets),
+        string.format(GetString(FURYSGUILDTOOLSET_SET_MEMBERS_IN_TO_THEY_ARE_DONE),
+            string.format(GetString(#targets == 1 and FURYSGUILDTOOLSET_N_MEMBER_ONE or FURYSGUILDTOOLSET_N_MEMBERS_MANY), #targets), U.GuildName(guildId), rankName, GT.Report.NameList(targets),
             skipped > 0 and string.format(GetString(FURYSGUILDTOOLSET_LEFT_OUT_ALREADY_THAT_RANK_AT), skipped) or "",
             math.ceil(#targets * GT.Report.BULK_GAP_MS / 1000)),
         GetString(FURYSGUILDTOOLSET_SET_RANK), function()
-            GT.Report:RunBulk(GT.Report:GetTab("members"), GetString(FURYSGUILDTOOLSET_SET_RANK_TO) .. rankName, targets, function(entry)
+            GT.Report:RunBulk(GT.Report:GetTab("members"), string.format(GetString(FURYSGUILDTOOLSET_SET_RANK_TO_RANK), rankName), targets, function(entry)
                 local theirs = U.GetMemberRank(guildId, entry.name)
                 if not theirs or not Allowed(theirs) then return false end
                 GuildSetRank(guildId, entry.name, rankIndex)
@@ -1108,14 +1106,14 @@ function Members:BulkKick(guildId, list)
         for i = #notes, 9, -1 do notes[i] = nil end
         notes[9] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_WITH_A_NOTE), more)
     end
-    local noteText = (#notes > 0) and (GetString(FURYSGUILDTOOLSET_THESE_HAVE_A_MEMBER_NOTE_READ) .. table.concat(notes, "\n")) or ""
-    GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_KICK_FROM) .. U.GuildName(guildId),
-        string.format(GetString(FURYSGUILDTOOLSET_KICK_FROM_NO_MAIL_IS_SENT),
-            #targets, #targets == 1 and (GetString(FURYSGUILDTOOLSET_MEMBER_3)) or GetString(FURYSGUILDTOOLSET_MEMBERS), U.GuildName(guildId), GT.Report.NameList(targets),
+    local noteText = (#notes > 0) and string.format(GetString(FURYSGUILDTOOLSET_THESE_HAVE_A_MEMBER_NOTE_READ_NOTES), table.concat(notes, "\n")) or ""
+    GT.Theme.Confirm(string.format(GetString(FURYSGUILDTOOLSET_KICK_FROM_GUILD), U.GuildName(guildId)),
+        string.format(GetString(FURYSGUILDTOOLSET_KICK_MEMBERS_FROM_NO_MAIL_IS_SENT),
+            string.format(GetString(#targets == 1 and FURYSGUILDTOOLSET_N_MEMBER_ONE or FURYSGUILDTOOLSET_N_MEMBERS_MANY), #targets), U.GuildName(guildId), GT.Report.NameList(targets),
             skipped > 0 and string.format(GetString(FURYSGUILDTOOLSET_LEFT_OUT_AT_OR_ABOVE_YOUR), skipped) or "", noteText,
             math.ceil(#targets * GT.Report.BULK_GAP_MS / 1000)),
-        GetString(FURYSGUILDTOOLSET_KICK_2) .. #targets, function()
-            GT.Report:RunBulk(GT.Report:GetTab("members"), GetString(FURYSGUILDTOOLSET_KICK_FROM) .. U.GuildName(guildId), targets, function(entry)
+        string.format(GetString(FURYSGUILDTOOLSET_KICK_N), #targets), function()
+            GT.Report:RunBulk(GT.Report:GetTab("members"), string.format(GetString(FURYSGUILDTOOLSET_KICK_FROM_GUILD), U.GuildName(guildId)), targets, function(entry)
                 local theirs = U.GetMemberRank(guildId, entry.name)
                 local mine = U.GetMemberRank(guildId, GetDisplayName())
                 if not theirs or not mine or theirs <= mine then return false end
@@ -1165,7 +1163,7 @@ end
 
 function Members:MembersTabSummary(membersTab)
     local invites = #self:GetInvitees(membersTab.searchText)
-    local pending = invites > 0 and string.format(GetString(FURYSGUILDTOOLSET_PENDING_AT_THE_BOTTOM), invites, invites == 1 and (GetString(FURYSGUILDTOOLSET_INVITE_3)) or GetString(FURYSGUILDTOOLSET_INVITES)) or ""
+    local pending = invites > 0 and string.format(GetString(invites == 1 and FURYSGUILDTOOLSET_N1_PENDING_INVITE_AT_THE_BOTTOM or FURYSGUILDTOOLSET_N_PENDING_INVITES_AT_THE_BOTTOM), invites) or ""
     return string.format(GetString(FURYSGUILDTOOLSET_MEMBERS_CLICK_A_COLUMN_HEADER_TO),
         GT.Report.GuildsText(self.sv.filter.guildId), #self:GetVisibleMembers(membersTab.searchText), pending)
 end
@@ -1179,7 +1177,7 @@ function Members:InactiveTabSummary()
                 parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_OFFICERS_D_MEMBERS_D_RECRUITS_D), U.GuildName(guildId),
                     g.officerDays, g.memberDays, g.recruitDays)
             else
-                parts[#parts + 1] = U.GuildName(guildId) .. GetString(FURYSGUILDTOOLSET_OFF_4)
+                parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_GUILD_OFF), U.GuildName(guildId))
             end
         end
     end

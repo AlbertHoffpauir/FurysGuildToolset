@@ -697,7 +697,7 @@ function BankWatch:ShowLoginSummary()
         if #newCases > 5 then U.Print(GetString(FURYSGUILDTOOLSET_AND_MORE_TYPE_FGT_BANK_TO), #newCases - 5) end
         if self.sv.openWindowOnLogin then GT.Report:Show("bank") end
     else
-        U.Print(GetString(FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED), openCases, openCases == 1 and (GetString(FURYSGUILDTOOLSET_ALERT)) or GetString(FURYSGUILDTOOLSET_ALERTS))
+        U.Print(GetString(openCases == 1 and FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_1_ALERT or FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_N_ALERTS), openCases)
     end
 end
 
@@ -872,9 +872,9 @@ function BankWatch:GetCaseRow(case)
     end
     local state
     if case.status == "rankset" and case.rankSetTo then
-        state = GetString(FURYSGUILDTOOLSET_SET_TO) .. case.rankSetTo .. "|r"
+        state = string.format(GetString(FURYSGUILDTOOLSET_SET_TO_RANK), case.rankSetTo)
     elseif case.status == "demoted" and case.autoDemoted then
-        state = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_TO) .. (case.rankSetTo or "?") .. "|r"
+        state = string.format(GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_TO_RANK), case.rankSetTo or "?")
         if case.mailSending then state = state .. GetString(FURYSGUILDTOOLSET_SENDING_MAIL)
         elseif case.mailPending then state = state .. GetString(FURYSGUILDTOOLSET_MAIL_NOT_SENT)
         elseif case.mailSentAt then state = state .. GetString(FURYSGUILDTOOLSET_MAIL_SENT_2) end
@@ -892,7 +892,7 @@ function BankWatch:GetCaseRow(case)
 
     local lines = {
         zo_strformat(GetString(FURYSGUILDTOOLSET_IN_3), case.name, case.guildName),
-        GetString(FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED) .. (case.rankName or GetString(FURYSGUILDTOOLSET_UNKNOWN)),
+        string.format(GetString(FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED_RANK), case.rankName or GetString(FURYSGUILDTOOLSET_UNKNOWN)),
         string.format(GetString(FURYSGUILDTOOLSET_FROM_TO), U.FormatDate(case.firstTs), U.FormatDate(case.lastTs)),
     }
     if case.kind == "items" then
@@ -942,7 +942,7 @@ function BankWatch:CaseItems(case)
         end
         -- Both ways to warn; the one picked under "Warn by" in settings comes first.
         for _, method in ipairs(g.warnMethod == "mail" and { "mail", "whisper" } or { "whisper", "mail" }) do
-            Add({ label = GetString(FURYSGUILDTOOLSET_WARN_BY) .. (method == "mail" and GetString(FURYSGUILDTOOLSET_BY_MAIL) or GetString(FURYSGUILDTOOLSET_BY_WHISPER)), fn = function() self:WarnCase(case, method) end })
+            Add({ label = GetString(method == "mail" and FURYSGUILDTOOLSET_WARN_BY_MAIL or FURYSGUILDTOOLSET_WARN_BY_WHISPER), fn = function() self:WarnCase(case, method) end })
         end
         Add({ label = GetString(FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST), fn = function()
             A.Demote(case.guildId, case.name, g.demoteToRank, function()
@@ -957,7 +957,7 @@ function BankWatch:CaseItems(case)
                 if lowered then self:MailDemotion(case) end
             end, DEMOTE_MAIL_NOTE)
         end })
-        Add({ label = (case.notedAt and (GetString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN)) or GetString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE)) .. GetString(FURYSGUILDTOOLSET_ASKS_FIRST), fn = function()
+        Add({ label = GetString(case.notedAt and FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN_ASKS_FIRST or FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_ASKS_FIRST), fn = function()
             A.AppendNote(case.guildId, case.name, self:GetNoteLine(case), function()
                 case.notedAt = GetTimeStamp()
                 GT.Report:RefreshIfShown()
@@ -988,7 +988,7 @@ end
 function BankWatch:DescribeLimits(guildId)
     local g = self:G(guildId)
     local function At(n) return n > 0 and tostring(n) or GetString(FURYSGUILDTOOLSET_OFF_2) end
-    return string.format(GetString(FURYSGUILDTOOLSET_WARN_DEMOTE_KICK), g.countMode == "withdrawals" and (GetString(FURYSGUILDTOOLSET_STACKS)) or GetString(FURYSGUILDTOOLSET_ITEMS),
+    return string.format(GetString(g.countMode == "withdrawals" and FURYSGUILDTOOLSET_STACKS_PERIOD_WARN_DEMOTE_KICK or FURYSGUILDTOOLSET_ITEMS_PERIOD_WARN_DEMOTE_KICK),
         self:PeriodLabel(guildId), At(g.warnAt), At(g.demoteAt), At(g.kickAt))
 end
 
@@ -1086,7 +1086,7 @@ function BankWatch:TodayText(guildId)
             end
         end
     end
-    return string.format(GetString(FURYSGUILDTOOLSET_TODAY_TAKEN_PUT_BACK), taken, taken == 1 and (GetString(FURYSGUILDTOOLSET_STACK)) or GetString(FURYSGUILDTOOLSET_STACKS), back)
+    return string.format(GetString(taken == 1 and FURYSGUILDTOOLSET_TODAY_1_STACK_TAKEN_PUT_BACK or FURYSGUILDTOOLSET_TODAY_N_STACKS_TAKEN_PUT_BACK), taken, back)
 end
 
 -- 2026.12.11.03 (Albert): one line per ticked guild: space, today's withdrawals, last restack.
@@ -1111,7 +1111,7 @@ function BankWatch:TabSummary()
     end
     if #parts == 0 then return "" end   -- the tab says so itself (GT:FeatureOffText)
     local lines = self:GuildLines()
-    lines[#lines + 1] = table.concat(parts, ".  ") .. GetString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_DON_T)
+    lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_LIMITS_STACKS_PUT_BACK_WHOLE_DON_T), table.concat(parts, ".  "))
     return table.concat(lines, "\n")
 end
 
