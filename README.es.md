@@ -235,6 +235,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - ¿Prefieres elegir el momento tú? Desactiva **Ponerla en el cuadro de chat sola**: recibes una línea de chat con hasta 3 enlaces [Say congrats] en los que haces clic uno a uno (una vez por inicio de sesión), y **Sonido cuando haya una esperando** reproduce un sonido corto con ella.
 - Por defecto espera a que el miembro esté conectado, para que la vea. Las felicitaciones pendientes están en el botón **Aniversarios** de la pestaña Miembros (la tarjeta del Command Center abre esa lista), y `/fgt congrats` (o una tecla) pone en el chat la siguiente para alguien conectado. Un nombre sigue en la lista hasta que tu propia línea que lo nombra aparece en el chat de gremio, así que pulsar Esc no pierde nada.
 - Escribe tu propio mensaje: `{member}`, `{guild}`, `{time}` ("30 days" o "1 year") y `{days}` se rellenan.
+- **Cada gremio tiene sus propios días y mensaje:** página Reglas del gremio > ese gremio > **10. Aniversarios de miembros** (días, **También cada año después**, mensaje). Lo que tenías antes pasa a cada gremio. Para omitir un gremio, deja vacíos sus días y desmarca **También cada año después**.
 - Las fechas de ingreso vienen del historial de la lista de miembros (Tiempo en el gremio en la pestaña Miembros), así que los miembros que se unieron antes de tu historial de la lista de miembros más antiguo quedan fuera. Un hito cuenta el mismo día o hasta 3 días después, y cada uno se ofrece una vez.
 
 **Pestaña Inactivos**

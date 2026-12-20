@@ -3419,3 +3419,6 @@ SafeAddString(FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT, "復帰�
 SafeAddString(FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2, "%sが%sに戻りました。脱退前のランク: %s (%sに脱退)。", 1)
 SafeAddString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT, "脱退前のランク", 1)
 SafeAddString(FURYSGUILDTOOLSET_HOW_THEY_LEFT, "脱退の仕方", 1)
+SafeAddString(FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES, "10. メンバーの記念日", 1)
+SafeAddString(FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS, "このギルドで祝う節目と、ギルドチャットに入れるお祝いの文面。このギルドを対象外にするには、日数を空にして「以降も毎年」のチェックを外します。", 1)
+SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6, "ギルドルールページを開きます。各ギルドの節目の日数とお祝いの文面をそこで設定します。", 1)

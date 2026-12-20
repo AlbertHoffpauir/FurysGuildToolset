@@ -3419,3 +3419,6 @@ SafeAddString(FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT, "Membre 
 SafeAddString(FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2, "%s est de retour dans %s. Son rang avant son départ : %s (parti le %s).", 1)
 SafeAddString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT, "Rang avant le départ", 1)
 SafeAddString(FURYSGUILDTOOLSET_HOW_THEY_LEFT, "Façon de partir", 1)
+SafeAddString(FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES, "10. Anniversaires des membres", 1)
+SafeAddString(FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS, "Les caps que cette guilde fête et les félicitations qui vont dans son chat. Pour ignorer cette guilde, videz les jours et décochez Chaque année ensuite aussi.", 1)
+SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6, "Ouvre la page Règles de guilde, où se règlent les jours de cap et le message de félicitations de chaque guilde.", 1)

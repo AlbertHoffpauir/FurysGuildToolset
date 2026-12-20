@@ -3419,3 +3419,6 @@ SafeAddString(FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT, "Rückke
 SafeAddString(FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2, "%s ist zurück in %s. Rang vor dem Austritt: %s (gegangen am %s).", 1)
 SafeAddString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT, "Rang vor dem Austritt", 1)
 SafeAddString(FURYSGUILDTOOLSET_HOW_THEY_LEFT, "Wie gegangen", 1)
+SafeAddString(FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES, "10. Mitgliederjubiläen", 1)
+SafeAddString(FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS, "Die Meilensteine, die diese Gilde feiert, und der Glückwunsch, der in ihren Chat kommt. Um diese Gilde auszulassen, leere die Tage und entferne den Haken bei Danach auch jedes Jahr.", 1)
+SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6, "Öffnet die Seite Gildenregeln, wo für jede Gilde die Meilenstein-Tage und der Glückwunschtext festgelegt werden.", 1)

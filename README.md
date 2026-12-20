@@ -233,6 +233,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - Rather pick the moment yourself? Turn off **Put it in the chat box by itself**: you get one chat line with up to 3 [Say congrats] links you click one at a time (once per login), and **Ding when one is waiting** plays a short sound with it.
 - By default it waits until the member is online, so they see it. Waiting congratulations are on the **Anniversaries** button on the Members tab (the Command Center tile opens that list), and `/fgt congrats` (or a keybind) puts the next one for someone online in chat. A name stays on the list until your own line naming them shows in guild chat, so pressing Esc loses nothing.
 - Write your own message: `{member}`, `{guild}`, `{time}` ("30 days" or "1 year") and `{days}` are filled in.
+- **Each guild has its own days and message:** Guild rules page > that guild > **10. Member anniversaries** (days, **Every year after that too**, message). What you had before carries over to every guild. To leave a guild out, empty its days and untick **Every year after that too**.
 - Join dates come from roster history (Time in guild on the Members tab), so members who joined before your oldest roster history are left out. A milestone counts on the day or up to 3 days later, and each one is offered once.
 
 **Inactive tab**

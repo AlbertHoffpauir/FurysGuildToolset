@@ -3419,3 +3419,6 @@ SafeAddString(FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT, "Miembro
 SafeAddString(FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2, "%s ha vuelto a %s. Su rango antes de irse: %s (se fue el %s).", 1)
 SafeAddString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT, "Rango antes de irse", 1)
 SafeAddString(FURYSGUILDTOOLSET_HOW_THEY_LEFT, "Cómo se fue", 1)
+SafeAddString(FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES, "10. Aniversarios de miembros", 1)
+SafeAddString(FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS, "Los hitos que celebra este gremio y la felicitación que va a su chat. Para omitir este gremio, deja vacíos los días y desmarca También cada año después.", 1)
+SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6, "Abre la página Reglas del gremio, donde se ajustan los días de hito y el mensaje de felicitación de cada gremio.", 1)

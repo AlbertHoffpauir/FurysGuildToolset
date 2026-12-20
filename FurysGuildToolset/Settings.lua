@@ -80,9 +80,9 @@ function Settings:AppendAlertGuildToggles(controls)
 end
 
 -- Per-guild modules, in the order their settings appear in a guild's Rules section.
-local GUILD_SETTINGS_ORDER = { "bank", "log", "capacity", "hoppers", "members" }
+local GUILD_SETTINGS_ORDER = { "bank", "log", "capacity", "hoppers", "members", "milestones" }
 
--- 1.34.84: the same nine numbered parts in every guild's box, each starting with one plain line
+-- 1.34.84: the same numbered parts (ten since 2026.12.20.06) in every guild's box, each starting with one plain line
 -- on what it is for. A part whose feature is switched off says so and names the switch. The
 -- parts are headings inside the guild's box (LibAddonMenu can't put a box inside a box).
 --   text  what the part is for
@@ -104,6 +104,8 @@ local RULE_PARTS = {
         text = GetString(FURYSGUILDTOOLSET_DAYS_OFFLINE_BEFORE_A_MEMBER_IS) },
     ["Contact texts"] = { name = GetString(FURYSGUILDTOOLSET_N9_CONTACT_TEXTS_AND_MAILS),
         text = GetString(FURYSGUILDTOOLSET_THE_WHISPER_AND_MAIL_TEXTS_FOR) },
+    ["Member anniversaries"] = { name = GetString(FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES), off = "milestones", box = GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES),
+        text = GetString(FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS) },
 }
 
 local function PartText(part)

@@ -235,6 +235,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 - Vous préférez choisir le moment vous-même ? Désactivez **La mettre seule dans la zone de chat** : vous recevez une seule ligne de chat avec jusqu'à 3 liens [Say congrats] à cliquer un par un (une fois par connexion), et **Son quand une est en attente** joue un court son avec.
 - Par défaut, il attend que le membre soit en ligne, pour qu'il la voie. Les félicitations en attente sont sur le bouton **Anniversaires** de l'onglet Membres (la tuile du Command Center ouvre cette liste), et `/fgt congrats` (ou une touche) met dans le chat la suivante pour quelqu'un en ligne. Un nom reste sur la liste jusqu'à ce que votre propre ligne qui le nomme apparaisse dans le chat de guilde : appuyer sur Échap ne fait donc rien perdre.
 - Écrivez votre propre message : `{member}`, `{guild}`, `{time}` (« 30 jours » ou « 1 an ») et `{days}` sont remplis.
+- **Chaque guilde a ses propres jours et son message :** page Règles de guilde > cette guilde > **10. Anniversaires des membres** (jours, **Chaque année ensuite aussi**, message). Vos réglages d'avant s'appliquent d'abord à chaque guilde. Pour ignorer une guilde, videz ses jours et décochez **Chaque année ensuite aussi**.
 - Les dates d'arrivée viennent de l'historique des membres (Temps dans la guilde dans l'onglet Membres) : les membres arrivés avant votre plus ancien historique des membres sont donc laissés de côté. Un palier compte le jour même ou jusqu'à 3 jours après, et chacun n'est proposé qu'une fois.
 
 **Onglet Inactifs**

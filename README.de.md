@@ -235,6 +235,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - Willst du den Moment lieber selbst wählen? Schalte **Von selbst ins Chatfeld setzen** aus: du bekommst eine Chatzeile mit bis zu 3 Links [Gratulieren], die du nacheinander anklickst (einmal pro Login), und **Ton, wenn etwas wartet** spielt dazu einen kurzen Ton.
 - Standardmäßig wartet es, bis das Mitglied online ist, damit es den Glückwunsch sieht. Wartende Glückwünsche liegen hinter dem Knopf **Jubiläen** im Reiter Mitglieder (die Kachel im Command Center öffnet diese Liste), und `/fgt congrats` (oder eine Taste) setzt den nächsten für jemanden, der online ist, in den Chat. Ein Name bleibt auf der Liste, bis deine eigene Zeile mit diesem Namen im Gildenchat erscheint, also geht mit Esc nichts verloren.
 - Schreib deine eigene Nachricht: `{member}`, `{guild}`, `{time}` („30 days“ oder „1 year“) und `{days}` werden ausgefüllt.
+- **Jede Gilde hat eigene Tage und eine eigene Nachricht:** Seite Gildenregeln > diese Gilde > **10. Mitgliederjubiläen** (Tage, **Danach auch jedes Jahr**, Nachricht). Deine bisherigen Einstellungen gelten zuerst für jede Gilde. Um eine Gilde auszulassen, leere ihre Tage und entferne den Haken bei **Danach auch jedes Jahr**.
 - Beitrittsdaten kommen aus dem Mitgliederverlauf (Zeit in Gilde im Reiter Mitglieder), also werden Mitglieder, die vor deinem ältesten Mitgliederverlauf beigetreten sind, ausgelassen. Ein Meilenstein zählt am Tag selbst oder bis zu 3 Tage später, und jeder wird einmal angeboten.
 
 **Reiter Inaktiv**

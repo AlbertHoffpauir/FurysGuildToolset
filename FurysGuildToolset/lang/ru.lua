@@ -3419,3 +3419,6 @@ SafeAddString(FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT, "Вер�
 SafeAddString(FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2, "%s снова в %s. Звание до ухода: %s (ушёл %s).", 1)
 SafeAddString(FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT, "Звание до ухода", 1)
 SafeAddString(FURYSGUILDTOOLSET_HOW_THEY_LEFT, "Как ушёл", 1)
+SafeAddString(FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES, "10. Годовщины участников", 1)
+SafeAddString(FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS, "Памятные даты, которые отмечает эта гильдия, и поздравление, которое идёт в её чат. Чтобы пропустить эту гильдию, очистите дни и снимите флажок «И каждый год после этого».", 1)
+SafeAddString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6, "Открывает страницу «Правила гильдии», где для каждой гильдии задаются дни памятных дат и текст поздравления.", 1)
