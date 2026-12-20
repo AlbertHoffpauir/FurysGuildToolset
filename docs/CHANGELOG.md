@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.19.13
+- **Translations use the game's own words.** German, French, Spanish, Russian, Japanese and Chinese texts now use the exact terms the game's client shows for its menus, windows, items, stats and qualities (for example German "Fundbericht", Spanish "gremio"). English is unchanged.
+
 ## 2026.12.19.12
 - ESO theme: the Restack progress bar is the game's tan instead of solid white.
 
