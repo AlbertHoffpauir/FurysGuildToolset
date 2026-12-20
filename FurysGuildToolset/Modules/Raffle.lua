@@ -444,7 +444,12 @@ function Raffle:Status(r)
 end
 
 local function NiceDate(ts)
-    return os.date("%a %b %d, %I:%M %p", ts):gsub(" 0(%d)", " %1")
+    return GT.Theme.OsDate("%a %b %d, %I:%M %p", ts):gsub(" 0(%d)", " %1")
+end
+
+-- The confirmation mail stays English (raffle mails are English on purpose).
+local function MailDate(ts)
+    return (os.date("%a %b %d, %I:%M %p", ts):gsub(" 0(%d)", " %1"))
 end
 
 local function NiceLeft(seconds)
@@ -2269,8 +2274,8 @@ function Raffle:ConfirmEndText(r)
     local finish = self:EndTime(r)
     if not finish then return "soon" end
     local left = finish - GetTimeStamp()
-    if left <= 0 then return NiceDate(finish) .. " (sales have ended)" end
-    return string.format("%s (in %s)", NiceDate(finish), NiceLeft(left))
+    if left <= 0 then return MailDate(finish) .. " (sales have ended)" end
+    return string.format("%s (in %s)", MailDate(finish), NiceLeft(left))
 end
 
 function Raffle:ConfirmText(r, b)

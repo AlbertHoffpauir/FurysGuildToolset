@@ -66,7 +66,7 @@ local function WelcomeOK(r)
     return r ~= nil and (r.st == "p" or r.st == "a" or r.st == "j")
 end
 local function Life() return MAX_GUILD_APPLICATION_TIME_IN_DAYS * 86400 end
-local function When(ts) return os.date("%b %d, %I:%M %p", ts) end
+local function When(ts) return GT.Theme.OsDate("%b %d, %I:%M %p", ts) end
 
 local function LevelText(r)
     if not (r.lv or r.cp) then return "-" end   -- whisper invites: the game gives no level

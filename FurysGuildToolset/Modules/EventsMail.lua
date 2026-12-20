@@ -574,7 +574,7 @@ function Events:AskSendMail()
     local sent = m.sent[tostring(guildId)]
     local text = string.format(GetString(FURYSGUILDTOOLSET_TO_SUBJECT), U.GuildName(guildId), rankNames, subject, body)
     if old and sent then
-        text = text .. string.format(GetString(FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS), os.date("%b %d", sent.at):gsub(" 0", " "))
+        text = text .. string.format(GetString(FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS), GT.Theme.OsDate("%b %d", sent.at):gsub(" 0", " "))
     elseif GetNumActiveGuildMailsForGuild(guildId) >= MAX_GUILD_MAIL_PER_GUILD then
         U.Print(GetString(FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST), U.GuildName(guildId), MAX_GUILD_MAIL_PER_GUILD)
         return
@@ -680,7 +680,7 @@ function Events:MailSummary()
     end
     local sent = m.sent[tostring(guildId)]
     if sent and self:OldMail(guildId) then
-        parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_SENT_IS), (os.date("%b %d", sent.at):gsub(" 0", " ")))
+        parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_SENT_IS), (GT.Theme.OsDate("%b %d", sent.at):gsub(" 0", " ")))
     end
     parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_GUILD_MAILS_OF), GetNumActiveGuildMailsForGuild(guildId), MAX_GUILD_MAIL_PER_GUILD)
     if self.mailBusy then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_SENDING) end
