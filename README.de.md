@@ -58,7 +58,7 @@ ESO hält die Aufzeichnungen deiner Gilde im Spiel verschlossen. Hier hat jeder 
 
 ### Was du brauchst
 
-Du brauchst fünf kleine Bibliotheken. Sie sind kostenlos, und ohne sie lädt das Addon nicht. Minion 3 fügt Bibliotheken nicht von selbst hinzu, also suche jede in Minion und installiere sie.
+Du brauchst fünf kleine Bibliotheken. Sie sind kostenlos, und ohne sie lädt das Addon nicht. Suche in Minion nach jeder einzelnen und installiere sie.
 
 - **LibHistoire** (AddOn-Version 1112 oder neuer), von sirinsidiator. Sie lädt den Gildenverlauf herunter.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (Version 43 oder neuer). Sie erstellt die Einstellungsseiten.

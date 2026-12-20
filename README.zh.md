@@ -58,7 +58,7 @@ ESO 把公会的记录锁在游戏里。在这里，每个标签页都有 **导�
 
 ### 你需要什么
 
-你需要五个小型库。它们是免费的，没有它们插件无法加载。Minion 3 不会自动为你添加库，所以请在 Minion 中逐个搜索并安装。
+你需要五个小型库。它们是免费的，没有它们插件无法加载。请在 Minion 中逐个搜索并安装。
 
 - **LibHistoire**（AddOn 版本 1112 或更新），作者 sirinsidiator。它用来下载公会历史。
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html)（版本 43 或更新）。它用来生成设置页面。

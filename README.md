@@ -56,7 +56,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 ### What you need
 
-You need five small libraries. They are free, and the addon won't load without them. Minion 3 does not add libraries for you, so search for each one in Minion and install it.
+You need five small libraries. They are free, and the addon won't load without them. In Minion, search for each one and install it.
 
 - **LibHistoire** (AddOn version 1112 or newer), by sirinsidiator. It downloads guild history.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It makes the settings pages.

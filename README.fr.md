@@ -58,7 +58,7 @@ ESO garde les registres de votre guilde enfermés dans le jeu. Ici, chaque ongle
 
 ### Ce qu'il vous faut
 
-Il vous faut cinq petites bibliothèques. Elles sont gratuites, et l'addon ne se charge pas sans elles. Minion 3 n'ajoute pas les bibliothèques pour vous : cherchez chacune dans Minion et installez-la.
+Il vous faut cinq petites bibliothèques. Elles sont gratuites, et l'addon ne se charge pas sans elles. Cherchez chacune dans Minion et installez-la.
 
 - **LibHistoire** (AddOn version 1112 ou plus récente), de sirinsidiator. Elle télécharge l'historique de guilde.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 ou plus récente). Elle crée les pages de paramètres.

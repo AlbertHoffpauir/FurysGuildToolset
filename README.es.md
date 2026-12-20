@@ -58,7 +58,7 @@ ESO guarda los registros de tu hermandad encerrados en el juego. Aquí, cada pes
 
 ### Lo que necesitas
 
-Necesitas cinco bibliotecas pequeñas. Son gratis, y el addon no carga sin ellas. Minion 3 no añade bibliotecas por ti, así que busca cada una en Minion e instálala.
+Necesitas cinco bibliotecas pequeñas. Son gratis, y el addon no carga sin ellas. Busca cada una en Minion e instálala.
 
 - **LibHistoire** (versión de AddOn 1112 o posterior), de sirinsidiator. Descarga el historial de la hermandad.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (versión 43 o posterior). Crea las páginas de ajustes.
