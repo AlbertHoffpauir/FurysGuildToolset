@@ -555,11 +555,15 @@ function Recruit:AppRows()
     local rows = {}
     for _, r in ipairs(self:AppList()) do
         local text = (r.m and r.m ~= "") and Recruit.Short(r.m, 90) or (r.src == "i" and (r.by == GetDisplayName() and (GetString(FURYSGUILDTOOLSET_YOU_INVITED_THEM_2)) or GetString(FURYSGUILDTOOLSET_INVITED_2)) or GetString(FURYSGUILDTOOLSET_NO_MESSAGE_2))
-        local row = { cells = { U.GuildName(r.g), r.n, r.c or "", LevelText(r), When(r.at or r.seen), StatusText(r), r.by or "", text },
+        -- 2026.12.20.04: a former member (gold, returning player icon; tooltip has their old rank).
+        local members = GT:GetModule("members")
+        local row = { cells = { U.GuildName(r.g), members:FormerName(r.g, r.n), r.c or "", LevelText(r), When(r.at or r.seen), StatusText(r), r.by or "", text },
             sortKeys = { [4] = (r.cp or 0) + (r.lv or 0), [5] = -(r.at or r.seen) },
             faded = r.st ~= "p" and r.st ~= "i",
             key = r.n .. "|" .. r.g, sel = { name = r.n, guildId = r.g },   -- 2026.12.11.09: Ctrl-click / Shift-click
             tooltip = self:AppTip(r) }
+        local former = members:ReturningLine(r.g, r.n)
+        if former then row.tooltip = row.tooltip .. "\n\n" .. former end
         rows[#rows + 1] = GT.Report.AddMenu(row, self:AppMenu(r))
     end
     return rows

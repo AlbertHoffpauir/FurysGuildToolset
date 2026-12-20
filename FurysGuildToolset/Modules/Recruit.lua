@@ -1548,6 +1548,9 @@ end
 
 function Recruit:TabSummary()
     if self.view == "apps" and self.sv.appLog then return self:AppSummary() end
+    if self.view == "removed" then
+        return string.format(GetString(FURYSGUILDTOOLSET_REMOVED_SUMMARY), GT.Report.GuildsText(0), #GT:GetModule("members"):GetRemovedList("", true))
+    end
     if self.view == "score" and self.sv.score then return self:ScoreSummary() end
     local guildId = self:GuildId()
     if not guildId or guildId == 0 then return GetString(FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD) end
@@ -1579,6 +1582,7 @@ end
 
 function Recruit:TabColumns()
     if self.view == "apps" and self.sv.appLog then return self:AppColumns() end
+    if self.view == "removed" then return GT:GetModule("members"):RemovedColumns(#U.GetGuildIds() > 1) end
     if self.view == "score" and self.sv.score then
         local columns = {
             { title = GetString(FURYSGUILDTOOLSET_KIND), width = 130, tip = GetString(FURYSGUILDTOOLSET_A_SAVED_AD_AN_OLDER_WORDING) },
@@ -1606,6 +1610,9 @@ end
 
 function Recruit:TabRows()
     if self.view == "apps" and self.sv.appLog then return self:AppRows() end
+    -- 2026.12.20.04 (Albert: the Removed list "needs to be in recruiting too"): same list as the
+    -- Members tab's Show: Removed, for all your guilds (Modules/RemovedMembers.lua).
+    if self.view == "removed" then return GT:GetModule("members"):RemovedRows("", true, #U.GetGuildIds() > 1) end
     if self.view == "score" and self.sv.score then return self:ScoreRows() end
     local rows = {}
     local guildId = self:GuildId()
@@ -1680,12 +1687,12 @@ function Recruit:TabRows()
 end
 
 -- 2026.12.11.08 (Albert: one View drop-down instead of Applications / Scoreboard / Back to zones
--- buttons). A to Z; only the views that are turned on. Nil when Zones is the only one.
+-- buttons). A to Z; only the views that are turned on (Removed is always there, 2026.12.20.04).
 function Recruit:ViewButton()
     local choices = {}
     if self.sv.appLog then choices[#choices + 1] = { id = "apps", label = GetString(SI_GUILD_RECRUITMENT_CATEGORY_APPLICATIONS) } end
+    choices[#choices + 1] = { id = "removed", label = GetString(FURYSGUILDTOOLSET_REMOVED) }   -- 2026.12.20.04
     if self.sv.score then choices[#choices + 1] = { id = "score", label = GetString(FURYSGUILDTOOLSET_SCOREBOARD) } end
-    if #choices == 0 then return nil end
     choices[#choices + 1] = { id = "zones", label = GetString(FURYSGUILDTOOLSET_ZONES_2) }
     local current = self.view
     if (current == "apps" and not self.sv.appLog) or (current == "score" and not self.sv.score) then current = "zones" end
@@ -1711,6 +1718,7 @@ end
 function Recruit:TabFooter()
     if self.view == "apps" and self.sv.appLog then return self:AppFooter() end
     local viewButton = self:ViewButton()
+    if self.view == "removed" then return { viewButton, self:InviteButton() } end
     if self.view == "score" and self.sv.score then
         return {
             viewButton,
@@ -1787,6 +1795,7 @@ end
 
 function Recruit:TabExportLines()
     if self.view == "apps" and self.sv.appLog then return self:AppExportLines() end
+    if self.view == "removed" then return GT:GetModule("members"):RemovedExportLines("", true) end
     if self.view == "score" and self.sv.score then return self:ScoreExportLines() end
     local lines = { "Type\tName\tDetail" }
     for name, lead in pairs(self.sv.leadList) do lines[#lines + 1] = table.concat({ "Lead", name, lead.text }, "\t") end

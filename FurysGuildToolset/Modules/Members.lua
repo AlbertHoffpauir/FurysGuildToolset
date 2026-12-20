@@ -181,6 +181,7 @@ function Members:Apply(guildId, kind, name, ts, rankName, rankId, kickedBy)
     rec = rec or {}
     members[name] = rec
     if kind == "join" and ts > (rec.joined or 0) then rec.joined = ts end
+    if kind == "join" then self:NoteRejoin(guildId, name, ts) end   -- 2026.12.20.04: back after leaving
     if (rankName or rankId) and ts >= (rec.rankTs or 0) then
         rec.rank = (rankName and rankName ~= "") and rankName or nil
         rec.rankId = (rankId and rankId > 0) and rankId or nil
@@ -523,6 +524,7 @@ end
 -- With "All guilds" the two time columns show only the length, so the Guild column still fits;
 -- the dates are in the row's hover tip.
 function Members:GetColumns()
+    if self:ShowFilter() == "removed" then return self:RemovedColumns(not self:GetGuildFilter()) end
     local all = not self:GetGuildFilter()
     local timeWidth = all and 70 or 150
     local columns = {
@@ -568,7 +570,7 @@ function Members:GetMemberRow(m)
     local cells = {
         status and Icon(status.icon, 18) or "",
         alliance and Icon(alliance.icon, 20) or "",
-        m.name,
+        self:ReturningName(m.guildId, m.name),   -- 2026.12.20.04: gold with an icon for a returning member
         Icon(rankIcon, 18) .. " |c" .. self:GetRankColor(m.rankIndex) .. m.rankName .. "|r",
         m.zone,
         class and Icon(class.icon, 20) or "",
@@ -594,7 +596,7 @@ function Members:GetMemberRow(m)
         string.format(GetString(FURYSGUILDTOOLSET_LAST_ONLINE_TEXT), m.online and GetString(FURYSGUILDTOOLSET_ONLINE_NOW_2) or self:DescribeOnline(m)),
         string.format(GetString(FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(FURYSGUILDTOOLSET_NONE_3)),
     }, "\n")
-    local oldRank = self:OldRankLine(m)
+    local oldRank = self:ReturningLine(m.guildId, m.name)
     if oldRank then tooltip = tooltip .. "\n" .. oldRank end
     -- Offline members are drawn a bit faded so the ones online now stand out.
     local row = { cells = cells, tooltip = tooltip, faded = not m.online,
@@ -976,7 +978,7 @@ end
 -- Tabs -----------------------------------------------------------------------
 
 function Members:MembersTabRows(tab)
-    if self:ShowFilter() == "removed" then return self:RemovedRows(tab.searchText) end
+    if self:ShowFilter() == "removed" then return self:RemovedRows(tab.searchText, false, not self:GetGuildFilter()) end
     local rows = {}
     for _, m in ipairs(self:GetVisibleMembers(tab.searchText)) do rows[#rows + 1] = self:GetMemberRow(m) end
     for _, row in ipairs(self:InviteeRows(tab.searchText)) do rows[#rows + 1] = row end

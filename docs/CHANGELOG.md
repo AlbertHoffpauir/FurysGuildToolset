@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.20.04
+- **Returning members stand out.** For 14 days after someone with an old rank joins again, their name is gold with the game's returning player icon on the Members tab, and their tooltip shows the old rank. Former members who apply or are invited are marked the same way on the Recruit tab's Applications view.
+- **Recruit tab > View: Removed** shows the same Removed list as the Members tab.
+- The comeback notice (Members and inactivity settings) now shows on screen as well as in chat, for every returning member.
+
 ## 2026.12.20.03
 - **Old ranks of people who left.** Guild Toolset now keeps the rank of everyone who leaves or is kicked. Members tab > Show: **Removed** lists them with that rank, when they left and who kicked them (search, export). When one of them joins again, right-click them for **Give back old rank** (asks first). People who left before this version get their rank from the roster history Guild Toolset already has, when it shows one. New setting in Members and inactivity: a chat line when someone comes back.
 
