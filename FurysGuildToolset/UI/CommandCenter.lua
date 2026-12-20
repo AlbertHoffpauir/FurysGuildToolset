@@ -659,7 +659,7 @@ CC:RegisterTile({
         local list, start = SalesList()
         if not list then return GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS) end
         if not GT:AnyAlertGuild() then return GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS_2) end
-        local lines = { string.format(GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE), os.date("%a %b %d %H:%M", start)) }
+        local lines = { string.format(GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE), GT.Theme.OsDate("%a %b %d %H:%M", start)) }
         if #list == 0 then lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_NO_SALES_READ_YET_THIS_WEEK) end
         Lines(lines, list, 8, function(e)
             return string.format(GetString(Plural(e.sales, FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_1_SALE, FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_N_SALES)), U.GuildName(e.guildId),

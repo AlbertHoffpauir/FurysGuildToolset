@@ -373,7 +373,7 @@ end
 -- The line above the Bids list for one guild.
 function TB:StatusText(guildId)
     local deadline = self:Deadline()
-    local parts = { string.format(GetString(FURYSGUILDTOOLSET_BIDDING_CLOSES_IN), U.GuildName(guildId), os.date("%a %b %d %H:%M", deadline),
+    local parts = { string.format(GetString(FURYSGUILDTOOLSET_BIDDING_CLOSES_IN), U.GuildName(guildId), GT.Theme.OsDate("%a %b %d %H:%M", deadline),
         U.FormatDuration(deadline - GetTimeStamp())) }
     if not self.CanBid(guildId) then
         parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE)

@@ -1115,11 +1115,11 @@ function HT:Rows()
         for _, d in ipairs(self:DayList()) do
             if #rows >= MAX_ROWS_SHOWN then break end
             rows[#rows + 1] = {
-                cells = { os.date("%Y-%m-%d %a", d.day), Number(d.count), Number(d.itemsOut),
+                cells = { GT.Theme.OsDate("%Y-%m-%d %a", d.day), Number(d.count), Number(d.itemsOut),
                     (d.kept > 0 and COLOR_OUT or "") .. Number(d.kept) .. (d.kept > 0 and "|r" or ""),
                     Number(d.itemsIn), U.FormatGold(d.goldIn), U.FormatGold(d.goldOut),
                     string.format("%d / %d", d.joined, d.left) },
-                tooltip = os.date("%A %Y-%m-%d", d.day),
+                tooltip = GT.Theme.OsDate("%A %Y-%m-%d", d.day),
             }
         end
     elseif view == "sellers" then

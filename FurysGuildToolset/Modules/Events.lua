@@ -1348,8 +1348,8 @@ end
 
 -- "8:45 PM", or "Wed 8:45 PM" when it isn't today.
 local function Clock(ts)
-    local text = os.date("%I:%M %p", ts):gsub("^0", "")
-    if os.date("%Y%m%d", ts) ~= os.date("%Y%m%d", GetTimeStamp()) then text = os.date("%a ", ts) .. text end
+    local text = GT.Theme.OsDate("%I:%M %p", ts):gsub("^0", "")
+    if os.date("%Y%m%d", ts) ~= os.date("%Y%m%d", GetTimeStamp()) then text = GT.Theme.OsDate("%a ", ts) .. text end
     return text
 end
 
@@ -1657,7 +1657,7 @@ function Events:ReadPaste(text)
     U.Print(GetString(readIn), ev.title, people, #ev.sections, (ev.minCP or 0) > 0 and string.format(GetString(FURYSGUILDTOOLSET_CP_4), ev.minCP) or "")
     local start = Events.StartTime(ev.time)
     if start then
-        U.Print(GetString(FURYSGUILDTOOLSET_STARTS_YOUR_TIME), os.date("%a %b %d, %I:%M %p", start):gsub(" 0", " "))
+        U.Print(GetString(FURYSGUILDTOOLSET_STARTS_YOUR_TIME), GT.Theme.OsDate("%a %b %d, %I:%M %p", start):gsub(" 0", " "))
     elseif ev.time then
         U.Print(GetString(FURYSGUILDTOOLSET_COULDN_T_READ_THE_TIME_WRITE), ev.time)
     else

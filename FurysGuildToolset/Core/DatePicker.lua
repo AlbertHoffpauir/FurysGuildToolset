@@ -42,7 +42,7 @@ end
 
 -- "Monday, December 1, 8:00 PM" (1.34.50: or 20:00, with the 24-hour clock picked in Fury's Command Center)
 local function LongDate(ts)
-    local text = os.date("%A, %B %d, ", ts):gsub(" 0(%d)", " %1")
+    local text = GT.Theme.OsDate("%A, %B %d, ", ts):gsub(" 0(%d)", " %1")
     return text .. GT.Theme.Time(ts)
 end
 

@@ -267,7 +267,7 @@ function TraderWeek:CurrentWeekStart()
 end
 
 local function ShortDate(ts)
-    return os.date("%b %d", ts)
+    return GT.Theme.OsDate("%b %d", ts)
 end
 
 function TraderWeek:WeekLabel(start)
@@ -781,7 +781,7 @@ function TraderWeek:SelectedPeriodText()
     if offset < 0 then return "of all time" end
     if offset == 0 then return "this week" end
     if offset == 1 then return "last week" end
-    return "the week of " .. ShortDate(self:SelectedWeekStart())
+    return "the week of " .. os.date("%b %d", self:SelectedWeekStart())  -- English post text
 end
 
 -- e: a Member sales entry with rank (by Sold for, within its guild) and sellers (how many sold).
@@ -1054,7 +1054,7 @@ function TraderWeek:GetSummary()
     self:NoteTraders()
     local guildId = self:GetGuildFilter()
     local nextFlip = self:CurrentWeekStart() + WEEK
-    local flip = string.format(GetString(FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN), os.date("%a %b %d %H:%M", nextFlip), U.FormatDuration(nextFlip - GetTimeStamp()))
+    local flip = string.format(GetString(FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN), GT.Theme.OsDate("%a %b %d %H:%M", nextFlip), U.FormatDuration(nextFlip - GetTimeStamp()))
     -- 1.34.41: today's trader sales (since midnight on your PC's clock)
     local todaySales, todayTax, reading = 0, 0, false
     for _, id in ipairs(guildId and { guildId } or U.GetGuildIds()) do
@@ -1299,7 +1299,7 @@ V.days = {
             for day, e in pairs(self.data.days[guildId] or {}) do
                 if day + 86400 > from and day < to then
                     list[#list + 1] = { day = day, g = guildId, n = e.n, q = e.q, v = e.v, x = e.x,
-                        label = WithGuild(os.date("%a %b %d", day), { g = guildId }, showGuild) }
+                        label = WithGuild(GT.Theme.OsDate("%a %b %d", day), { g = guildId }, showGuild) }
                 end
             end
         end
@@ -1700,7 +1700,7 @@ V.bids = {
     cells = function(e)
         return { e.rank and tostring(e.rank) or "", e.label, e.key ~= "" and e.key or GetString(FURYSGUILDTOOLSET_UNKNOWN_2),
             e.planned > 0 and GoldCell(e.planned) or "|c" .. GT.Theme.HEX.MUTED .. "-|r", e.placed and GoldCell(e.placed) or "|c" .. GT.Theme.HEX.MUTED .. "-|r",
-            e.who or "", e.at and os.date("%a %H:%M", e.at) or "", (NOTE_COLOR[e.state] or "") .. e.note .. "|r" }
+            e.who or "", e.at and GT.Theme.OsDate("%a %H:%M", e.at) or "", (NOTE_COLOR[e.state] or "") .. e.note .. "|r" }
     end,
     tip = function(e)
         local lines = {}
