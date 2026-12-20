@@ -46,7 +46,7 @@ Du musst nicht diese ganze Seite lesen, um loszulegen. Hier starten ist eine kur
 - Der letzte Schritt zeigt, was du eingeschaltet hast und was noch ein Neuladen braucht, mit einem Knopf **Neu laden zum Anwenden** (er fragt erst).
 - Noch einmal? Klicke **Hier starten** neben dem Fenstertitel, oder gib `/fgt start` ein.
 
-Die Schritte: Willkommen, deine Gilden wählen, die Gildenbank beobachten (Bankalarme, Verlaufsprotokoll, Bankplatz, Gildenbank-Plunder, Neu stapeln), deine Mitglieder beobachten (inaktive Mitglieder, Bank-Hopper, Jubiläen), eine Gilde einrichten (Tage offline pro Rang, Grenzen für Warnen und Herabstufen bei der Bank), die eigenen Regeln jeder Gilde, dein Gildenhändler (mit Händlergeboten), Rekrutierung, Ereignisse und Verlosungen, der Reiter Gilde und Kommunikation, LibHistoire einrichten, wie man das Berichtsfenster benutzt, und ein letzter Blick darauf, was eingeschaltet ist.
+Die Schritte: Willkommen, deine Gilden wählen, die Gildenbank beobachten (Bankalarme, Verlaufsprotokoll, Bankplatz, Gildenbank-Trödel, Neu stapeln), deine Mitglieder beobachten (inaktive Mitglieder, Bank-Hopper, Jubiläen), eine Gilde einrichten (Tage offline pro Rang, Grenzen für Warnen und Herabstufen bei der Bank), die eigenen Regeln jeder Gilde, dein Gildenhändler (mit Händlergeboten), Rekrutierung, Ereignisse und Verlosungen, der Reiter Gilde und Kommunikation, LibHistoire einrichten, wie man das Berichtsfenster benutzt, und ein letzter Blick darauf, was eingeschaltet ist.
 
 ### Hol deine Daten aus dem Spiel
 
@@ -79,7 +79,7 @@ Das Addon ist für Tastatur und Maus gemacht. Für den Gamepad-Modus ist es wede
 - **Hopper:**  Erkenne Leute, die beitreten, die Bank leeren und gehen, und führe eine Beobachtungsliste über alle deine Gilden.
 - **Bankbericht:**  Nach einem Bankraub alles, was ein Mitglied genommen und zurückgelegt hat, mit Beitritts- und Austrittszeit, bereit zum Kopieren für Discord, einen anderen Gildenleiter oder ein ZOS-Ticket.
 - **Neu stapeln:**  Ein Knopf an der Gildenbank fügt Teilstapel wieder zusammen und macht Bankplätze frei. Deine eigenen Gegenstände bleiben deine.
-- **Gildenbank-Plunder:**  Rechtsklicke auf Plunder in einer Gildenbank, um ihn zu markieren; ein Knopf nimmt alles heraus und verwertet, verkauft oder zerstört es.
+- **Gildenbank-Trödel:**  Rechtsklicke auf Trödel in einer Gildenbank, um ihn zu markieren; ein Knopf nimmt alles heraus und verwertet, verkauft oder zerstört es.
 - **Verlauf:**  Der Gildenverlauf des Spiels für alle angehakten Gilden auf einmal, mit Suche, Daten und dem, was genommen wurde und was zurückkam.
 - **Gildenhändler:**  Wöchentliche Händlerergebnisse, was jeder Händler wirklich gekostet hat und was jedes Mitglied verkauft hat.
 - **Crier:**  Ein anklickbares Menü mit fertigen Gilden-, Zonen- und Flüsternachrichten.
@@ -334,21 +334,21 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - Öffne jede Gildenbank einmal. Das Spiel zeigt nur, wie voll eine Bank ist, solange sie offen ist, daher wird der Stand jedes Mal aktualisiert, wenn du sie öffnest.
 - Der Reiter **Bank** hat eine Zeile pro Bank: Platz, heutige Entnahmen, letztes Neustapeln (auch als Kachel im Command Center).
 
-## Gildenbank-Plunder
+## Gildenbank-Trödel
 
-*Markiere Plunder in einer Gildenbank und räume dann alles mit einem Knopf aus.*  
+*Markiere Trödel in einer Gildenbank und räume dann alles mit einem Knopf aus.*  
 
 **Einschalten**
 
-- Schalte **Guild Toolset-Einstellungen > Gildenbank-Plunder** ein (Haupteinstellungsseite). Es ist anfangs aus.
+- Schalte **Guild Toolset-Einstellungen > Gildenbank-Trödel** ein (Haupteinstellungsseite). Es ist anfangs aus.
 - Funktioniert in Gilden, in denen dein Rang Dinge aus der Gildenbank nehmen darf. Halte 2 Taschenplätze frei, solange es läuft.
 
 **Benutzen**
 
-- Rechtsklicke in einer Gildenbank einen Gegenstand und wähle **Als Gildenbank-Plunder markieren**. Die Markierung gilt für den Gegenstand: Jeder gleiche Stapel zählt, auch später eingelegte. Rechtsklicke ihn erneut, um die Markierung aufzuheben. **Alle Markierungen aufheben** steht im Einstellungsfeld.
-- Ein Knopf **Gildenbank-Plunder ausräumen** erscheint in der Tastenleiste unten in dieser Gildenbank, mit der Anzahl der markierten Stapel darin. Er fragt erst und sagt, was mit jedem Stapel passiert, dann nimmt er sie einzeln heraus.
-- Gegenstände, die sich verwerten lassen, warten in deiner Tasche. An deiner nächsten Handwerksstation oder deinem nächsten Verwertungs-Assistenten, der sie annimmt, erscheint ein Knopf **Gildenbank-Plunder verwerten** in der Tastenleiste.
-- Gegenstände, die ein Händler kauft, werden in deiner Tasche als Plunder markiert und mit deinem übrigen Plunder verkauft.
+- Rechtsklicke in einer Gildenbank einen Gegenstand und wähle **Als Gildenbank-Trödel markieren**. Die Markierung gilt für den Gegenstand: Jeder gleiche Stapel zählt, auch später eingelegte. Rechtsklicke ihn erneut, um die Markierung aufzuheben. **Alle Markierungen aufheben** steht im Einstellungsfeld.
+- Ein Knopf **Gildenbank-Trödel ausräumen** erscheint in der Tastenleiste unten in dieser Gildenbank, mit der Anzahl der markierten Stapel darin. Er fragt erst und sagt, was mit jedem Stapel passiert, dann nimmt er sie einzeln heraus.
+- Gegenstände, die sich verwerten lassen, warten in deiner Tasche. An deiner nächsten Handwerksstation oder deinem nächsten Verwertungs-Assistenten, der sie annimmt, erscheint ein Knopf **Gildenbank-Trödel verwerten** in der Tastenleiste.
+- Gegenstände, die ein Händler kauft, werden in deiner Tasche als Trödel markiert und mit deinem übrigen Trödel verkauft.
 - Alles andere wird zerstört.
 - Beide Knöpfe können eine Taste bekommen unter Steuerung > Fury's Addons > Fury's Guild Toolset.
 
@@ -442,9 +442,9 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - Schalte **Protokoll der Gildenbewerbungen führen** auf der Seite Rekrutierung ein. **Ansicht: Bewerbungen** auf dem Reiter Rekrutieren (oder ein Klick auf Bewerbungen in der Statusleiste) listet jede Bewerbung: @account, Charakter, Stufe, was die Person geschrieben hat, wann sie sich beworben hat und was passiert ist (angenommen, abgelehnt, gesperrt, zurückgezogen, abgelaufen, später beigetreten) und durch wen.
 - Rechtsklicke eine Zeile: Annehmen (ein Klick), Ablehnen (fragt erst, mit deiner Nachricht und einem Feld, um die Person zu sperren), Flüstern, Mail, Schwarze Liste. Filter, Alle offenen annehmen (fragt erst) und Export / Kopieren unten.
 
-**Rekrutierungs-Punktetafel**
+**Rekrutierungsbilanz**
 
-- Schalte **Rekrutierungs-Punktetafel einschalten** auf der Seite Rekrutierung ein. Sie zählt deine Werbeposts und die neuen Mitglieder, die sie bringen.
+- Schalte **Rekrutierungsbilanz einschalten** auf der Seite Rekrutierung ein. Sie zählt deine Werbeposts und die neuen Mitglieder, die sie bringen.
 - Ein Beitritt zählt auf eine von zwei Arten für deine Werbung. Zonentreffer: Du hast sie in der Zone gepostet, in der das neue Mitglied ist, innerhalb von 30 Minuten vor dem Beitritt (änderbar). Nach Zeit: Du hast die Person eingeladen oder ihre Bewerbung angenommen, und es war dein letzter Post innerhalb dieser Minuten, bevor sie dich zum ersten Mal angeflüstert hat oder du sie eingeladen hast, auch wenn sie Stunden später annimmt. Andere Beitritte werden getrennt gezählt.
 - **Ansicht: Bilanz** auf dem Reiter Rekrutieren listet deine Werbungen und Zonen, die besten zuerst: Posts, Beitritte, wie jeder Beitritt angerechnet wurde (Zonentreffer oder nach Zeit) und wie viele Posts jeder Beitritt gebraucht hat. Fahre mit der Maus über eine Zeile, um zu sehen, wer beigetreten ist. Rechtsklicke eine Werbung, um sie zu verwenden. Änderst du den Text einer Werbung, bekommt der neue Text seine eigene Wertung, so siehst du, welcher wirkt.
 - Die Zonenliste zeigt auch die Beitritte jeder Zone. Sie umfasst anfangs die letzten 30 Tage (bis zu 90).
@@ -550,7 +550,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 **Die leeren Plätze füllen**
 
-- Mit eingeschalteter **Auto-Einladung** bekommt jeder, der deinen Einladungscode in einem Chat schreibt, in dem du zuhörst, oder ihn dir flüstert, eine Gruppeneinladung (in den Chats, die unter Hören in auf dem Reiter Auto-Einladung angehakt sind). Ohne eingefügtes Event funktioniert das jederzeit, bis zu einer vollen Gruppe. Mit eingefügtem Event beginnt es, sobald du sie einschaltest, auch bevor sich die Gruppe bildet (bis 2 Stunden nach der Startzeit), und hört bei der Gruppengröße des Events auf. Die Ersatzwerbung nennt den Leuten den Code; solange Einladen per Code aus ist, lässt die Werbung den Code weg. Niemand wird eingeladen, wenn die Gruppe voll ist, wenn du nicht Gruppenleiter bist oder wenn die CP der Person (wie ihre Gilde sie zeigt) unter der Anforderung des Posts liegen; stattdessen bekommst du eine Chatzeile mit dem Grund.
+- Mit eingeschalteter **Auto-Einladung** bekommt jeder, der deinen Einladungscode in einem Chat schreibt, in dem du zuhörst, oder ihn dir flüstert, eine Gruppeneinladung (in den Chats, die unter Hören in auf dem Reiter Auto-Einladung angehakt sind). Ohne eingefügtes Event funktioniert das jederzeit, bis zu einer vollen Gruppe. Mit eingefügtem Event beginnt es, sobald du sie einschaltest, auch bevor sich die Gruppe bildet (bis 2 Stunden nach der Startzeit), und hört bei der Gruppengröße des Events auf. Die Ersatzwerbung nennt den Leuten den Code; solange Einladen per Code aus ist, lässt die Werbung den Code weg. Niemand wird eingeladen, wenn die Gruppe voll ist, wenn du nicht Gruppenanführer bist oder wenn die CP der Person (wie ihre Gilde sie zeigt) unter der Anforderung des Posts liegen; stattdessen bekommst du eine Chatzeile mit dem Grund.
 - **Leute finden** unten auf dem Reiter Ereignisse bietet die drei Wege, Plätze zu füllen: **In Gilden werben** und **Für Discord kopieren** (jeweils mit eigenem kurzem Menü) und **Eintrag in der Gruppensuche**.
 - **In Gilden werben** setzt eine Werbung in das Chatfeld jeder angehakten Gilde, eine nach der anderen. Drücke für jede Enter. Wähle die Art im Menü: **Um Anmeldungen bitten** (vor dem Event, für die Plätze, für die sich niemand angemeldet hat) oder **Ersatz suchen, jetzt dazukommen** (sobald sich die Gruppe bildet, für Nichterschienene und leere Plätze). Die zur Zeit passende steht zuerst.
 - **Gruppensuche** zeigt einen Eintrag zum Prüfen: Die erste Zeile ist sein Titel (der Name des Events, gekürzt auf das Limit der Gruppensuche von 5 Wörtern, nur Buchstaben und Leerzeichen), der Rest ist die Beschreibung der Liste. Es wählt die Prüfung aus dem Post ("Sunspire", "vSS") und trägt sie als Veteran ein, außer der Post sagt normal (oder "nSS"), und stellt deinen Schwierigkeitsgrad passend ein, den Spielstil (Lehrreich, wenn der Post trainer oder training sagt, Speedrun für einen Zerg- oder Loot-Run, sonst Standard), Sprachchat erforderlich mit VOICE REQUIRED in der Beschreibung (und im Titel, wenn das Spiel es annimmt), wenn der Post learn sagt, setzt das CP-Minimum und setzt die Rollen der Gruppe auf die Anmeldelimits (2 Tanks, 2 Heiler, 8 DPS für eine Prüfung, wenn der Post nichts sagt). Bearbeite ihn und drücke dann **Eintrag erstellen**. Bewerber nimmst du im Gruppensuche-Fenster des Spiels an.
