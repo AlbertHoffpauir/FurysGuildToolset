@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.20.05
+- **Bank: who to ignore is a rank checklist.** Guild rules > 3. Bank: who to ignore now shows one checkbox per rank of that guild instead of the "Ignore the top N ranks" slider and the rank names box. Your old settings carry over: the top ranks you had and any rank names you listed come up ticked. A tick follows its rank if the rank is renamed or moved. The @names box is unchanged.
+
 ## 2026.12.20.04
 - **Returning members stand out.** For 14 days after someone with an old rank joins again, their name is gold with the game's returning player icon on the Members tab, and their tooltip shows the old rank. Former members who apply or are invited are marked the same way on the Recruit tab's Applications view.
 - **Recruit tab > View: Removed** shows the same Removed list as the Members tab.

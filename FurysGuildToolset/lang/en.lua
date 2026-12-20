@@ -765,8 +765,8 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_TOOK_FROM", "%s %s took %s from %s") -- cha
 ZO_CreateStringId("FURYSGUILDTOOLSET_AND_MORE_TYPE_FGT_BANK_TO", "...and %d more. Type /fgt bank to see them all.") -- chat line | no limit | bank alerts
 ZO_CreateStringId("FURYSGUILDTOOLSET_BANK_ALERTS_EACH_GUILD_HAS_ITS", "Bank alerts (each guild has its own limits):") -- chat line, heading of a status print | no limit | bank alerts
 ZO_CreateStringId("FURYSGUILDTOOLSET_IGNORED", " (ignored)") -- fragment: @name count X in a chat list | short | bank alerts
-ZO_CreateStringId("FURYSGUILDTOOLSET_IGNORING_TOP_RANKS", "  %s: %s, ignoring top %d ranks%s.") -- chat line: guild, limits text, rank count, optional suffix | no limit | bank limits
-ZO_CreateStringId("FURYSGUILDTOOLSET_PLUS_YOUR_NAME_RANK_LISTS", " plus your name/rank lists") -- fragment: last %s of the line above | short | bank limits
+ZO_CreateStringId("FURYSGUILDTOOLSET_IGNORING_RANKS", "  %s: %s, ignoring ranks: %s%s.") -- chat line: guild, limits text, ignored rank names joined with commas, optional suffix | no limit | bank limits
+ZO_CreateStringId("FURYSGUILDTOOLSET_PLUS_YOUR_NAME_LIST", " plus your @name list") -- fragment: last %s of the line above | short | bank limits
 ZO_CreateStringId("FURYSGUILDTOOLSET_ALERTS_OFF", "  %s: alerts off.") -- chat line: guild name | no limit | bank alerts
 ZO_CreateStringId("FURYSGUILDTOOLSET_WITHDRAWALS_LOGGED_MOST", "    %d withdrawals logged. Most %s: %s") -- chat line: count, period label (PER_DAY or IN_HOURS), top names or NONE | no limit | bank alerts
 ZO_CreateStringId("FURYSGUILDTOOLSET_NOTE_THIS_MESSAGE_IS_CHARACTERS_ESO", "Note: this message is %d characters; ESO mail holds %d, so shorten the text in settings.") -- chat line | no limit | warning mail length
@@ -863,10 +863,8 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_GOLD_DEMOTE_AT_0_NEVER", "Gold: demote at (
 ZO_CreateStringId("FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK", "Gold taken from the guild bank at which the member is flagged for a demotion. 0 = never. You can also type a number in the box.") -- settings tooltip | long, wraps | guild bank gold limits
 ZO_CreateStringId("FURYSGUILDTOOLSET_GOLD_KICK_AT_0_NEVER", "Gold: kick at (0 = never)") -- settings slider label | ~45 chars, wraps | guild bank gold limits
 ZO_CreateStringId("FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK_2", "Gold taken from the guild bank at which the member is flagged for a kick. 0 = never. You can also type a number in the box.") -- settings tooltip | long, wraps | guild bank gold limits
-ZO_CreateStringId("FURYSGUILDTOOLSET_IGNORE_THE_TOP_N_RANKS", "Ignore the top N ranks") -- settings slider label | ~45 chars, wraps | guild bank alerts, ranks not watched
-ZO_CreateStringId("FURYSGUILDTOOLSET_RANK_1_IS_THE_GUILD_MASTER", "Rank 1 is the Guild Master. 2 ignores the Guild Master and the rank below. See the rank list below.") -- settings tooltip | long, wraps | guild ranks not watched
-ZO_CreateStringId("FURYSGUILDTOOLSET_IGNORE_THESE_RANK_NAMES", "Ignore these rank names") -- settings editbox label | ~45 chars, wraps | guild ranks not watched
-ZO_CreateStringId("FURYSGUILDTOOLSET_COMMA_SEPARATED_FOR_EXAMPLE_OFFICER_BANKER", "Comma separated, for example: Officer, Banker") -- settings tooltip | long, wraps | guild rank names
+ZO_CreateStringId("FURYSGUILDTOOLSET_IGNORE_THESE_RANKS", "Ignore these ranks") -- settings label above one checkbox per guild rank | ~45 chars | guild ranks the bank alerts skip
+ZO_CreateStringId("FURYSGUILDTOOLSET_BANK_ALERTS_NEVER_FLAG_THIS_RANK", "The bank alerts never flag members of this rank.") -- tooltip on each rank checkbox | wraps | guild ranks the bank alerts skip
 ZO_CreateStringId("FURYSGUILDTOOLSET_IGNORE_THESE_NAMES", "Ignore these @names") -- settings editbox label | ~45 chars, wraps | members not watched by bank alerts
 ZO_CreateStringId("FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE", "Comma or line separated, for example: @Banker1, @Crafter2") -- settings tooltip | long, wraps | member @names
 ZO_CreateStringId("FURYSGUILDTOOLSET_WARN_BY_2", "Warn by") -- settings dropdown label | ~45 chars, wraps | warning a member about bank withdrawals
@@ -983,7 +981,6 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_SIGN_UP_SLOTS_NOBODY_TOOK_WHAT", "  Sign-up
 ZO_CreateStringId("FURYSGUILDTOOLSET_OPEN_SIGN_UP_SLOTS_WHAT", "  |cECEAF8Open sign-up slots:|r %s.") -- summary line part, %s roles (or none) | wraps | event group
 ZO_CreateStringId("FURYSGUILDTOOLSET_NONE", "none") -- fallback value in tooltips and dialogs | short | general (no names, no bid)
 ZO_CreateStringId("FURYSGUILDTOOLSET_ADS_ASK_FOR_REPLACEMENTS_FROM", "  Ads ask for replacements from %s.") -- fragment in the Events summary line (%s = clock time) | short | ads for replacements
-ZO_CreateStringId("FURYSGUILDTOOLSET_RANKS_LIST", "Ranks: %s") -- settings text, %s list of rank numbers and names | wraps | guild ranks
 ZO_CreateStringId("FURYSGUILDTOOLSET_RANKS_LIST_PERIOD", "Ranks: %s.") -- tooltip line, %s ranks joined with commas | wraps | event ads
 ZO_CreateStringId("FURYSGUILDTOOLSET_RANKS", "Ranks: ") -- fragment: joined as X .. list of ranks | n/a | guild ranks
 ZO_CreateStringId("FURYSGUILDTOOLSET_WAS_MATCHED_TO_BY_NAME_RIGHT", "%s was matched to %s by name. Right-click > Set account if that's the wrong person.") -- row tooltip in Events list (%s name, %s @account) | long, wraps | matching sign-ups to accounts

@@ -79,15 +79,6 @@ function Settings:AppendAlertGuildToggles(controls)
     end
 end
 
--- "Ranks: 1 Guild Master, 2 Officer, 3 Member", so rank numbers are easy to pick.
-function Settings:DescribeGuildRanks(guildId)
-    local ranks = {}
-    for rankIndex = 1, GetNumGuildRanks(guildId) do
-        ranks[#ranks + 1] = string.format("%d %s", rankIndex, GetFinalGuildRankName(guildId, rankIndex))
-    end
-    return string.format(GetString(FURYSGUILDTOOLSET_RANKS_LIST), table.concat(ranks, ", "))
-end
-
 -- Per-guild modules, in the order their settings appear in a guild's Rules section.
 local GUILD_SETTINGS_ORDER = { "bank", "log", "capacity", "hoppers", "members" }
 

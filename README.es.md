@@ -175,7 +175,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 
 - En los ajustes de Guild Toolset, marca tus gremios en **Gremios de los que recibir avisos** y activa **Avisos del banco > Activar avisos del banco**, y recarga. (La guía Empieza aquí tiene los mismos interruptores.)
 - En la página **Reglas del gremio**, fija los límites de cada gremio con los deslizadores **Objetos: avisar a partir de**, **degradar a partir de** y **expulsar a partir de**: X pilas al día (0 = nunca). Degradar empieza en 50; avisar y expulsar empiezan desactivados.
-- Añade a tus banqueros y a los oficiales que reponen en **Ignorar estos nombres de rango** o **Ignorar estos @nombres**. Los 2 rangos superiores se ignoran desde el principio.
+- Marca los rangos de tus banqueros y de los oficiales que reponen en **Ignorar estos rangos** (una casilla por cada rango de ese gremio) y añade tus personajes del banco en **Ignorar estos @nombres**. Los 2 rangos superiores vienen marcados desde el principio.
 - Opcional: las retiradas de oro, con sus propios deslizadores **Oro: avisar a partir de**, **degradar a partir de** y **expulsar a partir de** (todos empiezan en 0, lo que significa que el oro no se vigila), contar objetos en vez de pilas, o una ventana móvil de horas en vez de medianoche a medianoche.
 
 **Úsalo**
@@ -579,7 +579,7 @@ No. La primera vez, mira 30 días atrás para que puedas revisar retiradas anter
 Los addons no pueden enviar mensajes de chat. Pulsa Intro para enviarlo. Los correos se abren ya rellenados y tú pulsas Enviar.  
 
 **A mis banqueros los marcan una y otra vez.**  
-Añade el nombre de su rango o su @nombre a las listas de ignorados en las reglas de ese gremio (página Reglas del gremio) y luego escribe `/fgt reset`.  
+Marca su rango en **Ignorar estos rangos** o añade su @nombre en **Ignorar estos @nombres** en las reglas de ese gremio (página Reglas del gremio) y luego escribe `/fgt reset`.  
 
 **No veo una sección Reglas de para mi gremio.**  
 Márcalo en Gremios de los que recibir avisos en los ajustes de Guild Toolset (o en la guía Empieza aquí) y recarga. Las secciones Reglas de están en la página Reglas del gremio.  

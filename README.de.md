@@ -175,7 +175,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 - Hake in den Guild Toolset-Einstellungen deine Gilden unter **Gilden für Alarme** an, schalte **Bankalarme > Bankalarme aktivieren** ein und lade neu. (Die Anleitung Hier starten hat dieselben Schalter.)
 - Lege auf der Seite **Gildenregeln** die Grenzen jeder Gilde mit den Schiebereglern **Gegenstände: warnen ab**, **degradieren ab** und **rauswerfen ab** fest: X Stapel pro Tag (0 = nie). Degradieren beginnt bei 50; Warnen und Rauswerfen sind am Anfang aus.
-- Trage deine Bankiers und Offiziere, die auffüllen, unter **Diese Rangnamen ignorieren** oder **Diese @Namen ignorieren** ein. Die obersten 2 Ränge werden von Anfang an ignoriert.
+- Hake die Ränge deiner Bankiers und Offiziere, die auffüllen, unter **Diese Ränge ignorieren** an (ein Kästchen pro Rang dieser Gilde) und trage Bank-Twinks unter **Diese @Namen ignorieren** ein. Die obersten 2 Ränge sind von Anfang an angehakt.
 - Optional: Goldentnahmen, mit eigenen Schiebereglern **Gold: warnen ab**, **degradieren ab** und **rauswerfen ab** (alle beginnen bei 0, das heißt, Gold wird nicht beobachtet), Gegenstände statt Stapel zählen, oder ein gleitendes Zeitfenster in Stunden statt von Mitternacht bis Mitternacht.
 
 **Benutzen**
@@ -579,7 +579,7 @@ Nein. Beim ersten Mal schaut es 30 Tage zurück, damit du ältere Entnahmen prü
 Addons können keine Chatnachrichten senden. Drücke Enter, um ihn zu senden. Nachrichten öffnen sich ausgefüllt, und du drückst Senden.  
 
 **Meine Bankiers werden ständig markiert.**  
-Füge ihren Rangnamen oder @name zu den Ignorierlisten in den Regeln dieser Gilde hinzu (Seite Gildenregeln) und gib dann `/fgt reset` ein.  
+Hake ihren Rang unter **Diese Ränge ignorieren** an oder trage ihren @name unter **Diese @Namen ignorieren** in den Regeln dieser Gilde ein (Seite Gildenregeln) und gib dann `/fgt reset` ein.  
 
 **Ich sehe für meine Gilde keinen Abschnitt Regeln für.**  
 Hake sie unter Gilden für Alarme in den Guild Toolset-Einstellungen an (oder in der Anleitung Hier starten) und lade neu. Die Abschnitte Regeln für stehen auf der Seite Gildenregeln.  

@@ -175,7 +175,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 - Dans les paramètres de Guild Toolset, cochez vos guildes sous **Guildes dont recevoir les alertes** et activez **Alertes de banque > Activer les alertes de banque**, puis rechargez. (Le guide Commencer ici a les mêmes interrupteurs.)
 - Sur la page **Règles de guilde**, réglez les limites de chaque guilde avec les curseurs **Objets : avertir à**, **rétrograder à** et **chasser à** : X piles par jour (0 = jamais). La rétrogradation démarre à 50 ; l'avertissement et le renvoi démarrent désactivés.
-- Ajoutez vos banquiers et officiers de réapprovisionnement sous **Ignorer ces noms de rang** ou **Ignorer ces @noms**. Les 2 rangs les plus hauts sont ignorés dès le départ.
+- Cochez les rangs de vos banquiers et officiers de réapprovisionnement sous **Ignorer ces rangs** (une case par rang de cette guilde) et ajoutez vos personnages de banque sous **Ignorer ces @noms**. Les 2 rangs les plus hauts sont cochés dès le départ.
 - Facultatif : les retraits d'or, avec leurs propres curseurs **Or : avertir à**, **rétrograder à** et **chasser à** (tous démarrent à 0, ce qui veut dire que l'or n'est pas surveillé), compter les objets au lieu des piles, ou une fenêtre glissante en heures au lieu de minuit à minuit.
 
 **L'utiliser**
@@ -579,7 +579,7 @@ Non. La première fois, il remonte 30 jours en arrière pour que vous puissiez e
 Les addons ne peuvent pas envoyer de messages de chat. Appuyez sur Entrée pour l'envoyer. Les courriers s'ouvrent remplis et vous appuyez sur Envoyer.  
 
 **Mes banquiers sont sans cesse signalés.**  
-Ajoutez leur nom de rang ou leur @nom aux listes Ignorer (Ignorer ces noms de rang, Ignorer ces @noms) dans les règles de cette guilde (page Règles de guilde), puis tapez `/fgt reset`.  
+Cochez leur rang sous **Ignorer ces rangs** ou ajoutez leur @nom sous **Ignorer ces @noms** dans les règles de cette guilde (page Règles de guilde), puis tapez `/fgt reset`.  
 
 **Je ne vois pas de section Règles pour ma guilde.**  
 Cochez-la sous Guildes dont recevoir les alertes dans les paramètres de Guild Toolset (ou dans le guide Commencer ici) et rechargez. Les sections Règles pour se trouvent sur la page Règles de guilde.  

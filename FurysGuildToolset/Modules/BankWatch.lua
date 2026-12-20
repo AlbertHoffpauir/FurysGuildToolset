@@ -67,7 +67,36 @@ BankWatch.guildKeys = { "countMode", "windowMode", "windowHours", "warnAt", "dem
 
 -- This guild's bank alert settings.
 function BankWatch:G(guildId)
-    return GT:GuildSettings(self, guildId)
+    local g = GT:GuildSettings(self, guildId)
+    if not g.ignoreRanks then self:MakeRankChecklist(guildId, g) end
+    return g
+end
+
+-- 2026.12.20.05: ranks to ignore are one checkbox per rank, kept by rank id (so they follow a
+-- rank that is moved or renamed). The first time, the old "top N ranks" number and rank name
+-- list become the ticks. Waits while the game has no ranks for the guild yet.
+function BankWatch:MakeRankChecklist(guildId, g)
+    local numRanks = GetNumGuildRanks(guildId)
+    if numRanks == 0 then return end
+    local top, names, set = g.excludeTopRanks or 0, U.ParseList(g.excludeRanks), {}
+    for rankIndex = 1, numRanks do
+        if rankIndex <= top or names[zo_strlower(GetFinalGuildRankName(guildId, rankIndex))] then
+            set[GetGuildRankId(guildId, rankIndex)] = true
+        end
+    end
+    g.ignoreRanks = set
+end
+
+-- "Guildmaster, Officer" for the login summary.
+function BankWatch:IgnoredRankNames(guildId, g)
+    local names = {}
+    for rankIndex = 1, GetNumGuildRanks(guildId) do
+        if g.ignoreRanks and g.ignoreRanks[GetGuildRankId(guildId, rankIndex)] then
+            names[#names + 1] = GetFinalGuildRankName(guildId, rankIndex)
+        end
+    end
+    if #names == 0 then return GetString(FURYSGUILDTOOLSET_NONE) end
+    return table.concat(names, ", ")
 end
 
 function BankWatch:Initialize(sv)
@@ -747,8 +776,10 @@ function BankWatch:PrintStatus()
             top[#top + 1] = string.format("%s %d%s", list[i].who, list[i].peak, excluded and (GetString(FURYSGUILDTOOLSET_IGNORED)) or "")
         end
         if GT:IsAlertGuild(guildId) then
-            U.Print(GetString(FURYSGUILDTOOLSET_IGNORING_TOP_RANKS), U.GuildName(guildId), self:DescribeLimits(guildId), g.excludeTopRanks,
-                (g.excludeRanks ~= "" or g.excludeNames ~= "") and (GetString(FURYSGUILDTOOLSET_PLUS_YOUR_NAME_RANK_LISTS)) or "")
+            local namesSuffix = ""
+            if g.excludeNames ~= "" then namesSuffix = GetString(FURYSGUILDTOOLSET_PLUS_YOUR_NAME_LIST) end
+            U.Print(GetString(FURYSGUILDTOOLSET_IGNORING_RANKS), U.GuildName(guildId), self:DescribeLimits(guildId),
+                self:IgnoredRankNames(guildId, g), namesSuffix)
         else
             U.Print(GetString(FURYSGUILDTOOLSET_ALERTS_OFF), U.GuildName(guildId))
         end
@@ -1216,14 +1247,23 @@ function BankWatch:BuildGuildSettings(controls, guildId)
           tooltip = GetString(FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK_2),
           getFunc = function() return g.goldKickAt end, setFunc = function(v) g.goldKickAt = v end, default = defaults.goldKickAt },
         { type = "header", name = "Bank: who to ignore" },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_IGNORE_THE_TOP_N_RANKS), min = 0, max = 10, step = 1,
-          tooltip = GetString(FURYSGUILDTOOLSET_RANK_1_IS_THE_GUILD_MASTER),
-          getFunc = function() return g.excludeTopRanks end, setFunc = function(v) g.excludeTopRanks = v end, default = defaults.excludeTopRanks },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_IGNORE_THESE_RANK_NAMES), tooltip = GetString(FURYSGUILDTOOLSET_COMMA_SEPARATED_FOR_EXAMPLE_OFFICER_BANKER),
-          isMultiline = false, getFunc = function() return g.excludeRanks end, setFunc = function(v) g.excludeRanks = v end },
+        { type = "description", title = GetString(FURYSGUILDTOOLSET_IGNORE_THESE_RANKS), text = "" },
+    }
+    -- One checkbox per rank of this guild, top rank first (2026.12.20.05).
+    for rankIndex = 1, GetNumGuildRanks(guildId) do
+        local rankId = GetGuildRankId(guildId, rankIndex)
+        list[#list + 1] = { type = "checkbox", name = string.format("%d %s", rankIndex, GetFinalGuildRankName(guildId, rankIndex)),
+          tooltip = GetString(FURYSGUILDTOOLSET_BANK_ALERTS_NEVER_FLAG_THIS_RANK),
+          getFunc = function() return g.ignoreRanks and g.ignoreRanks[rankId] or false end,
+          setFunc = function(v)
+              g.ignoreRanks = g.ignoreRanks or {}
+              g.ignoreRanks[rankId] = v or nil
+          end,
+          default = rankIndex <= defaults.excludeTopRanks }
+    end
+    local rest = {
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_IGNORE_THESE_NAMES), tooltip = GetString(FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE),
           isMultiline = true, getFunc = function() return g.excludeNames end, setFunc = function(v) g.excludeNames = v end },
-        { type = "description", text = GT.Settings:DescribeGuildRanks(guildId) },
         { type = "header", name = "Bank: actions and mail" },
         { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_WARN_BY_2), tooltip = GetString(FURYSGUILDTOOLSET_THE_RIGHT_CLICK_MENU_ON_A), choices = { GetString(FURYSGUILDTOOLSET_WHISPER_YOU_PRESS_ENTER), GetString(FURYSGUILDTOOLSET_MAIL_YOU_PRESS_SEND) },
           choicesValues = { "whisper", "mail" }, getFunc = function() return g.warnMethod end,
@@ -1254,4 +1294,5 @@ function BankWatch:BuildGuildSettings(controls, guildId)
           default = defaults.autoDemoteNote, disabled = function() return not g.autoDemote end },
     }
     for _, control in ipairs(list) do controls[#controls + 1] = control end
+    for _, control in ipairs(rest) do controls[#controls + 1] = control end
 end

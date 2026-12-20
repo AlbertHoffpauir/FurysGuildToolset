@@ -173,7 +173,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 - In Guild Toolset settings, tick your guilds under **Guilds to get alerts from** and turn on **Bank alerts > Enable bank alerts**, and reload. (The Start here guide has the same switches.)
 - On the **Guild rules** page, set each guild's limits with the **Items: warn at**, **demote at** and **kick at** sliders: X stacks per day (0 = never). Demote starts at 50; warn and kick start turned off.
-- Add your bankers and restocking officers under **Ignore rank names** or **Ignore @names**. The top 2 ranks are ignored from the start.
+- Tick the ranks of your bankers and restocking officers under **Ignore these ranks** (one checkbox per rank of that guild), and add bank alts under **Ignore these @names**. The top 2 ranks are ticked from the start.
 - Optional: gold withdrawals, with their own **Gold: warn at**, **demote at** and **kick at** sliders (all start at 0, which means gold is not watched), counting items instead of stacks, or a rolling window of hours instead of midnight to midnight.
 
 **Use it**
@@ -578,7 +578,7 @@ No. The first time, it looks back 30 days so you can review older withdrawals. N
 Addons can't send chat messages. Press Enter to send it. Mails open filled in and you press Send.  
 
 **My bankers keep getting flagged.**  
-Add their rank name or @name to the ignore lists in that guild's rules (Guild rules page), then type `/fgt reset`.  
+Tick their rank under **Ignore these ranks** or add their @name to **Ignore these @names** in that guild's rules (Guild rules page), then type `/fgt reset`.  
 
 **I don't see a Rules for section for my guild.**  
 Tick it under Guilds to get alerts from in Guild Toolset settings (or in the Start here guide) and reload. The Rules for sections are on the Guild rules page.  
