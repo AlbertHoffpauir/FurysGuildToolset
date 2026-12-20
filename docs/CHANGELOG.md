@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.19.12
+- ESO theme: the Restack progress bar is the game's tan instead of solid white.
+
 ## 2026.12.19.11
 - **Translations:** texts that were still English in the code now follow your game language: date picker lengths (no English "s" on plurals), Bank watch words (per day, in Xh, on a date, warn by mail/whisper, stacks and items, the demote rule), and the tooltips on window buttons. German keeps capital letters where the code wrote a word in lower case. The Bank tab Level column is wider. English is unchanged.
 - Also in this build (2026.12.19.10): context notes on every English text for translators, and German fixes after a review.

@@ -613,7 +613,7 @@ function Restack:BuildWindow()
     local track = T.Rect("$(parent)Track", win, T.EDGE, DL_CONTROLS, 1)
     track:SetAnchor(TOPLEFT, win, TOPLEFT, 18, 86)
     track:SetDimensions(444, 12)
-    local fill = T.Rect("$(parent)Fill", win, T.VIOLET, DL_CONTROLS, 2)
+    local fill = T.Rect("$(parent)Fill", win, T.ESO and T.SUB or T.VIOLET, DL_CONTROLS, 2)   -- 2026.12.19.12: ESO accent is white
     fill:SetAnchor(TOPLEFT, track, TOPLEFT, 0, 0)
     fill:SetDimensions(0, 12)
 
