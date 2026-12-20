@@ -62,7 +62,7 @@ ESO 把公会的记录锁在游戏里。在这里，每个标签页都有 **导�
 
 - **LibHistoire**（AddOn 版本 1112 或更新），作者 sirinsidiator。它用来下载公会历史。
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html)（版本 43 或更新）。它用来生成设置页面。
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html)（2026.12.20.01 或更新）。它包含所有 Fury 插件共用的外观、弹出窗口和设置窗口。
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html)（2026.12.20.02 或更新）。它包含所有 Fury 插件共用的外观、弹出窗口和设置窗口。
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html)（7.3.0 或更新），作者 votan。它用来生成右键菜单。
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html)（3.1.6 或更新），作者 votan、Sharlikran 和 Dack。它把插件的工作分散开，让你的游戏保持流畅。
 

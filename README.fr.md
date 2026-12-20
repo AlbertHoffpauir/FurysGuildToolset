@@ -62,7 +62,7 @@ Il vous faut cinq petites bibliothèques. Elles sont gratuites, et l'addon ne se
 
 - **LibHistoire** (AddOn version 1112 ou plus récente), de sirinsidiator. Elle télécharge l'historique de guilde.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 ou plus récente). Elle crée les pages de paramètres.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.01 ou plus récente). Elle contient l'apparence, les fenêtres et les fenêtres de paramètres que partagent tous les addons de Fury.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.02 ou plus récente). Elle contient l'apparence, les fenêtres et les fenêtres de paramètres que partagent tous les addons de Fury.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 ou plus récente), de votan. Elle crée les menus du clic droit.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 ou plus récente), de votan, Sharlikran et Dack. Elle étale le travail de l'addon pour que votre jeu reste fluide.
 
