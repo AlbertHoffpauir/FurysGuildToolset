@@ -3412,3 +3412,18 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_TYPE_A_DATE_AND_TIME_LIKE", "Type a dat
 ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_CLOSE_ASKS_AGAIN_IN_2_HOURS", "Close: asks again in 2 hours.") -- tooltip on the close button of the event reminder window | no limit | guild events
 ZO_CreateStringId("FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_DOING_ANYTHING_ESC", "Close without doing anything (Esc)") -- tooltip on the close button of the remove/kick dialog | no limit | members
 ZO_CreateStringId("FURYSGUILDTOOLSET_ADD_MEMBER", "Add member") -- Members tab button, opens the game's guild invite box | tight, ~14 chars | members
+
+-- 2026.12.20.03: removed members' old ranks (Modules/RemovedMembers.lua)
+ZO_CreateStringId("FURYSGUILDTOOLSET_REMOVED", "Removed") -- drop-down choice (Members tab Show filter): people who left or were kicked | tight, ~12 chars | guild roster
+ZO_CreateStringId("FURYSGUILDTOOLSET_REMOVED_SUMMARY", "%s: %d people who left or were kicked, with the rank they had. Hover a row for details; right-click to whisper, mail or take them off this list.") -- status line under the Members list in Show: Removed, %s guilds, %d count | no limit, wraps | guild roster, removed members
+ZO_CreateStringId("FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT", "%s is back in %s. Their rank before they left: %s (left %s). Right-click them on the Members tab to give it back.") -- chat line, %s @name, %s guild, %s rank name, %s date | no limit | removed members coming back
+ZO_CreateStringId("FURYSGUILDTOOLSET_GIVE_BACK_OLD_RANK_ASKS_FIRST", "Give back old rank: %s (asks first)") -- right-click menu item, %s rank name | ~40 chars | removed members coming back
+ZO_CreateStringId("FURYSGUILDTOOLSET_THEIR_RANK_BEFORE_THEY_LEFT_ON", "%s was their rank before they left on %s.") -- tooltip, %s rank name, %s date | no limit | removed members
+ZO_CreateStringId("FURYSGUILDTOOLSET_RANK_BEFORE_THEY_LEFT_TEXT", "Rank before they left: %s (left %s)") -- tooltip line, %s rank name, %s date | no limit | removed members
+ZO_CreateStringId("FURYSGUILDTOOLSET_KICKED_BY", "Kicked by %s") -- list cell and tooltip, %s @name of the officer | ~30 chars | removed members
+ZO_CreateStringId("FURYSGUILDTOOLSET_LEFT_ON_THEIR_OWN", "Left on their own") -- list cell and tooltip | ~30 chars | removed members
+ZO_CreateStringId("FURYSGUILDTOOLSET_REMOVED_DAY", "Left %s") -- list cell in the Last online column, %s date | column ~145 px, tight | removed members
+ZO_CreateStringId("FURYSGUILDTOOLSET_FORGET_OLD_RANK", "Take off this list") -- right-click menu item on a removed member | ~30 chars | removed members
+ZO_CreateStringId("FURYSGUILDTOOLSET_TAKES_OFF_THE_REMOVED_LIST", "Takes %s off the Removed list. Their old rank is forgotten.") -- tooltip, %s @name | no limit | removed members
+ZO_CreateStringId("FURYSGUILDTOOLSET_TELL_ME_WHEN_A_REMOVED_MEMBER_COMES_BACK", "Tell me when a removed member comes back") -- settings checkbox label | ~45 chars, wraps | removed members
+ZO_CreateStringId("FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_WHO_LEFT", "A chat line when someone who left or was kicked joins again and their old rank is above the rank they have now. Right-click them on the Members tab to give it back. Members tab > Show: Removed lists everyone who left, with their old rank.") -- settings checkbox tooltip | long, wraps | removed members

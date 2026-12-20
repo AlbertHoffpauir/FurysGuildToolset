@@ -84,6 +84,11 @@ Members.defaults = {
     dismissed = {},   -- ["guildId:@name"] = when they had last logged off at the time you dismissed them
     rankInfo = {},    -- [guildId] = { ["@name"] = { joined, changed, promoted } }
     oldest = {},      -- [guildId] = oldest roster event timestamp we have seen
+    -- 2026.12.20.03 (Albert): old ranks of people who left or were kicked (Modules/RemovedMembers.lua).
+    lastRank = {},    -- [guildId] = { ["@name"] = rankId } every current member, saved at login and kept current
+    lastRankAt = {},  -- [guildId] = when lastRank was last read from the whole roster
+    removed = {},     -- [guildId] = { ["@name"] = { rankId, rank, left, by, histLeft, after } }
+    returnAlert = false,   -- chat line when someone with an old rank comes back
     filter = { guildId = 0, sort = "name", groupRank = true, rank = "", hideOffline = false },                -- Members tab
     inactiveFilter = { sort = "offline", desc = true, groupRank = true, rank = "" },  -- Inactive tab
 }
@@ -102,14 +107,17 @@ function Members:Initialize(sv)
     -- Rank dates logged by the History tab before this module existed.
     local log = GT:GetModule("log")
     for _, e in ipairs(log.entries) do
-        if e.t == "join" then self:Apply(e.g, "join", e.who, e.ts)
-        elseif e.t == "app_ok" then self:Apply(e.g, "join", e.target, e.ts)
-        elseif e.t == "promote" or e.t == "demote" then self:Apply(e.g, e.t, e.target, e.ts)
+        if e.t == "join" then self:Apply(e.g, "join", e.who, e.ts, e.rank)
+        elseif e.t == "app_ok" then self:Apply(e.g, "join", e.target, e.ts, e.rank)
+        elseif e.t == "promote" or e.t == "demote" then self:Apply(e.g, e.t, e.target, e.ts, e.rank)
+        elseif e.t == "leave" then self:Apply(e.g, "leave", e.who, e.ts)
+        elseif e.t == "kick" then self:Apply(e.g, "leave", e.target, e.ts, nil, nil, e.who)
         end
     end
     -- 1.26.4: the Last promoted column is gone (Time at rank shows the same); its sort falls back.
     if self.sv.filter.sort == "promoted" then self.sv.filter.sort = "atrank" end
     self:RegisterTabs()
+    self:RegisterRemovedEvents()
     -- Kicking (or Set rank) only asks the server; the roster changes a moment later.
     -- Redraw when it does, so kicked members drop off Members and Inactive right away
     -- and the counts and open slots stay right. Joins and leaves by anyone else count too.
@@ -128,18 +136,21 @@ end
 
 function Members:OnHistoryEvent(guildId, category, info, isLive)
     local t = info.eventType
+    -- 2026.12.20.03: the rank in each event too, for the old rank of people who leave.
+    local rankName, rankId = info.rankName, info.rankId
+    if rankName == GetString(SI_GUILD_HISTORY_DEFAULT_PARSED_TEXT) then rankName = nil end   -- a rank deleted since
     if t == GUILD_HISTORY_ROSTER_EVENT_JOIN then
-        self:Apply(guildId, "join", info.actingDisplayName, info.timestampS)
+        self:Apply(guildId, "join", info.actingDisplayName, info.timestampS, rankName, rankId)
     elseif t == GUILD_HISTORY_ROSTER_EVENT_APPLICATION_ACCEPTED then
-        self:Apply(guildId, "join", info.targetDisplayName, info.timestampS)
+        self:Apply(guildId, "join", info.targetDisplayName, info.timestampS, rankName, rankId)
     elseif t == GUILD_HISTORY_ROSTER_EVENT_PROMOTE then
-        self:Apply(guildId, "promote", info.targetDisplayName, info.timestampS)
+        self:Apply(guildId, "promote", info.targetDisplayName, info.timestampS, rankName, rankId)
     elseif t == GUILD_HISTORY_ROSTER_EVENT_DEMOTE then
-        self:Apply(guildId, "demote", info.targetDisplayName, info.timestampS)
+        self:Apply(guildId, "demote", info.targetDisplayName, info.timestampS, rankName, rankId)
     elseif t == GUILD_HISTORY_ROSTER_EVENT_LEAVE then
         self:Apply(guildId, "leave", info.actingDisplayName, info.timestampS)
     elseif t == GUILD_HISTORY_ROSTER_EVENT_KICKED then
-        self:Apply(guildId, "leave", info.targetDisplayName, info.timestampS)
+        self:Apply(guildId, "leave", info.targetDisplayName, info.timestampS, nil, nil, info.actingDisplayName)
     else
         return
     end
@@ -152,19 +163,29 @@ function Members:OnHistoryCaughtUp()
 end
 
 -- Events can arrive out of order (backlog, filled gaps), so keep the newest time of each kind.
-function Members:Apply(guildId, kind, name, ts)
+-- rankName/rankId: the rank in a join, promotion or demotion. kickedBy: who kicked them (leave).
+function Members:Apply(guildId, kind, name, ts, rankName, rankId, kickedBy)
     if not name or name == "" or not ts then return end
     if not self.sv.oldest[guildId] or ts < self.sv.oldest[guildId] then self.sv.oldest[guildId] = ts end
     self.sv.rankInfo[guildId] = self.sv.rankInfo[guildId] or {}
     local members = self.sv.rankInfo[guildId]
     local rec = members[name]
     if kind == "leave" then
+        if not rec or ts >= (rec.changed or 0) then
+            -- 2026.12.20.03: keep the rank they had when they left (Modules/RemovedMembers.lua).
+            self:RememberFromHistory(guildId, name, ts, kickedBy, rec and rec.rank, rec and rec.rankId)
+        end
         if rec and ts >= (rec.changed or 0) then members[name] = nil end
         return
     end
     rec = rec or {}
     members[name] = rec
     if kind == "join" and ts > (rec.joined or 0) then rec.joined = ts end
+    if (rankName or rankId) and ts >= (rec.rankTs or 0) then
+        rec.rank = (rankName and rankName ~= "") and rankName or nil
+        rec.rankId = (rankId and rankId > 0) and rankId or nil
+        rec.rankTs = ts
+    end
     if ts > (rec.changed or 0) then rec.changed = ts end
     if kind == "promote" and ts > (rec.promoted or 0) then rec.promoted = ts end
 end
@@ -180,6 +201,8 @@ function Members:OnPlayerActivated()
             end
         end
     end
+    -- 2026.12.20.03: who left or came back while you were away (Modules/RemovedMembers.lua).
+    self:CheckRemovedAtLogin()
     -- The roster is loaded by now; give it a moment and report who is inactive.
     if self.sv.alertOnLogin then
         zo_callLater(function()
@@ -375,7 +398,9 @@ end
 
 -- 2026.12.11.08: Show replaces the Online only button. Saved as filter.show; before that,
 -- hideOffline = true meant Online.
-local SHOW_CHOICES = { { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYONE) }, { id = "offline", label = GetString(SI_PLAYERSTATUS4) }, { id = "online", label = GetString(SI_PLAYERSTATUS1) } }
+-- 2026.12.20.03: "Removed" lists people who left or were kicked, with their old rank (Modules/RemovedMembers.lua).
+local SHOW_CHOICES = { { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYONE) }, { id = "offline", label = GetString(SI_PLAYERSTATUS4) }, { id = "online", label = GetString(SI_PLAYERSTATUS1) },
+    { id = "removed", label = GetString(FURYSGUILDTOOLSET_REMOVED) } }
 function Members:ShowFilter()
     local f = self.sv.filter
     return f.show or (f.hideOffline and "online" or "all")
@@ -394,6 +419,7 @@ end
 -- Rank filter, Show (everyone, online, offline) and the search box.
 function Members:MemberMatches(m, search)
     local show = self:ShowFilter()
+    if show == "removed" then return false end
     return self:RankMatches(self.sv.filter, m) and (show == "all" or (show == "online") == (m.online == true)) and (search == "" or zo_strlower(m.name):find(search, 1, true)
         or zo_strlower(m.note or ""):find(search, 1, true) or zo_strlower(m.rankName or ""):find(search, 1, true)
         or zo_strlower(m.zone or ""):find(search, 1, true) or zo_strlower(m.character or ""):find(search, 1, true)
@@ -568,6 +594,8 @@ function Members:GetMemberRow(m)
         string.format(GetString(FURYSGUILDTOOLSET_LAST_ONLINE_TEXT), m.online and GetString(FURYSGUILDTOOLSET_ONLINE_NOW_2) or self:DescribeOnline(m)),
         string.format(GetString(FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(FURYSGUILDTOOLSET_NONE_3)),
     }, "\n")
+    local oldRank = self:OldRankLine(m)
+    if oldRank then tooltip = tooltip .. "\n" .. oldRank end
     -- Offline members are drawn a bit faded so the ones online now stand out.
     local row = { cells = cells, tooltip = tooltip, faded = not m.online,
         key = m.name .. "|" .. m.guildId, sel = { name = m.name, guildId = m.guildId } }   -- 2026.12.11.09: Ctrl-click / Shift-click
@@ -836,6 +864,8 @@ function Members:MemberItems(m, inactive)
     local note = self:NoteItem(m)
     if note then Add(note) end
     for _, item in ipairs(StepItems(m, done)) do Add(item) end
+    local oldRank = m.rankIndex and self:OldRankItem(m)
+    if oldRank then Add(oldRank) end
     Add({ label = GetString(FURYSGUILDTOOLSET_SET_RANK), submenu = function() return A.RankEntries(m.guildId, m.name, done) end })
     Add({ label = GetString(FURYSGUILDTOOLSET_KICK_ASKS_FIRST), divider = true, fn = function()
         A.Kick(m.guildId, m.name, false, nil, done, inactive and { days = math.floor(m.offlineSecs / DAY), limitDays = m.limitDays } or nil)
@@ -946,6 +976,7 @@ end
 -- Tabs -----------------------------------------------------------------------
 
 function Members:MembersTabRows(tab)
+    if self:ShowFilter() == "removed" then return self:RemovedRows(tab.searchText) end
     local rows = {}
     for _, m in ipairs(self:GetVisibleMembers(tab.searchText)) do rows[#rows + 1] = self:GetMemberRow(m) end
     for _, row in ipairs(self:InviteeRows(tab.searchText)) do rows[#rows + 1] = row end
@@ -957,7 +988,7 @@ end
 -- rank they were invited at. Not counted as members anywhere.
 function Members:GetInvitees(searchText)
     local list = {}
-    if self:ShowFilter() == "online" then return list end
+    if self:ShowFilter() == "online" or self:ShowFilter() == "removed" then return list end
     local search = zo_strlower(searchText or "")
     for _, guildId in ipairs(U.GetGuildIds()) do
         if self:GuildShown(guildId) then
@@ -1124,6 +1155,7 @@ function Members:BulkKick(guildId, list)
 end
 
 function Members:MembersTabExportLines(tab)
+    if self:ShowFilter() == "removed" then return self:RemovedExportLines(tab.searchText) end
     local lines = { "Guild\tMember\tRank\tStatus\tCharacter\tAlliance\tClass\tLevel\tChampion Points\tLocation\tIn guild since\tDays in guild\tAt rank since\tDays at rank\tLast promoted\tLast online\tDays offline\tNote" }
     local now = GetTimeStamp()
     for _, m in ipairs(self:GetVisibleMembers(tab.searchText)) do
@@ -1162,6 +1194,9 @@ function Members:InactiveTabExportLines()
 end
 
 function Members:MembersTabSummary(membersTab)
+    if self:ShowFilter() == "removed" then
+        return string.format(GetString(FURYSGUILDTOOLSET_REMOVED_SUMMARY), GT.Report.GuildsText(self.sv.filter.guildId), #self:GetRemovedList(membersTab.searchText))
+    end
     local invites = #self:GetInvitees(membersTab.searchText)
     local pending = invites > 0 and string.format(GetString(invites == 1 and FURYSGUILDTOOLSET_N1_PENDING_INVITE_AT_THE_BOTTOM or FURYSGUILDTOOLSET_N_PENDING_INVITES_AT_THE_BOTTOM), invites) or ""
     return string.format(GetString(FURYSGUILDTOOLSET_MEMBERS_CLICK_A_COLUMN_HEADER_TO),
@@ -1269,6 +1304,9 @@ function Members:BuildSettings(options)
     local controls = {
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALERT_AT_LOGIN), tooltip = GetString(FURYSGUILDTOOLSET_TELL_ME_AT_LOGIN_HOW_MANY),
           getFunc = function() return sv.alertOnLogin end, setFunc = function(v) sv.alertOnLogin = v end, default = defaults.alertOnLogin },
+        -- 2026.12.20.03 (Albert): old ranks of people who left; Members tab Show: Removed lists them.
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TELL_ME_WHEN_A_REMOVED_MEMBER_COMES_BACK), tooltip = GetString(FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_WHO_LEFT),
+          getFunc = function() return sv.returnAlert end, setFunc = function(v) sv.returnAlert = v end, default = defaults.returnAlert },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_INACTIVITY_LIMITS_THE_LIMIT_FOR_EACH) },
         GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_5)),
     }

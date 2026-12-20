@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.20.03
+- **Old ranks of people who left.** Guild Toolset now keeps the rank of everyone who leaves or is kicked. Members tab > Show: **Removed** lists them with that rank, when they left and who kicked them (search, export). When one of them joins again, right-click them for **Give back old rank** (asks first). People who left before this version get their rank from the roster history Guild Toolset already has, when it shows one. New setting in Members and inactivity: a chat line when someone comes back.
+
 ## 2026.12.20.02
 - **Add member on the Members tab.** A new button opens the game's own guild invite box for the guild shown (the Recruiting tab's guild when several are shown). The tip names the guild.
 
