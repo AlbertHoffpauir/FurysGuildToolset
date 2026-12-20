@@ -62,7 +62,7 @@ ESO держит записи вашей гильдии запертыми вн�
 
 - **LibHistoire** (AddOn version 1112 или новее) от sirinsidiator. Скачивает историю гильдии.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (версия 43 или новее). Создаёт страницы настроек.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.18.02 или новее). Содержит оформление, всплывающие окна и окна настроек, общие для всех аддонов Fury.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.01 или новее). Содержит оформление, всплывающие окна и окна настроек, общие для всех аддонов Fury.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 или новее) от votan. Создаёт меню правой кнопки мыши.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 или новее) от votan, Sharlikran и Dack. Распределяет работу аддона, чтобы игра шла плавно.
 

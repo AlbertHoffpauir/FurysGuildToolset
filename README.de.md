@@ -62,7 +62,7 @@ Du brauchst fünf kleine Bibliotheken. Sie sind kostenlos, und ohne sie lädt da
 
 - **LibHistoire** (AddOn-Version 1112 oder neuer), von sirinsidiator. Sie lädt die Gildenaufzeichnungen herunter.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (Version 43 oder neuer). Sie erstellt die Einstellungsseiten.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.18.02 oder neuer). Sie enthält den Look, die Fenster und Einstellungsfenster, die alle Fury-Addons teilen.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.01 oder neuer). Sie enthält den Look, die Fenster und Einstellungsfenster, die alle Fury-Addons teilen.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 oder neuer), von votan. Sie erstellt die Rechtsklick-Menüs.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 oder neuer), von votan, Sharlikran und Dack. Sie verteilt die Arbeit des Addons, damit dein Spiel flüssig bleibt.
 

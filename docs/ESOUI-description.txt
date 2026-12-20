@@ -39,7 +39,7 @@
 [LIST]
 [*][B]LibHistoire[/B] (AddOn version 1112 or newer), by sirinsidiator. It downloads guild history.
 [*][URL="https://www.esoui.com/downloads/info7-LibAddonMenu.html"]LibAddonMenu-2.0[/URL] (version 43 or newer). It makes the settings pages.
-[*][URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.19.09 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
+[*][URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.20.01 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
 [*][URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] (7.3.0 or newer), by votan. It makes the right-click menus.
 [*][URL="https://www.esoui.com/downloads/info2125-LibAsync.html"]LibAsync[/URL] (3.1.6 or newer), by votan, Sharlikran and Dack. It spreads the addon's work out so your game stays smooth.
 [/LIST]

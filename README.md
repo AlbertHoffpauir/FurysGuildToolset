@@ -60,7 +60,7 @@ You need five small libraries. They are free, and the addon won't load without t
 
 - **LibHistoire** (AddOn version 1112 or newer), by sirinsidiator. It downloads guild history.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It makes the settings pages.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.18.02 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.01 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 or newer), by votan. It makes the right-click menus.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 or newer), by votan, Sharlikran and Dack. It spreads the addon's work out so your game stays smooth.
 

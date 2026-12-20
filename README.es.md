@@ -62,7 +62,7 @@ Necesitas cinco bibliotecas pequeñas. Son gratis, y el addon no carga sin ellas
 
 - **LibHistoire** (versión de AddOn 1112 o posterior), de sirinsidiator. Descarga el historial del gremio.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (versión 43 o posterior). Crea las páginas de ajustes.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.18.02 o posterior). Contiene el aspecto, las ventanas emergentes y las ventanas de ajustes que comparten todos los addons de Fury.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.01 o posterior). Contiene el aspecto, las ventanas emergentes y las ventanas de ajustes que comparten todos los addons de Fury.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 o posterior), de votan. Crea los menús de clic derecho.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 o posterior), de votan, Sharlikran y Dack. Reparte el trabajo del addon para que tu juego siga fluido.
 
