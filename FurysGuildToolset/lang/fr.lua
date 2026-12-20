@@ -3404,3 +3404,4 @@ SafeAddString(FURYSGUILDTOOLSET_TIP_SHOWS_HOW_SIGN_UP_SHEETS_ARE, "Montre commen
 SafeAddString(FURYSGUILDTOOLSET_TIP_TYPE_A_DATE_AND_TIME_LIKE, "Saisis une date et une heure (comme Sat Nov 28 8:00 PM CT) et obtiens un code horaire Discord à copier. Discord l'affiche dans le fuseau horaire de chaque lecteur, avec un compte à rebours.", 1)
 SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_ASKS_AGAIN_IN_2_HOURS, "Fermer : redemande dans 2 heures.", 1)
 SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_DOING_ANYTHING_ESC, "Fermer sans rien faire (Échap)", 1)
+SafeAddString(FURYSGUILDTOOLSET_ADD_MEMBER, "Ajouter un membre", 1)

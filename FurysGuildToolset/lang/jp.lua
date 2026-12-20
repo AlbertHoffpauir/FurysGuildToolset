@@ -3404,3 +3404,4 @@ SafeAddString(FURYSGUILDTOOLSET_TIP_SHOWS_HOW_SIGN_UP_SHEETS_ARE, "参加表の�
 SafeAddString(FURYSGUILDTOOLSET_TIP_TYPE_A_DATE_AND_TIME_LIKE, "日時を入力すると (例: Sat Nov 28 8:00 PM CT)、コピー用のDiscordタイムコードを作ります。Discordは読む人それぞれのタイムゾーンでカウントダウン付きで表示します。", 1)
 SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_ASKS_AGAIN_IN_2_HOURS, "閉じる: 2時間後にもう一度聞きます。", 1)
 SafeAddString(FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_DOING_ANYTHING_ESC, "何もせずに閉じる (Esc)", 1)
+SafeAddString(FURYSGUILDTOOLSET_ADD_MEMBER, "メンバーを追加", 1)

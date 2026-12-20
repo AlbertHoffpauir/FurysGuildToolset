@@ -1211,6 +1211,12 @@ function Members:RegisterTabs()
             for _, b in ipairs(self:GetRankFooter(self.sv.filter, guildId)) do footer[#footer + 1] = b end
             footer[#footer + 1] = GT.Report.GuildChoiceButton(self.sv.filter.guildId, GetString(FURYSGUILDTOOLSET_PICK_WHICH_GUILDS_TO_SHOW),
                 function(value) self.sv.filter.guildId = value end, true)
+            -- 2026.12.20.02 (Albert: "add member" on the Members tab): the game's own guild invite
+            -- box, same as the Recruit tab's Invite button, for the guild shown (Recruit's guild when
+            -- several are shown).
+            local invite = GT.Recruit:InviteButton(guildId)
+            invite.label = GetString(FURYSGUILDTOOLSET_ADD_MEMBER)
+            footer[#footer + 1] = invite
             -- 1.34.0: waiting anniversary congratulations (Modules/Milestones.lua).
             local congrats = GT.Milestones:FooterButton()
             if congrats then table.insert(footer, 1, congrats) end

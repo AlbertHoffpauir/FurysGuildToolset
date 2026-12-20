@@ -215,7 +215,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 **Members tab**
 
-- `/fgt members`: every member's rank, time in guild, time at rank, last online and guild note (hover a row for their last promotion). Join and rank dates come from all the roster history LibHistoire has saved for the guild and from the toolset's own History log (the first time, reading it can take a minute); anyone who joined or got their rank before the oldest history it has shows **before** that date. Drop-downs pick **Show** (Everyone, Online or Offline), **Rank**, **Group** and **Guild**; search and sort. Offline members are drawn a bit faded, so the ones online now stand out.
+- `/fgt members`: every member's rank, time in guild, time at rank, last online and guild note (hover a row for their last promotion). Join and rank dates come from all the roster history LibHistoire has saved for the guild and from the toolset's own History log (the first time, reading it can take a minute); anyone who joined or got their rank before the oldest history it has shows **before** that date. Drop-downs pick **Show** (Everyone, Online or Offline), **Rank**, **Group** and **Guild**; search and sort. Offline members are drawn a bit faded, so the ones online now stand out. **Add member** opens the game's guild invite box.
 - Right-click a member to whisper or mail them, **Invite to group**, **Invite to Tales of Tribute**, **Add friend**, **Edit note** (the game's own note box), **Promote**, **Demote**, **Set rank**, **Kick** or **Kick and blacklist**. Each rank change and kick asks first.
 
 **Turn on inactivity alerts**
