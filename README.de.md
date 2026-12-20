@@ -10,11 +10,11 @@
 
 **Danksagungen**
 
-- Der Gildenverlauf wird über **LibHistoire** von sirinsidiator gelesen (Artistic License 2.0).
+- Die Gildenaufzeichnungen werden über **LibHistoire** von sirinsidiator gelesen (Artistic License 2.0).
 - Die Einstellungsseiten nutzen **LibAddonMenu-2.0** von Seerah und sirinsidiator.
 - Die Rechtsklick-Menüs nutzen **LibCustomMenu** von votan.
 - Details zur Spiel-API aus dem ESOUI-Wiki und dem ESO-UI-Quellcode von ZeniMax.
-- Danke an Dack für das Code-Review-Feedback dazu, wie der Gildenverlauf gelesen werden sollte.
+- Danke an Dack für das Code-Review-Feedback dazu, wie die Gildenaufzeichnungen gelesen werden sollten.
 - Die Zonentour (Reiter Rekrutieren) beruht auf der Idee von **AutoRecruit** von peniku8 und SirNightstorm. Der Code ist mein eigener; danke für die Idee.
 - Das Neustapeln der Gildenbank beruht auf der Idee von **Roomba** von Masteroshi430, Wobin, CrazyDutchGuy, Ayantir und silvereyes. Der Code ist mein eigener; danke für die Idee.
 - Der Guild Crier begann als mein eigenes, separates Addon „Fury's Guild Crier“ und ist jetzt Teil dieses Toolsets.
@@ -46,21 +46,21 @@ Du musst nicht diese ganze Seite lesen, um loszulegen. Hier starten ist eine kur
 - Der letzte Schritt zeigt, was du eingeschaltet hast und was noch ein Neuladen braucht, mit einem Knopf **Neu laden zum Anwenden** (er fragt erst).
 - Noch einmal? Klicke **Hier starten** neben dem Fenstertitel, oder gib `/fgt start` ein.
 
-Die Schritte: Willkommen, deine Gilden wählen, die Gildenbank beobachten (Bankalarme, Verlaufsprotokoll, Bankplatz, Gildenbank-Trödel, Neu stapeln), deine Mitglieder beobachten (inaktive Mitglieder, Bank-Hopper, Jubiläen), eine Gilde einrichten (Tage offline pro Rang, Grenzen für Warnen und Herabstufen bei der Bank), die eigenen Regeln jeder Gilde, dein Gildenhändler (mit Händlergeboten), Rekrutierung, Ereignisse und Verlosungen, der Reiter Gilde und Kommunikation, LibHistoire einrichten, wie man das Berichtsfenster benutzt, und ein letzter Blick darauf, was eingeschaltet ist.
+Die Schritte: Willkommen, deine Gilden wählen, die Gildenbank beobachten (Bankalarme, Verlaufsprotokoll, Bankplatz, Gildenbank-Trödel, Neu stapeln), deine Mitglieder beobachten (inaktive Mitglieder, Bank-Hopper, Jubiläen), eine Gilde einrichten (Tage offline pro Rang, Grenzen für Warnen und Degradieren bei der Bank), die eigenen Regeln jeder Gilde, dein Gildenhändler (mit Händlergeboten), Rekrutierung, Ereignisse und Verlosungen, der Reiter Gilde und Kommunikation, LibHistoire einrichten, wie man das Berichtsfenster benutzt, und ein letzter Blick darauf, was eingeschaltet ist.
 
 ### Hol deine Daten aus dem Spiel
 
 ESO hält die Aufzeichnungen deiner Gilde im Spiel verschlossen. Hier hat jeder Reiter einen Knopf **Export / Kopieren**: die Mitgliederliste, inaktive Mitglieder, Bankalarme, Hopper, die Beobachtungsliste, der Bank- und Mitgliederverlauf, Händlerwochen und Mitgliederverkäufe kommen alle als Text heraus, den du direkt in Excel, Google Sheets oder Discord einfügst.
 
-- **Alles ist am Anfang ausgeschaltet.**  Nichts läuft, alarmiert, protokolliert oder mailt, bis du es einschaltest, also schaltest du nur ein, was du willst. Bei einem Update bleiben deine Einstellungen, wie sie waren.
-- **Du behältst die Kontrolle.**  Mit einem Mitglied passiert nichts ohne deinen Klick, außer du schaltest selbst Auto-Herabstufung oder automatische Einladungen ein. Es wirft nie von selbst jemanden raus und postet nie von selbst im Chat: Chattext wartet im Chatfeld auf dein Enter, und Mails öffnen sich für dein Senden, außer du stellst diese Mail auf automatisches Senden.
-- **Schonend für den Server.**  Der Gildenverlauf kommt über **LibHistoire**, so wie es die ESO-Addon-Community wünscht. Kein Polling. Es liest den Verlauf nur in den Gilden, die du anhakst, so hat LibHistoire weniger herunterzuladen.
+- **Alles ist am Anfang ausgeschaltet.**  Nichts läuft, alarmiert, protokolliert oder verschickt Nachrichten, bis du es einschaltest, also schaltest du nur ein, was du willst. Bei einem Update bleiben deine Einstellungen, wie sie waren.
+- **Du behältst die Kontrolle.**  Mit einem Mitglied passiert nichts ohne deinen Klick, außer du schaltest selbst Auto-Degradierung oder automatische Einladungen ein. Es wirft nie von selbst jemanden raus und postet nie von selbst im Chat: Chattext wartet im Chatfeld auf dein Enter, und Nachrichten öffnen sich für dein Senden, außer du stellst diese Nachricht auf automatisches Senden.
+- **Schonend für den Server.**  Die Gildenaufzeichnungen kommen über **LibHistoire**, so wie es die ESO-Addon-Community wünscht. Kein Polling. Es liest den Verlauf nur in den Gilden, die du anhakst, so hat LibHistoire weniger herunterzuladen.
 
 ### Was du brauchst
 
 Du brauchst fünf kleine Bibliotheken. Sie sind kostenlos, und ohne sie lädt das Addon nicht. Suche in Minion nach jeder einzelnen und installiere sie.
 
-- **LibHistoire** (AddOn-Version 1112 oder neuer), von sirinsidiator. Sie lädt den Gildenverlauf herunter.
+- **LibHistoire** (AddOn-Version 1112 oder neuer), von sirinsidiator. Sie lädt die Gildenaufzeichnungen herunter.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (Version 43 oder neuer). Sie erstellt die Einstellungsseiten.
 - [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.18.02 oder neuer). Sie enthält den Look, die Fenster und Einstellungsfenster, die alle Fury-Addons teilen.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 oder neuer), von votan. Sie erstellt die Rechtsklick-Menüs.
@@ -68,24 +68,24 @@ Du brauchst fünf kleine Bibliotheken. Sie sind kostenlos, und ohne sie lädt da
 
 Das Addon ist für Tastatur und Maus gemacht. Für den Gamepad-Modus ist es weder gebaut noch getestet.
 
-**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) zeigt die Zahlen dieses Addons in seiner Leiste und eine Karte in seinem Fenster (Bewerbungen, Bankalarme, fällige Warnungen oder Herabstufungen, inaktive Mitglieder, beobachtete Spieler, die Verlosung, Jubiläen und Händlerverkäufe). Ist sein Posteingang eingeschaltet, hinterlassen die Alarme dieses Addons dort auch eine Zeile, so kannst du nachholen, was passiert ist, während du weg warst.
+**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) zeigt die Zahlen dieses Addons in seiner Leiste und eine Karte in seinem Fenster (Bewerbungen, Bankalarme, fällige Warnungen oder Degradierungen, inaktive Mitglieder, beobachtete Spieler, die Verlosung, Jubiläen und Händlerverkäufe). Ist sein Posteingang eingeschaltet, hinterlassen die Alarme dieses Addons dort auch eine Zeile, so kannst du nachholen, was passiert ist, während du weg warst.
 
 ## Auf einen Blick
 
 *Jeder Teil hat seinen eigenen Reiter im Berichtsfenster und seinen eigenen Abschnitt unten.*  
 
-- **Bankalarme:**  Erwische Mitglieder, die mehr nehmen, als deine Regeln erlauben. Verwarne, stufe herab oder entferne sie über ein Menü.
+- **Bankalarme:**  Erwische Mitglieder, die mehr nehmen, als deine Regeln erlauben. Verwarne, degradiere oder entferne sie über ein Menü.
 - **Mitglieder:**  Deine ganze Mitgliederliste mit allem, was die Liste des Spiels zeigt (Status, Allianz, Rang, Ort, Klasse, Stufe), plus Zeit in der Gilde und Zeit im Rang, und alle, die für ihren Rang zu lange weg sind.
 - **Hopper:**  Erkenne Leute, die beitreten, die Bank leeren und gehen, und führe eine Beobachtungsliste über alle deine Gilden.
 - **Bankbericht:**  Nach einem Bankraub alles, was ein Mitglied genommen und zurückgelegt hat, mit Beitritts- und Austrittszeit, bereit zum Kopieren für Discord, einen anderen Gildenleiter oder ein ZOS-Ticket.
 - **Neu stapeln:**  Ein Knopf an der Gildenbank fügt Teilstapel wieder zusammen und macht Bankplätze frei. Deine eigenen Gegenstände bleiben deine.
 - **Gildenbank-Trödel:**  Rechtsklicke auf Trödel in einer Gildenbank, um ihn zu markieren; ein Knopf nimmt alles heraus und verwertet, verkauft oder zerstört es.
-- **Verlauf:**  Der Gildenverlauf des Spiels für alle angehakten Gilden auf einmal, mit Suche, Daten und dem, was genommen wurde und was zurückkam.
+- **Verlauf:**  Die Gildenaufzeichnungen des Spiels für alle angehakten Gilden auf einmal, mit Suche, Daten und dem, was genommen wurde und was zurückkam.
 - **Gildenhändler:**  Wöchentliche Händlerergebnisse, was jeder Händler wirklich gekostet hat und was jedes Mitglied verkauft hat.
 - **Crier:**  Ein anklickbares Menü mit fertigen Gilden-, Zonen- und Flüsternachrichten.
 - **Rekrutierung:**  Bis zu fünf gespeicherte Zonenwerbungen, die du rotieren kannst, eine Zonentour, eine Bilanz der Zonen und Werbungen, die Mitglieder bringen, ein Protokoll jeder Gildenbewerbung mit Annehmen per Klick, Einladungen aus Flüsternachrichten (per Klick oder automatisch, wenn du es einschaltest) und Begrüßungen für neue Mitglieder.
-- **Verlosung:**  Lose, gekauft mit Bankeinzahlungen oder per Mail geschicktem Gold (oder als Geschenk), Nummern, die sich nie verschieben, eine Zufallsziehung mit einer Ziehungsshow auf dem Bildschirm und die Gewinner bereit zum Posten.
-- **Ereignisse:**  Lies Discord-Anmeldungen (sesh oder eine beliebige Liste), sieh, wer erschienen ist, fülle die freien Plätze und maile die Ereignisse der Woche an die Gilde.
+- **Verlosung:**  Lose, gekauft mit Bankeinzahlungen oder per Post geschicktem Gold (oder als Geschenk), Nummern, die sich nie verschieben, eine Zufallsziehung mit einer Ziehungsshow auf dem Bildschirm und die Gewinner bereit zum Posten.
+- **Ereignisse:**  Lies Discord-Anmeldungen (sesh oder eine beliebige Liste), sieh, wer erschienen ist, fülle die freien Plätze und schicke die Ereignisse der Woche per Gildennachricht an die Gilde.
 
 ## Erste Schritte
 
@@ -93,7 +93,7 @@ Das Addon ist für Tastatur und Maus gemacht. Für den Gamepad-Modus ist es wede
 2. Logge dich ein und gib `/fgt` ein. Beim ersten Mal öffnet sich die Anleitung **Hier starten** mit dem Fenster. Später: klicke **Hier starten** neben dem Fenstertitel, oder gib `/fgt start` ein.
 3. Hake in der Anleitung die Gilden an, um die du dich kümmerst. Bank-, Hopper-, Inaktivitäts- und Bankplatz-Alarme gibt es nur in diesen.
 4. Schalte die Funktionen ein, die du willst, ein paar auf einmal. Halte die Maus über eine, um zu sehen, was sie tut.
-5. Richte die Grundlagen einer Gilde ein: Tage offline für jeden Rang und die Grenzen für Warnen und Herabstufen bei der Bank. Die vollständigen Regeln jeder Gilde stehen auf der Einstellungsseite Gildenregeln. **Regeln kopieren von** gibt einer Gilde mit einem Klick dieselben Regeln wie einer anderen.
+5. Richte die Grundlagen einer Gilde ein: Tage offline für jeden Rang und die Grenzen für Warnen und Degradieren bei der Bank. Die vollständigen Regeln jeder Gilde stehen auf der Einstellungsseite Gildenregeln. **Regeln kopieren von** gibt einer Gilde mit einem Klick dieselben Regeln wie einer anderen.
 6. Richte LibHistoire so ein, dass es nur den Verlauf herunterlädt, den du nutzt (siehe **LibHistoire einrichten** unten).
 7. Wenn am Ende etwas auf ein Neuladen wartet, klicke **Neu laden zum Anwenden** (es fragt erst). Auch das Schließen der Guild Toolset-Einstellungen mit einer solchen Änderung fragt nach.
 8. Jede Funktion hat ihren eigenen Reiter. Ein Reiter, der noch nichts anzuzeigen hat, sagt dir, wofür er da ist, und sein Knopf **Einrichten** öffnet die Einstellungen dieser Funktion.
@@ -102,11 +102,11 @@ Jede Wahl aus der Anleitung findest du auch in den Guild Toolset-Einstellungen (
 
 ## LibHistoire einrichten
 
-**LibHistoire** (von sirinsidiator) lädt den Gildenverlauf für jedes Addon herunter, das es nutzt. Ab Werk lädt es jede Gilde und jede Kategorie herunter, die irgendein Addon liest, und jede Serveranfrage kann Minuten dauern. Sag ihm, dass es nur herunterladen soll, was du nutzt, dann bleibt der Verlauf, der dir wichtig ist, viel schneller aktuell. Das ist empfohlen, nicht Pflicht.  
+**LibHistoire** (von sirinsidiator) lädt die Gildenaufzeichnungen für jedes Addon herunter, das es nutzt. Ab Werk lädt es jede Gilde und jede Kategorie herunter, die irgendein Addon liest, und jede Serveranfrage kann Minuten dauern. Sag ihm, dass es nur herunterladen soll, was du nutzt, dann bleibt der Verlauf, der dir wichtig ist, viel schneller aktuell. Das ist empfohlen, nicht Pflicht.  
 
-1. Öffne das Gildenfenster des Spiels (**G**) und dort den **Verlauf**. Das Statusfenster von LibHistoire öffnet sich daneben: oben deine Gilden, darunter die Verlaufskategorien der gewählten Gilde.
+1. Öffne das Gildenfenster des Spiels (**G**) und dort die **Aufzeichnungen**. Das Statusfenster von LibHistoire öffnet sich daneben: oben deine Gilden, darunter die Verlaufskategorien der gewählten Gilde.
 2. Klicke im Fenster von LibHistoire auf eine Gilde, dann auf das Zahnrad am rechten Ende der Zeile einer Kategorie, dann auf **Request Mode**. **Automatic**: es lädt herunter, während ein Addon diese Kategorie liest. **Force off**: es lädt nie herunter. **Force on**: es lädt immer herunter, auch wenn kein Addon sie liest (für dieses Toolset nicht nötig).
-3. In den Gilden, um die du dich kümmerst (die du in der Anleitung Hier starten angehakt hast), lass **Mitglieder**, **Bankgegenstände**, **Bankgold** und **Händler** auf **Automatic**. Das Toolset liest diese vier: Mitglieder für Mitglieder und Inaktiv, Beitrittsdaten, Begrüßungen, Hopper und Mitgliederjubiläen; Bankgegenstände und Bankgold für Bankalarme, Auto-Herabstufung und das Verlaufsprotokoll; Bankgold für die Verlosung; Händler für die Reiter Gildenhändler und Mitgliederverkäufe.
+3. In den Gilden, um die du dich kümmerst (die du in der Anleitung Hier starten angehakt hast), lass **Mitglieder**, **Bankgegenstände**, **Bankgold** und **Händler** auf **Automatic**. Das Toolset liest diese vier: Mitglieder für Mitglieder und Inaktiv, Beitrittsdaten, Begrüßungen, Hopper und Mitgliederjubiläen; Bankgegenstände und Bankgold für Bankalarme, Auto-Degradierung und das Verlaufsprotokoll; Bankgold für die Verlosung; Händler für die Reiter Gildenhändler und Mitgliederverkäufe.
 4. Stelle **Freischaltungen**, **Anpassung** und **Allianzkrieg** auf **Force off**. Das Toolset liest sie nur, wenn du diese Kategorie im Reiter Verlauf wählst (die Liste **Alle** lässt sie aus), und mit Force off zeigen diese Ansichten, was LibHistoire schon gespeichert hat.
 5. In Gilden, um die du dich nicht kümmerst, stelle jede Kategorie auf **Force off**, außer ein anderes Addon von dir braucht sie (ein Addon, das Preise verfolgt, liest vielleicht **Händler** in deinen Handelsgilden). Das Toolset liest keinen Verlauf in einer Gilde, die du nicht angehakt hast, also fragt es LibHistoire nie danach.
 6. LibHistoire speichert diese Auswahl **pro Account**. Mach das einmal auf jedem Account, den du spielst.
@@ -118,8 +118,8 @@ Jede Wahl aus der Anleitung findest du auch in den Guild Toolset-Einstellungen (
 
 - Die Reiter sind nach Aufgabe gruppiert: die obere Reihe ist die Gilde, deine Leute und dein Gildenhändler (Gilde, Mitglieder, Inaktiv, Rekrutieren, Ereignisse, Verlosung, Gildenhändler), die untere Reihe ist die Bank und die Kommunikation (Bank, Bösewichte, Verlauf, Kommunikation).
 - Ein Reiter, dessen Funktion ausgeschaltet ist, hat einen abgeblendeten Namen. Öffne ihn, um zu sehen, was er tut, mit einem Knopf **Einrichten**, der die Einstellungen dieser Funktion öffnet.
-- **Rechtsklicke auf eine beliebige Zeile**, um zu sehen, was du damit tun kannst: anflüstern, mailen, Rang setzen, rauswerfen, verwerfen und mehr. Die Zeile oben in jedem Reiter erinnert dich daran.
-- In jedem Reiter endet das Rechtsklick-Menü eines Mitglieds mit **Rauswerfen** und **Rauswerfen und sperren**, wenn es in deiner Gilde ist, du Mitglieder entfernen darfst und sein Rang unter deinem liegt. Ist die Person kein Mitglied, bekommst du **Schwarze Liste in (Gilde)** für jede Gilde, deren schwarze Liste du ändern darfst. Beides fragt erst. Ist die Person in mehr als einer deiner Gilden, bekommt jede Gilde ihre eigene Zeile.
+- **Rechtsklicke auf eine beliebige Zeile**, um zu sehen, was du damit tun kannst: anflüstern, anschreiben, Rang setzen, rauswerfen, verwerfen und mehr. Die Zeile oben in jedem Reiter erinnert dich daran.
+- In jedem Reiter endet das Rechtsklick-Menü eines Mitglieds mit **Rauswerfen** und **Rauswerfen und ausschließen**, wenn es in deiner Gilde ist, du Mitglieder entfernen darfst und sein Rang unter deinem liegt. Ist die Person kein Mitglied, bekommst du **Ausschließen in (Gilde)** für jede Gilde, deren Ausschlussliste du ändern darfst. Beides fragt erst. Ist die Person in mehr als einer deiner Gilden, bekommt jede Gilde ihre eigene Zeile.
 - Um den @Namen einer Person zu kopieren, rechtsklicke auf ihre Zeile > **@Namen kopieren**. Der Name erscheint markiert in einem kleinen Fenster; drücke Strg+C.
 - Rechtsklicke auf die Zeile eines Mitglieds > **Reisen zu @name** bringt dich zu ihm (wie Zum Spieler reisen im Spiel), und **Hauptwohnsitz von @name besuchen** bringt dich zu seinem Haupthaus. Halte die Maus über eine Menüoption, um zu sehen, was sie tut.
 - **Halte die Maus** über einen beliebigen Knopf, Reiter, Spaltenkopf oder eine Zeile, um einen kurzen Tipp oder alle Details zu sehen.
@@ -163,9 +163,9 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - **Ansicht: Über uns und MOTD:** die Nachricht des Tages und Über uns lesen und bearbeiten. **Speichern** fragt erst. **MOTD im Gildenchat posten** setzt sie für dich ins Chatfeld zum Senden. Eine Zeile zeigt Mitglieder, Gildenhändler, beanspruchte Burg und offene Bewerbungen. Mit einer beanspruchten Burg öffnet **Burgbesitz aufgeben** die eigene Bestätigung des Spiels.
 - **Ansicht: Eintrag in der Gildensuche:** jedes Feld des Bildschirms Gildeneintrag im Spiel (gelistet oder nicht, Schwerpunkt, Aktivitäten, Rollen, Persönlichkeit, Sprache, minimale CP, Spielzeiten, Überschrift, Rekrutierungsnachricht). **Eintrag speichern** fragt erst und speichert alles auf einmal. **Eintrag kopieren von** füllt das Formular aus einer anderen deiner Gilden. **Gildenlink in den Chat** fügt den anklickbaren Gildensuche-Link des Spiels hinzu.
 - **Ansicht: Ränge und Berechtigungen:** wähle einen Rang in der Auswahlliste **Rang**, um jede seiner Berechtigungen zu sehen, jede mit einem Kontrollkästchen. Klicke auf eine Berechtigung, um sie für diesen Rang ein- oder auszuschalten. **Rang bearbeiten** benennt den Rang um, ändert sein Symbol, verschiebt ihn, fügt einen Rang darunter hinzu oder löscht ihn, wenn niemand ihn hat. Jede Änderung fragt erst und speichert dann alle Ränge auf einmal, wie im Spiel. **Export / Kopieren** liefert jeden Rang gegen jede Berechtigung.
-- Jeder Teil braucht dieselbe Rangberechtigung wie im Spiel (Edit Message of the Day, Edit About Us, Edit Recruitment, Edit Guild Permissions, Release AvA Resource). Ohne sie sind die Felder schreibgeschützt.
-- Ebenfalls neu in anderen Reitern: Zeilen in Bösewichte haben **Notiz auf schwarzer Liste bearbeiten** und **Von schwarzer Liste entfernen**; Rekrutieren > Bewerbungen hat **Einladung zurückziehen** bei noch nicht beantworteten Einladungen; Mitglieder hat **Zum Gildenmeister machen** für den Gildenmeister, bei jemandem einen Rang darunter (fragt zweimal).
-- Kommunikation > Gildenmail hat eine Auswahlliste **Ansicht**: **Aktive Mails** (jede noch ausstehende Gildenmail, mit Rechtsklick Lesen, In neue Nachricht kopieren und Löschen), **Neue Nachricht erstellen** (eine beliebige Gildenmail an die gewählten Ränge schreiben und senden) und **Wöchentliche Ereignisse** (die Kalendermail von sesh).
+- Jeder Teil braucht dieselbe Rangberechtigung wie im Spiel (Nachricht des Tages ändern, Gildenbeschreibung ändern, Gildenausschreibung bearbeiten, Gildenrechte bearbeiten, Allianzbetriebe freigeben). Ohne sie sind die Felder schreibgeschützt.
+- Ebenfalls neu in anderen Reitern: Zeilen in Bösewichte haben **Notiz auf der Ausschlussliste bearbeiten** und **Von Ausschlussliste entfernen**; Rekrutieren > Bewerbungen hat **Einladung zurückziehen** bei noch nicht beantworteten Einladungen; Mitglieder hat **Zum Gildenmeister machen** für den Gildenmeister, bei jemandem einen Rang darunter (fragt zweimal).
+- Kommunikation > Gildennachricht hat eine Auswahlliste **Ansicht**: **Aktive Nachrichten** (jede noch ausstehende Gildennachricht, mit Rechtsklick Lesen, In neue Nachricht kopieren und Löschen), **Neue Nachricht erstellen** (eine beliebige Gildennachricht an die gewählten Ränge schreiben und senden) und **Wöchentliche Ereignisse** (die Kalendernachricht von sesh).
 
 ## Bankalarme
 
@@ -174,16 +174,16 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 **Einschalten**
 
 - Hake in den Guild Toolset-Einstellungen deine Gilden unter **Gilden für Alarme** an, schalte **Bankalarme > Bankalarme aktivieren** ein und lade neu. (Die Anleitung Hier starten hat dieselben Schalter.)
-- Lege auf der Seite **Gildenregeln** die Grenzen jeder Gilde mit den Schiebereglern **Gegenstände: warnen ab**, **herabstufen ab** und **rauswerfen ab** fest: X Stapel pro Tag (0 = nie). Herabstufen beginnt bei 50; Warnen und Rauswerfen sind am Anfang aus.
+- Lege auf der Seite **Gildenregeln** die Grenzen jeder Gilde mit den Schiebereglern **Gegenstände: warnen ab**, **degradieren ab** und **rauswerfen ab** fest: X Stapel pro Tag (0 = nie). Degradieren beginnt bei 50; Warnen und Rauswerfen sind am Anfang aus.
 - Trage deine Bankiers und Offiziere, die auffüllen, unter **Diese Rangnamen ignorieren** oder **Diese @Namen ignorieren** ein. Die obersten 2 Ränge werden von Anfang an ignoriert.
-- Optional: Goldentnahmen, mit eigenen Schiebereglern **Gold: warnen ab**, **herabstufen ab** und **rauswerfen ab** (alle beginnen bei 0, das heißt, Gold wird nicht beobachtet), Gegenstände statt Stapel zählen, oder ein gleitendes Zeitfenster in Stunden statt von Mitternacht bis Mitternacht.
+- Optional: Goldentnahmen, mit eigenen Schiebereglern **Gold: warnen ab**, **degradieren ab** und **rauswerfen ab** (alle beginnen bei 0, das heißt, Gold wird nicht beobachtet), Gegenstände statt Stapel zählen, oder ein gleitendes Zeitfenster in Stunden statt von Mitternacht bis Mitternacht.
 
 **Benutzen**
 
 - Du bekommst einen Chat- und Bildschirmalarm, sobald es passiert, während du online bist, und eine Zusammenfassung beim Einloggen.
 - Der Reiter **Bank** (`/fgt bank`) listet alle über einer Grenze: wie viele Stapel und Gegenstände sie genommen haben und wie viele zurückkamen. Alarme, die du dir noch nicht angesehen hast, sind mit **Neu** markiert; die Markierung verschwindet, wenn du den Reiter verlässt oder das Fenster schließt, oder mit **Als gesehen markieren** (Rechtsklick) oder **Alle als gesehen markieren**. Gesehene Alarme bleiben in der Liste, bis du dich um sie kümmerst. Halte die Maus darüber für die vollständige Gegenstandsliste.
-- Rechtsklicke auf einen Alarm für **Flüstern**, **Mail**, **Warnen** (per Flüstern oder Mail), **Herabstufen**, **Rang setzen**, **Zur Gildennotiz hinzufügen**, **Rauswerfen**, **Rauswerfen und sperren** und **Verwerfen**. Alles, was die Gilde ändert, fragt erst.
-- Warnen und Herabstufen öffnen eine ausgefüllte Nachricht: das Datum, was genommen wurde, und deine Bankregeln (aus der Crier-Nachricht „Guild Bank 101“, außer du schreibst deine eigenen). Jeder Text lässt sich in den Regeln der Gilde ändern.
+- Rechtsklicke auf einen Alarm für **Flüstern**, **Nachricht**, **Warnen** (per Flüstern oder Nachricht), **Degradieren**, **Rang setzen**, **Zur Gildennotiz hinzufügen**, **Rauswerfen**, **Rauswerfen und ausschließen** und **Verwerfen**. Alles, was die Gilde ändert, fragt erst.
+- Warnen und Degradieren öffnen eine ausgefüllte Nachricht: das Datum, was genommen wurde, und deine Bankregeln (aus der Crier-Nachricht „Guild Bank 101“, außer du schreibst deine eigenen). Jeder Text lässt sich in den Regeln der Gilde ändern.
 
 **Gut zu wissen**
 
@@ -194,24 +194,24 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 ## Auto-Herabstufung und der Reiter Auto
 
-*Optional: lass das Addon jemanden herabstufen, sobald er die Herabstufungsgrenze einer Gilde erreicht.*  
+*Optional: lass das Addon jemanden degradieren, sobald er die Degradierungsgrenze einer Gilde erreicht.*  
 
 **Einschalten**
 
-- Schalte auf der Seite **Gildenregeln** in den Regeln dieser Gilde **Automatisch herabstufen ab der Herabstufungsgrenze** ein. Jede Gilde ist getrennt.
-- Optional, an derselben Stelle: **Herabstufungsmail automatisch senden** und **Grund in der Gildennotiz vermerken**.
-- Optional, auf der Hauptseite unter **Automatische Aktionen**: **Alarmfenster bei Auto-Herabstufungen** (ein großes Fenster, das bleibt, bis du es schließt). **Alarmfenster testen** zeigt dir, wie es aussieht.
+- Schalte auf der Seite **Gildenregeln** in den Regeln dieser Gilde **Automatisch degradieren ab der Degradierungsgrenze** ein. Jede Gilde ist getrennt.
+- Optional, an derselben Stelle: **Degradierungsnachricht automatisch senden** und **Grund in der Gildennotiz vermerken**.
+- Optional, auf der Hauptseite unter **Automatische Aktionen**: **Alarmfenster bei Auto-Degradierungen** (ein großes Fenster, das bleibt, bis du es schließt). **Alarmfenster testen** zeigt dir, wie es aussieht.
 
 **Benutzen**
 
-- Jede Auto-Herabstufung wird im Chat erklärt: alter und neuer Rang, die gerissene Regel und jede Entnahme.
-- **Verlauf > Auto** (`/fgt auto`; Zeigen, Gilde und Suche grenzen ein) bewahrt alles auf, was das Addon von selbst getan hat, mit dem Grund: Auto-Herabstufungen, Herabstufungsmails und zur Beobachtungsliste hinzugefügte Hopper. Es zeigt, ob der Server den neuen Rang und die Mail bestätigt hat. Ist eine Mail fehlgeschlagen, rechtsklicke, um sie zu senden.
+- Jede Auto-Degradierung wird im Chat erklärt: alter und neuer Rang, die gerissene Regel und jede Entnahme.
+- **Verlauf > Auto** (`/fgt auto`; Zeigen, Gilde und Suche grenzen ein) bewahrt alles auf, was das Addon von selbst getan hat, mit dem Grund: Auto-Degradierungen, Degradierungsnachrichten und zur Beobachtungsliste hinzugefügte Hopper. Es zeigt, ob der Server den neuen Rang und die Nachricht bestätigt hat. Ist eine Nachricht fehlgeschlagen, rechtsklicke, um sie zu senden.
 
 **Gut zu wissen**
 
 - Nur Entnahmen nach dem Einschalten zählen. Es rührt nie jemanden auf oder über deinem Rang oder auf deinen Ignorierlisten an.
 - Höchstens 5 pro Sitzung über alle Gilden (ändere das unter **Bankalarme**).
-- Rauswerfen und sperren braucht immer deinen Klick. Das Addon wirft nie von selbst jemanden raus.
+- Rauswerfen und ausschließen braucht immer deinen Klick. Das Addon wirft nie von selbst jemanden raus.
 
 ## Mitglieder und Inaktiv
 
@@ -220,7 +220,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 **Reiter Mitglieder**
 
 - `/fgt members`: Rang, Zeit in der Gilde, Zeit im Rang, zuletzt online und Gildennotiz jedes Mitglieds (halte die Maus über eine Zeile für die letzte Beförderung). Beitritts- und Rangdaten kommen aus dem gesamten Mitgliederverlauf, den LibHistoire für die Gilde gespeichert hat, und aus dem eigenen Verlaufsprotokoll des Toolsets (beim ersten Mal kann das Lesen eine Minute dauern); wer vor dem ältesten vorhandenen Verlauf beigetreten ist oder seinen Rang bekommen hat, zeigt „**vor** (Datum)“. Auswahllisten wählen **Zeigen** (Alle, Online oder Offline), **Rang**, **Gruppe** und **Gilde**; suchen und sortieren. Offline-Mitglieder werden etwas blasser gezeichnet, damit die, die gerade online sind, hervorstechen.
-- Rechtsklicke auf ein Mitglied, um es anzuflüstern oder ihm zu mailen, **In Gruppe einladen**, **Zu Geschichten des Tributs einladen**, **Freund hinzufügen**, **Notiz bearbeiten** (das eigene Notizfeld des Spiels), **Befördern**, **Herabstufen**, **Rang setzen**, **Rauswerfen** oder **Rauswerfen und sperren**. Jede Rangänderung und jeder Rauswurf fragt erst.
+- Rechtsklicke auf ein Mitglied, um es anzuflüstern oder ihm eine Nachricht zu schreiben, **In Gruppe einladen**, **Zu Ruhmesgeschichten einladen**, **Freund hinzufügen**, **Notiz bearbeiten** (das eigene Notizfeld des Spiels), **Befördern**, **Degradieren**, **Rang setzen**, **Rauswerfen** oder **Rauswerfen und ausschließen**. Jede Rangänderung und jeder Rauswurf fragt erst.
 
 **Inaktivitätsalarme einschalten**
 
@@ -240,7 +240,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 **Reiter Inaktiv**
 
 - `/fgt inactive`: Mitglieder über der Grenze für ihren Rang, wie lange sie schon in der Gilde sind und wie viele Gildenplätze jede Gilde frei hat (von 500).
-- Rechtsklicke für eine **„Wir vermissen dich“-Mail**, eine leere Mail, **Notiz bearbeiten**, **Befördern**, **Herabstufen**, **Rang setzen**, **Rauswerfen**, **Rauswerfen und sperren** oder **Verwerfen**. Ein verworfenes Mitglied kommt zurück, wenn es nach dem Einloggen wieder über die Grenze kommt.
+- Rechtsklicke für eine **„Wir vermissen dich“-Nachricht**, eine leere Nachricht, **Notiz bearbeiten**, **Befördern**, **Degradieren**, **Rang setzen**, **Rauswerfen**, **Rauswerfen und ausschließen** oder **Verwerfen**. Ein verworfenes Mitglied kommt zurück, wenn es nach dem Einloggen wieder über die Grenze kommt.
 - Tipp: wähle Rang: Rekrut und sortiere nach Offline, um die Rekruten vom inaktivsten zum am wenigsten inaktiven durchzugehen.
 
 **Gut zu wissen**
@@ -249,19 +249,19 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 ## Mails bei Rauswurf und schwarzer Liste
 
-*Optional: schicke Leuten eine Mail, warum sie entfernt wurden.*  
+*Optional: schicke Leuten eine Nachricht, warum sie entfernt wurden.*  
 
 **Einschalten**
 
-- Schalte auf der Seite **Gildenregeln** in den Regeln jeder Gilde unter **Mail beim Rauswerfen oder Sperren** **Wegen Inaktivität rausgeworfenen Mitgliedern mailen** und/oder **Gesperrten Mitgliedern mailen** ein, und bearbeite die Texte, wenn du willst.
+- Schalte auf der Seite **Gildenregeln** in den Regeln jeder Gilde unter **Nachricht bei Rauswurf oder Ausschluss** **Wegen Inaktivität Entfernte anschreiben** und/oder **Ausgeschlossene Mitglieder anschreiben** ein, und bearbeite die Texte, wenn du willst.
 
 **Benutzen**
 
-- **Rauswerfen** im Reiter Inaktiv mailt der Person den Grund (Tage offline und ihre Grenze) und dass sie wieder willkommen ist, wenn sie ins Spiel zurückkehrt.
-- **Rauswerfen und sperren** oder **Schwarze Liste** in jedem Reiter öffnet ein Bestätigungsfenster mit einem Feld für den Grund, schon für dich ausgefüllt. Der Grund wird zur Notiz auf der schwarzen Liste und steht in der Mail.
-- Der Knopf **Mail senden** im Bestätigungsfenster lässt die Mail für eine Person aus. Halte die Maus darüber, um die Mail zu lesen. Die Mail geht raus, nachdem du auf Bestätigen klickst, mit normalem Porto.
-- Im Text der **Rauswurf-Mail**: `<<1>>` ist der @Name, `<<2>>` die Gilde, `<<3>>` die Tage offline und `<<4>>` die Grenze.
-- Im Text der **Mail für die schwarze Liste**: `<<1>>` ist der @Name, `<<2>>` die Gilde und `<<3>>` der Grund.
+- **Rauswerfen** im Reiter Inaktiv schreibt der Person den Grund (Tage offline und ihre Grenze) und dass sie wieder willkommen ist, wenn sie ins Spiel zurückkehrt.
+- **Rauswerfen und ausschließen** oder **Ausschließen** in jedem Reiter öffnet ein Bestätigungsfenster mit einem Feld für den Grund, schon für dich ausgefüllt. Der Grund wird zur Notiz auf der Ausschlussliste und steht in der Nachricht.
+- Der Knopf **Nachricht senden** im Bestätigungsfenster lässt die Nachricht für eine Person aus. Halte die Maus darüber, um die Nachricht zu lesen. Die Nachricht geht raus, nachdem du auf Bestätigen klickst, mit normalem Porto.
+- Im Text der **Rauswurf-Nachricht**: `<<1>>` ist der @Name, `<<2>>` die Gilde, `<<3>>` die Tage offline und `<<4>>` die Grenze.
+- Im Text der **Ausschluss-Nachricht**: `<<1>>` ist der @Name, `<<2>>` die Gilde und `<<3>>` der Grund.
 
 ## Bank-Hopper und Beobachtungsliste
 
@@ -270,13 +270,13 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 **Einschalten**
 
 - Schalte **Bank-Hopper und Beobachtungsliste > Hopper-Bericht aktivieren** ein (Haupteinstellungsseite).
-- Lege auf der Seite **Gildenregeln** fest, wie schnell ein Austritt zählt (am Anfang 48 Stunden), und optional **Hopper automatisch zur Beobachtungsliste hinzufügen** und **Alarm, wenn eine beobachtete oder gesperrte Person beitritt**.
+- Lege auf der Seite **Gildenregeln** fest, wie schnell ein Austritt zählt (am Anfang 48 Stunden), und optional **Hopper automatisch zur Beobachtungsliste hinzufügen** und **Alarm, wenn eine beobachtete oder ausgeschlossene Person beitritt**.
 
 **Benutzen**
 
-- Der Reiter **Bösewichte** (`/fgt badguys`) ist eine Liste, eine Zeile pro Person. **Stufe**: **Auf schwarzer Liste** (die schwarze Liste des Spiels für diese Gilden), **Hopper (neu)** (innerhalb deiner Grenze beigetreten und gegangen) oder **Beobachtet** (deine eigene Beobachtungsliste, gemeinsam für alle deine Gilden, sperrt nichts). **Gesperrt von** nennt den Offizier, der die Person auf die schwarze Liste gesetzt hat (ein Name pro Gilde), gelesen aus dem Gildenverlauf und dauerhaft behalten; bei allen, die gesperrt wurden, bevor der auf deinem PC gespeicherte Verlauf beginnt, steht unbekannt. **Hinweis** enthält Notizen der schwarzen Liste, Hops und deinen Beobachtungsgrund. **Zeigen**, **Gilde** und das Suchfeld grenzen die Liste ein.
-- Rechtsklicke, um einen Hop zu verwerfen, zu beobachten, anzuflüstern, zu mailen, rauszuwerfen oder zu sperren. Beim Sperren wird die Hopper-Notiz oder der Beobachtungsgrund eingetragen. **Alle neuen Hopper sperren** erledigt alle auf einmal und fragt einmal.
-- Du bekommst einen Alarm, wenn jemand Beobachtetes oder Gesperrtes einer deiner Gilden beitritt.
+- Der Reiter **Bösewichte** (`/fgt badguys`) ist eine Liste, eine Zeile pro Person. **Stufe**: **Ausgeschlossen** (die Ausschlussliste des Spiels für diese Gilden), **Hopper (neu)** (innerhalb deiner Grenze beigetreten und gegangen) oder **Beobachtet** (deine eigene Beobachtungsliste, gemeinsam für alle deine Gilden, schließt niemanden aus). **Ausgeschlossen von** nennt den Offizier, der die Person auf die Ausschlussliste gesetzt hat (ein Name pro Gilde), gelesen aus den Gildenaufzeichnungen und dauerhaft behalten; bei allen, die ausgeschlossen wurden, bevor der auf deinem PC gespeicherte Verlauf beginnt, steht unbekannt. **Hinweis** enthält Notizen der Ausschlussliste, Hops und deinen Beobachtungsgrund. **Zeigen**, **Gilde** und das Suchfeld grenzen die Liste ein.
+- Rechtsklicke, um einen Hop zu verwerfen, zu beobachten, anzuflüstern, anzuschreiben, rauszuwerfen oder auszuschließen. Beim Ausschließen wird die Hopper-Notiz oder der Beobachtungsgrund eingetragen. **Alle neuen Hopper ausschließen** erledigt alle auf einmal und fragt einmal.
+- Du bekommst einen Alarm, wenn jemand Beobachtetes oder Ausgeschlossenes einer deiner Gilden beitritt.
 
 ## Bankbericht
 
@@ -291,11 +291,11 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - **Zeitraum** beginnt bei „seit dem Beitritt“. Außerdem: die letzten 7, 30 oder 90 Tage, alles, was es gibt, oder selbst gewählte Daten.
 - **Bericht kopieren**: der ganze Bericht für ein ZOS-Ticket, einen anderen Gildenleiter oder eine Tabelle. Jede Zeit steht in deiner Zeit und in UTC, Zahlen sind schlicht, und die Spalten sind durch Tabs getrennt (auf dem Bildschirm als | gezeigt).
 - **Für Discord kopieren**: ein kurzer Beitrag mit zusammengezählten Gegenständen und den Zeiten als Discord-Zeitcodes, so sieht jeder Leser seine eigene Zeit. Jeder Teil ist eine Discord-Nachricht, unter 2.000 Zeichen.
-- **Rauswerfen oder sperren...** (**Schwarze Liste...**, sobald die Person gegangen ist) öffnet das übliche Fenster, das erst fragt.
+- **Rauswurf/Ausschluss...** (**Ausschließen...**, sobald die Person gegangen ist) öffnet das übliche Fenster, das erst fragt.
 
 ## Verlauf
 
-*Der Gildenverlauf deiner angehakten Gilden an einem Ort, aufgebaut wie der Gildenverlauf des Spiels, dazu Suche, Datumsauswahl und der Abgleich mit Zurückgelegtem.*  
+*Die Gildenaufzeichnungen deiner angehakten Gilden an einem Ort, aufgebaut wie die Gildenaufzeichnungen des Spiels, dazu Suche, Datumsauswahl und der Abgleich mit Zurückgelegtem.*  
 
 **Einschalten**
 
@@ -306,7 +306,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - `/fgt history` öffnet ihn. Das Dropdown **Kategorie** unten wählt **Alle**, dann **Allianzkrieg, Auto, Bankgold, Bankgegenstände, Anpassung, Mitgliedschaft, Gildenhändler** oder **Freischaltungen**.
 - Die Dropdowns daneben wählen:
 
-- **Typ**: die Unterkategorien des Spiels (Einlagerungen, Entnahmen, Angeheuerter Händler) und feinere, etwa Beigetreten, Rausgeworfen, Beförderungen und Herabstufungen, Rauswürfe und schwarze Liste oder **Nicht zurückgelegte Entnahmen**.
+- **Typ**: die Unterkategorien des Spiels (Einlagerungen, Entnahmen, Angeheuerter Händler) und feinere, etwa Beigetreten, Rausgeworfen, Beförderungen und Degradierungen, Rauswürfe und Ausschlussliste oder **Nicht zurückgelegte Entnahmen**.
 - **Wann**: heute, die letzten 24 Stunden, 7, 30 oder 90 Tage, alles Aufbewahrte oder **Daten wählen...** für genaue Daten in einem Kalender.
 - **Gilde**: eine Gilde oder alle auf einmal.
 - **Ansicht**: **Ereignisse** (je eine Zeile), **Genommen / zurückgelegt** (Bankgegenstände pro Mitglied und Gegenstand zusammengefasst: genommen, zurückgelegt, behalten), **Nach Mitglied**, **Nach Tag** oder **Nach Verkäufer** (Gildenhändler).
@@ -314,11 +314,11 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 - Jede Kategorie zeigt ihre eigenen Spalten, wie im Spiel: **Gildenhändler** zeigt Verkäufer, Käufer, Gegenstand, Preis und Steuer (und **Ansicht: Nach Verkäufer** summiert sie pro Verkäufer); **Freischaltungen**, **Anpassung** und **Allianzkrieg** zeigen die Worte des Spiels. **Ansicht** bietet nur an, was zur Kategorie passt.
 - Das Suchfeld findet ein Mitglied, das Mitglied, das betroffen war, einen Gegenstand, einen Rang oder einen Händler.
-- Klicke auf eine Spaltenüberschrift, um zu sortieren. Rechtsklicke eine Zeile, um die Person anzuflüstern oder ihr zu mailen, ihren ganzen Verlauf zu sehen, sie auf die Beobachtungsliste zu setzen, Bankalarme zu öffnen oder sie rauszuwerfen.
+- Klicke auf eine Spaltenüberschrift, um zu sortieren. Rechtsklicke eine Zeile, um die Person anzuflüstern oder ihr eine Nachricht zu schreiben, ihren ganzen Verlauf zu sehen, sie auf die Beobachtungsliste zu setzen, Bankalarme zu öffnen oder sie rauszuwerfen.
 - **Bankgegenstände** gleicht jede Entnahme mit dem ab, was dasselbe Mitglied innerhalb der Zurücklegezeit der Gilde zurückgelegt hat: "nach 4m zurückgelegt", "3 von 5 zurückgelegt" oder "nicht zurückgelegt".
 - Die oberste Zeile sagt immer, was du gerade siehst und wie weit das Protokoll zurückreicht. **Export / Kopieren** gibt dir genau die angezeigten Zeilen.
 - Mitgliedschaft, Bankgegenstände sowie Einlagerungen und Entnahmen von Bankgold stammen aus dem eigenen Protokoll des Toolsets und reichen daher weiter zurück, als das Spiel sie aufbewahrt. **Gildenhändler**, **Freischaltungen**, **Anpassung**, **Allianzkrieg** sowie Gebote für Gildenhändler und Wappen werden aus dem gespeicherten Verlauf von LibHistoire gelesen, wenn du diese Kategorie wählst, und nicht in deine Speicherdatei kopiert (allein die Händlerverkäufe können Tausende pro Woche sein). Hat LibHistoire eine Kategorie für eine Gilde noch nicht heruntergeladen, sagt das die oberste Zeile; **Schnellansichten > Neu laden aus LibHistoire** liest sie erneut.
-- **Lückenprüfung:** Ereignisse, die LibHistoire übersprungen hat, werden aus dem Gildenverlauf des Spiels ergänzt.
+- **Lückenprüfung:** Ereignisse, die LibHistoire übersprungen hat, werden aus den Gildenaufzeichnungen des Spiels ergänzt.
 - Das Protokoll wird als eine Zeile pro Ereignis gespeichert, sodass selbst ein volles Protokoll deine Speicherdatei klein hält. Wenn du von einer Version vor 1.28.0 aktualisierst, wird dein Protokoll bei deinem ersten Login übertragen, jedes Ereignis wird geprüft, und die alte Kopie bleibt 7 Tage als Sicherung erhalten (**Verlaufsprotokoll und Export > Alte Protokollsicherung entfernen** entfernt sie früher).
 
 ## Bankplatz
@@ -347,14 +347,14 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 - Rechtsklicke in einer Gildenbank einen Gegenstand und wähle **Als Gildenbank-Trödel markieren**. Die Markierung gilt für den Gegenstand: Jeder gleiche Stapel zählt, auch später eingelegte. Rechtsklicke ihn erneut, um die Markierung aufzuheben. **Alle Markierungen aufheben** steht im Einstellungsfeld.
 - Ein Knopf **Gildenbank-Trödel ausräumen** erscheint in der Tastenleiste unten in dieser Gildenbank, mit der Anzahl der markierten Stapel darin. Er fragt erst und sagt, was mit jedem Stapel passiert, dann nimmt er sie einzeln heraus.
-- Gegenstände, die sich verwerten lassen, warten in deiner Tasche. An deiner nächsten Handwerksstation oder deinem nächsten Verwertungs-Assistenten, der sie annimmt, erscheint ein Knopf **Gildenbank-Trödel verwerten** in der Tastenleiste.
+- Gegenstände, die sich verwerten lassen, warten in deiner Tasche. An deiner nächsten Handwerksstation oder deinem nächsten Verwertungs-Gehilfen, der sie annimmt, erscheint ein Knopf **Gildenbank-Trödel verwerten** in der Tastenleiste.
 - Gegenstände, die ein Händler kauft, werden in deiner Tasche als Trödel markiert und mit deinem übrigen Trödel verkauft.
 - Alles andere wird zerstört.
 - Beide Knöpfe können eine Taste bekommen unter Steuerung > Fury's Addons > Fury's Guild Toolset.
 
 **Gut zu wissen**
 
-- Jeder herausgenommene Stapel erscheint im Gildenverlauf als Entnahme durch dich.
+- Jeder herausgenommene Stapel erscheint in den Gildenaufzeichnungen als Entnahme durch dich.
 - Gegenstände, die du bei dir trägst (Tasche oder Handwerksbeutel), werden nie angerührt: Was aus der Bank kommt, wird für sich abgetrennt, bevor es markiert oder zerstört wird. Lässt es sich nicht abtrennen, bleibt es in deiner Tasche und der Chat nennt es.
 - Schließt sich die Bank, hört es auf und nennt im Chat alles aus der Bank, was noch in deiner Tasche ist.
 
@@ -374,7 +374,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 **Gut zu wissen**
 
-- Das Spiel kann Gegenstände innerhalb einer Gildenbank nicht verschieben, daher wird jeder Gegenstand in deine Tasche genommen und als volle Stapel zurückgelegt. Jede Bewegung erscheint im Gildenverlauf als Entnahme und Einlagerung durch dich. Bankalarme zählen einen ganz zurückgelegten Stapel als zurückgegeben.
+- Das Spiel kann Gegenstände innerhalb einer Gildenbank nicht verschieben, daher wird jeder Gegenstand in deine Tasche genommen und als volle Stapel zurückgelegt. Jede Bewegung erscheint in den Gildenaufzeichnungen als Entnahme und Einlagerung durch dich. Bankalarme zählen einen ganz zurückgelegten Stapel als zurückgegeben.
 - Gegenstände, die du bei dir trägst (Tasche oder Handwerksbeutel), bleiben deine: Nur was aus der Bank kam, geht wieder hinein.
 - Schließt sich die Bank, hört es auf und nennt im Chat alles aus der Bank, was noch in deiner Tasche ist.
 
@@ -404,7 +404,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 **Mitgliederverkäufe (Gildenhändler > Ansicht)**
 
 - `/fgt sales`: was jedes Mitglied im Gildenladen verkauft hat und welche Steuer das eingebracht hat, für eine Woche oder alle gespeicherten Wochen.
-- Rechtsklick, um anzuflüstern, zu mailen (Verkäufer bekommen einen ausgefüllten Glückwunschtext), sie im Gildenchat zu erwähnen oder rauszuwerfen. **Top Ten posten** setzt die besten Verkäufer in das Gildenchatfeld.
+- Rechtsklick, um anzuflüstern, anzuschreiben (Verkäufer bekommen einen ausgefüllten Glückwunschtext), sie im Gildenchat zu erwähnen oder rauszuwerfen. **Top Ten posten** setzt die besten Verkäufer in das Gildenchatfeld.
 
 ## Guild Crier
 
@@ -439,8 +439,8 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 **Bewerbungsprotokoll**
 
-- Schalte **Protokoll der Gildenbewerbungen führen** auf der Seite Rekrutierung ein. **Ansicht: Bewerbungen** auf dem Reiter Rekrutieren (oder ein Klick auf Bewerbungen in der Statusleiste) listet jede Bewerbung: @account, Charakter, Stufe, was die Person geschrieben hat, wann sie sich beworben hat und was passiert ist (angenommen, abgelehnt, gesperrt, zurückgezogen, abgelaufen, später beigetreten) und durch wen.
-- Rechtsklicke eine Zeile: Annehmen (ein Klick), Ablehnen (fragt erst, mit deiner Nachricht und einem Feld, um die Person zu sperren), Flüstern, Mail, Schwarze Liste. Filter, Alle offenen annehmen (fragt erst) und Export / Kopieren unten.
+- Schalte **Protokoll der Gildenbewerbungen führen** auf der Seite Rekrutierung ein. **Ansicht: Bewerbungen** auf dem Reiter Rekrutieren (oder ein Klick auf Bewerbungen in der Statusleiste) listet jede Bewerbung: @account, Charakter, Stufe, was die Person geschrieben hat, wann sie sich beworben hat und was passiert ist (angenommen, abgelehnt, ausgeschlossen, zurückgezogen, abgelaufen, später beigetreten) und durch wen.
+- Rechtsklicke eine Zeile: Annehmen (ein Klick), Ablehnen (fragt erst, mit deiner Nachricht und einem Feld, um die Person auszuschließen), Flüstern, Nachricht, Ausschließen. Filter, Alle offenen annehmen (fragt erst) und Export / Kopieren unten.
 
 **Rekrutierungsbilanz**
 
@@ -451,7 +451,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 **Auto-Rekrutierung** (Zonenwerbung und die Zonentour)
 
-- **Werbung in den Chat** (ein Knopf auf dem Reiter Rekrutieren oder eine Taste) setzt deine Werbung in den Zonenchat; drücke Enter. Diese Zone geht dann in die Abklingzeit (anfangs 15 Minuten, bis zu 4 Stunden), und wer dort zu früh postet, wird erst gefragt.
+- **Werbung in den Chat** (ein Knopf auf dem Reiter Rekrutieren oder eine Taste) setzt deine Werbung in den Gebietschat; drücke Enter. Diese Zone geht dann in die Abklingzeit (anfangs 15 Minuten, bis zu 4 Stunden), und wer dort zu früh postet, wird erst gefragt.
 - **Tour starten:** Jedes Mal, wenn du bei deiner Werbung Enter drückst, reist du zur nächsten bereiten Zone, über ein Gildenmitglied, einen Freund oder ein Haus, das du dort besitzt, und die Werbung wartet bei deiner Ankunft. Nichts bewegt sich, bis du postest. Schlägt ein Sprung fehl, versucht es die nächste Person, dann die nächste Zone. Bist du im Kampf, wartet es, bis der Kampf vorbei ist, und reist dann.
 - Der Reiter **Rekrutieren** (`/fgt recruit`) listet jede Zone als bereit oder in Abklingzeit. Rechtsklicke eine, um dorthin zu reisen, ihre Abklingzeit zu löschen oder sie aus der Tour herauszunehmen. **Zonentimer zurücksetzen** unten auf dem Reiter (oder Rechtsklick auf eine beliebige Zone) löscht nach einer Rückfrage die Abklingzeit aller Zonen auf einmal.
 
@@ -463,9 +463,9 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 **Begrüßungen**
 
-- Wähle eine Gilde unter **Willkommens-Einstellungen für**, hake **Neue Mitglieder in dieser Gilde begrüßen** an und schreibe ihre Willkommensnachricht und -mail. Jede Gilde hat ihre eigenen.
-- Wer beitritt, während du online bist, bekommt die Begrüßung im Gildenchatfeld; drücke Enter. Wer beigetreten ist, während du offline warst, bekommt eine Willkommensmail, die sich zum Senden für dich öffnet (oder von selbst rausgeht, wenn du **Willkommensmail automatisch senden** einschaltest).
-- Mails, die von selbst rausgehen, warten, bis andere Addons, die den Briefkasten nutzen (etwa Writ Crafter beim Abholen von Gehilfen-Mails), fertig sind, und werden bis zu 3-mal versucht, bevor du erfährst, dass eine fehlgeschlagen ist.
+- Wähle eine Gilde unter **Willkommens-Einstellungen für**, hake **Neue Mitglieder in dieser Gilde begrüßen** an und schreibe ihren Willkommensgruß und ihre Willkommensnachricht. Jede Gilde hat ihre eigenen.
+- Wer beitritt, während du online bist, bekommt die Begrüßung im Gildenchatfeld; drücke Enter. Wer beigetreten ist, während du offline warst, bekommt eine Willkommensnachricht, die sich zum Senden für dich öffnet (oder von selbst rausgeht, wenn du **Willkommensnachricht automatisch senden** einschaltest).
+- Nachrichten, die von selbst rausgehen, warten, bis andere Addons, die die Nachrichten nutzen (etwa Writ Crafter beim Abholen von Gehilfen-Nachrichten), fertig sind, und werden bis zu 3-mal versucht, bevor du erfährst, dass eine fehlgeschlagen ist.
 
 **Statusleiste**
 
@@ -478,7 +478,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 **Einrichten**
 
 - Öffne die Einstellungsseite **Verlosung** (oder den Knopf im Feld Verlosung der Guild Toolset-Einstellungen, `/fgtsettings`) und schalte **Verlosung einschalten** ein; lade neu, wenn du gefragt wirst.
-- Wähle die Gilde der Verlosung (oder "(keine Gilde)" nur für Mail) und ob **Gildenbank-Einzahlungen**, **gemailtes Gold** oder beides Lose kaufen.
+- Wähle die Gilde der Verlosung (oder "(keine Gilde)" nur per Post) und ob **Gildenbank-Einzahlungen**, **Gold per Post** oder beides Lose kaufen.
 - Liste die Preise auf, einen pro Zeile: Der erste geht an den Gewinner von Ziehung 1 und so weiter. Lege Lospreis, Gewinner, einen Gewinn pro Person, ein optionales Limit pro Person und Beginn und Ende des Verkaufs fest: **Startdatum und -zeit wählen** und **Enddatum und -zeit wählen** öffnen einen Kalender, in dem du einen Tag anklickst und die Uhrzeit einstellst.
 
 **Durchführen**
@@ -486,9 +486,9 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - Klicke auf dem Reiter **Verlosung** (`/fgt raffle`) auf **Verkauf jetzt starten** (oder warte auf deine Startzeit). Der Reiter zählt bis zum Ende herunter.
 - Die oberste Zeile führt eine laufende Summe: verkaufte Lose, die Zahl der Käufer und das dafür gezahlte Gold.
 - **In der Gilde ankündigen** setzt die Ankündigung in das Gildenchatfeld; **Text für Discord** gibt dir Text zum Einfügen in Discord, mit einer Zeile pro Losbesitzer samt seinen Losnummern. Beide enthalten die laufenden Summen, ebenso die Gewinner-Posts.
-- Jede Einzahlung oder Mail kauft ihren Betrag geteilt durch den Lospreis; der Rest verfällt (bei Losen zu 1.000g kaufen 5.600g 5 Lose). Reine Spenden zählen auch.
-- Für gemailtes Gold öffne deinen Briefkasten: Jede Gold-Mail wird einmal gezählt und im Chat ausgegeben. Öffne ihn nach Verkaufsende noch einmal.
-- Gold, das dir gemailt wurde, zählt für den, der es gemailt hat. Legst du dieses Gold dann in die Gildenbank, kauft deine Einzahlung dir keine Lose, bis das ganze gemailte Gold weitergegeben ist: Bei 100.000g, die dir gemailt wurden, und 101.000g Einzahlung gehören 1.000g dir. Die oberste Zeile zeigt, was du weitergegeben hast und was du noch hältst.
+- Jede Einzahlung oder Nachricht kauft ihren Betrag geteilt durch den Lospreis; der Rest verfällt (bei Losen zu 1.000g kaufen 5.600g 5 Lose). Reine Spenden zählen auch.
+- Für Gold per Post öffne deine Nachrichten: Jede Gold-Nachricht wird einmal gezählt und im Chat ausgegeben. Öffne ihn nach Verkaufsende noch einmal.
+- Gold, das dir per Post geschickt wurde, zählt für den, der es geschickt hat. Legst du dieses Gold dann in die Gildenbank, kauft deine Einzahlung dir keine Lose, bis das ganze per Post erhaltene Gold weitergegeben ist: Bei 100.000g, die dir per Post geschickt wurden, und 101.000g Einzahlung gehören 1.000g dir. Die oberste Zeile zeigt, was du weitergegeben hast und was du noch hältst.
 - Losnummern ändern sich nie, sobald jemand sie hat. Neue Lose bekommen immer die nächsten Nummern nach denen aller anderen, sodass jemand, der später erneut kauft, Nummern verteilt über die Liste hält. Lose, die du von Hand entfernst, nehmen die höchsten Nummern dieser Person aus der Ziehung.
 - Rechtsklicke einen Käufer und wähle **Lose hinzufügen...** oder **Lose entfernen...**, gib die Anzahl ein und bestätige; oder nimm ihn aus der Ziehung heraus. Um jemandem Lose zu geben, der keine gekauft hat (etwa einem Helfer), rechtsklicke ihn auf dem Reiter **Mitglieder** und wähle **Lose schenken**. Jede Änderung wird protokolliert.
 
@@ -496,16 +496,16 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 - Wenn der Verkauf endet, klicke auf **Gewinner ziehen** (oder während des Verkaufs auf **Beenden und jetzt ziehen**). Jede Ziehung wählt ein zufälliges Los.
 - **Endet bald** (Verlosungseinstellungen, anfangs aus): ein Pop-up einmal pro Verlosung, wenn ihr Verkauf in die letzten Stunden eintritt, die du wählst (standardmäßig 12), damit du die Gilde erinnern kannst.
-- **Losbestätigungen** (Verlosungseinstellungen, anfangs aus): eine Mail an jeden Losbesitzer, dass seine Bestellung angekommen ist, ob per Bankeinzahlung oder per Mail bezahlt, mit der Zahl seiner Lose, ihren Nummern und dem Verkaufsende. **Bestätigungen senden** oben auf dem Reiter Verlosung mailt jedem, der noch keine Bestätigung für alle seine Lose hatte: Es fragt erst und sendet sie dann einzeln im Hintergrund (etwa eine alle 15 Sekunden, normales Porto); klicke erneut, um anzuhalten. Die Spalte Ergebnis zeigt, wer bestätigt ist. **Wenn eine Zahlung ankommt** wählt, was bei jeder neuen Zahlung passiert: nichts (du nutzt den Knopf), eine Chatzeile mit einem Link **[Bestätigung mailen]**, der die Mail öffnet, damit du Senden drückst, oder **Automatisch senden**. Rechtsklicke einen Käufer, um ihm eine Bestätigung zu mailen oder ihn von Hand als bestätigt zu markieren. Betreff und Text kannst du ändern.
-- **Ziehungsshow** (in den Verlosungseinstellungen, anfangs aus): **Gewinner ziehen** öffnet das Showfenster wartend, noch ohne Ziehung, sodass es auf dem Bildschirm (oder im Stream) stehen kann, bis du bereit bist. **Start** zieht die Gewinner; dann zählt das Fenster herunter, lässt die Namen der Käufer durchlaufen und enthüllt jeden Gewinner mit einer Fanfare, einen nach dem anderen, mit einer Wortzeile (READY, COUNTDOWN, DRAWING, WINNER) und einem abgehakten Feld für jeden gezeigten Gewinner. **Nächster Gewinner** startet den nächsten. **Vollbild** deckt den ganzen Bildschirm fürs Streamen ab, und **Fenstermodus** holt das Fenster zurück, jederzeit, auch mitten in der Show (Verlosungseinstellungen > Ziehungsshow: im Vollbild öffnen merkt sich deine Wahl). Schließt du die Show vor Start, wird nichts gezogen. Das Berichtsfenster tritt während der Show zur Seite, damit es die Gewinner im Stream nicht verrät. **Ziehungsshow wiederholen** auf dem Reiter Verlosung spielt sie erneut ab. **Ziehungsshow proben** (Reiter Verlosung, Verlosungseinstellungen oder `/fgt raffle rehearse`) öffnet sich genauso; ihr Start wählt Schein-Gewinner, sodass du sie (und den Vollbildmodus) ausprobieren kannst, bevor du live gehst: Nichts wird gezogen, gespeichert, gepostet oder gemailt.
-- **Gewinner in den Gildenchat** und **Gewinner für Discord** posten die Ergebnisse. Rechtsklicke einen Gewinner, um ihm seinen Preis zu mailen oder einen Ersatz zu ziehen, falls er ihn nicht annehmen kann.
+- **Losbestätigungen** (Verlosungseinstellungen, anfangs aus): eine Nachricht an jeden Losbesitzer, dass seine Bestellung angekommen ist, ob per Bankeinzahlung oder per Post bezahlt, mit der Zahl seiner Lose, ihren Nummern und dem Verkaufsende. **Bestätigungen senden** oben auf dem Reiter Verlosung schreibt jedem, der noch keine Bestätigung für alle seine Lose hatte: Es fragt erst und sendet sie dann einzeln im Hintergrund (etwa eine alle 15 Sekunden, normales Porto); klicke erneut, um anzuhalten. Die Spalte Ergebnis zeigt, wer bestätigt ist. **Wenn eine Zahlung ankommt** wählt, was bei jeder neuen Zahlung passiert: nichts (du nutzt den Knopf), eine Chatzeile mit einem Link **[Bestätigung schicken]**, der die Nachricht öffnet, damit du Senden drückst, oder **Automatisch senden**. Rechtsklicke einen Käufer, um ihm eine Bestätigung zu schicken oder ihn von Hand als bestätigt zu markieren. Betreff und Text kannst du ändern.
+- **Ziehungsshow** (in den Verlosungseinstellungen, anfangs aus): **Gewinner ziehen** öffnet das Showfenster wartend, noch ohne Ziehung, sodass es auf dem Bildschirm (oder im Stream) stehen kann, bis du bereit bist. **Start** zieht die Gewinner; dann zählt das Fenster herunter, lässt die Namen der Käufer durchlaufen und enthüllt jeden Gewinner mit einer Fanfare, einen nach dem anderen, mit einer Wortzeile (READY, COUNTDOWN, DRAWING, WINNER) und einem abgehakten Feld für jeden gezeigten Gewinner. **Nächster Gewinner** startet den nächsten. **Vollbild** deckt den ganzen Bildschirm fürs Streamen ab, und **Fenstermodus** holt das Fenster zurück, jederzeit, auch mitten in der Show (Verlosungseinstellungen > Ziehungsshow: im Vollbild öffnen merkt sich deine Wahl). Schließt du die Show vor Start, wird nichts gezogen. Das Berichtsfenster tritt während der Show zur Seite, damit es die Gewinner im Stream nicht verrät. **Ziehungsshow wiederholen** auf dem Reiter Verlosung spielt sie erneut ab. **Ziehungsshow proben** (Reiter Verlosung, Verlosungseinstellungen oder `/fgt raffle rehearse`) öffnet sich genauso; ihr Start wählt Schein-Gewinner, sodass du sie (und den Vollbildmodus) ausprobieren kannst, bevor du live gehst: Nichts wird gezogen, gespeichert, gepostet oder verschickt.
+- **Gewinner in den Gildenchat** und **Gewinner für Discord** posten die Ergebnisse. Rechtsklicke einen Gewinner, um ihm seinen Preis zu schicken oder einen Ersatz zu ziehen, falls er ihn nicht annehmen kann.
 - **Neue / andere Verlosungen > Neue Verlosung** legt die beendete Verlosung weg und öffnet die Einstellungen für die nächste.
 
 **Mehrere Verlosungen gleichzeitig**
 
 - **Neue / andere Verlosungen > Weitere Verlosung zum gleichzeitigen Verkauf hinzufügen** gibt dir eine weitere Verlosung mit eigenen Preisen, Lospreis, Zeiten, Ziehung und Posts. Derselbe Knopf wechselt zwischen den Verlosungen.
 - Verlosungen in verschiedenen Gilden teilen sich nie Bankeinzahlungen. Zwei Verlosungen, die Einzahlungen in dieselbe Gildenbank annehmen, brauchen verschiedene Preise: Eine Einzahlung zählt für die Verlosung, deren Preis sie genau vervielfacht, also nimm ungerade Preise wie 1.001g und 1.003g (eine neue Verlosung bekommt automatisch einen).
-- Zwei Verlosungen, die gleichzeitig Mail annehmen, brauchen jeweils ein **Stichwort im Mail-Betreff**; eine Mail zählt für die Verlosung, deren Stichwort in ihrem Betreff steht.
+- Zwei Verlosungen, die gleichzeitig Nachrichten annehmen, brauchen jeweils ein **Stichwort im Betreff**; eine Nachricht zählt für die Verlosung, deren Stichwort in ihrem Betreff steht.
 - Alles Unklare geht an **Nicht zugeordnete Zahlungen** (im Menü Neue / andere Verlosungen). Rechtsklicke, um es für eine Verlosung zu zählen oder zu ignorieren. Eine Verlosung zieht nicht, solange etwas Nicht-Zugeordnetes zu ihr gehören könnte.
 
 ## Ereignisse
@@ -517,18 +517,18 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - Öffne die Einstellungsseite **Ereignisse** (oder den Knopf im Feld Ereignisse der Guild Toolset-Einstellungen, `/fgtsettings`) und hake **Ereignisse einschalten** an.
 - Hake unter **Gilden für Werbung** die Gilden an, die deine Werbung für offene Plätze bekommen sollen.
 - **Gruppe sammelt sich (Minuten vor Beginn)** ist der Zeitpunkt, ab dem sich deine Gruppe bildet (standardmäßig 15 Minuten vor der Startzeit). Davor bittet die Werbung um Anmeldungen. Ab dann sucht sie Ersatz.
-- **Auto-Einladung** (Einladen per Code) hat einen eigenen Reiter **Auto-Einladung** direkt nach Ereignisse (der Reiter zeigt **Auto-Einladung (AN)** oder **(VOLL)**, solange sie läuft): **Einschalten** / **Ausschalten**, das Feld **Code**, **Auffüllen bis**, **Hören in** und das Entfernen von Offline-Mitgliedern, mit So funktioniert es daneben. Sie liegt in LibFury, daher zeigt Fury's Quality of Life dasselbe in einem eigenen Fenster: eine Einstellung und ein Zuhörer für beide. **Auffüllen bis** wählt, wie weit sie geht: **Dynamische Gruppe** füllt die Gruppe auf (auf die Größe eines eingefügten Events oder 12), pausiert dann (**VOLL**) und hört von selbst wieder zu, wenn ein Platz frei wird, bis du sie ausschaltest; **Gruppe des Events** (nur mit eingefügtem Event) füllt die Gruppe des Events auf und schaltet sich dann aus; **IA (2)**, **Gruppe (4)** und **Prüfung (12)** füllen die Gruppe bis zu dieser Größe auf und schalten sich dann aus. Wählst du etwas, während sie an ist, wechselt sie sofort. **Hören in** wählt die Chats, in denen der Code zählt: **Alle**, **Öffentlicher Chat** (Sagen, Rufen und jeder Zonenkanal) und jede deiner Gilden (auch deren Offizierschat); Flüstern zählt immer. Wenn du Öffentlicher Chat zum ersten Mal mit einem kurzen Code anhakst, sagt ein einmaliger Hinweis, was das bedeutet. Die Zeile **Code-Anzeige** behält beliebig viele Anzeigen: Wähle eine im Dropdown, mit **Hinzufügen**, **Bearbeiten**, **Kopieren** und **Löschen** daneben. **Kopieren** setzt die gewählte Anzeige, eine kurze Zeile, die den Leuten sagt, dass sie den Code in deinen Chat schreiben sollen, fertig zum Einfügen. Sie schaltet sich aus, wenn du die Gruppe verlässt oder auflöst, und ist beim Login oder Neuladen immer aus.
+- **Auto-Einladung** (Einladen per Code) hat einen eigenen Reiter **Auto-Einladung** direkt nach Ereignisse (der Reiter zeigt **Auto-Einladung (AN)** oder **(VOLL)**, solange sie läuft): **Einschalten** / **Ausschalten**, das Feld **Code**, **Auffüllen bis**, **Hören in** und das Entfernen von Offline-Mitgliedern, mit So funktioniert es daneben. Sie liegt in LibFury, daher zeigt Fury's Quality of Life dasselbe in einem eigenen Fenster: eine Einstellung und ein Zuhörer für beide. **Auffüllen bis** wählt, wie weit sie geht: **Dynamische Gruppe** füllt die Gruppe auf (auf die Größe eines eingefügten Events oder 12), pausiert dann (**VOLL**) und hört von selbst wieder zu, wenn ein Platz frei wird, bis du sie ausschaltest; **Gruppe des Events** (nur mit eingefügtem Event) füllt die Gruppe des Events auf und schaltet sich dann aus; **IA (2)**, **Gruppe (4)** und **Prüfung (12)** füllen die Gruppe bis zu dieser Größe auf und schalten sich dann aus. Wählst du etwas, während sie an ist, wechselt sie sofort. **Hören in** wählt die Chats, in denen der Code zählt: **Alle**, **Öffentlicher Chat** (Sagen, Rufen und jeder Gebietskanal) und jede deiner Gilden (auch deren Offizierschat); Flüstern zählt immer. Wenn du Öffentlicher Chat zum ersten Mal mit einem kurzen Code anhakst, sagt ein einmaliger Hinweis, was das bedeutet. Die Zeile **Code-Anzeige** behält beliebig viele Anzeigen: Wähle eine im Dropdown, mit **Hinzufügen**, **Bearbeiten**, **Kopieren** und **Löschen** daneben. **Kopieren** setzt die gewählte Anzeige, eine kurze Zeile, die den Leuten sagt, dass sie den Code in deinen Chat schreiben sollen, fertig zum Einfügen. Sie schaltet sich aus, wenn du die Gruppe verlässt oder auflöst, und ist beim Login oder Neuladen immer aus.
 - **Offline-Mitglieder entfernen** (anfangs aus; auf dem Reiter Auto-Einladung): Solange die Auto-Einladung an oder pausiert ist und du die Gruppe leitest, wird jeder in der Gruppe, der die eingestellten Minuten (anfangs 10) offline war, aus der Gruppe entfernt, sodass der Platz für jemanden frei wird, der den Code schreibt. Eine Chatzeile sagt, wer es war und wie lange die Person offline war.
-- Ändere die Texte für Flüstern, Mail und Gildenwerbung, wenn du willst (eine Werbung für Anmeldungen, eine für Ersatz). {name}, {event}, {time} (wie lange es bis zum Start dauert, etwa "3d 4h 30m from now", in jeder Zeitzone richtig), {date}, {need}, {cp}, {code} und {me} werden für dich ausgefüllt. {event} bekommt auch die Prüfung, die der Post nennt, etwa "Saturday Vet Training Trials (vRG)", wenn der Titel sie nicht nennt.
+- Ändere die Texte für Flüstern, Nachricht und Gildenwerbung, wenn du willst (eine Werbung für Anmeldungen, eine für Ersatz). {name}, {event}, {time} (wie lange es bis zum Start dauert, etwa "3d 4h 30m from now", in jeder Zeitzone richtig), {date}, {need}, {cp}, {code} und {me} werden für dich ausgefüllt. {event} bekommt auch die Prüfung, die der Post nennt, etwa "Saturday Vet Training Trials (vRG)", wenn der Titel sie nicht nennt.
 
 **Die Anmeldungen lesen**
 
-- Markiere in Discord die Anmeldeliste (einen sesh-Post oder die eigene deiner Gilde) von ihrem Titel bis zum letzten Namen unter der letzten Rolle und drücke Ctrl+C.
-- Klicke auf dem Reiter **Ereignisse** (`/fgt events`) auf **Anmeldungen einfügen**, klicke in das Feld, drücke Ctrl+V und dann **Anmeldungen lesen**. Der Chat sagt dir, wie viele Anmeldungen gelesen wurden, wann das Event in deiner Zeit beginnt und wie viele Accounts zugeordnet wurden.
+- Markiere in Discord die Anmeldeliste (einen sesh-Post oder die eigene deiner Gilde) von ihrem Titel bis zum letzten Namen unter der letzten Rolle und drücke Strg+C.
+- Klicke auf dem Reiter **Ereignisse** (`/fgt events`) auf **Anmeldungen einfügen**, klicke in das Feld, drücke Strg+V und dann **Anmeldungen lesen**. Der Chat sagt dir, wie viele Anmeldungen gelesen wurden, wann das Event in deiner Zeit beginnt und wie viele Accounts zugeordnet wurden.
 - **sesh-Posts:** Das Addon liest Titel, Zeit, CP-Anforderung ("160 CP"), benötigte Addons und jeden Anmeldeabschnitt mit seinem Limit: "Tank (1 / 2)", "DPS (1 / 8)", "Standby (0)" oder "Attendees (4)". Beliebig viele Tanks oder DPS funktionieren, ebenso ein Abschnitt ohne Limit. sesh's **Waitlisted (3)** direkt unter den Namen einer Rolle ist die Warteliste dieser Rolle (angezeigt als "DPS-Warteliste"), und **Standby** ist für Leute, die jede Rolle spielen können. Beide werden weder als fehlend gezählt noch eingeladen. Sobald sich die Gruppe bildet, pingt Für Discord kopieren die Warteliste einer Rolle, der Leute fehlen, und Standby, wenn irgendeiner Rolle Leute fehlen.
 - **Deine eigene Liste:** Zeile 1 ist immer der Titel. Tags haben einen Doppelpunkt: **Time:** mit ausgeschriebener Zeitzone ("Time: Sat Nov 28 1:00 PM CT", "Time: 2026-11-28 13:00 CT" oder "Time: 28.11.2026 13:00 CET"; CT, ET, PT, CET, UTC+2 und andere funktionieren, und die Sommerzeit wird berücksichtigt), **CP:** ("CP: 600") und **Duration:**. Rollen sind "Name (have / need)" mit den Namen darunter, einer pro Zeile, als @name oder "Name (@Account)". Zeilen, die das Addon nicht kennt, werden übersprungen, und Zeilen über der ersten Rolle sind die Beschreibung.
 - Rollennamen, die Tank, Heal oder DPS enthalten, zählen als diese Gruppenrollen. Jeder andere Rollenname (Plar, Kite, Portal) ist deine eigene Rolle und zählt zur Gruppengröße. **Standby**, **Tentative**, **Absent** und sesh's **Fills** sind nie Rollen. Für einen Kurs oder ein Event ohne Rollen nimm eine Zeile **Attending (0 / 20)** (oder einfach "Attending" ohne Limit) mit den Namen darunter.
-- **Vorlage kopieren** (im Fenster Anmeldungen einfügen) öffnet sich mit einer Seite dazu, wie Listen gelesen werden, und gibt dir dann leere Listen in diesem Aufbau zum Kopieren nach Discord, mit einer Beispielzeit in deiner eigenen Zeitzone: eine Prüfung mit eigenen Rollen (MT, OT, GH, KH, DPS und eine eigene Portal-Rolle), eine Prüfung mit Tank, Heiler und DPS, ein Verlies und ein Kurs mit Attending. Wähle eine mit **Nächster Teil**, klicke auf **Alles auswählen** und drücke Ctrl+C. Mische Tags und Rollen aus verschiedenen Beispielen nach Belieben. Jeder Name vor (have / need) ist eine Rolle, also benenne sie um, füge welche hinzu oder entferne sie.
+- **Vorlage kopieren** (im Fenster Anmeldungen einfügen) öffnet sich mit einer Seite dazu, wie Listen gelesen werden, und gibt dir dann leere Listen in diesem Aufbau zum Kopieren nach Discord, mit einer Beispielzeit in deiner eigenen Zeitzone: eine Prüfung mit eigenen Rollen (MT, OT, GH, KH, DPS und eine eigene Portal-Rolle), eine Prüfung mit Tank, Heiler und DPS, ein Verlies und ein Kurs mit Attending. Wähle eine mit **Nächster Teil**, klicke auf **Alles auswählen** und drücke Strg+C. Mische Tags und Rollen aus verschiedenen Beispielen nach Belieben. Jeder Name vor (have / need) ist eine Rolle, also benenne sie um, füge welche hinzu oder entferne sie.
 - **Discord-Zeit** (im selben Fenster): Gib Datum und Uhrzeit ein ("Sat Nov 28 8:00 PM CT") und erhalte Discord-Zeitcodes zum Kopieren. Discord zeigt sie in der eigenen Zeitzone jedes Lesers, mit Countdown, und das Addon liest sie zurück, wenn du die Liste einfügst.
 - **Listen anderer Gilden** werden so gut wie möglich gelesen: eine Rolle pro Zeile ("MT: @Briar", "DD @Rumple", "R Plar: @Revan (Cantgetright86)"), eine Rolle ohne Namen ist ein offener Platz, und bei einem Plan Boss für Boss, der die Rollen ohne Namen wiederholt, zählt nur der erste Satz. Hinweise zu Ausrüstung und Mechaniken werden übersprungen.
 - Wenn das Event vorbei ist, klicke auf **Leeren**, um den Reiter zu leeren. Die Accounts, die du Discord-Namen zugeordnet hast, bleiben für das nächste Event erhalten.
@@ -544,39 +544,39 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 **Die Fehlenden anpingen**
 
-- Rechtsklicke eine Anmeldung, um die Person **anzuflüstern** (der Text wartet im Chatfeld), in die Gruppe **einzuladen** oder ihr zu **mailen** (die Mail öffnet sich zum Senden für dich). Ist sie in einer deiner Gilden unter deinem Rang und darf dein Rang befördern oder herabstufen, hat das Menü auch **Rang setzen** (eine Zeile pro Gilde); es fragt erst. Das Menü hat auch die übrigen Einträge des Reiters Mitglieder: **Freund hinzufügen**, **Zu Geschichten des Tributs einladen**, **Reisen zu**, **Hauptwohnsitz von ... besuchen**, **Bankbericht**, **Lose schenken** und für jede deiner Gilden, in der sie sind, **Notiz bearbeiten**, **Befördern**, **Herabstufen**, **Zum Gildenmeister machen** und **Im Gildenchat willkommen heißen**, wo dein Rang es erlaubt. Jede Änderung fragt zuerst.
+- Rechtsklicke eine Anmeldung, um die Person **anzuflüstern** (der Text wartet im Chatfeld), in die Gruppe **einzuladen** oder ihr eine **Nachricht** zu schreiben (die Nachricht öffnet sich zum Senden für dich). Ist sie in einer deiner Gilden unter deinem Rang und darf dein Rang befördern oder degradieren, hat das Menü auch **Rang setzen** (eine Zeile pro Gilde); es fragt erst. Das Menü hat auch die übrigen Einträge des Reiters Mitglieder: **Freund hinzufügen**, **Zu Ruhmesgeschichten einladen**, **Reisen zu**, **Hauptwohnsitz von ... besuchen**, **Bankbericht**, **Lose schenken** und für jede deiner Gilden, in der sie sind, **Notiz bearbeiten**, **Befördern**, **Degradieren**, **Zum Gildenmeister machen** und **Im Gildenchat willkommen heißen**, wo dein Rang es erlaubt. Jede Änderung fragt zuerst.
 - **Online einladen** schickt eine Gruppeneinladung an jede angemeldete Person, die online und nicht in deiner Gruppe ist (nicht Standby).
 - **Für Discord kopieren** gibt dir einen fertigen Discord-Post mit Überschriften, Emoji und der Startzeit in der eigenen Zeitzone jedes Lesers. Bevor sich die Gruppe bildet, zeigt er die offenen Plätze und wer sich angemeldet hat; sobald sie sich bildet, wer noch fehlt. Namen werden als Discord-Erwähnungen geschrieben (**@name**), sodass Discord diese Leute anpingt. Rollen werden ebenfalls als Discord-Rollenerwähnungen geschrieben: die offenen Plätze als **@Tank**, **@Healer** und **@DPS** und die Anmeldeliste mit den eigenen Rollennamen der Liste (**@MT**, **@Portal**...), sodass ein Server mit Rollen dieser Namen gepingt wird. Standby, Tentative, Absent und Attending sind keine Rollen und bleiben, wie sie sind. In einem Menü wählst du eins von beiden; das zur Zeit passende steht zuerst. Events ohne Limit (nur Attendees) sagen immer, dass noch Platz ist.
 
 **Die leeren Plätze füllen**
 
-- Mit eingeschalteter **Auto-Einladung** bekommt jeder, der deinen Einladungscode in einem Chat schreibt, in dem du zuhörst, oder ihn dir flüstert, eine Gruppeneinladung (in den Chats, die unter Hören in auf dem Reiter Auto-Einladung angehakt sind). Ohne eingefügtes Event funktioniert das jederzeit, bis zu einer vollen Gruppe. Mit eingefügtem Event beginnt es, sobald du sie einschaltest, auch bevor sich die Gruppe bildet (bis 2 Stunden nach der Startzeit), und hört bei der Gruppengröße des Events auf. Die Ersatzwerbung nennt den Leuten den Code; solange Einladen per Code aus ist, lässt die Werbung den Code weg. Niemand wird eingeladen, wenn die Gruppe voll ist, wenn du nicht Gruppenanführer bist oder wenn die CP der Person (wie ihre Gilde sie zeigt) unter der Anforderung des Posts liegen; stattdessen bekommst du eine Chatzeile mit dem Grund.
-- **Leute finden** unten auf dem Reiter Ereignisse bietet die drei Wege, Plätze zu füllen: **In Gilden werben** und **Für Discord kopieren** (jeweils mit eigenem kurzem Menü) und **Eintrag in der Gruppensuche**.
+- Mit eingeschalteter **Auto-Einladung** bekommt jeder, der deinen Einladungscode in einem Chat schreibt, in dem du zuhörst, oder ihn dir flüstert, eine Gruppeneinladung (in den Chats, die unter Hören in auf dem Reiter Auto-Einladung angehakt sind). Ohne eingefügtes Event funktioniert das jederzeit, bis zu einer vollen Gruppe. Mit eingefügtem Event beginnt es, sobald du sie einschaltest, auch bevor sich die Gruppe bildet (bis 2 Stunden nach der Startzeit), und hört bei der Gruppengröße des Events auf. Die Ersatzwerbung nennt den Leuten den Code; solange Einladen per Code aus ist, lässt die Werbung den Code weg. Niemand wird eingeladen, wenn die Gruppe voll ist, wenn du nicht Gruppenleiter bist oder wenn die CP der Person (wie ihre Gilde sie zeigt) unter der Anforderung des Posts liegen; stattdessen bekommst du eine Chatzeile mit dem Grund.
+- **Leute finden** unten auf dem Reiter Ereignisse bietet die drei Wege, Plätze zu füllen: **In Gilden werben** und **Für Discord kopieren** (jeweils mit eigenem kurzem Menü) und **Gruppengesuch**.
 - **In Gilden werben** setzt eine Werbung in das Chatfeld jeder angehakten Gilde, eine nach der anderen. Drücke für jede Enter. Wähle die Art im Menü: **Um Anmeldungen bitten** (vor dem Event, für die Plätze, für die sich niemand angemeldet hat) oder **Ersatz suchen, jetzt dazukommen** (sobald sich die Gruppe bildet, für Nichterschienene und leere Plätze). Die zur Zeit passende steht zuerst.
-- **Gruppensuche** zeigt einen Eintrag zum Prüfen: Die erste Zeile ist sein Titel (der Name des Events, gekürzt auf das Limit der Gruppensuche von 5 Wörtern, nur Buchstaben und Leerzeichen), der Rest ist die Beschreibung der Liste. Es wählt die Prüfung aus dem Post ("Sunspire", "vSS") und trägt sie als Veteran ein, außer der Post sagt normal (oder "nSS"), und stellt deinen Schwierigkeitsgrad passend ein, den Spielstil (Lehrreich, wenn der Post trainer oder training sagt, Speedrun für einen Zerg- oder Loot-Run, sonst Standard), Sprachchat erforderlich mit VOICE REQUIRED in der Beschreibung (und im Titel, wenn das Spiel es annimmt), wenn der Post learn sagt, setzt das CP-Minimum und setzt die Rollen der Gruppe auf die Anmeldelimits (2 Tanks, 2 Heiler, 8 DPS für eine Prüfung, wenn der Post nichts sagt). Bearbeite ihn und drücke dann **Eintrag erstellen**. Bewerber nimmst du im Gruppensuche-Fenster des Spiels an.
+- **Gruppengesuch** zeigt einen Eintrag zum Prüfen: Die erste Zeile ist sein Titel (der Name des Events, gekürzt auf das Limit der Gruppensuche von 5 Wörtern, nur Buchstaben und Leerzeichen), der Rest ist die Beschreibung der Liste. Es wählt die Prüfung aus dem Post ("Sunspire", "vSS") und trägt sie als Veteran ein, außer der Post sagt normal (oder "nSS"), und stellt deinen Schwierigkeitsgrad passend ein, den Spielstil (Lehrreich, wenn der Post trainer oder training sagt, Speedrun für einen Zerg- oder Loot-Run, sonst Standard), Sprachchat erforderlich mit VOICE REQUIRED in der Beschreibung (und im Titel, wenn das Spiel es annimmt), wenn der Post learn sagt, setzt das CP-Minimum und setzt die Rollen der Gruppe auf die Anmeldelimits (2 Tanks, 2 Heiler, 8 DPS für eine Prüfung, wenn der Post nichts sagt). Bearbeite ihn und drücke dann **Gesuch erstellen**. Bewerber nimmst du im Gruppensuche-Fenster des Spiels an.
 
-**Wöchentliche Event-Mail**
+**Wöchentliche Event-Nachricht**
 
-- Öffne den Reiter **Kommunikation** und klicke unter den Reitern auf **Gildenmail**.
-- Markiere auf der sesh-Kalenderseite von der ersten Tageszahl bis zum letzten Event, kopiere (Ctrl+C) und füge es in das Feld links ein (Ctrl+V). Die Mail rechts wird sofort geschrieben. Jede Tageszahl, jeder Eventname und jede Uhrzeit wird gelesen ("8pm" wird zu "8 PM"). Der Monat ist nicht in der Kopie, daher wird die erste Tageszahl als das Datum mit dieser Zahl genommen, das heute am nächsten liegt.
+- Öffne den Reiter **Kommunikation** und klicke unter den Reitern auf **Gildennachricht**.
+- Markiere auf der sesh-Kalenderseite von der ersten Tageszahl bis zum letzten Event, kopiere (Strg+C) und füge es in das Feld links ein (Strg+V). Die Nachricht rechts wird sofort geschrieben. Jede Tageszahl, jeder Eventname und jede Uhrzeit wird gelesen ("8pm" wird zu "8 PM"). Der Monat ist nicht in der Kopie, daher wird die erste Tageszahl als das Datum mit dieser Zahl genommen, das heute am nächsten liegt.
 - **Zeigen: Nächste 7 Tage** (der Standard) behält nur die Events von heute bis zum selben Tag nächste Woche, sodass das Einfügen eines ganzen Monats trotzdem eine Woche ergibt. **Alles Eingefügte** behält sie alle.
-- Die Mail rechts wird aus der **Mailvorlage** der Gilde geschrieben und lässt sich von Hand ändern. Der Zähler zeigt, wie viele der 700 Zeichen einer Gildenmail belegt sind (Farbcodes und das Symbol zählen mit). **Vorschau** zeigt sie mit ihren Farben und ihrem Symbol so, wie das Spiel sie zeigt, mit Senden..., um zum Senden weiterzugehen.
-- **Vorlage bearbeiten** (für jede Gilde): **Betreff** ({dates} wird zu den Daten der Woche, etwa Dec 16-19), **Zeitzone**, **Letzte Zeilen** (abgedunkelt), **Discord-Einladung** ({invite} in den letzten Zeilen; eine Zeile mit {invite} wird weggelassen, solange sie leer ist), **Überschriftzeile** ({guild} wird zum Namen der Gilde), **Aussehen** (Nach Tag: eine Kopfzeile [Wednesday, Dec 16] pro Tag mit seinen Events darunter; Banner-Tage: Kopfzeilen == WEDNESDAY, DEC 16 ==; Agenda: der Name des Tages mit seinen Events eingerückt darunter; Uhrzeit zuerst: 8 PM  -  Wed Dec 16  -  Event; Kompakt: eine Zeile pro Tag, die Events mit / verbunden; Eine Zeile pro Ereignis: "Wed Dec 16, 8 PM Central - Wednesday Training Trial". Alle außer dem letzten nennen die Zeitzone einmal, am Ende. **Leere Tage**: überspringen oder mit "Keine Ereignisse" zeigen, damit die Mail die ganze Woche abdeckt), **Farben** (eine Überschriftfarbe für die Überschrift, die Tageskopfzeilen und den Betreff und eine Notizfarbe für die Bezeichnungen der Notizen oben: Fury-Violett, Gold, Himmelblau, Grün, Blaugrün, Rot, Orange, Rosa, Weiß, Silber oder keine) und **Symbol** (Kalender, Gilden, Wappen, Errungenschaft, Champion-Stern, Mail, Behausung, Tank-Schild, ein Allianzbanner oder keins, in Klein, Mittel oder Groß).
-- **Notizen oben** (linke Seite, nur diese Woche): Zeilen wie "Special: Holiday screenshot hunt (see Discord)" stehen oben in der Mail, das Wort vor dem Doppelpunkt farbig. Sie werden nicht in der Vorlage gespeichert, und Leeren leert sie.
-- **Gilde** und **Ränge** wählen, wer sie bekommt: alle Ränge oder nur die angehakten. Nur Ränge mit der Spielberechtigung **Gildenmail senden und löschen** können senden; Gilden, in denen deiner das nicht darf, sind abgedunkelt.
-- **Gildenmail senden** fragt erst und sendet dann eine Gildenmail über die Gildenmail des Spiels. Die letzte Wochenmail, die das Toolset in dieser Gilde gesendet hat, wird vorher gelöscht, sodass es immer nur eine gibt. Mails, die du selbst geschrieben hast, werden nie angerührt. Eine Gilde kann 5 Gildenmails gleichzeitig haben, und jede hält 14 Tage.
-- **Erinnerung** (für jede Gilde, anfangs Aus): **Jede Woche** an einem Tag oder **Jeden Monat** an einem Datum (1. bis 28. oder Letzter Tag), zu einer Uhrzeit nach deiner eigenen Uhr. Wenn sie fällig ist, bietet ein kleines Pop-up **Öffnen**, **Später heute** (fragt in 2 Stunden erneut) und **Diesmal überspringen**. Warst du da nicht eingeloggt, erscheint sie bei deinem nächsten Login. Das Senden der Mail zählt als erledigt. Sie sendet nie etwas von selbst.
+- Die Nachricht rechts wird aus der **Nachrichtenvorlage** der Gilde geschrieben und lässt sich von Hand ändern. Der Zähler zeigt, wie viele der 700 Zeichen einer Gildennachricht belegt sind (Farbcodes und das Symbol zählen mit). **Vorschau** zeigt sie mit ihren Farben und ihrem Symbol so, wie das Spiel sie zeigt, mit Senden..., um zum Senden weiterzugehen.
+- **Vorlage bearbeiten** (für jede Gilde): **Betreff** ({dates} wird zu den Daten der Woche, etwa Dec 16-19), **Zeitzone**, **Letzte Zeilen** (abgedunkelt), **Discord-Einladung** ({invite} in den letzten Zeilen; eine Zeile mit {invite} wird weggelassen, solange sie leer ist), **Überschriftzeile** ({guild} wird zum Namen der Gilde), **Aussehen** (Nach Tag: eine Kopfzeile [Wednesday, Dec 16] pro Tag mit seinen Events darunter; Banner-Tage: Kopfzeilen == WEDNESDAY, DEC 16 ==; Agenda: der Name des Tages mit seinen Events eingerückt darunter; Uhrzeit zuerst: 8 PM  -  Wed Dec 16  -  Event; Kompakt: eine Zeile pro Tag, die Events mit / verbunden; Eine Zeile pro Ereignis: "Wed Dec 16, 8 PM Central - Wednesday Training Trial". Alle außer dem letzten nennen die Zeitzone einmal, am Ende. **Leere Tage**: überspringen oder mit "Keine Ereignisse" zeigen, damit die Nachricht die ganze Woche abdeckt), **Farben** (eine Überschriftfarbe für die Überschrift, die Tageskopfzeilen und den Betreff und eine Notizfarbe für die Bezeichnungen der Notizen oben: Fury-Violett, Gold, Himmelblau, Grün, Blaugrün, Rot, Orange, Rosa, Weiß, Silber oder keine) und **Symbol** (Kalender, Gilden, Wappen, Errungenschaft, Champion-Stern, Nachricht, Behausung, Tank-Schild, ein Allianzbanner oder keins, in Klein, Mittel oder Groß).
+- **Notizen oben** (linke Seite, nur diese Woche): Zeilen wie "Special: Holiday screenshot hunt (see Discord)" stehen oben in der Nachricht, das Wort vor dem Doppelpunkt farbig. Sie werden nicht in der Vorlage gespeichert, und Leeren leert sie.
+- **Gilde** und **Ränge** wählen, wer sie bekommt: alle Ränge oder nur die angehakten. Nur Ränge mit der Spielberechtigung **Gildennachricht verwalten** können senden; Gilden, in denen deiner das nicht darf, sind abgedunkelt.
+- **Gildennachricht senden** fragt erst und sendet dann eine Gildennachricht über die Gildennachrichten des Spiels. Die letzte Wochennachricht, die das Toolset in dieser Gilde gesendet hat, wird vorher gelöscht, sodass es immer nur eine gibt. Nachrichten, die du selbst geschrieben hast, werden nie angerührt. Eine Gilde kann 5 Gildennachrichten gleichzeitig haben, und jede hält 14 Tage.
+- **Erinnerung** (für jede Gilde, anfangs Aus): **Jede Woche** an einem Tag oder **Jeden Monat** an einem Datum (1. bis 28. oder Letzter Tag), zu einer Uhrzeit nach deiner eigenen Uhr. Wenn sie fällig ist, bietet ein kleines Pop-up **Öffnen**, **Später heute** (fragt in 2 Stunden erneut) und **Diesmal überspringen**. Warst du da nicht eingeloggt, erscheint sie bei deinem nächsten Login. Das Senden der Nachricht zählt als erledigt. Sie sendet nie etwas von selbst.
 
 ## Fragen
 
-**Wirft es Leute von selbst raus, sperrt oder lädt sie ein?**  
-Rauswerfen, Sperren und Einträge in der Gruppensuche brauchen immer deinen Klick, und bei Rauswürfen und Sperren wird um Bestätigung gebeten. Drei Dinge kann es von selbst tun, und nur, wenn du sie einschaltest: herabstufen (Auto-Herabstufung), jemanden einladen, der deinen Event-Einladungscode schreibt (Einladen per Code auf dem Reiter Auto-Einladung), und jemanden einladen, der ein Rekrutierungsstichwort flüstert (Automatisch einladen unter Rekrutierung).  
+**Wirft es Leute von selbst raus, schließt sie aus oder lädt sie ein?**  
+Rauswerfen, Ausschließen und Gruppengesuche brauchen immer deinen Klick, und bei Rauswürfen und Ausschlüssen wird um Bestätigung gebeten. Drei Dinge kann es von selbst tun, und nur, wenn du sie einschaltest: degradieren (Auto-Degradierung), jemanden einladen, der deinen Event-Einladungscode schreibt (Einladen per Code auf dem Reiter Auto-Einladung), und jemanden einladen, der ein Rekrutierungsstichwort flüstert (Automatisch einladen unter Rekrutierung).  
 
 **Ich habe es gerade installiert und schon einen Haufen Alarme. Hat es etwas getan?**  
 Nein. Beim ersten Mal schaut es 30 Tage zurück, damit du ältere Entnahmen prüfen kannst. Deswegen wird gegen niemanden etwas unternommen.  
 
 **Warum setzt Verwarnen den Text in mein Chatfeld, statt ihn zu senden?**  
-Addons können keine Chatnachrichten senden. Drücke Enter, um ihn zu senden. Mails öffnen sich ausgefüllt, und du drückst Senden.  
+Addons können keine Chatnachrichten senden. Drücke Enter, um ihn zu senden. Nachrichten öffnen sich ausgefüllt, und du drückst Senden.  
 
 **Meine Bankiers werden ständig markiert.**  
 Füge ihren Rangnamen oder @name zu den Ignorierlisten in den Regeln dieser Gilde hinzu (Seite Gildenregeln) und gib dann `/fgt reset` ein.  
@@ -591,13 +591,13 @@ Das Spiel zeigt nur, wie voll eine Gildenbank ist, solange sie offen ist. Öffne
 Addons laufen nur, solange du eingeloggt bist. Alles, was während deiner Abwesenheit passiert ist, wird bei deinem nächsten Login nachgeholt.  
 
 **Kann mein Rang die Menüs benutzen?**  
-Die Menüs tun, was das Spiel deinem Rang erlaubt. Darf dein Rang in dieser Gilde nicht herabstufen, rauswerfen oder einladen, lässt das Spiel es nicht zu.  
+Die Menüs tun, was das Spiel deinem Rang erlaubt. Darf dein Rang in dieser Gilde nicht degradieren, rauswerfen oder einladen, lässt das Spiel es nicht zu.  
 
 ## Mehr von Fury
 
 - [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html): Gleiche deine anderen Accounts auf diesem PC an deinen Hauptaccount an: Einstellungen, Tastenbelegungen, Addon-Einstellungen und Builds.
-- [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html): mehr Builds, als das Arsenal Plätze hat: unbegrenzte Varianten von Fertigkeiten, Leisten, Attributen, Ausrüstung und Championpunkten, geladen mit einer Schritt-für-Schritt-Checkliste.
-- [**Fury's Character Tracker**](https://www.esoui.com/downloads/info5078.html): jeder Charakter auf einer Übersicht: Fertigkeitslinien, Handwerk, Forschung, tägliche Schriebe, Geldbeutel und Ausrüstung.
+- [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html): mehr Zusammenstellungen, als das Arsenal Plätze hat: unbegrenzte Varianten von Fertigkeiten, Leisten, Attributen, Ausrüstung und Championpunkten, geladen mit einer Schritt-für-Schritt-Checkliste.
+- [**Fury's Character Tracker**](https://www.esoui.com/downloads/info5078.html): jeder Charakter auf einer Übersicht: Fertigkeitslinien, Handwerk, Analyse, tägliche Schriebe, Geldbeutel und Ausrüstung.
 - [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html): eine kleine Leiste mit Live-Zählern aus all deinen Fury-Addons (Bewerbungen, Bankalarme, Schriebe, Taschenplatz und mehr) und ein Fenster mit einer Karte für jedes.
 - [**Fury's Inventory Ledger**](https://www.esoui.com/downloads/info5099.html): jeder Gegenstand, den du besitzt, in einer Liste, über all deine Charaktere, die Bank und deine Häuser hinweg, mit Export nach Excel.
 - [**Fury's Quality of Life**](https://www.esoui.com/downloads/info5115.html): kleine Annehmlichkeiten für das tägliche Spiel: Alles auswählen beim Verwerten, ein Anbiss-Alarm beim Angeln mit dem richtigen Köder, ein Warteschlangen-Alarm und eine Sperre für alles, was du trägst.

@@ -30,7 +30,7 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 ### Vos cinq premières minutes
 
 1. Installez l'addon et les cinq bibliothèques (voir **Ce qu'il vous faut** plus bas), puis lancez le jeu.
-2. Tapez `/fgt` dans le chat et appuyez sur Enter. La fenêtre du rapport s'ouvre.
+2. Tapez `/fgt` dans le chat et appuyez sur Entrée. La fenêtre du rapport s'ouvre.
 3. La première fois, le guide **Commencer ici** s'ouvre aussi. Suivez-le. Chaque étape contient les vrais interrupteurs.
 4. Dans le guide, cochez les guildes dont vous vous occupez, puis activez ce que vous voulez.
 5. Si la dernière étape indique que quelque chose attend un rechargement, cliquez sur **Recharger pour appliquer**.
@@ -46,14 +46,14 @@ Pas besoin de lire toute cette page pour démarrer. Commencer ici est une courte
 - La dernière étape liste ce que vous avez activé et ce qui attend encore un rechargement, avec un bouton **Recharger pour appliquer** (il demande d'abord).
 - Vous le voulez à nouveau ? Cliquez sur **Commencer ici** à côté du titre de la fenêtre, ou tapez `/fgt start`.
 
-Les étapes : bienvenue, choisir vos guildes, surveiller la banque de guilde (alertes de banque, journal d'historique, espace en banque, camelote de banque de guilde, regroupement), surveiller vos membres (membres inactifs, sauteurs de banque, anniversaires), configurer une guilde (jours hors ligne par rang, limites d'avertissement et de rétrogradation de banque), les règles propres à chaque guilde, votre marchand de guilde (avec les enchères de marchand), le recrutement, les événements et tombolas, l'onglet Guilde et Communications, la configuration de LibHistoire, comment utiliser la fenêtre du rapport, et une dernière vérification de ce qui est activé.
+Les étapes : bienvenue, choisir vos guildes, surveiller la banque de guilde (alertes de banque, journal d'historique, espace en banque, rebuts de banque de guilde, regroupement), surveiller vos membres (membres inactifs, sauteurs de banque, anniversaires), configurer une guilde (jours hors ligne par rang, limites d'avertissement et de rétrogradation de banque), les règles propres à chaque guilde, votre marchand de guilde (avec les enchères de marchand), le recrutement, les événements et tombolas, l'onglet Guilde et Communications, la configuration de LibHistoire, comment utiliser la fenêtre du rapport, et une dernière vérification de ce qui est activé.
 
 ### Sortez vos données du jeu
 
-ESO garde les registres de votre guilde enfermés dans le jeu. Ici, chaque onglet a un bouton **Exporter / copier** : la liste des membres, les membres inactifs, les alertes de banque, les sauteurs de banque, la liste de surveillance, l'historique de la banque et des membres, les semaines du marchand et les ventes des membres sortent tous en texte à coller directement dans Excel, Google Sheets ou Discord.
+ESO garde les registres de votre guilde enfermés dans le jeu. Ici, chaque onglet a un bouton **Exporter / copier** : les effectifs, les membres inactifs, les alertes de banque, les sauteurs de banque, la liste de surveillance, l'historique de la banque et des membres, les semaines du marchand et les ventes des membres sortent tous en texte à coller directement dans Excel, Google Sheets ou Discord.
 
 - **Tout démarre désactivé.**  Rien ne tourne, n'alerte, ne journalise ni n'envoie de courrier tant que vous ne l'activez pas : vous activez seulement ce que vous voulez. Une mise à jour garde vos paramètres tels quels.
-- **Vous gardez le contrôle.**  Rien n'est fait à un membre sans votre clic, sauf si vous activez vous-même la rétrogradation auto ou les invitations automatiques. Il n'exclut jamais personne et ne publie jamais dans le chat de lui-même : le texte du chat attend dans la zone de chat que vous appuyiez sur Enter, et les courriers s'ouvrent en attendant votre envoi, sauf si vous réglez ce courrier pour qu'il parte automatiquement.
+- **Vous gardez le contrôle.**  Rien n'est fait à un membre sans votre clic, sauf si vous activez vous-même la rétrogradation auto ou les invitations automatiques. Il ne chasse jamais personne et ne publie jamais dans le chat de lui-même : le texte du chat attend dans la zone de chat que vous appuyiez sur Entrée, et les courriers s'ouvrent en attendant votre envoi, sauf si vous réglez ce courrier pour qu'il parte automatiquement.
 - **Léger pour le serveur.**  L'historique de guilde passe par **LibHistoire**, comme le demande la communauté des addons d'ESO. Pas d'interrogation répétée. Il ne lit l'historique que dans les guildes que vous cochez, donc LibHistoire a moins à télécharger.
 
 ### Ce qu'il vous faut
@@ -79,7 +79,7 @@ L'addon est conçu pour le clavier et la souris. Il n'est ni conçu ni testé po
 - **Sauteurs de banque :**  Repérez les gens qui rejoignent, vident la banque et repartent, et tenez une liste de surveillance pour toutes vos guildes.
 - **Rapport de banque :**  Après un vol de banque, tout ce qu'un membre a pris et remis, avec ses dates d'arrivée et de départ, prêt à copier pour Discord, un autre chef de guilde ou un ticket ZOS.
 - **Regrouper :**  Un bouton à la banque de guilde reconstitue les piles partielles pour libérer des emplacements. Vos propres objets restent à vous.
-- **Camelote de banque de guilde :**  Faites un clic droit sur la camelote d'une banque de guilde pour la marquer ; un bouton la sort entièrement et la déconstruit, la vend ou la détruit.
+- **Rebuts de banque de guilde :**  Faites un clic droit sur un objet d'une banque de guilde pour le mettre aux rebuts ; un bouton les sort entièrement et les déconstruit, les vend ou les détruit.
 - **Historique :**  L'historique de guilde du jeu pour toutes vos guildes cochées à la fois, avec recherche, dates, et ce qui a été pris et ce qui est revenu.
 - **Marchand :**  Les résultats hebdomadaires du marchand, ce que chaque marchand a vraiment coûté, et ce que chaque membre a vendu.
 - **Crier :**  Un menu cliquable de messages prêts à l'emploi pour la guilde, la zone et les chuchotements.
@@ -106,7 +106,7 @@ Chaque choix du guide se trouve aussi dans les paramètres de Guild Toolset (`/f
 
 1. Ouvrez la fenêtre de guilde du jeu (**G**) et son **Historique**. La fenêtre d'état de LibHistoire s'ouvre à côté : vos guildes en haut, les catégories d'historique de la guilde choisie en dessous.
 2. Cliquez sur une guilde dans la fenêtre de LibHistoire, puis sur l'icône d'engrenage au bout à droite de la ligne d'une catégorie, puis sur **Request Mode**. **Automatic** : elle télécharge pendant qu'un addon lit cette catégorie. **Force off** : elle ne télécharge jamais. **Force on** : elle télécharge toujours, même si aucun addon ne la lit (inutile pour cette boîte à outils).
-3. Dans les guildes dont vous vous occupez (celles que vous avez cochées dans le guide Commencer ici), laissez **Liste des membres**, **Objets de banque**, **Or de banque** et **Marchand** sur **Automatic**. La boîte à outils lit ces quatre-là : Liste des membres pour Membres et Inactifs, les dates d'arrivée, l'accueil, les sauteurs de banque et les anniversaires des membres ; Objets de banque et Or de banque pour les alertes de banque, la rétrogradation auto et le journal d'historique ; Or de banque pour la tombola ; Marchand pour les onglets Marchand et Ventes des membres.
+3. Dans les guildes dont vous vous occupez (celles que vous avez cochées dans le guide Commencer ici), laissez **Effectifs**, **Objets de banque**, **Or de banque** et **Marchand** sur **Automatic**. La boîte à outils lit ces quatre-là : Effectifs pour Membres et Inactifs, les dates d'arrivée, l'accueil, les sauteurs de banque et les anniversaires des membres ; Objets de banque et Or de banque pour les alertes de banque, la rétrogradation auto et le journal d'historique ; Or de banque pour la tombola ; Marchand pour les onglets Marchand et Ventes des membres.
 4. Réglez **Déblocages**, **Personnalisation** et **Guerre d'alliance** sur **Force off**. La boîte à outils ne les lit que quand vous choisissez cette catégorie dans l'onglet Historique (la liste **Toutes** les laisse de côté), et avec Force off ces vues montrent ce que LibHistoire a déjà enregistré.
 5. Dans les guildes dont vous ne vous occupez pas, réglez chaque catégorie sur **Force off**, sauf si un autre de vos addons en a besoin (un addon qui suit les prix peut lire **Marchand** dans vos guildes de commerce). La boîte à outils ne lit aucun historique dans une guilde que vous n'avez pas cochée, elle ne le demande donc jamais à LibHistoire.
 6. LibHistoire enregistre ces choix **pour chaque compte**. Faites-le une fois sur chaque compte avec lequel vous jouez.
@@ -118,8 +118,8 @@ Chaque choix du guide se trouve aussi dans les paramètres de Guild Toolset (`/f
 
 - Les onglets sont groupés par tâche : la rangée du haut concerne la guilde, vos membres et votre marchand (Guilde, Membres, Inactifs, Recruter, Événements, Tombola, Marchand), la rangée du bas la banque et les communications (Banque, Méchants, Historique, Communications).
 - Un onglet dont la fonction est désactivée a un nom grisé. Ouvrez-le pour voir ce qu'il fait et un bouton **Configurer** qui ouvre les paramètres de cette fonction.
-- **Faites un clic droit sur n'importe quelle ligne** pour voir ce que vous pouvez en faire : chuchoter, envoyer un courrier, définir le rang, exclure, écarter et plus. La ligne en haut de chaque onglet vous le rappelle.
-- Dans chaque onglet, le menu du clic droit d'un membre se termine par **Exclure** et **Exclure et liste noire** quand il est dans votre guilde, que vous avez le droit de retirer des membres et que son rang est inférieur au vôtre. Si ce n'est pas un membre, vous avez **Liste noire dans (guilde)** pour chaque guilde dont vous pouvez modifier la liste noire. Les deux demandent d'abord. S'il est dans plusieurs de vos guildes, chaque guilde a sa propre ligne.
+- **Faites un clic droit sur n'importe quelle ligne** pour voir ce que vous pouvez en faire : chuchoter, envoyer un courrier, définir le rang, chasser, écarter et plus. La ligne en haut de chaque onglet vous le rappelle.
+- Dans chaque onglet, le menu du clic droit d'un membre se termine par **Chasser** et **Chasser et liste noire** quand il est dans votre guilde, que vous avez le droit de retirer des membres et que son rang est inférieur au vôtre. Si ce n'est pas un membre, vous avez **Liste noire dans (guilde)** pour chaque guilde dont vous pouvez modifier la liste noire. Les deux demandent d'abord. S'il est dans plusieurs de vos guildes, chaque guilde a sa propre ligne.
 - Pour copier le @nom de quelqu'un, faites un clic droit sur sa ligne > **Copier @nom**. Le nom s'affiche sélectionné dans une petite fenêtre ; appuyez sur Ctrl+C.
 - Clic droit sur la ligne d'un membre > **Voyager vers @nom** vous amène jusqu'à lui (comme Voyager vers le joueur du jeu), et **Visiter @nom (résidence principale)** vous emmène dans sa maison principale. Survolez une option de menu pour voir ce qu'elle fait.
 - **Survolez** n'importe quel bouton, onglet, en-tête de colonne ou ligne pour une courte infobulle ou tous les détails.
@@ -131,7 +131,7 @@ Chaque choix du guide se trouve aussi dans les paramètres de Guild Toolset (`/f
 
 **Les pages de paramètres**
 
-- Échap > Paramètres > Extensions, ou `/fgtsettings`. Il y a six pages, qui commencent toutes par « Fury's Guild Toolset » :
+- Échap > Réglages > Extensions, ou `/fgtsettings`. Il y a six pages, qui commencent toutes par « Fury's Guild Toolset » :
 - **Fury's Guild Toolset** (page principale) : quatre groupes de cases. À configurer d'abord (1. Guildes dont recevoir les alertes, 2. Première analyse et réanalyse), Banque, Membres et marchand, et Pages à part, avec un bouton qui ouvre chacune des autres pages.
 - **- Règles de guilde :** une case **Règles pour (guilde)** pour chaque guilde cochée, avec les mêmes neuf parties numérotées dans chaque case, et Réanalyser les alertes en haut.
 - **- Recrutement**, **- Tombola**, **- Événements** et **- Crier :** tout ce qui concerne ces fonctions.
@@ -160,10 +160,10 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 *La guilde dans son ensemble, comme les écrans Accueil de la guilde, Annonce de guilde et Rangs du jeu. Une guilde à la fois (liste déroulante Guilde).*
 
-- **Affichage : À propos et message du jour :** lisez et modifiez le message du jour et À propos. **Enregistrer** demande d'abord. **Publier le message du jour dans le chat de guilde** le met dans la zone de chat pour que vous l'envoyiez. Une ligne indique les membres, le marchand, la forteresse revendiquée et les candidatures en attente. Avec une forteresse revendiquée, **Abandonner la forteresse** ouvre la confirmation du jeu lui-même.
-- **Affichage : Annonce dans l'outil de recherche de guilde :** chaque champ de l'écran d'annonce de guilde du jeu (listée ou non, orientation, activités, rôles, personnalité, langue, CP minimum, heures de jeu, accroche, message de recrutement). **Enregistrer l'annonce** demande d'abord et enregistre tout d'un coup. **Copier l'annonce depuis** remplit le formulaire à partir d'une autre de vos guildes. **Mettre le lien de guilde dans le chat** ajoute le lien cliquable de l'outil de recherche de guilde du jeu.
+- **Affichage : Description et msg du jour :** lisez et modifiez le message du jour et la description. **Enregistrer** demande d'abord. **Publier le message du jour dans le chat de guilde** le met dans la zone de chat pour que vous l'envoyiez. Une ligne indique les membres, le marchand, la forteresse revendiquée et les candidatures en attente. Avec une forteresse revendiquée, **Abandonner la forteresse** ouvre la confirmation du jeu lui-même.
+- **Affichage : Annonce de guilde :** chaque champ de l'écran d'annonce de guilde du jeu (listée ou non, orientation, activités, rôles, personnalité, langue, PC minimum, heures de jeu, accroche, message de recrutement). **Enregistrer l'annonce** demande d'abord et enregistre tout d'un coup. **Copier l'annonce depuis** remplit le formulaire à partir d'une autre de vos guildes. **Mettre le lien de guilde dans le chat** ajoute le lien cliquable de l'outil de recherche de guildes du jeu.
 - **Affichage : Rangs et permissions :** choisissez un rang dans la liste déroulante **Rang** pour voir chacune de ses permissions, chacune avec une case à cocher. Cliquez sur une permission pour l'activer ou la désactiver pour ce rang. **Modifier le rang** renomme le rang, change son icône, le déplace, ajoute un rang en dessous ou le supprime si personne ne l'a. Chaque changement demande d'abord, puis enregistre tous les rangs d'un coup, comme le jeu. **Exporter / copier** donne chaque rang face à chaque permission.
-- Chaque partie demande la même permission de rang que dans le jeu (Modifier le message du jour, Modifier À propos, Modifier le recrutement, Modifier les permissions de guilde, Release AvA Resource). Sans elle, les cases sont en lecture seule.
+- Chaque partie demande la même permission de rang que dans le jeu (Modifier le message du jour, Modifier la description, Modifier le recrutement, Modifier les permissions de guilde, Release AvA Resource). Sans elle, les cases sont en lecture seule.
 - Nouveau aussi dans d'autres onglets : les lignes de Méchants ont **Modifier la note de liste noire** et **Retirer de la liste noire** ; Recruter > Candidatures a **Annuler l'invitation** pour les invitations pas encore acceptées ; Membres a **Nommer maître de guilde** pour le maître de guilde, sur quelqu'un un rang en dessous (demande deux fois).
 - Communications > Courrier de guilde a une liste déroulante **Affichage** : **Courriers actifs** (chaque courrier de guilde encore en circulation, avec au clic droit Lire, Copier dans un nouveau message et Supprimer), **Créer un nouveau message** (écrire et envoyer n'importe quel courrier de guilde aux rangs que vous choisissez) et **Événements de la semaine** (le courrier du calendrier sesh).
 
@@ -174,15 +174,15 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 **L'activer**
 
 - Dans les paramètres de Guild Toolset, cochez vos guildes sous **Guildes dont recevoir les alertes** et activez **Alertes de banque > Activer les alertes de banque**, puis rechargez. (Le guide Commencer ici a les mêmes interrupteurs.)
-- Sur la page **Règles de guilde**, réglez les limites de chaque guilde avec les curseurs **Objets : avertir à**, **rétrograder à** et **exclure à** : X piles par jour (0 = jamais). La rétrogradation démarre à 50 ; l'avertissement et l'exclusion démarrent désactivés.
+- Sur la page **Règles de guilde**, réglez les limites de chaque guilde avec les curseurs **Objets : avertir à**, **rétrograder à** et **chasser à** : X piles par jour (0 = jamais). La rétrogradation démarre à 50 ; l'avertissement et le renvoi démarrent désactivés.
 - Ajoutez vos banquiers et officiers de réapprovisionnement sous **Ignorer ces noms de rang** ou **Ignorer ces @noms**. Les 2 rangs les plus hauts sont ignorés dès le départ.
-- Facultatif : les retraits d'or, avec leurs propres curseurs **Or : avertir à**, **rétrograder à** et **exclure à** (tous démarrent à 0, ce qui veut dire que l'or n'est pas surveillé), compter les objets au lieu des piles, ou une fenêtre glissante en heures au lieu de minuit à minuit.
+- Facultatif : les retraits d'or, avec leurs propres curseurs **Or : avertir à**, **rétrograder à** et **chasser à** (tous démarrent à 0, ce qui veut dire que l'or n'est pas surveillé), compter les objets au lieu des piles, ou une fenêtre glissante en heures au lieu de minuit à minuit.
 
 **L'utiliser**
 
 - Vous recevez une alerte dans le chat et à l'écran au moment où ça arrive pendant que vous êtes en ligne, et un résumé à la connexion.
 - L'onglet **Banque** (`/fgt bank`) liste tous ceux qui dépassent une limite : combien de piles et d'objets ils ont pris, et combien sont revenus. Les alertes que vous n'avez pas encore regardées sont marquées **NOUVEAU** ; la marque disparaît quand vous quittez l'onglet ou fermez la fenêtre, ou avec **Marquer comme vue** (clic droit) ou **Tout marquer comme vu**. Les alertes vues restent dans la liste jusqu'à ce que vous vous en occupiez. Survolez pour la liste complète des objets.
-- Clic droit sur une alerte pour **Chuchoter**, **Courrier**, **Avertir** (par chuchotement ou courrier), **Rétrograder**, **Définir le rang**, **Ajouter à la note de guilde**, **Exclure**, **Exclure et liste noire** et **Écarter**. Tout ce qui modifie la guilde demande d'abord.
+- Clic droit sur une alerte pour **Chuchoter**, **Courrier**, **Avertir** (par chuchotement ou courrier), **Rétrograder**, **Définir le rang**, **Ajouter à la note de guilde**, **Chasser**, **Chasser et liste noire** et **Écarter**. Tout ce qui modifie la guilde demande d'abord.
 - Avertir et Rétrograder ouvrent un message prérempli : la date, ce qu'ils ont pris, et vos règles de banque (tirées du message « Guild Bank 101 » du Crier, sauf si vous écrivez les vôtres). Chaque texte peut être modifié dans les règles de la guilde.
 
 **Bon à savoir**
@@ -211,7 +211,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 - Seuls les retraits faits après l'activation comptent. Il ne touche jamais à quelqu'un de votre rang ou au-dessus, ni à quelqu'un de vos listes d'ignorés.
 - Au plus 5 par session, toutes guildes confondues (modifiable sous **Alertes de banque**).
-- Exclure et la liste noire demandent toujours votre clic. L'addon n'exclut jamais personne de lui-même.
+- Chasser et la liste noire demandent toujours votre clic. L'addon ne chasse jamais personne de lui-même.
 
 ## Membres et Inactifs
 
@@ -220,7 +220,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 **Onglet Membres**
 
 - `/fgt members` : le rang de chaque membre, son temps dans la guilde, son temps au rang, sa dernière connexion et sa note de guilde (survolez une ligne pour sa dernière promotion). Les dates d'arrivée et de rang viennent de tout l'historique des membres que LibHistoire a enregistré pour la guilde et du journal d'historique propre à la boîte à outils (la première fois, la lecture peut prendre une minute) ; quiconque est arrivé ou a reçu son rang avant le plus ancien historique disponible affiche **avant** cette date. Les listes déroulantes choisissent **Afficher** (Tout le monde, En ligne ou Hors ligne), **Rang**, **Groupe** et **Guilde** ; recherche et tri. Les membres hors ligne sont affichés un peu estompés, pour que ceux en ligne maintenant ressortent.
-- Clic droit sur un membre pour lui chuchoter ou lui envoyer un courrier, **Inviter dans le groupe**, **Inviter aux Contes de Tribut**, **Ajouter en ami**, **Modifier la note** (la case de note du jeu lui-même), **Promouvoir**, **Rétrograder**, **Définir le rang**, **Exclure** ou **Exclure et liste noire**. Chaque changement de rang et chaque exclusion demande d'abord.
+- Clic droit sur un membre pour lui chuchoter ou lui envoyer un courrier, **Inviter dans le groupe**, **Inviter aux Récits de Gloires**, **Ajouter en ami**, **Modifier la note** (la case de note du jeu lui-même), **Promouvoir**, **Rétrograder**, **Définir le rang**, **Chasser** ou **Chasser et liste noire**. Chaque changement de rang et chaque renvoi demande d'abord.
 
 **Activer les alertes d'inactivité**
 
@@ -231,7 +231,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 **Anniversaires des membres**
 
 - Activez **Anniversaires des membres** sur la page de paramètres principale (ou dans le guide Commencer ici) et rechargez. Cela démarre désactivé.
-- Quand un membre d'une guilde dont vous recevez les alertes atteint 30, 90 ou 365 jours dans la guilde (votre propre liste de jours, plus chaque année ensuite si vous voulez), une félicitation va dans la zone de chat de cette guilde pour que vous appuyiez sur Enter. Si vous êtes en train de taper, vous recevez un lien [Say congrats] à la place.
+- Quand un membre d'une guilde dont vous recevez les alertes atteint 30, 90 ou 365 jours dans la guilde (votre propre liste de jours, plus chaque année ensuite si vous voulez), une félicitation va dans la zone de chat de cette guilde pour que vous appuyiez sur Entrée. Si vous êtes en train de taper, vous recevez un lien [Say congrats] à la place.
 - Vous préférez choisir le moment vous-même ? Désactivez **La mettre seule dans la zone de chat** : vous recevez une seule ligne de chat avec jusqu'à 3 liens [Say congrats] à cliquer un par un (une fois par connexion), et **Son quand une est en attente** joue un court son avec.
 - Par défaut, il attend que le membre soit en ligne, pour qu'il la voie. Les félicitations en attente sont sur le bouton **Anniversaires** de l'onglet Membres (la tuile du Command Center ouvre cette liste), et `/fgt congrats` (ou une touche) met dans le chat la suivante pour quelqu'un en ligne. Un nom reste sur la liste jusqu'à ce que votre propre ligne qui le nomme apparaisse dans le chat de guilde : appuyer sur Échap ne fait donc rien perdre.
 - Écrivez votre propre message : `{member}`, `{guild}`, `{time}` (« 30 jours » ou « 1 an ») et `{days}` sont remplis.
@@ -240,7 +240,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 **Onglet Inactifs**
 
 - `/fgt inactive` : les membres qui dépassent la limite de leur rang, depuis combien de temps ils sont dans la guilde, et combien de places chaque guilde a de libres (sur 500).
-- Clic droit pour un **courrier « vous nous manquez »**, un courrier vide, **Modifier la note**, **Promouvoir**, **Rétrograder**, **Définir le rang**, **Exclure**, **Exclure et liste noire** ou **Écarter**. Un membre écarté revient s'il dépasse à nouveau la limite après s'être connecté.
+- Clic droit pour un **courrier « vous nous manquez »**, un courrier vide, **Modifier la note**, **Promouvoir**, **Rétrograder**, **Définir le rang**, **Chasser**, **Chasser et liste noire** ou **Écarter**. Un membre écarté revient s'il dépasse à nouveau la limite après s'être connecté.
 - Astuce : choisissez Rang : Recrue et triez par Hors ligne pour passer les recrues en revue de la plus inactive à la moins inactive.
 
 **Bon à savoir**
@@ -253,14 +253,14 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 **L'activer**
 
-- Sur la page **Règles de guilde**, dans les règles de chaque guilde sous **Courrier lors d'une exclusion ou d'une liste noire**, activez **Courrier aux membres exclus pour inactivité** et/ou **Courrier aux membres mis sur liste noire**, et modifiez les textes si vous voulez.
+- Sur la page **Règles de guilde**, dans les règles de chaque guilde sous **Courrier lors d'un renvoi ou d'une liste noire**, activez **Courrier aux membres chassés pour inactivité** et/ou **Courrier aux membres mis sur liste noire**, et modifiez les textes si vous voulez.
 
 **L'utiliser**
 
-- **Exclure** dans l'onglet Inactifs leur explique par courrier pourquoi (jours hors ligne et leur limite) et qu'ils seront les bienvenus s'ils reviennent dans le jeu.
-- **Exclure et liste noire** ou **Liste noire** dans n'importe quel onglet ouvre une fenêtre de confirmation avec une case de raison, préremplie pour vous. La raison devient leur note de liste noire et va dans le courrier.
+- **Chasser** dans l'onglet Inactifs leur explique par courrier pourquoi (jours hors ligne et leur limite) et qu'ils seront les bienvenus s'ils reviennent dans le jeu.
+- **Chasser et liste noire** ou **Liste noire** dans n'importe quel onglet ouvre une fenêtre de confirmation avec une case de raison, préremplie pour vous. La raison devient leur note de liste noire et va dans le courrier.
 - Le bouton **Envoyer le courrier** de la fenêtre de confirmation saute le courrier pour une personne. Survolez-le pour lire le courrier. Le courrier part après votre clic sur Confirmer, avec l'affranchissement normal.
-- Dans le texte du **courrier d'exclusion** : `<<1>>` est leur @nom, `<<2>>` la guilde, `<<3>>` les jours hors ligne et `<<4>>` leur limite.
+- Dans le texte du **courrier de renvoi** : `<<1>>` est leur @nom, `<<2>>` la guilde, `<<3>>` les jours hors ligne et `<<4>>` leur limite.
 - Dans le texte du **courrier de liste noire** : `<<1>>` est leur @nom, `<<2>>` la guilde et `<<3>>` la raison.
 
 ## Sauteurs de banque et liste de surveillance
@@ -275,7 +275,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 **L'utiliser**
 
 - L'onglet **Méchants** (`/fgt badguys`) est une seule liste, une ligne par personne. **Niveau** : **Sur liste noire** (la liste noire du jeu de ces guildes), **Sauteur (nouveau)** (arrivé et parti dans votre limite) ou **Surveillance** (votre propre liste de surveillance, partagée par toutes vos guildes, ne bloque rien). **Mis sur liste noire par** nomme l'officier qui l'a mis sur liste noire (un nom par guilde), lu dans l'historique de guilde et gardé pour de bon ; il indique inconnu pour quiconque a été mis sur liste noire avant le début de l'historique enregistré sur votre PC. **Remarque** contient les notes de liste noire, les sauts et votre raison de surveillance. **Afficher**, **Guilde** et la zone de recherche affinent la liste.
-- Clic droit pour écarter un saut, surveiller, chuchoter, envoyer un courrier, exclure ou mettre sur liste noire. La mise sur liste noire reprend la note de sauteur ou la raison de surveillance. **Liste noire pour tous les nouveaux sauteurs** les traite tous, en demandant une seule fois.
+- Clic droit pour écarter un saut, surveiller, chuchoter, envoyer un courrier, chasser ou mettre sur liste noire. La mise sur liste noire reprend la note de sauteur ou la raison de surveillance. **Liste noire pour tous les nouveaux sauteurs** les traite tous, en demandant une seule fois.
 - Vous recevez une alerte quand une personne surveillée ou sur liste noire rejoint l'une de vos guildes.
 
 ## Rapport de banque
@@ -285,13 +285,13 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 **L'utiliser**
 
 - Clic droit sur un membre dans n'importe quel onglet > **Rapport de banque pour @nom**, ou tapez `/fgt report @name`. Rien à activer.
-- Le haut indique quand il est arrivé et qui l'a invité (ou a accepté sa candidature), quand il est parti ou a été exclu et par qui, combien de temps il est resté dans la guilde, et son rang.
+- Le haut indique quand il est arrivé et qui l'a invité (ou a accepté sa candidature), quand il est parti ou a été chassé et par qui, combien de temps il est resté dans la guilde, et son rang.
 - Quatre cases font le total : objets pris, remis, or pris et ce qu'il a déposé, et la période couverte.
 - Chaque événement avec s'il a été remis, ou **Affichage : par objet**.
 - **Période** démarre à « depuis son arrivée ». Aussi : les 7, 30 ou 90 derniers jours, tout ce qui existe, ou des dates que vous choisissez.
 - **Copier le rapport** : le rapport complet pour un ticket ZOS, un autre chef de guilde ou un tableur. Chaque heure est dans votre heure et en UTC, les nombres sont bruts, et les colonnes sont séparées par des tabulations (affichées comme | à l'écran).
 - **Copier pour Discord** : une courte publication avec les objets totalisés et les heures en codes horaires Discord, pour que chaque lecteur voie sa propre heure. Chaque partie est un seul message Discord, de moins de 2 000 caractères.
-- **Exclure ou liste noire...** (**Liste noire...** une fois parti) ouvre la fenêtre habituelle qui demande d'abord.
+- **Chasser ou liste noire...** (**Liste noire...** une fois parti) ouvre la fenêtre habituelle qui demande d'abord.
 
 ## Historique
 
@@ -299,14 +299,14 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 **L'activer**
 
-- Activez **Journal d'historique et export > Tenir un journal d'historique** (page de paramètres principale). Les événements de liste des membres, d'objets de banque et d'or de banque sont gardés 90 jours au départ (jusqu'à 20 000).
+- Activez **Journal d'historique et export > Tenir un journal d'historique** (page de paramètres principale). Les événements d'effectifs, d'objets de banque et d'or de banque sont gardés 90 jours au départ (jusqu'à 20 000).
 
 **L'utiliser**
 
-- `/fgt history` l'ouvre. La liste déroulante **Catégorie** en bas choisit **Toutes**, puis **Guerre d'alliance, Auto, Or de banque, Objets de banque, Personnalisation, Liste des membres, Marchand** ou **Déblocages**.
+- `/fgt history` l'ouvre. La liste déroulante **Catégorie** en bas choisit **Toutes**, puis **Guerre d'alliance, Auto, Or de banque, Objets de banque, Personnalisation, Effectifs, Marchand** ou **Déblocages**.
 - Les listes déroulantes à côté choisissent :
 
-- **Type** : les sous-catégories du jeu (Dépôts, Retraits, Marchand engagé) et d'autres plus fines, comme A rejoint, Exclu, Promotions et rétrogradations, Exclusions et liste noire, ou **Retraits non remis**.
+- **Type** : les sous-catégories du jeu (Dépôts, Retraits, Marchand engagé) et d'autres plus fines, comme A rejoint, Exclu, Promotions et rétrogradations, Renvois et liste noire, ou **Retraits non remis**.
 - **Quand** : aujourd'hui, les 24 dernières heures, 7, 30 ou 90 jours, tout ce qui est gardé, ou **Choisir les dates...** pour des dates précises sur un calendrier.
 - **Guilde** : une guilde ou toutes à la fois.
 - **Vue** : **Événements** (une ligne chacun), **Pris / remis** (objets de banque additionnés par membre et par objet : pris, remis, gardés), **Par membre**, **Par jour** ou **Par vendeur** (Marchand).
@@ -314,10 +314,10 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 - Chaque catégorie affiche ses propres colonnes, comme le jeu : **Marchand** affiche vendeur, acheteur, objet, prix et taxe (et **Vue : Par vendeur** les totalise par vendeur) ; **Déblocages**, **Personnalisation** et **Guerre d'alliance** affichent les termes du jeu. **Vue** ne propose que ce qui convient à la catégorie.
 - La zone de recherche trouve un membre, le membre visé par l'action, un objet, un rang ou un marchand.
-- Cliquez sur un en-tête de colonne pour trier. Clic droit sur une ligne pour lui chuchoter ou lui envoyer un courrier, voir tout son historique, l'ajouter à la liste de surveillance, ouvrir les Alertes de banque, ou l'exclure.
+- Cliquez sur un en-tête de colonne pour trier. Clic droit sur une ligne pour lui chuchoter ou lui envoyer un courrier, voir tout son historique, l'ajouter à la liste de surveillance, ouvrir les Alertes de banque, ou le chasser.
 - **Objets de banque** associe chaque retrait à ce que le même membre a remis dans le délai de remise de la guilde : « remis après 4 min », « 3 sur 5 remis » ou « non remis ».
 - La ligne du haut dit toujours ce que vous regardez et jusqu'où remonte le journal. **Exporter / copier** vous donne exactement les lignes affichées.
-- Les dépôts et retraits de la liste des membres, des objets de banque et de l'or de banque viennent du propre journal du Toolset, ils remontent donc plus loin que ce que garde le jeu. **Marchand**, **Déblocages**, **Personnalisation**, **Guerre d'alliance**, ainsi que les enchères de marchand engagé et l'héraldique, sont lus dans l'historique enregistré par LibHistoire quand vous choisissez cette catégorie, et ne sont pas copiés dans votre fichier de sauvegarde (les seules ventes au marchand peuvent se compter par milliers chaque semaine). Si LibHistoire n'a pas encore téléchargé une catégorie pour une guilde, la ligne du haut le dit ; **Vues rapides > Recharger depuis LibHistoire** la relit.
+- Les dépôts et retraits des effectifs, des objets de banque et de l'or de banque viennent du propre journal du Toolset, ils remontent donc plus loin que ce que garde le jeu. **Marchand**, **Déblocages**, **Personnalisation**, **Guerre d'alliance**, ainsi que les enchères de marchand engagé et l'héraldique, sont lus dans l'historique enregistré par LibHistoire quand vous choisissez cette catégorie, et ne sont pas copiés dans votre fichier de sauvegarde (les seules ventes au marchand peuvent se compter par milliers chaque semaine). Si LibHistoire n'a pas encore téléchargé une catégorie pour une guilde, la ligne du haut le dit ; **Vues rapides > Recharger depuis LibHistoire** la relit.
 - **Vérification des trous :** les événements sautés par LibHistoire sont ajoutés depuis l'historique de guilde du jeu.
 - Le journal est enregistré à raison d'une ligne par événement, ainsi même un journal complet garde votre fichier de sauvegarde léger. Si vous mettez à jour depuis une version antérieure à 1.28.0, votre journal est transféré à votre première connexion, chaque événement est vérifié, et l'ancienne copie reste 7 jours comme sauvegarde (**Journal d'historique et export > Supprimer l'ancienne sauvegarde du journal** la supprime plus tôt).
 
@@ -336,19 +336,19 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 ## Camelote de banque de guilde
 
-*Marquez la camelote dans une banque de guilde, puis videz-la entièrement d'un seul bouton.*  
+*Marquez les rebuts dans une banque de guilde, puis videz-les entièrement d'un seul bouton.*  
 
 **L'activer**
 
-- Activez **Paramètres de Guild Toolset > Camelote de banque de guilde** (page de paramètres principale). Désactivé au départ.
+- Activez **Paramètres de Guild Toolset > Rebuts de banque de guilde** (page de paramètres principale). Désactivé au départ.
 - Fonctionne dans les guildes où votre rang peut retirer des objets de la banque de guilde. Gardez 2 emplacements de sac libres pendant l'opération.
 
 **L'utiliser**
 
-- Dans une banque de guilde, faites un clic droit sur un objet et choisissez **Marquer comme camelote de banque de guilde**. La marque vaut pour l'objet : chaque pile identique compte, y compris celles déposées plus tard. Un nouveau clic droit le démarque. **Tout démarquer** se trouve dans la case des paramètres.
-- Un bouton **Vider la camelote de banque de guilde** apparaît sur la barre de touches en bas de cette banque de guilde, avec le nombre de piles marquées qu'elle contient. Il demande d'abord et dit ce qui arrivera à chaque pile, puis les retire une par une.
-- Les objets déconstructibles attendent dans votre sac. Au prochain atelier d'artisanat ou assistant de déconstruction qui peut les prendre, un bouton **Déconstruire la camelote de banque de guilde** apparaît sur la barre de touches.
-- Les objets qu'un marchand achète sont marqués comme camelote dans votre sac, pour être vendus avec le reste de votre camelote.
+- Dans une banque de guilde, faites un clic droit sur un objet et choisissez **Mettre aux rebuts de banque de guilde**. La marque vaut pour l'objet : chaque pile identique compte, y compris celles déposées plus tard. Un nouveau clic droit le démarque. **Tout démarquer** se trouve dans la case des paramètres.
+- Un bouton **Vider les rebuts de banque de guilde** apparaît sur la barre de touches en bas de cette banque de guilde, avec le nombre de piles marquées qu'elle contient. Il demande d'abord et dit ce qui arrivera à chaque pile, puis les retire une par une.
+- Les objets déconstructibles attendent dans votre sac. Au prochain atelier d'artisanat ou assistant de déconstruction qui peut les prendre, un bouton **Déconstruire les rebuts de banque de guilde** apparaît sur la barre de touches.
+- Les objets qu'un marchand achète sont marqués comme rebuts dans votre sac, pour être vendus avec le reste de vos rebuts.
 - Tout le reste est détruit.
 - Les deux boutons peuvent recevoir une touche dans Commandes > Fury's Addons > Fury's Guild Toolset.
 
@@ -404,7 +404,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 **Ventes des membres (Marchand > Vue)**
 
 - `/fgt sales` : ce que chaque membre a vendu au magasin de guilde et la taxe rapportée, pour une semaine ou toutes les semaines enregistrées.
-- Clic droit pour chuchoter, envoyer un courrier (les vendeurs reçoivent un mot de félicitations prérempli), les citer dans le chat de guilde, ou les exclure. **Publier le top 10** place les meilleurs vendeurs dans la zone de chat de guilde.
+- Clic droit pour chuchoter, envoyer un courrier (les vendeurs reçoivent un mot de félicitations prérempli), les citer dans le chat de guilde, ou les chasser. **Publier le top 10** place les meilleurs vendeurs dans la zone de chat de guilde.
 
 ## Guild Crier
 
@@ -412,7 +412,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 **L'utiliser**
 
-- `/fcrier` (ou l'onglet Communications, Messages enregistrés, ou une touche) ouvre le menu. Cliquez sur un message pour le mettre dans la zone de chat, puis appuyez sur Enter.
+- `/fcrier` (ou l'onglet Communications, Messages enregistrés, ou une touche) ouvre le menu. Cliquez sur un message pour le mettre dans la zone de chat, puis appuyez sur Entrée.
 - `/fcrier next` (ou une touche) publie le message suivant de la rotation. La rotation parcourt votre liste dans l'ordre et rien n'est oublié ni regroupé : sur un tour, chaque message est publié aussi souvent que son poids l'indique, et les passages d'un message plus lourd sont répartis régulièrement, jamais à la suite. Elle se souvient de sa place entre rechargements, connexions et personnages, et un message de rappel que vous n'avez pas envoyé revient au rappel suivant.
 
 **La configurer**
@@ -451,8 +451,8 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 **Recrutement auto** (annonces de zone et tournée des zones)
 
-- **Annonce dans le chat** (un bouton sur l'onglet Recruter, ou une touche) met votre annonce dans le chat de zone ; appuyez sur Enter. Cette zone passe alors en recharge (15 minutes au départ, jusqu'à 4 heures), et publier là-bas trop tôt demande d'abord.
-- **Lancer la tournée :** chaque fois que vous appuyez sur Enter sur votre annonce, vous voyagez vers la prochaine zone prête, via un membre de la guilde, un ami ou une maison que vous y possédez, et l'annonce vous attend à l'arrivée. Rien ne bouge tant que vous ne publiez pas. Si un saut échoue, il essaie la personne suivante, puis la zone suivante. Si vous êtes en combat, il attend la fin du combat puis voyage.
+- **Annonce dans le chat** (un bouton sur l'onglet Recruter, ou une touche) met votre annonce dans le chat de zone ; appuyez sur Entrée. Cette zone passe alors en recharge (15 minutes au départ, jusqu'à 4 heures), et publier là-bas trop tôt demande d'abord.
+- **Lancer la tournée :** chaque fois que vous appuyez sur Entrée sur votre annonce, vous voyagez vers la prochaine zone prête, via un membre de la guilde, un ami ou une maison que vous y possédez, et l'annonce vous attend à l'arrivée. Rien ne bouge tant que vous ne publiez pas. Si un saut échoue, il essaie la personne suivante, puis la zone suivante. Si vous êtes en combat, il attend la fin du combat puis voyage.
 - L'onglet **Recruter** (`/fgt recruit`) liste chaque zone comme prête ou en recharge. Clic droit sur l'une d'elles pour y voyager, effacer sa recharge ou l'exclure de la tournée. **Réinitialiser les minuteurs** en bas de l'onglet (ou clic droit sur n'importe quelle zone) efface la recharge de toutes les zones à la fois, après confirmation.
 
 **Invitations et pistes**
@@ -464,7 +464,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 **Accueil**
 
 - Choisissez une guilde sous **Paramètres d'accueil pour**, cochez **Accueillir les nouveaux membres dans cette guilde**, et écrivez son message et son courrier de bienvenue. Chaque guilde a les siens.
-- Quelqu'un qui arrive pendant que vous êtes en ligne reçoit la bienvenue dans la zone de chat de guilde ; appuyez sur Enter. Quelqu'un arrivé pendant que vous étiez hors ligne reçoit un courrier de bienvenue qui s'ouvre pour que vous l'envoyiez (ou qui part tout seul, si vous activez **Envoyer le courrier de bienvenue automatiquement**).
+- Quelqu'un qui arrive pendant que vous êtes en ligne reçoit la bienvenue dans la zone de chat de guilde ; appuyez sur Entrée. Quelqu'un arrivé pendant que vous étiez hors ligne reçoit un courrier de bienvenue qui s'ouvre pour que vous l'envoyiez (ou qui part tout seul, si vous activez **Envoyer le courrier de bienvenue automatiquement**).
 - Les courriers qui partent tout seuls attendent que d'autres addons utilisant la boîte aux lettres (comme Writ Crafter qui récupère les courriers des employés) aient fini, et sont tentés jusqu'à 3 fois avant qu'on vous signale un échec.
 
 **Barre d'état**
@@ -517,15 +517,15 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 - Ouvrez la page de paramètres **Événements** (ou le bouton dans la case Événements des paramètres de Guild Toolset, `/fgtsettings`) et cochez **Activer les Événements**.
 - Sous **Guildes où faire l'annonce**, cochez les guildes qui doivent recevoir vos annonces pour les places libres.
 - **Formation du groupe (minutes avant le début)** est le moment où votre groupe commence à se former (15 minutes avant l'heure de début par défaut). Avant, les annonces demandent aux gens de s'inscrire. À partir de là, elles demandent des remplaçants.
-- **Invitation auto** (invitation par code) a son propre onglet **Invitation auto**, juste après Événements (l'onglet affiche **Invitation auto (ACTIVÉE)** ou **(COMPLET)** pendant qu'elle tourne) : **Activer** / **Désactiver**, la zone **Code**, **Remplir jusqu'à**, **Écouter dans** et l'exclusion des membres hors ligne, avec Comment ça marche à côté. Elle se trouve dans LibFury, donc Fury's Quality of Life affiche la même chose dans sa propre fenêtre : un seul réglage et une seule écoute pour les deux. **Remplir jusqu'à** choisit jusqu'où elle va : **Groupe dynamique** remplit le groupe (jusqu'à la taille d'un événement collé, ou 12), puis se met en pause (**COMPLET**) et se remet à l'écoute d'elle-même quand une place se libère, jusqu'à ce que vous la désactiviez ; **Le groupe de l'événement** (seulement avec un événement collé) remplit le groupe de l'événement puis se désactive ; **IA (2)**, **Groupe (4)** et **Épreuve (12)** remplissent le groupe jusqu'à cette taille puis se désactivent. Choisi pendant qu'elle est active, le changement est immédiat. **Écouter dans** choisit les chats où le code compte : **Tout**, **Chat public** (dire, crier et chaque canal de zone) et chacune de vos guildes (leur canal des officiers aussi) ; les chuchotements comptent toujours. La première fois que vous cochez Chat public avec un code court, une note unique explique ce que cela implique. La ligne **Annonce du code** garde autant d'annonces que vous voulez : choisissez-en une dans sa liste déroulante, avec **Ajouter**, **Modifier**, **Copier** et **Supprimer** à côté. **Copier** met l'annonce choisie, une courte ligne qui dit aux gens de taper le code, dans votre zone de chat, prête à coller. Elle se désactive quand vous quittez ou dissolvez le groupe, et démarre toujours désactivée quand vous vous connectez ou rechargez.
-- **Exclure les membres hors ligne** (désactivé au départ ; sur l'onglet Invitation auto) : tant que l'Invitation auto est active ou en pause et que vous menez le groupe, toute personne du groupe hors ligne depuis le nombre de minutes que vous réglez (10 au départ) est retirée du groupe, pour libérer la place pour quelqu'un qui tape le code. Une ligne de chat indique qui et depuis combien de temps elle était hors ligne.
+- **Invitation auto** (invitation par code) a son propre onglet **Invitation auto**, juste après Événements (l'onglet affiche **Invitation auto (ACTIVÉE)** ou **(COMPLET)** pendant qu'elle tourne) : **Activer** / **Désactiver**, la zone **Code**, **Remplir jusqu'à**, **Écouter dans** et le renvoi des membres hors ligne, avec Comment ça marche à côté. Elle se trouve dans LibFury, donc Fury's Quality of Life affiche la même chose dans sa propre fenêtre : un seul réglage et une seule écoute pour les deux. **Remplir jusqu'à** choisit jusqu'où elle va : **Groupe dynamique** remplit le groupe (jusqu'à la taille d'un événement collé, ou 12), puis se met en pause (**COMPLET**) et se remet à l'écoute d'elle-même quand une place se libère, jusqu'à ce que vous la désactiviez ; **Le groupe de l'événement** (seulement avec un événement collé) remplit le groupe de l'événement puis se désactive ; **IA (2)**, **Groupe (4)** et **Épreuve (12)** remplissent le groupe jusqu'à cette taille puis se désactivent. Choisi pendant qu'elle est active, le changement est immédiat. **Écouter dans** choisit les chats où le code compte : **Tout**, **Chat public** (dire, crier et chaque canal de zone) et chacune de vos guildes (leur canal des officiers aussi) ; les chuchotements comptent toujours. La première fois que vous cochez Chat public avec un code court, une note unique explique ce que cela implique. La ligne **Annonce du code** garde autant d'annonces que vous voulez : choisissez-en une dans sa liste déroulante, avec **Ajouter**, **Modifier**, **Copier** et **Supprimer** à côté. **Copier** met l'annonce choisie, une courte ligne qui dit aux gens de taper le code, dans votre zone de chat, prête à coller. Elle se désactive quand vous quittez ou dissolvez le groupe, et démarre toujours désactivée quand vous vous connectez ou rechargez.
+- **Renvoyer les membres hors ligne** (désactivé au départ ; sur l'onglet Invitation auto) : tant que l'Invitation auto est active ou en pause et que vous menez le groupe, toute personne du groupe hors ligne depuis le nombre de minutes que vous réglez (10 au départ) est retirée du groupe, pour libérer la place pour quelqu'un qui tape le code. Une ligne de chat indique qui et depuis combien de temps elle était hors ligne.
 - Modifiez si vous le souhaitez les textes du chuchotement, du courrier et de l'annonce de guilde (une annonce pour les inscriptions, une pour les remplaçants). {name}, {event}, {time} (le temps restant avant le début, comme « 3d 4h 30m from now », juste dans tous les fuseaux horaires), {date}, {need}, {cp}, {code} et {me} sont remplis pour vous. {event} reçoit aussi l'épreuve que nomme le post, comme "Saturday Vet Training Trials (vRG)", quand le titre ne la nomme pas.
 
 **Lire les inscriptions**
 
 - Dans Discord, sélectionnez la feuille d'inscription (une publication sesh ou celle de votre guilde) depuis son titre jusqu'au dernier nom sous le dernier rôle, et appuyez sur Ctrl+C.
 - Sur l'onglet **Événements** (`/fgt events`), cliquez sur **Coller les inscriptions**, cliquez dans la zone, appuyez sur Ctrl+V, puis sur **Lire les inscriptions**. Le chat vous dit combien d'inscriptions ont été lues, quand l'événement commence à votre heure, et combien ont été associées à des comptes.
-- **Publications sesh :** l'addon lit le titre, l'heure, le CP requis ("160 CP"), les addons requis, et chaque section d'inscription avec sa limite : "Tank (1 / 2)", "DPS (1 / 8)", "Standby (0)" ou "Attendees (4)". N'importe quel nombre de tanks ou de DPS fonctionne, de même qu'une section sans limite. Le **Waitlisted (3)** de sesh juste sous les noms d'un rôle est la liste d'attente de ce rôle (affichée comme « liste d'attente DPS »), et **Standby** est pour les personnes qui peuvent jouer n'importe quel rôle. Aucune des deux n'est comptée comme manquante ni ne reçoit d'invitation. Une fois le groupe formé, Copier pour Discord mentionne la liste d'attente d'un rôle incomplet, et Standby quand un rôle quelconque l'est.
+- **Publications sesh :** l'addon lit le titre, l'heure, le PC requis ("160 CP"), les addons requis, et chaque section d'inscription avec sa limite : "Tank (1 / 2)", "DPS (1 / 8)", "Standby (0)" ou "Attendees (4)". N'importe quel nombre de tanks ou de DPS fonctionne, de même qu'une section sans limite. Le **Waitlisted (3)** de sesh juste sous les noms d'un rôle est la liste d'attente de ce rôle (affichée comme « liste d'attente DPS »), et **Standby** est pour les personnes qui peuvent jouer n'importe quel rôle. Aucune des deux n'est comptée comme manquante ni ne reçoit d'invitation. Une fois le groupe formé, Copier pour Discord mentionne la liste d'attente d'un rôle incomplet, et Standby quand un rôle quelconque l'est.
 - **Votre propre feuille :** la ligne 1 est toujours le titre. Les balises ont deux-points : **Time:** avec le fuseau horaire écrit en toutes lettres ("Time: Sat Nov 28 1:00 PM CT", "Time: 2026-11-28 13:00 CT" ou "Time: 28.11.2026 13:00 CET" ; CT, ET, PT, CET, UTC+2 et d'autres fonctionnent, et l'heure d'été est prise en compte), **CP:** ("CP: 600") et **Duration:**. Les rôles s'écrivent "Name (have / need)" avec les noms dessous, un par ligne, sous la forme @name ou "Name (@Account)". Les lignes que l'addon ne connaît pas sont sautées, et les lignes au-dessus du premier rôle forment la description.
 - Les noms de rôle contenant Tank, Heal ou DPS comptent comme ces rôles de groupe. Tout autre nom de rôle (Plar, Kite, Portal) est votre propre rôle et compte dans la taille du groupe. **Standby**, **Tentative**, **Absent** et les **Fills** de sesh ne sont jamais des rôles. Pour un cours ou tout événement sans rôles, utilisez une ligne **Attending (0 / 20)** (ou simplement "Attending" sans limite) avec les noms dessous.
 - **Copier le modèle** (dans la fenêtre Coller les inscriptions) s'ouvre sur une page expliquant comment les feuilles sont lues, puis vous donne des feuilles vierges dans ce format à copier dans Discord, avec une heure d'exemple dans votre propre fuseau horaire : une épreuve avec vos propres rôles (MT, OT, GH, KH, DPS et un rôle Portal à vous), une épreuve avec Tank, Healer et DPS, un donjon, et un cours avec Attending. Choisissez-en une avec **Partie suivante**, cliquez sur **Tout sélectionner** et appuyez sur Ctrl+C. Mélangez à votre guise les balises et rôles de différents exemples. Tout nom placé avant (have / need) est un rôle, vous pouvez donc les renommer, en ajouter ou en retirer.
@@ -535,7 +535,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 **Qui est là, qui manque**
 
-- Chaque inscription apparaît comme **Dans le groupe**, **Dans le groupe comme (autre rôle)**, **En ligne, pas dans le groupe** ou **Hors ligne** (avec depuis combien de temps), plus son rang de guilde, son rôle de groupe et ses CP. Des CP sous le minimum requis s'affichent en rouge. Pour les personnes présentes dans plusieurs de vos guildes, le rang vient d'une guilde cochée sous Guildes où faire l'annonce ; survolez la ligne pour les autres.
+- Chaque inscription apparaît comme **Dans le groupe**, **Dans le groupe comme (autre rôle)**, **En ligne, pas dans le groupe** ou **Hors ligne** (avec depuis combien de temps), plus son rang de guilde, son rôle de groupe et ses PC. Des PC sous le minimum requis s'affichent en rouge. Pour les personnes présentes dans plusieurs de vos guildes, le rang vient d'une guilde cochée sous Guildes où faire l'annonce ; survolez la ligne pour les autres.
 - Les personnes de votre groupe qui ne se sont pas inscrites apparaissent comme **Pas inscrit**.
 - Les noms sont associés aux @comptes de vos guildes et de vos amis par le nom (lettres fantaisie, emoji et espaces sont ignorés). Un @nom sur une feuille est souvent un nom Discord, il est donc recherché aussi. "Name (@Account)" utilise le compte écrit là, "@Revan (Cantgetright86)" essaie aussi le nom entre parenthèses, et quand aucun nom ne correspond exactement mais qu'un seul compte a un nom ressemblant ("zephyrus" dans @zephyrus_eso), c'est celui-là qui est utilisé ; l'infobulle de la ligne le signale. Si une association est fausse ou manque, clic droit sur la ligne > **Définir le compte**. **Définir le compte (le taper)** propose, pendant que vous tapez, des noms de vos guildes, amis, groupe et contacts récents ; cliquez sur l'un d'eux ou utilisez les flèches et Tab. Un nom que vous tapez est vérifié à l'enregistrement et enregistré avec l'orthographe du jeu ; s'il est introuvable, l'addon le dit et propose des noms proches, et **Enregistrer quand même** le garde tel que tapé. L'addon s'en souvient pour chaque événement.
 - La ligne du haut affiche les inscriptions de chaque section et combien sont là, ainsi que les places libres :
@@ -544,16 +544,16 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 **Relancer les absents**
 
-- Clic droit sur une inscription pour la **Chuchoter** (le texte attend dans la zone de chat), l'**Inviter** dans le groupe, ou lui envoyer un **Courrier** (le courrier s'ouvre pour que vous l'envoyiez). Si la personne est dans l'une de vos guildes sous votre rang et que votre rang peut promouvoir ou rétrograder, le menu propose aussi **Définir le rang** (une ligne par guilde) ; il demande d'abord. Le menu a aussi les autres options de l'onglet Membres : **Ajouter en ami**, **Inviter aux Contes de Tribut**, **Voyager vers**, **Visiter la résidence principale**, **Rapport de banque pour**, **Donner des tickets de tombola** et, pour chacune de vos guildes où il est, **Modifier la note**, **Promouvoir**, **Rétrograder**, **Nommer maître de guilde** et **Souhaiter la bienvenue dans le chat de guilde** quand votre rang le permet. Chaque changement demande d'abord.
+- Clic droit sur une inscription pour la **Chuchoter** (le texte attend dans la zone de chat), l'**Inviter** dans le groupe, ou lui envoyer un **Courrier** (le courrier s'ouvre pour que vous l'envoyiez). Si la personne est dans l'une de vos guildes sous votre rang et que votre rang peut promouvoir ou rétrograder, le menu propose aussi **Définir le rang** (une ligne par guilde) ; il demande d'abord. Le menu a aussi les autres options de l'onglet Membres : **Ajouter en ami**, **Inviter aux Récits de Gloires**, **Voyager vers**, **Visiter la résidence principale**, **Rapport de banque pour**, **Donner des tickets de tombola** et, pour chacune de vos guildes où il est, **Modifier la note**, **Promouvoir**, **Rétrograder**, **Nommer maître de guilde** et **Souhaiter la bienvenue dans le chat de guilde** quand votre rang le permet. Chaque changement demande d'abord.
 - **Inviter en ligne** envoie une invitation de groupe à chaque inscrit en ligne et absent de votre groupe (hors Standby).
 - **Copier pour Discord** vous donne une publication Discord toute prête avec titres, emoji et l'heure de début affichée dans le fuseau horaire de chaque lecteur. Avant la formation du groupe, elle montre les places libres et qui s'est inscrit ; une fois le groupe formé, qui manque encore. Les noms sont écrits comme des mentions Discord (**@name**), donc Discord notifie ces personnes. Les rôles sont aussi écrits comme des mentions de rôle Discord : les places libres comme **@Tank**, **@Healer** et **@DPS**, et la liste des inscrits avec les noms de rôle de la feuille (**@MT**, **@Portal**...), de sorte qu'un serveur qui a des rôles portant ces noms est notifié. Standby, Tentative, Absent et Attending ne sont pas des rôles et restent tels quels. Un menu vous laisse choisir l'une ou l'autre ; celle qui convient au moment est en premier. Les événements sans limite (Attendees seulement) disent toujours qu'il reste de la place.
 
 **Remplir les places vides**
 
-- Avec l'**Invitation auto** activée, quiconque tape votre code d'invitation dans un chat que vous écoutez, ou vous le chuchote, reçoit une invitation de groupe (dans les chats cochés sous Écouter dans sur l'onglet Invitation auto). Sans événement collé, cela fonctionne à tout moment, jusqu'à un groupe complet. Avec un événement collé, cela commence dès que vous l'activez, y compris avant la formation du groupe (jusqu'à 2 heures après l'heure de début), et s'arrête à la taille de groupe de l'événement. L'annonce de remplacement donne le code aux gens ; tant que l'invitation par code est désactivée, l'annonce omet le code. Personne n'est invité quand le groupe est complet, quand vous n'êtes pas chef de groupe, ou quand ses CP (tels que sa guilde les affiche) sont sous le minimum de la publication ; vous recevez à la place une ligne de chat qui explique pourquoi.
+- Avec l'**Invitation auto** activée, quiconque tape votre code d'invitation dans un chat que vous écoutez, ou vous le chuchote, reçoit une invitation de groupe (dans les chats cochés sous Écouter dans sur l'onglet Invitation auto). Sans événement collé, cela fonctionne à tout moment, jusqu'à un groupe complet. Avec un événement collé, cela commence dès que vous l'activez, y compris avant la formation du groupe (jusqu'à 2 heures après l'heure de début), et s'arrête à la taille de groupe de l'événement. L'annonce de remplacement donne le code aux gens ; tant que l'invitation par code est désactivée, l'annonce omet le code. Personne n'est invité quand le groupe est complet, quand vous n'êtes pas chef de groupe, ou quand ses PC (tels que sa guilde les affiche) sont sous le minimum de la publication ; vous recevez à la place une ligne de chat qui explique pourquoi.
 - **Trouver du monde** en bas de l'onglet Événements regroupe les trois façons de remplir les places : **Annoncer dans les guildes** et **Copier pour Discord** (chacun avec son propre petit menu) et **Annonce de Recherche de groupe**.
-- **Annoncer dans les guildes** place une annonce dans la zone de chat de chaque guilde cochée, l'une après l'autre. Appuyez sur Enter pour chacune. Choisissez le type dans le menu : **Demander des inscriptions** (avant l'événement, pour les places sans inscrit) ou **Demander des remplaçants, maintenant** (une fois le groupe formé, pour les absents et les places vides). Celui qui convient au moment est en premier.
-- **Recherche de groupe** affiche une annonce à vérifier : la première ligne est son titre (le nom de l'événement, coupé à la limite de la Recherche de groupe de 5 mots, lettres et espaces uniquement), le reste est la description de la feuille. Elle déduit l'épreuve de la publication ("Sunspire", "vSS") et la liste en Vétéran sauf si la publication dit normal (ou "nSS"), et règle votre difficulté en conséquence, le style de jeu (Éducatif quand la publication parle de trainer ou de training, Speed run pour une zerg ou une loot run, Standard sinon), Chat vocal requis avec VOICE REQUIRED dans la description (et dans le titre quand le jeu l'accepte) quand la publication dit learn, fixe le minimum de CP, et règle les rôles du groupe sur les limites d'inscription (2 tanks, 2 healers, 8 DPS pour une épreuve quand la publication ne le précise pas). Modifiez-la, puis appuyez sur **Créer l'annonce**. Vous acceptez les candidats dans la fenêtre Recherche de groupe du jeu.
+- **Annoncer dans les guildes** place une annonce dans la zone de chat de chaque guilde cochée, l'une après l'autre. Appuyez sur Entrée pour chacune. Choisissez le type dans le menu : **Demander des inscriptions** (avant l'événement, pour les places sans inscrit) ou **Demander des remplaçants, maintenant** (une fois le groupe formé, pour les absents et les places vides). Celui qui convient au moment est en premier.
+- **Recherche de groupe** affiche une annonce à vérifier : la première ligne est son titre (le nom de l'événement, coupé à la limite de la Recherche de groupe de 5 mots, lettres et espaces uniquement), le reste est la description de la feuille. Elle déduit l'épreuve de la publication ("Sunspire", "vSS") et la liste en Vétéran sauf si la publication dit normal (ou "nSS"), et règle votre difficulté en conséquence, le style de jeu (Éducatif quand la publication parle de trainer ou de training, Speed run pour une zerg ou une loot run, Standard sinon), Chat vocal requis avec VOICE REQUIRED dans la description (et dans le titre quand le jeu l'accepte) quand la publication dit learn, fixe le minimum de PC, et règle les rôles du groupe sur les limites d'inscription (2 tanks, 2 healers, 8 DPS pour une épreuve quand la publication ne le précise pas). Modifiez-la, puis appuyez sur **Créer l'annonce**. Vous acceptez les candidats dans la fenêtre Recherche de groupe du jeu.
 
 **Courrier des événements de la semaine**
 
@@ -569,14 +569,14 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 ## Questions
 
-**Va-t-il exclure, mettre en liste noire ou inviter des gens de lui-même ?**  
-Les exclusions, la liste noire et les annonces de Recherche de groupe demandent toujours votre clic, et les exclusions et mises en liste noire demandent confirmation. Il peut faire trois choses de lui-même, et seulement si vous les activez : rétrograder (rétrogradation auto), inviter quelqu'un qui tape votre code d'invitation d'événement (Invitation par code sur l'onglet Invitation auto), et inviter quelqu'un qui chuchote un mot-clé de recrutement (Inviter automatiquement sous Recrutement).  
+**Va-t-il chasser, mettre en liste noire ou inviter des gens de lui-même ?**  
+Les renvois, la liste noire et les annonces de Recherche de groupe demandent toujours votre clic, et les renvois et mises en liste noire demandent confirmation. Il peut faire trois choses de lui-même, et seulement si vous les activez : rétrograder (rétrogradation auto), inviter quelqu'un qui tape votre code d'invitation d'événement (Invitation par code sur l'onglet Invitation auto), et inviter quelqu'un qui chuchote un mot-clé de recrutement (Inviter automatiquement sous Recrutement).  
 
 **Je viens de l'installer et j'ai déjà une pile d'alertes. A-t-il fait quelque chose ?**  
 Non. La première fois, il remonte 30 jours en arrière pour que vous puissiez examiner les anciens retraits. Rien n'est fait à personne pour ceux-là.  
 
 **Pourquoi Avertir met-il le texte dans ma zone de chat au lieu de l'envoyer ?**  
-Les addons ne peuvent pas envoyer de messages de chat. Appuyez sur Enter pour l'envoyer. Les courriers s'ouvrent remplis et vous appuyez sur Envoyer.  
+Les addons ne peuvent pas envoyer de messages de chat. Appuyez sur Entrée pour l'envoyer. Les courriers s'ouvrent remplis et vous appuyez sur Envoyer.  
 
 **Mes banquiers sont sans cesse signalés.**  
 Ajoutez leur nom de rang ou leur @nom aux listes Ignorer (Ignorer ces noms de rang, Ignorer ces @noms) dans les règles de cette guilde (page Règles de guilde), puis tapez `/fgt reset`.  
@@ -591,12 +591,12 @@ Le jeu n'indique le remplissage d'une banque de guilde que lorsqu'elle est ouver
 Les addons ne tournent que lorsque vous êtes connecté. Tout ce qui s'est passé pendant votre absence est pris en compte à votre prochaine connexion.  
 
 **Mon rang peut-il utiliser les menus ?**  
-Les menus font ce que le jeu permet à votre rang. Si votre rang ne peut pas rétrograder, exclure ou inviter dans cette guilde, le jeu ne le permettra pas.  
+Les menus font ce que le jeu permet à votre rang. Si votre rang ne peut pas rétrograder, chasser ou inviter dans cette guilde, le jeu ne le permettra pas.  
 
 ## Plus de Fury
 
-- [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html) : alignez vos autres comptes sur ce PC sur votre compte principal : paramètres, raccourcis, paramètres d'addons et builds.
-- [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html) : plus de builds que l'armurerie n'a d'emplacements : des variantes illimitées de compétences, barres, attributs, équipement et points de champion, chargées avec une liste de contrôle étape par étape.
+- [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html) : alignez vos autres comptes sur ce PC sur votre compte principal : réglages, raccourcis, réglages des addons et archétypes.
+- [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html) : plus d'archétypes que l'armurerie n'a d'emplacements : des variantes illimitées de compétences, barres, caractéristiques, équipement et points de champion, chargées avec une liste de contrôle étape par étape.
 - [**Fury's Character Tracker**](https://www.esoui.com/downloads/info5078.html) : tous vos personnages sur un seul tableau : lignes de compétences, artisanat, recherche, commandes quotidiennes, bourse et équipement.
 - [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html) : une petite barre de compteurs en direct de tous vos addons Fury (candidatures, alertes de banque, commandes, place dans le sac et plus), et une fenêtre avec une carte pour chacun.
 - [**Fury's Inventory Ledger**](https://www.esoui.com/downloads/info5099.html) : chaque objet que vous possédez dans une seule liste, sur tous vos personnages, la banque et vos maisons, avec export vers Excel.
