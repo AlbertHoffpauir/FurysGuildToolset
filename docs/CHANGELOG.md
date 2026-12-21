@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.21.02
+- Guild bank junk always asks before it clears or deconstructs. The "Ask before starting" switch in its box is gone (Restack keeps its own).
+
 ## 2026.12.21.01
 - Full code review, fixes: the mail reminder window now really appears; "Sales by hour" with no sales no longer errors; a raffle's winners are only cleared when the prize text really changed; Demote refuses a member at or above your rank or already at the lowest rank with a clear line; "Give back old rank" only offers ranks you may give; a full reset also clears the history gap check.
 - No automatic chat fill-in (milestones, recruit welcome) while you are in combat.
