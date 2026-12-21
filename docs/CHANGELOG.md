@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.21.03
+- Guild mail: typing in Notes at the top (and the other Guild mail boxes) no longer stops half a second after each key. The box kept its cursor only until the mail was rewritten.
+
 ## 2026.12.21.02
 - Guild bank junk always asks before it clears or deconstructs. The "Ask before starting" switch in its box is gone (Restack keeps its own).
 

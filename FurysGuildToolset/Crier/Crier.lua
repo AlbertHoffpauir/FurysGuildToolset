@@ -758,8 +758,11 @@ function module:CommPanelShown(shown, area)
     local view = shown and MailView() or nil
     if view then
         if GC.active and GC.window then GC.Undock() end
-        GT.Events:MailPanelShown(false)
-        GT.GuildMail:PanelShown(false)
+        -- 2026.12.21.03 (Albert: typing in Notes at the top kept stopping): only hide the panel
+        -- that is NOT shown. Hiding the shown one for a moment at every redraw took the cursor
+        -- out of its text box half a second after each key.
+        if view ~= "weekly" then GT.Events:MailPanelShown(false) end
+        if view ~= "any" then GT.GuildMail:PanelShown(false) end
         if view == "weekly" then return GT.Events:MailPanelShown(true, area) end
         if view == "any" then return GT.GuildMail:PanelShown(true, area) end
         return false   -- Active mails: the window's own list
