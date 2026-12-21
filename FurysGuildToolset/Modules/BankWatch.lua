@@ -897,7 +897,7 @@ function BankWatch:GetCaseRow(case)
     if case.kind == "gold" then
         took, stacks, back, partly = U.FormatGold(case.total), "-", "-", "-"
     else
-        took = ZO_CommaDelimitNumber(returns.items or 0)
+        took = LibFury.Num(returns.items or 0)
         stacks = returns.stacks and tostring(returns.stacks) or "-"
         back, partly = tostring(returns.whole), tostring(returns.partial)
     end

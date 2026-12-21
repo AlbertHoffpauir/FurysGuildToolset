@@ -98,7 +98,7 @@ end
 
 function U.FormatGold(amount)
     if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- 1.34.78: Stealth mode (LibFury)
-    return ZO_CommaDelimitNumber(amount or 0) .. "g"
+    return LibFury.Num(amount or 0) .. "g"
 end
 
 function U.GuildName(guildId)

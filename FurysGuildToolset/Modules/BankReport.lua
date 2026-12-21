@@ -56,7 +56,7 @@ local function Clean(value)
     return (tostring(value or ""):gsub("[\t\n]", " "))
 end
 
-local function Num(n) return ZO_CommaDelimitNumber(n or 0) end
+local function Num(n) return LibFury.Num(n or 0) end
 
 -- Seconds your clock is ahead of UTC at ts (summer time included).
 local function UtcOffset(ts)

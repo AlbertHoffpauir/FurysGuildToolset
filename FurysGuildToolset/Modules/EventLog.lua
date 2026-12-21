@@ -216,7 +216,7 @@ function EventLog:ImportOldLog()
     if failed > 0 then
         self.importNote = string.format(GetString(FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD), failed, #old)
     elseif added > 0 then
-        self.importNote = string.format(GetString(added == 1 and FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED or FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED), ZO_CommaDelimitNumber(added), BACKUP_DAYS)
+        self.importNote = string.format(GetString(added == 1 and FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED or FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED), LibFury.Num(added), BACKUP_DAYS)
     elseif now - sv.oldLogSince >= BACKUP_DAYS * 86400 then
         sv.entries, sv.oldLogSince = nil, nil
     end

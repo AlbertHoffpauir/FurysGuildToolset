@@ -1079,7 +1079,7 @@ function HT:DayList()
 end
 
 local function Number(n)
-    return ZO_CommaDelimitNumber(n or 0)
+    return LibFury.Num(n or 0)
 end
 
 function HT:Rows()

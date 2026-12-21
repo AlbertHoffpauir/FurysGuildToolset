@@ -324,9 +324,9 @@ function TB:Compare(guildId)
             elseif b.a == p.a then
                 row.note, row.state = GetString(FURYSGUILDTOOLSET_AS_PLANNED), "ok"
             elseif b.a < p.a then
-                row.note, row.state = string.format(GetString(FURYSGUILDTOOLSET_UNDER_PLAN), ZO_CommaDelimitNumber(p.a - b.a)), "warn"
+                row.note, row.state = string.format(GetString(FURYSGUILDTOOLSET_UNDER_PLAN), LibFury.Num(p.a - b.a)), "warn"
             else
-                row.note, row.state = string.format(GetString(FURYSGUILDTOOLSET_OVER_PLAN), ZO_CommaDelimitNumber(b.a - p.a)), "warn"
+                row.note, row.state = string.format(GetString(FURYSGUILDTOOLSET_OVER_PLAN), LibFury.Num(b.a - p.a)), "warn"
             end
         else
             totals.missing = totals.missing + 1

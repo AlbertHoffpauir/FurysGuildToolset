@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.21.12
+- Big numbers use the grouping mark of your game language (12,345 in English, 12.345 in German). The lines written to guild notes stay as they were.
+
 ## 2026.12.21.11
 - With Fury's Tank or Healer Toolset and Command Center: the Before the pull tile says when your group role is not the role you signed up as on the event you pasted (from four hours before its start to four hours after).
 

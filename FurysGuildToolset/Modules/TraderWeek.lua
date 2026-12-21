@@ -812,7 +812,7 @@ function TraderWeek:CongratsMail(e)
     else
         opener = string.format(GetString(FURYSGUILDTOOLSET_OUT_OPEN_ELSE), where)
     end
-    local listings = string.format(m.s == 1 and GetString(FURYSGUILDTOOLSET_OUT_LISTINGS_1) or GetString(FURYSGUILDTOOLSET_OUT_LISTINGS_N), ZO_CommaDelimitNumber(m.s))
+    local listings = string.format(m.s == 1 and GetString(FURYSGUILDTOOLSET_OUT_LISTINGS_1) or GetString(FURYSGUILDTOOLSET_OUT_LISTINGS_N), LibFury.Num(m.s))
     local body = string.format(GetString(FURYSGUILDTOOLSET_OUT_CONGRATS_BODY),
         e.name, opener, listings, U.FormatGold(m.v), U.FormatGold(m.x),
         guild, GetDisplayName())
@@ -874,7 +874,7 @@ end
 function TraderWeek:ShoutOutText(e)
     local m = e.m
     local period = self:SelectedPeriodText()
-    local sales = string.format(m.s == 1 and GetString(FURYSGUILDTOOLSET_OUT_SALES_1) or GetString(FURYSGUILDTOOLSET_OUT_SALES_N), ZO_CommaDelimitNumber(m.s))
+    local sales = string.format(m.s == 1 and GetString(FURYSGUILDTOOLSET_OUT_SALES_1) or GetString(FURYSGUILDTOOLSET_OUT_SALES_N), LibFury.Num(m.s))
     if e.rank == 1 then
         return string.format(GetString(FURYSGUILDTOOLSET_OUT_SHOUT_1), e.name, period, sales, U.FormatGold(m.v), U.FormatGold(m.x))
     end

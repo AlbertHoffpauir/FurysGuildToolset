@@ -537,7 +537,7 @@ function Recruit:AppTip(r)
     end
     local lines = { string.format("%s, %s, %s", r.n, r.c or "?", LevelText(r)) }
     if r.cl and r.cl ~= 0 then lines[#lines + 1] = zo_strformat("<<1>>, <<2>>", GetClassName(GENDER_MALE, r.cl), GetAllianceName(r.al)) end
-    if r.ap then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_ACHIEVEMENT_POINTS), ZO_CommaDelimitNumber(r.ap)) end
+    if r.ap then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_ACHIEVEMENT_POINTS), LibFury.Num(r.ap)) end
     lines[#lines + 1] = (r.times or 1) > 1 and string.format(GetString(FURYSGUILDTOOLSET_APPLIED_TIME_APPLIED_N_TIMES), When(r.at or r.seen), r.times)
         or string.format(GetString(FURYSGUILDTOOLSET_APPLIED_TIME), When(r.at or r.seen))
     if r.st == "p" then

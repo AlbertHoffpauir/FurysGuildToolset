@@ -856,17 +856,18 @@ end
 -- A cell that is only a gold amount ("12,345g", colored or not) is drawn in gold with the coin.
 local function PrettyCell(text)
     if type(text) ~= "string" or text == "" then return text end
-    if text:find("^%-?[%d,]+g$") then
+    -- 2026.12.21: the amount may carry the marks of the game's language (LibFury.English reads it)
+    local english = LibFury.English(text)
+    if english:find("^%-?[%d,]+g$") then
         return "|c" .. GT.Theme.HEX.GOLD .. text:sub(1, -2) .. "|r " .. GT.Theme.COIN
     end
-    local colored = text:match("^(|c%x%x%x%x%x%x%-?[%d,]+)g|r$")
-    if colored then return colored .. "|r " .. GT.Theme.COIN end
+    if english:find("^|c%x%x%x%x%x%x%-?[%d,]+g|r$") then return text:sub(1, -4) .. "|r " .. GT.Theme.COIN end
     return Report.Pretty(text)
 end
 
 -- True for a cell that is a number: "12", "1,234", "12,345g", "45%", "1.2M", "-3".
 local function IsNumberCell(text)
-    local plain = tostring(text):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+    local plain = LibFury.English(tostring(text)):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
     return plain:find("^%s*[%-%+]?%d[%d,%.]*[gkM%%]?%s*$") ~= nil
 end
 
@@ -1086,7 +1087,7 @@ local function CellKey(text)
         local nowMonth = tonumber(os.date("%m"))
         return 1, ((tonumber(month) > nowMonth + 1) and "0" or "1") .. text
     end
-    local number, suffix = text:gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
+    local number, suffix = LibFury.English(text):gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
     if number then return 0, tonumber(number) * (suffix == "M" and 1000000 or suffix == "k" and 1000 or 1) end
     return 1, zo_strlower(text)
 end

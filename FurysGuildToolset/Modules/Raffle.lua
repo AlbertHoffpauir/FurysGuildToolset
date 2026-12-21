@@ -479,7 +479,7 @@ local function IsMe(who) return zo_strlower(who) == zo_strlower(GetDisplayName()
 
 
 -- "1 ticket", "1,200 tickets" (1.34.44, ticket confirmations).
-local function TicketsWord(n) return string.format(n == 1 and GetString(FURYSGUILDTOOLSET_OUT_TICKETS_1) or GetString(FURYSGUILDTOOLSET_OUT_TICKETS_N), ZO_CommaDelimitNumber(n)) end
+local function TicketsWord(n) return string.format(n == 1 and GetString(FURYSGUILDTOOLSET_OUT_TICKETS_1) or GetString(FURYSGUILDTOOLSET_OUT_TICKETS_N), LibFury.Num(n)) end
 
 -- 1.34.36: true while ticket sales run and end within the "ending soon" hours.
 function Raffle:EndingSoon(r)
@@ -1641,7 +1641,7 @@ function Raffle:ShowReady()
     self:ShowTag(GetString(FURYSGUILDTOOLSET_READY))
     p.Big:SetColor(T.TEXT:UnpackRGBA())
     self:ShowSetBig(GetString(FURYSGUILDTOOLSET_GOOD_LUCK))
-    p.Sub:SetText(st.total > 0 and string.format(GetString(FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW), ZO_CommaDelimitNumber(st.total)) or GetString(FURYSGUILDTOOLSET_PRACTICE_RUN_WITH_SAMPLE_NAMES))
+    p.Sub:SetText(st.total > 0 and string.format(GetString(FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW), LibFury.Num(st.total)) or GetString(FURYSGUILDTOOLSET_PRACTICE_RUN_WITH_SAMPLE_NAMES))
     self:ShowMarks()
     self:ShowButtons(true, false, false)
 end
@@ -1758,7 +1758,7 @@ function Raffle:ShowNext()
     self:ShowTag(GetString(FURYSGUILDTOOLSET_COUNTDOWN))
     p.Big:SetColor(T.VIOLET:UnpackRGBA())
     self:ShowSetBig("")
-    p.Sub:SetText(string.format(GetString(FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW), ZO_CommaDelimitNumber(st.total)))
+    p.Sub:SetText(string.format(GetString(FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW), LibFury.Num(st.total)))
     self:ShowMarks()
     st.res = res
     st.phase = "count"
@@ -1815,7 +1815,7 @@ function Raffle:Reveal()
     self:ShowTag(GetString(FURYSGUILDTOOLSET_WINNER_2))
     p.Big:SetColor(T.GOLD:UnpackRGBA())
     self:ShowSetBig(res.who)
-    p.Sub:SetText(string.format(GetString(FURYSGUILDTOOLSET_TICKET_OF_HELD_TICKETS), res.ticket, ZO_CommaDelimitNumber(st.total), HeldText(res)))
+    p.Sub:SetText(string.format(GetString(FURYSGUILDTOOLSET_TICKET_OF_HELD_TICKETS), res.ticket, LibFury.Num(st.total), HeldText(res)))
     self:ShowMarks()
     ShowSound(self, SOUNDS.LEVEL_UP)
     if st.opts.print then self:PrintResult(st.r, res) end
@@ -1978,7 +1978,7 @@ function Raffle:TotalsText(r)
     local tally = self:GetTally(r)
     local tickets = r.draw and r.draw.total or tally.total
     local buyers = self:Buyers(r)
-    local buyersText = string.format(buyers == 1 and GetString(FURYSGUILDTOOLSET_OUT_BUYERS_1) or GetString(FURYSGUILDTOOLSET_OUT_BUYERS_N), ZO_CommaDelimitNumber(buyers))
+    local buyersText = string.format(buyers == 1 and GetString(FURYSGUILDTOOLSET_OUT_BUYERS_1) or GetString(FURYSGUILDTOOLSET_OUT_BUYERS_N), LibFury.Num(buyers))
     return string.format("%s, %s, %s", TicketsWord(tickets), buyersText, U.FormatGold(tally.gold))
 end
 
