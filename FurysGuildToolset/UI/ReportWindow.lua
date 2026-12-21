@@ -193,6 +193,16 @@ function Report.Shown(value, id, allId)
     return GT.Theme.IsPicked(value, id, allId)
 end
 
+-- 2026.12.21.07 (profiler: History tab first open took 1 s): GuildShown/OneGuild run once per
+-- log entry (20,000 a draw), and each built a fresh guild id list. Guilds can't change inside
+-- one frame, so the list is read once per frame here (read-only, never handed out).
+local frameIds, frameIdsAt = nil, -1
+local function GuildIdsNow()
+    local now = GetFrameTimeMilliseconds()
+    if frameIdsAt ~= now then frameIds, frameIdsAt = GT.Util.GetGuildIds(), now end
+    return frameIds
+end
+
 -- "Guild: All guilds", one of your guilds, or (multi) several of them. id 0 = all.
 function Report.GuildChoiceButton(current, tip, onPick, multi)
     return Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_GUILD_3), Report.GuildChoices(), current or 0, tip, onPick, multi)
@@ -203,7 +213,7 @@ end
 function Report.GuildShown(value, guildId)
     if type(value) == "table" then
         if value[guildId] then return true end
-        for _, id in ipairs(GT.Util.GetGuildIds()) do
+        for _, id in ipairs(GuildIdsNow()) do
             if value[id] then return false end
         end
         return true
@@ -214,7 +224,7 @@ end
 -- The one guild picked, or nil for All guilds and for several.
 function Report.OneGuild(value)
     local found, count = nil, 0
-    for _, id in ipairs(GT.Util.GetGuildIds()) do
+    for _, id in ipairs(GuildIdsNow()) do
         if (type(value) == "table" and value[id]) or value == id then
             found, count = id, count + 1
         end

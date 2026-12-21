@@ -1171,9 +1171,12 @@ end
 -- The oldest event in the History log, for "Log goes back to".
 function HT:OldestLogged()
     return GT.Report:Cached("log:oldest", function()
-        local oldest
+        -- 2026.12.21.07 (profiler): ask GuildShown once per guild, not once per entry (was 0.6 s)
+        local oldest, shown = nil, {}
         for _, e in ipairs(self.log.entries) do
-            if GT.Report.GuildShown(self.filter.guildId, e.g) and (not oldest or e.ts < oldest) then oldest = e.ts end
+            local s = shown[e.g]
+            if s == nil then s = GT.Report.GuildShown(self.filter.guildId, e.g); shown[e.g] = s end
+            if s and (not oldest or e.ts < oldest) then oldest = e.ts end
         end
         return oldest
     end)

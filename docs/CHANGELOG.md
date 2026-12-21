@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.21.07
+- History tab opens much faster: working out "Log goes back to" checked your guild list once for every saved history line (20,000 times on a big log, about 0.6 s, measured with ESO Profiler). It now checks once per guild.
+
 ## 2026.12.21.06
 - Texts that go to other players now follow your game language: raffle chat and Discord posts, the winner mail and ticket confirmation mails, the bank watch mail subjects, and the trader sales mail, shout-out and top ten post. An English game sends exactly the same words as before. A ticket confirmation subject you never changed now follows your language too; one you typed yourself stays as you wrote it. Dates in mails show as numbers (2026-12-21) in other languages, since the game only names months in English for addons.
 
