@@ -3463,5 +3463,6 @@ FURYSGUILDTOOLSET_OUT_SHOUT_1 = "¡Un gran saludo a %s, nuestro mejor vendedor %
 FURYSGUILDTOOLSET_OUT_SHOUT_N = "¡Un gran saludo a %s, nuestro vendedor n.º %d %s con %s por valor de %s, que aportaron %s en impuestos al gremio! ¡Gracias por mantener activo a nuestro comerciante!",
 FURYSGUILDTOOLSET_OUT_TOP_HEADER = "Mejores vendedores %s:",
 FURYSGUILDTOOLSET_OUT_TOP_CLOSING = "¡Felicidades, y gracias a todos por mantener ocupado a nuestro comerciante!",
+FURYSGUILDTOOLSET_READY_SIGNED_AS = "Te apuntaste como <<1>> para <<2>>, tu rol de grupo es otro",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

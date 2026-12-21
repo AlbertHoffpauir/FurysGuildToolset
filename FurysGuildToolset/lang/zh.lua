@@ -3463,5 +3463,6 @@ FURYSGUILDTOOLSET_OUT_SHOUT_1 = "大力表扬%s，%s销售第一名，%s，价�
 FURYSGUILDTOOLSET_OUT_SHOUT_N = "大力表扬%s，销售第%d名（%s），%s，价值%s，为公会带来%s税收！感谢你让我们的公会商人生意兴隆！",
 FURYSGUILDTOOLSET_OUT_TOP_HEADER = "%s销售排行：",
 FURYSGUILDTOOLSET_OUT_TOP_CLOSING = "恭喜，感谢大家让我们的公会商人生意兴隆！",
+FURYSGUILDTOOLSET_READY_SIGNED_AS = "你以 <<1>> 报名了 <<2>>，但你的队伍职责不同",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

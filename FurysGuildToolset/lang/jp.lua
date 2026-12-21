@@ -3463,5 +3463,6 @@ FURYSGUILDTOOLSET_OUT_SHOUT_1 = "%sさんに拍手！%sの売上1位、%s（%s�
 FURYSGUILDTOOLSET_OUT_SHOUT_N = "%sさんに拍手！売上%d位（%s）、%s（%s）でギルドに%sの税収をもたらしました！トレーダーを盛り上げてくれてありがとう！",
 FURYSGUILDTOOLSET_OUT_TOP_HEADER = "%sの売上トップ：",
 FURYSGUILDTOOLSET_OUT_TOP_CLOSING = "おめでとうございます。トレーダーを盛り上げてくれた皆さん、ありがとう！",
+FURYSGUILDTOOLSET_READY_SIGNED_AS = "<<2>> には <<1>> として登録しましたが、グループロールが違います",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

@@ -3472,5 +3472,6 @@ FURYSGUILDTOOLSET_OUT_SHOUT_1 = "Big shout-out to %s, our #1 seller %s with %s w
 FURYSGUILDTOOLSET_OUT_SHOUT_N = "Big shout-out to %s, our #%d seller %s with %s worth %s, bringing the guild %s in tax! Thank you for keeping our trader thriving!",
 FURYSGUILDTOOLSET_OUT_TOP_HEADER = "Top sellers %s:",
 FURYSGUILDTOOLSET_OUT_TOP_CLOSING = "Congratulations, and thank you all for keeping our trader busy!",
+FURYSGUILDTOOLSET_READY_SIGNED_AS = "You signed up as <<1>> for <<2>>, your group role is another",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

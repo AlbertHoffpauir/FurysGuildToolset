@@ -3463,5 +3463,6 @@ FURYSGUILDTOOLSET_OUT_SHOUT_1 = "Ein großes Dankeschön an %s, unseren Top-Verk
 FURYSGUILDTOOLSET_OUT_SHOUT_N = "Ein großes Dankeschön an %s, unseren Verkäufer Nr. %d %s mit %s im Wert von %s, was der Gilde %s an Steuern brachte! Danke, dass du unseren Händler am Laufen hältst!",
 FURYSGUILDTOOLSET_OUT_TOP_HEADER = "Top-Verkäufer %s:",
 FURYSGUILDTOOLSET_OUT_TOP_CLOSING = "Herzlichen Glückwunsch, und danke euch allen, dass ihr unseren Händler beschäftigt haltet!",
+FURYSGUILDTOOLSET_READY_SIGNED_AS = "Du hast dich als <<1>> für <<2>> angemeldet, deine Gruppenrolle ist eine andere",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

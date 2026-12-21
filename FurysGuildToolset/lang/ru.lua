@@ -3463,5 +3463,6 @@ FURYSGUILDTOOLSET_OUT_SHOUT_1 = "Огромное спасибо %s, нашем�
 FURYSGUILDTOOLSET_OUT_SHOUT_N = "Огромное спасибо %s, нашему продавцу №%d %s: %s на сумму %s, а гильдии %s налога! Спасибо, что наш торговец процветает!",
 FURYSGUILDTOOLSET_OUT_TOP_HEADER = "Лучшие продавцы %s:",
 FURYSGUILDTOOLSET_OUT_TOP_CLOSING = "Поздравляем и спасибо всем, что наш торговец не скучает!",
+FURYSGUILDTOOLSET_READY_SIGNED_AS = "Вы записались как «<<1>>» на <<2>>, но ваша роль в группе другая",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

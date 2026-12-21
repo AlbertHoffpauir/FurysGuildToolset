@@ -3463,5 +3463,6 @@ FURYSGUILDTOOLSET_OUT_SHOUT_1 = "Bravo à %s, notre meilleur vendeur %s avec %s 
 FURYSGUILDTOOLSET_OUT_SHOUT_N = "Bravo à %s, notre vendeur n°%d %s avec %s pour %s, rapportant %s de taxes à la guilde ! Merci de faire vivre notre marchand !",
 FURYSGUILDTOOLSET_OUT_TOP_HEADER = "Meilleurs vendeurs %s :",
 FURYSGUILDTOOLSET_OUT_TOP_CLOSING = "Félicitations, et merci à tous de faire tourner notre marchand !",
+FURYSGUILDTOOLSET_READY_SIGNED_AS = "Vous vous êtes inscrit comme <<1>> pour <<2>>, votre rôle de groupe est différent",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

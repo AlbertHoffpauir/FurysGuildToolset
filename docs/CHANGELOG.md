@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.21.11
+- With Fury's Tank or Healer Toolset and Command Center: the Before the pull tile says when your group role is not the role you signed up as on the event you pasted (from four hours before its start to four hours after).
+
 ## 2026.12.21.10
 - The same words work after every Fury command now: `/fgt move` unlocks every Fury window on the game screen so you can drag it, and `options` or `config` open the settings like `settings` does. The help list ends with the same two lines in every Fury addon.
 

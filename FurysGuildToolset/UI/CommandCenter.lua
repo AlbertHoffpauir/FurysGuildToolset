@@ -772,6 +772,39 @@ if CC.RegisterTimeline then
     })
 end
 
+-- 2026.12.21.11 (one-product review, C5): "Before the pull" (the role toolsets' tile) says when your
+-- group role is not the role you signed up as on the pasted event, from four hours before its
+-- start to four hours after. The sign-up role is looked up at most once in 30 seconds.
+if LibFury.Ready and LibFury.Ready.Add then
+    local ROLE_OF_KIND = { tank = LFG_ROLE_TANK, heal = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
+    local SPAN = 4 * 60 * 60
+    local seen = { at = -100 }
+    local function SignedAs()
+        local Events = GT.Events
+        local sv = Events.sv
+        if not (sv and sv.enabled and sv.event and sv.event.time) then return nil end
+        local now = GetTimeStamp()
+        local start = Events.StartTime(sv.event.time, now)
+        if not start or math.abs(now - start) > SPAN then return nil end
+        local state = Events:State()
+        local me = zo_strlower(GetDisplayName())
+        for _, info in ipairs(state and state.entries or {}) do
+            local want = ROLE_OF_KIND[info.section.kind]
+            if want and info.account and zo_strlower(info.account) == me then return want, sv.event.title end
+        end
+        return nil
+    end
+    LibFury.Ready:Add("FurysGuildToolset.signup", function()
+        local now = GetFrameTimeSeconds()
+        if now - seen.at > 30 then
+            seen.at = now
+            seen.role, seen.title = SignedAs()
+        end
+        if not seen.role or GetGroupMemberSelectedRole("player") == seen.role then return nil end
+        return zo_strformat(GetString(FURYSGUILDTOOLSET_READY_SIGNED_AS), zo_strformat("<<1>>", GetString("SI_LFGROLE", seen.role)), tostring(seen.title))
+    end)
+end
+
 -- 2026.12.13.21: the Auto invite tile (ON / FULL / OFF). LibFury registers it once, for whichever
 -- Fury addon that shows Auto invite asks first (this one or Fury's Quality of Life).
 LibFury.Invite:Tile(CC, ADDON)
