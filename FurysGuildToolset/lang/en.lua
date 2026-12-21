@@ -3429,3 +3429,10 @@ ZO_CreateStringId("FURYSGUILDTOOLSET_HOW_THEY_LEFT", "How they left") -- list co
 ZO_CreateStringId("FURYSGUILDTOOLSET_N10_MEMBER_ANNIVERSARIES", "10. Member anniversaries") -- numbered part header in a guild box on the Guild rules page | one line, ~40 chars | member join anniversaries
 ZO_CreateStringId("FURYSGUILDTOOLSET_WHICH_DAYS_IN_THE_GUILD_THIS", "The milestones this guild celebrates and the congratulation that goes in its chat. To skip this guild, empty the days and untick Every year after that too.") -- description of a Guild rules part | long, wraps | member anniversaries per guild
 ZO_CreateStringId("FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6", "Opens the Guild rules page, where each guild's milestone days and congratulation message are set.") -- settings button tooltip (Open Guild rules button) | long, wraps | member anniversaries
+ZO_CreateStringId("FURYSGUILDTOOLSET_CC_BIDS_NAME", "Trader bids not placed") -- Command Center tile name | ~25 chars | guild trader bids
+ZO_CreateStringId("FURYSGUILDTOOLSET_CC_BIDS_GUILD", "<<1>> <<2>> of <<3>>") -- line part; <<1>> guild, <<2>> missing, <<3>> planned | short | trader bids
+ZO_CreateStringId("FURYSGUILDTOOLSET_CC_BIDS_LINE", "Planned bids not in: <<1>>. Bidding closes in <<2>>.") -- card line; <<1>> list of guild parts, <<2>> time left | one line | trader bids
+ZO_CreateStringId("FURYSGUILDTOOLSET_CC_BIDS_ALL_IN", "All your planned trader bids are in") -- card line | one line | trader bids
+ZO_CreateStringId("FURYSGUILDTOOLSET_CC_BIDS_NOT_NOW", "Shows in the last 24 hours before bidding closes") -- card line | one line | trader bids
+ZO_CreateStringId("FURYSGUILDTOOLSET_CC_BIDS_TIP", "In the last 24 hours before bidding closes: bids on your Trader bidding list that aren't in yet, in the guilds where you may bid.") -- tile hover text | wraps | trader bids
+ZO_CreateStringId("FURYSGUILDTOOLSET_CC_BIDS_ACTION_TIP", "Opens the Trader tab, where your bid list is.") -- button hover text | one line | trader bids

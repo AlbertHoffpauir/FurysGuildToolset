@@ -680,6 +680,61 @@ CC:RegisterTile({
 -- when each raffle starts or ends. Asked only while the Bridge is on screen. An older Command
 -- Center has no "Coming up" list, so nothing is handed over.
 ------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+-- 2026.12.21.04 (Albert, Command Center review B4): trader bids on your list that aren't in yet,
+-- in the last 24 hours before bidding closes, for guilds where you may bid. The game's weekly
+-- bids list is asked for at most once a minute (Trader bidding does it), and only in that window.
+------------------------------------------------------------------------------
+local BID_WINDOW = 24 * 3600
+
+-- { { guildId, missing, planned } } for each guild with planned bids not in, and the seconds left.
+local function MissingBids()
+    local TB = GT.TraderBids
+    if not TB.started then return nil end
+    local left = TB:Deadline() - GetTimeStamp()
+    if left <= 0 or left > BID_WINDOW then return nil end
+    local list = {}
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        if TB.CanBid(guildId) and #TB:Plan(guildId) > 0 then
+            if TB:GetBids(guildId) then
+                local _, totals = TB:Compare(guildId)
+                if totals.missing > 0 then list[#list + 1] = { guildId = guildId, missing = totals.missing, planned = totals.planned } end
+            elseif not TB:IsAsking(guildId) then
+                TB:AskBids(guildId)
+            end
+        end
+    end
+    return list, left
+end
+
+CC:RegisterTile({
+    id = "FurysGuildToolset.bidsMissing",
+    addon = ADDON,
+    name = GetString(FURYSGUILDTOOLSET_CC_BIDS_NAME),
+    glyph = "EsoUI/Art/Guild/tabIcon_heraldry_up.dds",
+    essential = true,
+    order = 32,
+    action = { name = GetString(FURYSGUILDTOOLSET_REVIEW), tip = GetString(FURYSGUILDTOOLSET_CC_BIDS_ACTION_TIP) },
+    count = function()
+        local list = MissingBids()
+        local n = 0
+        for _, e in ipairs(list or {}) do n = n + e.missing end
+        return n, "warn"
+    end,
+    line = function()
+        local list, left = MissingBids()
+        if not list then return GetString(FURYSGUILDTOOLSET_CC_BIDS_NOT_NOW) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_CC_BIDS_ALL_IN) end
+        local parts = {}
+        for _, e in ipairs(list) do
+            parts[#parts + 1] = zo_strformat(GetString(FURYSGUILDTOOLSET_CC_BIDS_GUILD), U.GuildName(e.guildId), e.missing, e.planned)
+        end
+        return zo_strformat(GetString(FURYSGUILDTOOLSET_CC_BIDS_LINE), table.concat(parts, ", "), U.FormatDuration(left))
+    end,
+    tip = GetString(FURYSGUILDTOOLSET_CC_BIDS_TIP),
+    open = function() GT.Report:Show("trader") end,
+})
+
 if CC.RegisterTimeline then
     local Events = GT.Events
 

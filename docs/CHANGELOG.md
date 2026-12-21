@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.21.04
+- **Trader bids not placed** (Fury's Command Center tile): in the last 24 hours before bidding closes, the bids on your Trader bidding list that aren't in yet, per guild where you may bid. Click opens the Trader tab.
+
 ## 2026.12.21.03
 - Guild mail: typing in Notes at the top (and the other Guild mail boxes) no longer stops half a second after each key. The box kept its cursor only until the mail was rewritten.
 
