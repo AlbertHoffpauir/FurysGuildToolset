@@ -1594,7 +1594,7 @@ V.hours = {
         return list, Total(list, "n")
     end,
     cells = function(e, total)
-        local bar = e.most > 0 and string.rep("||", math.floor(e.n * 30 / e.most + 0.5))   -- "||" shows one bar or ""
+        local bar = e.most > 0 and string.rep("||", math.floor(e.n * 30 / e.most + 0.5)) or ""   -- no sales in the period: no bar. "||" shows one bar or ""
         return { e.label, tostring(e.n), GoldCell(e.v), GoldCell(e.x), GoldCell(Avg(e.v, e.n)), Share(e.n, total), "|c" .. GT.Theme.HEX.VIOLET .. bar .. "|r" }
     end,
     tip = function(e) return string.format(GetString(FURYSGUILDTOOLSET_SALES_FOR), e.label, e.n, U.FormatGold(e.v)) end,

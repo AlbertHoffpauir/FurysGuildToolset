@@ -737,9 +737,10 @@ function GI:SaveRanks(guildId, ranks, what)
     InitializePendingGuildRanks(guildId)
     for _, r in ipairs(ranks) do AddPendingGuildRank(r.id, r.custom or "", PermissionBits(r), r.icon) end
     if SavePendingGuildRanks() then
-        self.rankSave = { guildId = guildId, what = what }
+        local job = { guildId = guildId, what = what }
+        self.rankSave = job
         zo_callLater(function()
-            if self.rankSave and self.rankSave.guildId == guildId then
+            if self.rankSave == job then   -- this save, not a newer one for the same guild
                 self.rankSave = nil
                 U.Print(GetString(FURYSGUILDTOOLSET_NO_ANSWER_FROM_THE_GAME_ABOUT_2), U.GuildName(guildId))
                 GT.Report:RefreshIfShown()

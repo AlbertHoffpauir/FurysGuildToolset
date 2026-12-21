@@ -629,6 +629,7 @@ function Events:SendMailNow(job)
             m.later[key] = nil
             self:RememberSentMail(job.guildId)
             if not m.sent[key].id then
+                EVENT_MANAGER:UnregisterForEvent(UPDATE_EVENT, EVENT_GUILD_MAIL_UPDATE)   -- an older one for another guild would block this one
                 EVENT_MANAGER:RegisterForEvent(UPDATE_EVENT, EVENT_GUILD_MAIL_UPDATE, function() self:RememberSentMail(job.guildId) end)
             end
             self:MailDone(string.format(GetString(FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO), U.GuildName(job.guildId), rankNames,
@@ -1193,6 +1194,7 @@ function Events:ShowMailReminder(guildId, r)
     if not ui then
         local win = FurysGuildToolset_EventsMailRemind
         ui = { win = win }
+        SCENE_MANAGER:RegisterTopLevel(win, false)   -- the game only shows windows it knows: without this the reminder never came up
         ui.text = Label("$(parent)Text", win, "", T.FONT_BODY, T.TEXT)
         ui.text:SetWidth(440 - 32)
         ui.text:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 50)

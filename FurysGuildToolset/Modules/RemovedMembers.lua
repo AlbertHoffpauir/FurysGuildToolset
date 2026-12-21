@@ -196,7 +196,8 @@ function Members:TellReturning(guildId, names)
         local rec = self:GetRemoved(guildId, name)
         local old = self:OldRankIndex(guildId, rec)
         local now = U.GetMemberRank(guildId, name)
-        local canRestore = old and now and old < now and U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
+        local mine = U.GetMemberRank(guildId, GetDisplayName())
+        local canRestore = old and now and mine and old < now and old > mine and U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
         U.Alert(string.format(GetString(canRestore and FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT or FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2),
             name, U.GuildName(guildId), self:OldRankName(guildId, rec), FormatDay(rec.left)), { tab = "members", level = "warn" })
     end
@@ -229,7 +230,10 @@ end
 function Members:OldRankItem(m)
     local rec = self:GetRemoved(m.guildId, m.name)
     local old = self:OldRankIndex(m.guildId, rec)
-    if not old or not m.rankIndex or old >= m.rankIndex then return nil end
+    -- only a rank below your own can be given, and only with the promote permission
+    local mine = U.GetMemberRank(m.guildId, GetDisplayName())
+    if not old or not mine or not m.rankIndex or old >= m.rankIndex or old <= mine
+        or not U.HasPermission(m.guildId, GUILD_PERMISSION_PROMOTE) then return nil end
     local rankName = GetFinalGuildRankName(m.guildId, old)
     return { label = string.format(GetString(FURYSGUILDTOOLSET_GIVE_BACK_OLD_RANK_ASKS_FIRST), rankName),
         tip = string.format(GetString(FURYSGUILDTOOLSET_THEIR_RANK_BEFORE_THEY_LEFT_ON), rankName, FormatDay(rec.left)),

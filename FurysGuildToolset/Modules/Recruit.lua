@@ -1129,8 +1129,11 @@ function Recruit:WelcomeInChat(guildId, name, fromLink)
     local welcome = self:WelcomeFor(guildId)
     local channel = GuildChannel(guildId)
     if not (welcome and channel) or zo_strtrim(welcome.text or "") == "" then return end
+    -- in a fight the chat box is never opened by itself (it would take your keys): the chat line
+    -- with its [Say welcome] link comes instead
+    local fighting = not fromLink and IsUnitInCombat("player")
     local b = self.welcomeBatch
-    if b and b.guildId == guildId and CHAT_SYSTEM.textEntry:GetText() == b.text then
+    if not fighting and b and b.guildId == guildId and CHAT_SYSTEM.textEntry:GetText() == b.text then
         if b.has[name] then
             GT.Theme.ChatThenGame(b.text, channel)
             return
@@ -1149,7 +1152,7 @@ function Recruit:WelcomeInChat(guildId, name, fromLink)
     end
     local text = Fill(welcome.text, guildId, name)
     local recent = self.lastWelcome[guildId] and (GetTimeStamp() - self.lastWelcome[guildId] < self.sv.welcomeCooldownMinutes * 60)
-    if fromLink or (not recent and not CHAT_SYSTEM:IsTextEntryOpen()) then
+    if fromLink or (not recent and not fighting and not CHAT_SYSTEM:IsTextEntryOpen()) then
         self.lastWelcome[guildId] = GetTimeStamp()
         self.welcomeBatch = { guildId = guildId, names = { name }, has = { [name] = true }, text = text }
         GT.Theme.ChatThenGame(text, channel)   -- 2026.12.12.03: cursor away once sent or dropped

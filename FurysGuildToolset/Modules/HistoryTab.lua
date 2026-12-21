@@ -789,7 +789,7 @@ function HT:MenuItems(e)
             items[#items + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_ADD_NAME_TO_THE_WATCHLIST), name),
                 tip = GetString(FURYSGUILDTOOLSET_PUTS_THEM_ON_YOUR_WATCHLIST_SHOWN),
                 fn = function()
-                    hoppers:AddWatch(name, Plain(Sentence(e)) .. " (" .. U.FormatDate(e.ts) .. ")")
+                    hoppers:AddWatch(name, e.ts and (Plain(Sentence(e)) .. " (" .. U.FormatDate(e.ts) .. ")") or "")   -- summary rows have no single event to quote
                     U.Print(GetString(FURYSGUILDTOOLSET_IS_ON_THE_WATCHLIST_NOW), name)
                 end }
         end

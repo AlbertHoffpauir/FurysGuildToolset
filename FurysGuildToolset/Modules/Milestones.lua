@@ -294,7 +294,7 @@ function Milestones:Offer(guildId, name)
     local told = self.toldNow[key]
     -- 2026.12.10.04: put in the chat box by itself once per login. If you pressed Esc, they
     -- stay on the list and the Members tab; it doesn't come back every 10 minutes.
-    if self.sv.autoChat and not self.filled[key] and online and not CHAT_SYSTEM:IsTextEntryOpen() and now - self.lastChat >= CHAT_GAP_S then
+    if self.sv.autoChat and not self.filled[key] and online and not CHAT_SYSTEM:IsTextEntryOpen() and not IsUnitInCombat("player") and now - self.lastChat >= CHAT_GAP_S then
         Ding(self)
         self.toldNow[key] = "online"
         self:Say(w)

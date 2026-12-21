@@ -1889,9 +1889,11 @@ function Raffle:PrizeListText(r)
 end
 
 function Raffle:SetPrizes(r, text)
-    self:SetValue(r, "prize", zo_strtrim(text or ""))
+    text = zo_strtrim(text or "")
+    local changed = text ~= (r.prize or "")   -- only a changed list sets the number of winners
+    self:SetValue(r, "prize", text)
     local count = #self:Prizes(r)
-    if count > 1 and count ~= r.winners then
+    if changed and count > 1 and count ~= r.winners then
         r.winners = math.min(20, count)
         U.Print(GetString(FURYSGUILDTOOLSET_PRIZES_LISTED_SO_THE_NUMBER_OF), self:Tag(r), count, r.winners)
     end
@@ -2918,6 +2920,8 @@ function Raffle:SetStartText(r, text)
         U.Print(GetString(FURYSGUILDTOOLSET_TYPE_THE_START_AS_YYYY_MM))
         return
     end
+    -- clicking into the box and out again is no change: a running or ended sale stays as it is
+    if text == (r.startText or "") then return end
     r.startedAt = nil
     r.endedAt = nil
     self:SetValue(r, "startText", text)

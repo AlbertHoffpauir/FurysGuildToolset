@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.21.01
+- Full code review, fixes: the mail reminder window now really appears; "Sales by hour" with no sales no longer errors; a raffle's winners are only cleared when the prize text really changed; Demote refuses a member at or above your rank or already at the lowest rank with a clear line; "Give back old rank" only offers ranks you may give; a full reset also clears the history gap check.
+- No automatic chat fill-in (milestones, recruit welcome) while you are in combat.
+
 ## 2026.12.20.06
 - **Member anniversaries per guild.** The milestone days, Every year after that too and the message moved from the Member anniversaries box to each guild's box on the Guild rules page (10. Member anniversaries), so each guild can have its own. What you had before carries over to every guild. To leave a guild out, empty its days and untick Every year after that too. Copy rules from another guild copies them too. The other anniversary options (only while online, put it in the chat box, ding) stay on the main page for all guilds.
 

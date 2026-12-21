@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.20.06"
+GT.version = "2026.12.21.01"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -249,6 +249,7 @@ end
 function GT:DoFullReset()
     GT.sv.historyCursor = {}
     GT.sv.historyBackfillOld = nil
+    GT.sv.gapChecked = nil   -- the gap check starts over too, or what it had recovered stays missing
     local modules = GT.sv.modules
     if modules.bank then modules.bank.cases = {}; modules.bank.ledger = {} end
     if modules.hoppers then modules.hoppers.records = {}; modules.hoppers.joins = {} end

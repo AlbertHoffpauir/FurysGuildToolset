@@ -110,8 +110,9 @@ function GC.StartTimer()
 end
 
 local function OnCombatState(_, inCombat)
-    if not inCombat and GC.reminderPending and not ChatBusy() then
-        zo_callLater(TryReminder, 3000)
+    -- TryReminder handles a busy chat box itself; testing it here left the reminder stuck
+    if not inCombat and GC.reminderPending then
+        zo_callLater(function() TryReminder() end, 3000)
     end
 end
 
