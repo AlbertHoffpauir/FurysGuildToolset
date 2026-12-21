@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.21.10
+- The same words work after every Fury command now: `/fgt move` unlocks every Fury window on the game screen so you can drag it, and `options` or `config` open the settings like `settings` does. The help list ends with the same two lines in every Fury addon.
+
 ## 2026.12.21.09
 - **Start here guide rebuilt** (12 steps, one job per step, short numbered lines). The bank is two steps now (Catch bank theft, Keep the bank tidy), each guild's limits and days sit next to the switch they belong to, Recruiting has its own step with the Applications log switch, and LibHistoire and the keys are one line each on the last step. New try-it buttons: Open the Members tab, Open the Trader tab, Open Recruiting settings, Rehearse draw show, Open the Guild tab and Open the Crier menu. The last step now lists what is off as well as what is on.
 - Guide fixes: the bank sliders have the same names as on the Guild rules page (Items: warn at, Items: demote at) and show the real starting value (demote at 50) before a guild is ticked; the day sliders are named like the settings (Officer limit, Member limit, Recruit limit); the Member anniversaries tip points to Guild rules > 10; the all-guilds Inactive switch is gone from the guide (each guild has its own).
