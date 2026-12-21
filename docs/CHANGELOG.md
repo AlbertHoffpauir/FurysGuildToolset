@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.21.09
+- **Start here guide rebuilt** (12 steps, one job per step, short numbered lines). The bank is two steps now (Catch bank theft, Keep the bank tidy), each guild's limits and days sit next to the switch they belong to, Recruiting has its own step with the Applications log switch, and LibHistoire and the keys are one line each on the last step. New try-it buttons: Open the Members tab, Open the Trader tab, Open Recruiting settings, Rehearse draw show, Open the Guild tab and Open the Crier menu. The last step now lists what is off as well as what is on.
+- Guide fixes: the bank sliders have the same names as on the Guild rules page (Items: warn at, Items: demote at) and show the real starting value (demote at 50) before a guild is ticked; the day sliders are named like the settings (Officer limit, Member limit, Recruit limit); the Member anniversaries tip points to Guild rules > 10; the all-guilds Inactive switch is gone from the guide (each guild has its own).
+- Reworded in the guide and on the Guild rules page: "Nothing happens unless you switch it on. Auto-demote is the only thing that changes ranks."
+- README (all 7 languages): new Start here section with the 12 steps, the Guild tab in At a glance, all 12 keys, ten numbered Guild rules parts, LibFury 2026.12.21.07, and a fuller answer on what can run by itself. New ESOUI page layout with a banner and icons (docs/images).
+
 ## 2026.12.21.08
 - Trader sales per day, hour, item and buyer are no longer counted twice when you reload the UI while the trader history is still being read the first time.
 - Raffle: a payment that comes in after the winners were drawn (for example after End and draw now) no longer gets tickets in the drawn raffle. It goes on the Unassigned payments list with the reason, so you can decide what to do with it.

@@ -2730,87 +2730,32 @@ FURYSGUILDTOOLSET_RELOAD_THE_UI_NOW_A_FEW	confirm dialog body | long, wraps | re
 FURYSGUILDTOOLSET_THESE_START_OR_STOP_AFTER_A_RELOAD	confirm text, %s list of feature names | no limit | reload needed
 FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART	setup guide note on the first step | long, wraps | setup guide
 FURYSGUILDTOOLSET_REST_YOUR_MOUSE_ON_A_SWITCH	setup guide note on middle steps | long, wraps | setup guide
-FURYSGUILDTOOLSET_THESE_ARE_ONLY_THE_BASICS_EACH	setup guide note on the guild step | long, wraps | setup guide
 FURYSGUILDTOOLSET_YOU_CAN_OPEN_THIS_GUIDE_AGAIN	walkthrough page note, last step | long, wraps | reopening the setup guide
 FURYSGUILDTOOLSET_ONLY_IN_THE_GUILDS_YOU_TICKED	fragment: appended to a walkthrough checkbox tooltip | long, wraps | per guild features
 FURYSGUILDTOOLSET_STARTS_OR_STOPS_AFTER_A_RELOAD	fragment: appended to a walkthrough checkbox tooltip | long, wraps | features needing UI reload
 FURYSGUILDTOOLSET_WELCOME_OFFICER_THIS_ADDON_HELPS_YOU	walkthrough welcome text | long, wraps | addon overview for guild officers
 FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_YOU_PICK	walkthrough welcome text | long, wraps | setup guide, all off by default
 FURYSGUILDTOOLSET_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE	walkthrough welcome text | long, wraps | suggested switches in setup
-FURYSGUILDTOOLSET_NOTHING_EVER_HAPPENS_TO_A_MEMBER	walkthrough welcome text | long, wraps | safety: no automatic member actions
-FURYSGUILDTOOLSET_YOU_WORK_IN_THE_REPORT_WINDOW	walkthrough welcome text | long, wraps | report window and keybind
 FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW	settings button, half width | tight, ~14 chars, text is cut off | report window
 FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_SO	tooltip of the Open report window button | long, wraps | setup guide
 FURYSGUILDTOOLSET_WELCOME_TO_FURY_S_GUILD_TOOLSET	walkthrough step title | one line, ~40 chars | welcome page
 FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD_2	walkthrough text, guild picking step | long, wraps | no guild on this account
 FURYSGUILDTOOLSET_GET_ALERTS_FROM_THIS_GUILD_ITS	tooltip of a guild checkbox (label is the guild name) | long, wraps | which guilds get alerts
-FURYSGUILDTOOLSET_BANK_ALERTS_BANK_HOPPERS_INACTIVE_MEMBERS	walkthrough text, guild picking step | long, wraps | guild bank and roster alerts
 FURYSGUILDTOOLSET_PICK_YOUR_GUILDS	walkthrough step title | one line, ~40 chars | choosing guilds
 FURYSGUILDTOOLSET_TICK_THE_GUILDS_YOU_LOOK_AFTER	walkthrough step intro | long, wraps | choosing guilds
-FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE_2	walkthrough text, bank step | long, wraps | guild bank withdrawal alerts and actions
-FURYSGUILDTOOLSET_WATCH_THE_GUILD_BANK	walkthrough step title | one line, ~40 chars | guild bank
-FURYSGUILDTOOLSET_FIVE_SWITCHES_FOR_THE_GUILD_BANK	walkthrough step intro | long, wraps | guild bank features
-FURYSGUILDTOOLSET_THE_MEMBERS_TAB_IS_ALWAYS_ON	walkthrough text, members step | long, wraps | guild roster tab
-FURYSGUILDTOOLSET_WATCH_YOUR_MEMBERS	walkthrough step title | one line, ~40 chars | guild members
-FURYSGUILDTOOLSET_THREE_SWITCHES_FOR_THE_PEOPLE_IN	walkthrough step intro | long, wraps | guild members features
-FURYSGUILDTOOLSET_THEN_OPEN_THE_TRADER_TAB_AND	walkthrough text, trader step | long, wraps | guild trader statistics
-FURYSGUILDTOOLSET_TRADER_BIDDING_VIEW_BIDS_MAKE_YOUR	walkthrough text, trader step | long, wraps | planning guild trader bids
-FURYSGUILDTOOLSET_MEMBER_SALES_WHAT_EACH_MEMBER_SOLD	walkthrough text, trader step | long, wraps | member sales in guild store
 FURYSGUILDTOOLSET_YOUR_GUILD_TRADER	walkthrough step title | one line, ~40 chars | guild trader
-FURYSGUILDTOOLSET_WEEKLY_NUMBERS_FOR_YOUR_GUILD_TRADER	walkthrough step intro | long, wraps | guild trader and guild store
-FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_THE	walkthrough text, community step | long, wraps | recruiting, welcome mails
-FURYSGUILDTOOLSET_RECRUIT_EVENTS_AND_RAFFLES	walkthrough step title | one line, ~40 chars | recruiting, events, raffles
-FURYSGUILDTOOLSET_THREE_SWITCHES_FOR_GROWING_YOUR_GUILD	walkthrough step intro | long, wraps | recruiting, events, raffles
-FURYSGUILDTOOLSET_ALWAYS_ON_GUILD_TAB_AND_COMMUNICATIONS	walkthrough step title | one line, ~40 chars | always on tabs
-FURYSGUILDTOOLSET_TWO_TABS_NEED_NO_SWITCH_THEY	walkthrough step intro | long, wraps | always on tabs
 FURYSGUILDTOOLSET_GUILD_TAB_YOUR_MESSAGE_OF_THE	walkthrough text, always on step | long, wraps | guild MOTD, guild finder, ranks
-FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_THE_GUILD_CRIER_YOUR	walkthrough text, always on step | long, wraps | chat messages and guild mail
 FURYSGUILDTOOLSET_YOU_CAN_ONLY_CHANGE_WHAT_YOUR	walkthrough text, always on step | long, wraps | guild rank permissions
 FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2	walkthrough text, set up one guild step | long, wraps | guild picking needed first
-FURYSGUILDTOOLSET_PICK_THE_GUILD_TO_SET_UP	walkthrough text, set up one guild step | long, wraps | per guild rules
 FURYSGUILDTOOLSET_LISTS_MEMBERS_OFFLINE_LONGER_THAN_THE	settings checkbox tooltip | long, wraps | inactive guild members
-FURYSGUILDTOOLSET_OFFICERS_OFFLINE_AFTER_DAYS	settings slider label | ~40 chars, wraps | inactive guild members, officer rank
-FURYSGUILDTOOLSET_MEMBERS_OFFLINE_AFTER_DAYS	settings slider label | ~40 chars, wraps | inactive guild members, member rank
-FURYSGUILDTOOLSET_RECRUITS_OFFLINE_AFTER_DAYS	settings slider label | ~40 chars, wraps | inactive guild members, recruit rank
-FURYSGUILDTOOLSET_BANK_ALERTS_STACKS_TAKEN_IN_ONE	settings header | one line, ~40 chars | guild bank withdrawal limit
-FURYSGUILDTOOLSET_WARN_AT_0_NEVER	settings slider label | ~40 chars, wraps | guild bank withdrawal warning
 FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE	settings slider tooltip | long, wraps | guild bank withdrawal warning
-FURYSGUILDTOOLSET_DEMOTE_AT_0_NEVER	settings slider label | ~40 chars, wraps | guild bank withdrawal, rank demotion
 FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE	settings slider tooltip | long, wraps | guild bank withdrawal, rank demotion
-FURYSGUILDTOOLSET_SET_UP_ONE_GUILD	walkthrough step title | one line, ~40 chars | per guild setup
-FURYSGUILDTOOLSET_BANK_LIMITS	walkthrough description title (part of Guild rules page) | one line, ~40 chars | guild bank limits
-FURYSGUILDTOOLSET_HOW_MANY_STACKS_OR_HOW_MUCH	walkthrough description text under Bank limits | long, wraps | guild bank limits
-FURYSGUILDTOOLSET_BANK_WHO_TO_IGNORE	walkthrough description title (part of Guild rules page) | one line, ~40 chars | guild bank exceptions
 FURYSGUILDTOOLSET_RANKS_AND_PEOPLE_THE_BANK_ALERTS	description of a Guild rules part, also walkthrough text | long, wraps | bank alerts ignore list
-FURYSGUILDTOOLSET_BANK_ACTIONS_AND_MAIL	walkthrough description title (part of Guild rules page) | one line, ~40 chars | guild bank actions, mail
-FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE	walkthrough description text under Bank: actions and mail | long, wraps | warn, demote, auto demote
-FURYSGUILDTOOLSET_HOW_FULL_COUNTS_AS_NEARLY_FULL	walkthrough description text under Bank space | long, wraps | guild bank space
-FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE	walkthrough description text under Bank hoppers | long, wraps | members who join, take, and leave
-FURYSGUILDTOOLSET_DAYS_OFFLINE_FOR_EACH_RANK_AND	walkthrough description text under Inactive members | long, wraps | inactivity limits per rank
-FURYSGUILDTOOLSET_CONTACT_TEXTS_AND_MAILS	walkthrough description title (part of Guild rules page) | one line, ~40 chars | whisper and mail texts
 FURYSGUILDTOOLSET_THE_WHISPER_AND_MAIL_TEXTS_FOR	description of a Guild rules part, also walkthrough text | long, wraps | whisper and mail texts
-FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU	walkthrough text, guild rules step | long, wraps | copying rules between guilds
 FURYSGUILDTOOLSET_OPEN_GUILD_RULES	button in walkthrough, half width | tight, ~14 chars, does not shrink | opens Guild rules settings
 FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE	tooltip of the Open Guild rules button | long, wraps | guild rules settings
 FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_RULES	walkthrough step title | one line, ~40 chars | per guild rules
-FURYSGUILDTOOLSET_WHAT_YOU_JUST_SET_IS_A	walkthrough step intro | long, wraps | per guild rules
-FURYSGUILDTOOLSET_N1_OPEN_THE_GUILD_WINDOW_G	walkthrough numbered step, LibHistoire setup | long, wraps | guild history library (LibHistoire)
-FURYSGUILDTOOLSET_N2_CLICK_A_GUILD_THEN_THE	walkthrough numbered step, LibHistoire setup | long, wraps | LibHistoire settings; Request Mode is its English option name
-FURYSGUILDTOOLSET_N3_IN_THE_GUILDS_YOU_LOOK	walkthrough numbered step, LibHistoire setup | long, wraps | guild history categories; Automatic is a LibHistoire option
-FURYSGUILDTOOLSET_N4_UNLOCKS_CUSTOMIZATION_AND_ALLIANCE_WAR	walkthrough numbered step, LibHistoire setup | long, wraps | guild history categories; Force off is a LibHistoire option
-FURYSGUILDTOOLSET_N5_GUILDS_YOU_DON_T_LOOK	walkthrough numbered step, LibHistoire setup | long, wraps | LibHistoire; Force off is a LibHistoire option
-FURYSGUILDTOOLSET_N6_LIBHISTOIRE_KEEPS_THESE_CHOICES_FOR	walkthrough numbered step, LibHistoire setup | long, wraps | LibHistoire per account settings
-FURYSGUILDTOOLSET_SET_UP_LIBHISTOIRE_RECOMMENDED	walkthrough step title | one line, ~40 chars | LibHistoire setup
-FURYSGUILDTOOLSET_LIBHISTOIRE_FETCHES_THE_GUILD_HISTORY_THE	walkthrough step intro | long, wraps | LibHistoire guild history
-FURYSGUILDTOOLSET_HOW_TO_USE_THE_REPORT_WINDOW	walkthrough step title | one line, ~40 chars | report window usage
 FURYSGUILDTOOLSET_THE_REPORT_WINDOW_IS_WHERE_YOU	walkthrough step intro | long, wraps | report window
-FURYSGUILDTOOLSET_N1_EACH_TAB_IS_ONE_FEATURE	walkthrough numbered tip | long, wraps | report window tabs
-FURYSGUILDTOOLSET_N2_RIGHT_CLICK_ANY_ROW_TO	walkthrough numbered tip | long, wraps | member actions from list rows
-FURYSGUILDTOOLSET_N3_REST_YOUR_MOUSE_ON_ANY	walkthrough numbered tip | long, wraps | mouse over tooltips
-FURYSGUILDTOOLSET_N4_EXPORT_COPY_ON_EACH_TAB	walkthrough numbered tip | long, wraps | export lists
-FURYSGUILDTOOLSET_N5_THE_GEAR_AT_THE_TOP	walkthrough numbered tip | long, wraps | settings gear button
-FURYSGUILDTOOLSET_N6_ALERTS_COME_TO_YOU_IN	walkthrough numbered tip | long, wraps | alerts in chat and on screen
-FURYSGUILDTOOLSET_N7_A_GUILD_ACTING_DIFFERENTLY_FROM	walkthrough numbered tip | long, wraps | per guild rules
 FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE	walkthrough summary text, last step | long, wraps | setup status: nothing on
 FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE	guide step text, %d = 1 | wraps | first-time guide
 FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE	guide step text, %d number of guilds | wraps | first-time guide
@@ -2822,7 +2767,6 @@ FURYSGUILDTOOLSET_NOTHING_IS_WAITING_FOR_A_RELOAD	fragment: appended to walkthro
 FURYSGUILDTOOLSET_RELOADS_THE_INTERFACE_A_FEW_SECONDS	tooltip of Reload to apply button | long, wraps | UI reload
 FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE	settings button tooltip | long, wraps | report window
 FURYSGUILDTOOLSET_OPENS_GUILD_TOOLSET_SETTINGS_WHERE_EVERY	tooltip of Open settings button | long, wraps | addon settings
-FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_2	tooltip of Guild rules button | long, wraps | guild rules settings
 FURYSGUILDTOOLSET_OPENS_THE_VIDEO_TUTORIAL_IN_YOUR	tooltip of Video tutorial button | long, wraps | external web link
 FURYSGUILDTOOLSET_TYPE_FGT_HELP_TO_SEE_EVERY	walkthrough text, last step | long, wraps | chat commands
 FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_START_HERE	window title of the setup walkthrough | one line, ~40 chars | setup guide
@@ -3467,3 +3411,52 @@ FURYSGUILDTOOLSET_OUT_SHOUT_1	guild chat shout-out: name, period, sales, worth, 
 FURYSGUILDTOOLSET_OUT_SHOUT_N	guild chat shout-out: name, rank, period, sales, worth, tax | one chat line | sent to other players
 FURYSGUILDTOOLSET_OUT_TOP_HEADER	guild chat top ten opening, %s = period | short | sent to other players
 FURYSGUILDTOOLSET_OUT_TOP_CLOSING	guild chat top ten closing | one sentence | sent to other players
+FURYSGUILDTOOLSET_THESE_ARE_THE_BASICS_FOR_ONE	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_NOTHING_HAPPENS_UNLESS_YOU_SWITCH_IT	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_N1_RIGHT_CLICK_A_ROW_TO	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_OPENS_THAT_TAB_OF_THE_REPORT	Start here guide: button tooltip | no limit | first-time setup guide
+FURYSGUILDTOOLSET_ALERTS_ONLY_COME_FROM_THE_GUILDS	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_N1_TURN_ON_BANK_ALERTS_AND	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_N2_PICK_A_GUILD_SET_HOW	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_N3_A_MEMBER_OVER_A_LIMIT	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_YOUR_BANKERS_ARE_SKIPPED_THE_TOP	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_CATCH_BANK_THEFT	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_SEE_WHO_TAKES_TOO_MUCH_FROM	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_TELLS_YOU_WHEN_A_GUILD_BANK	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_ADDS_A_RESTACK_BUTTON_AT_THE	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM_2	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_KEEP_THE_BANK_TIDY	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_HELPERS_FOR_THE_GUILD_BANK_TURN	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_N1_PICK_A_GUILD	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_N2_TURN_ON_INACTIVITY_ALERTS_FOR	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_N3_SET_HOW_MANY_DAYS_OFFLINE	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_THEY_SHOW_ON_THE_INACTIVE_TAB	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_WHO_WENT_QUIET	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_HOPPERS_JOIN_EMPTY_THE_BANK_AND	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_PEOPLE_WHO_LEFT_ARE_ON_THE	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_OPEN_THE_MEMBERS_TAB	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_WHO_COMES_AND_GOES	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_N1_EVERY_GUILD_YOU_TICKED_HAS	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_N2_SET_ONE_GUILD_THE_WAY	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_AUTO_DEMOTE_IS_IN_PART_4	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_WEEKLY_SALES_TAX_AND_WHAT_THE	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_N1_OPEN_THE_TRADER_TAB_N2	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_VIEW_BIDS_IS_YOUR_OWN_BID	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_OPEN_THE_TRADER_TAB	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_KEEPS_EVERY_GUILD_APPLICATION_IN_A	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_WELCOME_MESSAGES_WHISPER_INVITES_AND_THE	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_OPEN_RECRUITING_SETTINGS	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_OPENS_THE_RECRUITING_SETTINGS_PAGE	Start here guide: button tooltip | no limit | first-time setup guide
+FURYSGUILDTOOLSET_TICKETS_FOR_GOLD_THEN_A_WINNERS	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_TRY_THE_DRAW_SHOW_IT_PLAYS	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_EVENTS_AND_RAFFLES	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_YOUR_SAVED_MESSAGES_AND	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_BANK_REPORT_RIGHT_CLICK_ANY_MEMBER	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_OPEN_THE_GUILD_TAB	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_OPEN_THE_CRIER_MENU	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_OPENS_THE_GUILD_CRIER_MENU_YOUR	Start here guide: button tooltip | no limit | first-time setup guide
+FURYSGUILDTOOLSET_ALWAYS_ON_NO_SWITCH_NEEDED	Start here guide: step title or button | ~35 chars | first-time setup guide
+FURYSGUILDTOOLSET_THESE_WORK_RIGHT_AWAY	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_OFF_NAMES	Start here guide, last step, joined after the "features on" line; %s = feature names | no limit | list of features that are off
+FURYSGUILDTOOLSET_HISTORY_LOADS_FASTER_WHEN_LIBHISTOIRE_ONLY	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide
+FURYSGUILDTOOLSET_WANT_KEYS_PRESS_ESC_CLICK_CONTROLS	Start here guide: one line of a step. Tab, button and settings names in it must match their own translations | no limit | first-time setup guide

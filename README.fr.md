@@ -1,3 +1,5 @@
+![Fury's Guild Toolset](docs/images/banner.png)
+
 # Fury's Guild Toolset
 
 [English](README.md) | [Deutsch](README.de.md) | **Français** | [Español](README.es.md) | [Русский](README.ru.md) | [日本語](README.jp.md) | [简体中文](README.zh.md)
@@ -37,16 +39,30 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 
 ### Configuration guidée : Commencer ici
 
-Pas besoin de lire toute cette page pour démarrer. Commencer ici est une courte visite, une étape à la fois. Chaque étape explique une partie en quelques lignes, avec ses vrais interrupteurs et boutons juste là. Ce que vous réglez dans le guide est vraiment réglé.
+Pas besoin de lire toute cette page pour démarrer. Commencer ici est une courte visite, une étape à la fois. Chaque étape traite une seule tâche en quelques lignes courtes, avec ses vrais interrupteurs et boutons juste là. Ce que vous réglez dans le guide est vraiment réglé.
 
 - Il s'ouvre tout seul la première fois que vous ouvrez la fenêtre du rapport.
 - Vous pouvez faire **Précédent**, **Suivant** ou **Passer** à tout moment.
 - Rien ne s'active tout seul. Certains interrupteurs portent la mention **(conseillé)** comme bonne première configuration pour un officier, mais chacun reste désactivé tant que vous ne cliquez pas dessus.
 - Posez la souris sur un interrupteur pour voir ce qu'il fait.
-- La dernière étape liste ce que vous avez activé et ce qui attend encore un rechargement, avec un bouton **Recharger pour appliquer** (il demande d'abord).
 - Vous le voulez à nouveau ? Cliquez sur **Commencer ici** à côté du titre de la fenêtre, ou tapez `/fgt start`.
 
-Les étapes : bienvenue, choisir vos guildes, surveiller la banque de guilde (alertes de banque, journal d'historique, espace en banque, rebuts de banque de guilde, regroupement), surveiller vos membres (membres inactifs, sauteurs de banque, anniversaires), configurer une guilde (jours hors ligne par rang, limites d'avertissement et de rétrogradation de banque), les règles propres à chaque guilde, votre marchand de guilde (avec les enchères de marchand), le recrutement, les événements et tombolas, l'onglet Guilde et Communications, la configuration de LibHistoire, comment utiliser la fenêtre du rapport, et une dernière vérification de ce qui est activé.
+Les 12 étapes :
+
+1. **Bienvenue.** Ce que fait l'addon et comment marche la fenêtre du rapport : clic droit sur une ligne, souris posée pour une infobulle, Exporter / copier. Bouton : Ouvrir la fenêtre du rapport.
+2. **Choisissez vos guildes.** Cochez les guildes dont vous vous occupez. Les alertes ne viennent que de celles-ci.
+3. **Repérer les vols en banque.** Alertes de banque et Journal d'historique, puis les limites d'une guilde : combien de piles en un jour, c'est trop. Une guilde commence avec un signalement de rétrogradation à 50 piles et sans avertissement.
+4. **Garder la banque en ordre.** Espace en banque, Regroupement de la banque de guilde et Rebuts de banque de guilde.
+5. **Qui ne vient plus.** Alertes d'inactivité pour une guilde, et les jours hors ligne pour les officiers, les membres et les recrues.
+6. **Qui arrive et qui part.** Sauteurs de banque, Anniversaires des membres, et où trouver ceux qui sont partis (onglet Membres, Afficher, Partis).
+7. **Chaque guilde a ses propres règles.** La page Règles de guilde : une case par guilde avec les parties 1 à 10, Copier les règles de, et où se trouve la rétrogradation auto.
+8. **Votre marchand de guilde.** Marchand et ventes, les listes d'Affichage, et votre propre liste d'enchères (Affichage : Enchères).
+9. **Recrutement.** Les annonces de zone avec la tournée des zones, et le journal des candidatures.
+10. **Événements et tombolas.** Les événements à partir des inscriptions Discord, la Tombola, et un bouton Répéter le spectacle qui joue le tirage avec des gagnants fictifs.
+11. **Toujours actifs, sans interrupteur.** L'onglet Guilde, l'onglet Communications et le Rapport de banque.
+12. **C'est prêt.** Ce qui est activé, ce qui est désactivé et ce qui attend un rechargement, avec un bouton **Recharger pour appliquer** (il demande d'abord).
+
+Rien ne se passe tant que vous ne l'activez pas. La rétrogradation auto est la seule chose qui change les rangs.
 
 ### Sortez vos données du jeu
 
@@ -62,7 +78,7 @@ Il vous faut cinq petites bibliothèques. Elles sont gratuites, et l'addon ne se
 
 - **LibHistoire** (AddOn version 1112 ou plus récente), de sirinsidiator. Elle télécharge l'historique de guilde.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 ou plus récente). Elle crée les pages de paramètres.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.02 ou plus récente). Elle contient l'apparence, les fenêtres et les fenêtres de paramètres que partagent tous les addons de Fury.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.21.07 ou plus récente). Elle contient l'apparence, les fenêtres et les fenêtres de paramètres que partagent tous les addons de Fury.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 ou plus récente), de votan. Elle crée les menus du clic droit.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 ou plus récente), de votan, Sharlikran et Dack. Elle étale le travail de l'addon pour que votre jeu reste fluide.
 
@@ -81,7 +97,8 @@ L'addon est conçu pour le clavier et la souris. Il n'est ni conçu ni testé po
 - **Regrouper :**  Un bouton à la banque de guilde reconstitue les piles partielles pour libérer des emplacements. Vos propres objets restent à vous.
 - **Rebuts de banque de guilde :**  Faites un clic droit sur un objet d'une banque de guilde pour le mettre aux rebuts ; un bouton les sort entièrement et les déconstruit, les vend ou les détruit.
 - **Historique :**  L'historique de guilde du jeu pour toutes vos guildes cochées à la fois, avec recherche, dates, et ce qui a été pris et ce qui est revenu.
-- **Marchand :**  Les résultats hebdomadaires du marchand, ce que chaque marchand a vraiment coûté, et ce que chaque membre a vendu.
+- **Guilde :**  Les écrans de guilde du jeu dans un seul onglet : message du jour, description, votre annonce dans la Recherche de guilde, et les rangs et permissions.
+- **Marchand :**  Les résultats hebdomadaires du marchand, ce que chaque marchand a vraiment coûté, ce que chaque membre a vendu, et les Enchères de marchand : votre propre liste de marchands et de montants, une touche qui vous emmène au suivant, et une vérification que vos enchères ont été placées.
 - **Crier :**  Un menu cliquable de messages prêts à l'emploi pour la guilde, la zone et les chuchotements.
 - **Recrutement :**  Jusqu'à cinq annonces de zone enregistrées à faire tourner, une tournée des zones, un tableau des scores des zones et annonces qui amènent des membres, un journal de chaque candidature à la guilde avec acceptation en un clic, des invitations depuis les chuchotements (par clic, ou automatiques si vous l'activez), et l'accueil des nouveaux membres.
 - **Tombola :**  Des tickets achetés par dépôts en banque ou par or envoyé par courrier (ou offerts), des numéros qui ne bougent jamais, un tirage au hasard avec un spectacle du tirage à l'écran, et les gagnants prêts à publier.
@@ -93,8 +110,8 @@ L'addon est conçu pour le clavier et la souris. Il n'est ni conçu ni testé po
 2. Connectez-vous et tapez `/fgt`. La première fois, le guide **Commencer ici** s'ouvre avec la fenêtre. Plus tard : cliquez sur **Commencer ici** à côté du titre de la fenêtre, ou tapez `/fgt start`.
 3. Dans le guide, cochez les guildes dont vous vous occupez. Les alertes de banque, de sauteurs, d'inactivité et d'espace en banque n'ont lieu que dans celles-ci.
 4. Activez les fonctions que vous voulez, quelques-unes à la fois. Posez la souris sur l'une d'elles pour voir ce qu'elle fait.
-5. Configurez les bases d'une guilde : les jours hors ligne pour chaque rang, et les niveaux d'avertissement et de rétrogradation de banque. Toutes les règles de chaque guilde sont sur la page de paramètres Règles de guilde. **Copier les règles de** donne en un clic à une guilde les mêmes règles qu'une autre.
-6. Configurez LibHistoire pour qu'elle ne télécharge que l'historique dont vous vous servez (voir **Configurer LibHistoire** plus bas).
+5. Dans les étapes **Repérer les vols en banque** et **Qui ne vient plus**, choisissez une guilde et réglez ses bases : les niveaux d'avertissement et de rétrogradation de banque, et les jours hors ligne pour chaque rang. Toutes les règles de chaque guilde sont sur la page de paramètres Règles de guilde. **Copier les règles de** donne en un clic à une guilde les mêmes règles qu'une autre.
+6. Configurez LibHistoire pour qu'elle ne télécharge que l'historique dont vous vous servez (voir **Configurer LibHistoire** plus bas). La dernière étape du guide renvoie ici.
 7. À la fin, si quelque chose attend un rechargement, cliquez sur **Recharger pour appliquer** (il demande d'abord). Fermer les paramètres de Guild Toolset avec un tel changement en attente demande aussi.
 8. Chaque fonction a son propre onglet. Un onglet qui n'a encore rien à lister explique à quoi il sert, et son bouton **Configurer** ouvre les paramètres de cette fonction.
 
@@ -133,7 +150,7 @@ Chaque choix du guide se trouve aussi dans les paramètres de Guild Toolset (`/f
 
 - Échap > Réglages > Extensions, ou `/fgtsettings`. Il y a six pages, qui commencent toutes par « Fury's Guild Toolset » :
 - **Fury's Guild Toolset** (page principale) : quatre groupes de cases. À configurer d'abord (1. Guildes dont recevoir les alertes, 2. Première analyse et réanalyse), Banque, Membres et marchand, et Pages à part, avec un bouton qui ouvre chacune des autres pages.
-- **- Règles de guilde :** une case **Règles pour (guilde)** pour chaque guilde cochée, avec les mêmes neuf parties numérotées dans chaque case, et Réanalyser les alertes en haut.
+- **- Règles de guilde :** une case **Règles pour (guilde)** pour chaque guilde cochée, avec les mêmes dix parties numérotées dans chaque case, et Réanalyser les alertes en haut.
 - **- Recrutement**, **- Tombola**, **- Événements** et **- Crier :** tout ce qui concerne ces fonctions.
 
 **Commandes**
@@ -154,7 +171,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 **Touches**
 
-- Appuyez sur Échap, cliquez sur **Commandes**, puis sur **Fury's Addons**. Sous **Fury's Guild Toolset** : ouvrir ou fermer la fenêtre du rapport, ouvrir ou fermer le menu du Crier, publier le message suivant du Crier, mettre l'annonce de zone dans le chat, lancer ou arrêter la tournée des zones, et aller à la prochaine zone prête.
+- Appuyez sur Échap, cliquez sur **Commandes**, puis sur **Fury's Addons**. Sous **Fury's Guild Toolset**, il y a 12 touches : ouvrir ou fermer la fenêtre du rapport, ouvrir ou fermer le menu du Crier, publier le message suivant du Crier, mettre l'annonce de zone dans le chat, lancer ou arrêter la tournée des zones, aller à la prochaine zone prête, passer à l'annonce enregistrée suivante, mettre la prochaine félicitation d'anniversaire dans le chat, aller au prochain marchand de votre liste, regrouper la banque de guilde, vider les rebuts marqués de la banque de guilde, et déconstruire les rebuts de banque de guilde à un atelier d'artisanat.
 
 ## Onglet Guilde
 
@@ -571,7 +588,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 ## Questions
 
 **Va-t-il chasser, mettre en liste noire ou inviter des gens de lui-même ?**  
-Les renvois, la liste noire et les annonces de Recherche de groupe demandent toujours votre clic, et les renvois et mises en liste noire demandent confirmation. Il peut faire trois choses de lui-même, et seulement si vous les activez : rétrograder (rétrogradation auto), inviter quelqu'un qui tape votre code d'invitation d'événement (Invitation par code sur l'onglet Invitation auto), et inviter quelqu'un qui chuchote un mot-clé de recrutement (Inviter automatiquement sous Recrutement).  
+Rien ne se passe tant que vous ne l'activez pas. La rétrogradation auto est la seule chose qui change les rangs. Les renvois, la liste noire et les annonces de Recherche de groupe demandent toujours votre clic, et les renvois et mises en liste noire demandent confirmation. Quelques autres choses peuvent tourner toutes seules, chacune avec son propre interrupteur, désactivé au départ : inviter quelqu'un qui tape votre code d'invitation d'événement et exclure du groupe les membres hors ligne (onglet Invitation auto), inviter quelqu'un qui chuchote un mot-clé de recrutement (Inviter automatiquement sous Recrutement), envoyer le courrier de bienvenue, envoyer le courrier de rétrogradation après une rétrogradation auto, ajouter les sauteurs à la liste de surveillance, et envoyer les confirmations de tickets de tombola quand un paiement arrive.  
 
 **Je viens de l'installer et j'ai déjà une pile d'alertes. A-t-il fait quelque chose ?**  
 Non. La première fois, il remonte 30 jours en arrière pour que vous puissiez examiner les anciens retraits. Rien n'est fait à personne pour ceux-là.  

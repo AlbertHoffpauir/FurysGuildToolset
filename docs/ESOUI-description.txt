@@ -1,98 +1,110 @@
-[QUOTE][B]AI disclosure:[/B] This addon's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game in my own guilds before it goes up, and I maintain it. Please report any problem in the comments.
+[SIZE="1"][COLOR="#A9A9A9"][B]AI disclosure:[/B] This addon's code was written with the help of an AI coding assistant (Claude by Anthropic), from my designs and instructions. I test every release in game on my own characters and maintain it. Please report any problem in the comments.[/COLOR][/SIZE]
 
-[COLOR="#A08CFF"][B]Credits[/B][/COLOR]
-[LIST]
-[*][COLOR="#B4B0D8"]Guild history is read through [B]LibHistoire[/B] by sirinsidiator (Artistic License 2.0).[/COLOR]
-[*][COLOR="#B4B0D8"]Settings pages use [B]LibAddonMenu-2.0[/B] by Seerah and sirinsidiator.[/COLOR]
-[*][COLOR="#B4B0D8"]Right-click menus use [B]LibCustomMenu[/B] by votan.[/COLOR]
-[*][COLOR="#B4B0D8"]Background work runs on [B]LibAsync[/B] by votan, Sharlikran and Dack.[/COLOR]
-[*][COLOR="#B4B0D8"]Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.[/COLOR]
-[*][COLOR="#B4B0D8"]Thanks to Dack for code review feedback on how guild history should be read.[/COLOR]
-[*][COLOR="#B4B0D8"]The zone tour (Recruit tab) is built from the idea of [B]AutoRecruit[/B] by peniku8 and SirNightstorm. The code is my own; thank you for the idea.[/COLOR]
-[*][COLOR="#B4B0D8"]Guild bank restack is built from the idea of [B]Roomba[/B] by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes. The code is my own; thank you for the idea.[/COLOR]
-[*][COLOR="#B4B0D8"]Trader locations: hand-made from the public UESP wiki Guild Traders list.[/COLOR]
-[*][COLOR="#B4B0D8"]The Guild Crier started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.[/COLOR]
-[*][COLOR="#B4B0D8"]License: free to use and share for noncommercial purposes under the [B]PolyForm Noncommercial License 1.0.0[/B] (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.[/COLOR]
-[/LIST][/QUOTE]
-
-[CENTER][SIZE="6"][FONT="Georgia"][COLOR="#A08CFF"][B]Fury's Guild Toolset[/B][/COLOR][/FONT][/SIZE]
-[SIZE="3"][COLOR="#5CC2FF"][I]Bank, roster, trader, recruiting, raffles and events. One window, your rules.[/I][/COLOR][/SIZE][/CENTER]
-[CENTER][SIZE="2"][COLOR="#B4B0D8"]Languages (follows your game client). README in each language: [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md"]English[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.de.md"]Deutsch[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.fr.md"]Fran&#231;ais[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.es.md"]Espa&#241;ol[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.ru.md"]&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.jp.md"]&#26085;&#26412;&#35486;[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.zh.md"]&#31616;&#20307;&#20013;&#25991;[/URL][/COLOR][/SIZE][/CENTER]
 [CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [URL="https://www.esoui.com/downloads/info5236-FurysArmory.html"]Armory Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Tracker[/URL]   |   [URL="https://www.esoui.com/downloads/info5131.html"]Command Center[/URL]   |   [COLOR="#A08CFF"][B]Guild Toolset[/B][/COLOR]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Ledger[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5134-FurysTankTools.html"]Tank Toolset[/URL][/SIZE][/CENTER]
 
-[QUOTE][CENTER][SIZE="5"][FONT="Georgia"][B][URL="https://www.youtube.com/live/IoDgDIp34fA"]Watch the video tutorial[/URL][/B][/FONT][/SIZE]
-[COLOR="#B4B0D8"]New to the toolset? See how everything works, start to finish.[/COLOR]
+[CENTER][IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/banner.png[/IMG][/CENTER]
 
-[SIZE="5"][FONT="Georgia"][B][URL="https://github.com/AlbertHoffpauir/FurysGuildToolset#readme"]Read the full guide[/URL][/B][/FONT][/SIZE]
-[COLOR="#B4B0D8"]Every tab, feature, setting and command, step by step, on GitHub.[/COLOR][/CENTER][/QUOTE]
+[CENTER][B]Needs:[/B] [B]LibHistoire[/B] (1112) &#183; [URL="https://www.esoui.com/downloads/info7-LibAddonMenu.html"]LibAddonMenu-2.0[/URL] (43) &#183; [URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.21.07) &#183; [URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] (7.3.0) &#183; [URL="https://www.esoui.com/downloads/info2125-LibAsync.html"]LibAsync[/URL] (3.1.6). In Minion, search for each one.
+[SIZE="1"][COLOR="#B4B0D8"]Languages (follows your game client). README in each language: [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md"]English[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.de.md"]Deutsch[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.fr.md"]Fran&#231;ais[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.es.md"]Espa&#241;ol[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.ru.md"]&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.jp.md"]&#26085;&#26412;&#35486;[/URL] | [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.zh.md"]&#31616;&#20307;&#20013;&#25991;[/URL][/COLOR][/SIZE][/CENTER]
 
-[B]Built for the leaders and officers who keep a guild running.[/B] It watches your guild banks, rosters, trader and guild store, tells you when something needs your attention, and lets you deal with it in a click or two. It also helps you advertise, recruit, welcome new members, run raffles and fill your guild events from Discord sign-ups (sesh or any sign-up sheet).
+[CENTER][COLOR="#A08CFF"][B]Full guide:[/B][/COLOR] [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#guided-setup-start-here"]Start here[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#set-up-libhistoire"]LibHistoire setup[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#bank-alerts"]Bank alerts[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#trader-and-member-sales"]Trader[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#recruiting"]Recruiting[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#events"]Events[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#questions"]Questions[/URL] [/CENTER]
 
-[LIST]
-[*][COLOR="#A08CFF"][B]Everything starts turned off.[/B][/COLOR]  Nothing runs, alerts, logs or mails until you turn it on, so you switch on only what you want. Updating keeps your settings as they were.
-[*][COLOR="#A08CFF"][B]You stay in control.[/B][/COLOR]  Nothing is done to a member without your click, unless you turn on auto-demote or automatic invites yourself. It never kicks or posts in chat on its own: chat text waits in the chat box for your Enter, and mails open for your Send unless you set that mail to send automatically.
-[*][COLOR="#A08CFF"][B]Easy on the server.[/B][/COLOR]  Guild history comes through [B]LibHistoire[/B], the way the ESO addon community asks. No polling. It reads history only in the guilds you tick, so LibHistoire has less to download.
-[/LIST]
-[B]Keyboard and mouse:[/B] made for the keyboard and mouse interface. It is not built or tested for gamepad mode.
+An officer's toolkit for the people who keep a guild running. It watches your guild banks, rosters and trader, tells you when something needs you, and lets you deal with it in a click or two. Everything starts turned off, so you switch on only what you want.
 
-[B]What you need:[/B] five small libraries. They are free, and the addon won't load without them. In Minion, search for each one and install it.
-[LIST]
-[*][B]LibHistoire[/B] (AddOn version 1112 or newer), by sirinsidiator. It downloads guild history.
-[*][URL="https://www.esoui.com/downloads/info7-LibAddonMenu.html"]LibAddonMenu-2.0[/URL] (version 43 or newer). It makes the settings pages.
-[*][URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.20.04 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
-[*][URL="https://www.esoui.com/downloads/info1146-LibCustomMenu.html"]LibCustomMenu[/URL] (7.3.0 or newer), by votan. It makes the right-click menus.
-[*][URL="https://www.esoui.com/downloads/info2125-LibAsync.html"]LibAsync[/URL] (3.1.6 or newer), by votan, Sharlikran and Dack. It spreads the addon's work out so your game stays smooth.
-[/LIST]
+[CENTER][YOUTUBE]IoDgDIp34fA[/YOUTUBE]
+[SIZE="1"][URL="https://youtube.com/live/IoDgDIp34fA"]Watch it on YouTube[/URL][/SIZE][/CENTER]
 
-[B]Optional:[/B] [URL="https://www.esoui.com/downloads/info5131.html"]Fury's Command Center[/URL] shows this addon's counts on its strip and a card in its window.
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Why players use it[/B][/COLOR][/FONT][/SIZE]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/divider.png[/IMG]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/icon-shield.png[/IMG] [COLOR="#A08CFF"][B]Catch bank theft.[/B][/COLOR] Set your own limits. Warn, demote or remove from one menu.
 
-[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]What's in it[/B][/COLOR][/FONT][/SIZE]
-[COLOR="#B4B0D8"][I]Each part has its own tab in the report window, and each one starts turned off.[/I][/COLOR]
-[QUOTE][LIST]
-[*][COLOR="#A08CFF"][B]Bank alerts:[/B][/COLOR]  Catch members who take more than your rules allow. Warn, demote or remove them from one menu.
-[*][COLOR="#A08CFF"][B]Members:[/B][/COLOR]  Your whole roster with everything the game's roster shows (status, alliance, rank, location, class, level) plus time in guild and time at rank, and everyone who has been gone too long for their rank. An Add member button, and removed members keep their old rank on a list so you can give it back when they return.
-[*][COLOR="#A08CFF"][B]Hoppers:[/B][/COLOR]  Spot people who join, empty the bank and leave, and keep a watchlist across all your guilds.
-[*][COLOR="#A08CFF"][B]Bank report:[/B][/COLOR]  After a bank robbery, everything one member took and put back, with when they joined and left, ready to copy for Discord, another guild leader or a ZOS ticket.
-[*][COLOR="#A08CFF"][B]Guild bank junk:[/B][/COLOR]  Right-click junk in a guild bank to mark it. One button takes it all out, then deconstructs it, marks it as junk to sell, or destroys it.
-[*][COLOR="#A08CFF"][B]Restack:[/B][/COLOR]  One button at the guild bank puts part stacks back together to free bank slots. Your own items stay yours.
-[*][COLOR="#A08CFF"][B]History:[/B][/COLOR]  The game's guild history for your ticked guilds at once, with search, dates, and what was taken and what came back.
-[*][COLOR="#A08CFF"][B]Guild:[/B][/COLOR]  The game's guild screens in one tab: message of the day, About us, your Guild Finder listing, and ranks and permissions.
-[*][COLOR="#A08CFF"][B]Trader:[/B][/COLOR]  Weekly trader results, what each trader really cost, what each member sold, and a bid planner: your own list of traders and amounts per guild, a key to port to the next one, and bid checks.
-[*][COLOR="#A08CFF"][B]Crier:[/B][/COLOR]  A clickable menu of ready-made guild, zone and whisper messages.
-[*][COLOR="#A08CFF"][B]Recruiting:[/B][/COLOR]  Up to five saved zone ads you can rotate, a zone tour, a scoreboard of the zones and ads that bring in members, a log of every guild application with one-click accept, invites from whispers (by click, or automatic if you turn it on), and welcomes for new members.
-[*][COLOR="#A08CFF"][B]Raffle:[/B][/COLOR]  Tickets bought with bank deposits or mailed gold (or given as gifts), numbers that never move, a random draw with an on-screen draw show, and the winners ready to post.
-[*][COLOR="#A08CFF"][B]Events:[/B][/COLOR]  Read Discord sign-ups (sesh or any sheet), see who showed up, fill the empty slots, and send the week's events from the sesh calendar as one guild mail.
-[*][COLOR="#A08CFF"][B]Export:[/B][/COLOR]  Every tab has an [B]Export / copy[/B] button. Your guild's records come out as text you paste straight into Excel, Google Sheets or Discord.
-[/LIST][/QUOTE]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/icon-scroll.png[/IMG] [COLOR="#A08CFF"][B]A Bank report after a robbery.[/B][/COLOR] Everything one member took and put back, ready to copy for Discord or a ZOS ticket.
 
-[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Your first five minutes[/B][/COLOR][/FONT][/SIZE]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/icon-coin.png[/IMG] [COLOR="#A08CFF"][B]Know what your trader really cost.[/B][/COLOR] Weekly sales and tax, each member's sales, and a bid list that checks itself.
+
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/icon-people.png[/IMG] [COLOR="#A08CFF"][B]Recruit without the busywork.[/B][/COLOR] Saved zone ads, a zone tour, a scoreboard of what works, and an applications log.
+
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/icon-calendar.png[/IMG] [COLOR="#A08CFF"][B]Events from Discord sign-ups.[/B][/COLOR] See who signed up and who showed, fill the open slots, list it in Group Finder.
+
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/icon-download.png[/IMG] [COLOR="#A08CFF"][B]Export / copy on every tab.[/B][/COLOR] Your guild's records as text for Excel, Google Sheets or Discord.
+
+[CENTER][IMG]https://cdn-eso.mmoui.com/preview/pvw19086.png[/IMG]
+[SIZE="1"][I]The report window: one tab for each job.[/I][/SIZE][/CENTER]
+
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Start in one minute[/B][/COLOR][/FONT][/SIZE]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/divider.png[/IMG]
 [LIST=1]
 [*]Install the addon and the five libraries, then start the game.
-[*]Type [FONT="Courier New"][B]/fgt[/B][/FONT] in chat and press Enter. The report window opens.
-[*]The first time, the [B]Start here[/B] guide opens too. Follow it, one step at a time. Each step has the real switches in it, and nothing turns on unless you click it.
-[*]In the guide, tick the guilds you look after, then turn on what you want: the guild bank, your members, the trader, recruiting, events and raffles.
-[*]If the last step says something is waiting for a reload, click [B]Reload to apply[/B] (it asks first).
+[*]Type [FONT="Courier New"][B]/fgt[/B][/FONT] in chat and press Enter. The report window opens, and the first time the [B]Start here[/B] guide opens too.
+[*]Follow the guide. Tick the guilds you look after, then turn on what you want. Each step has the real switches in it.
+[*]If the last step says something waits for a reload, click [B]Reload to apply[/B] (it asks first).
 [/LIST]
-Then work in the report window: one tab for each feature. Rest your mouse on any button, tab or row for a tip. Right-click any row to see what you can do. A tab whose feature is off has a [B]Set up[/B] button. Want the guide again? Click [B]Start here[/B] next to the window title, or type [FONT="Courier New"][B]/fgt start[/B][/FONT].
 
-[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Commands[/B][/COLOR][/FONT][/SIZE]
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Everything else[/B][/COLOR][/FONT][/SIZE]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/divider.png[/IMG]
+[B]The Start here guide[/B]
+[SPOILER]A short tour, one step at a time. Each step is about one job, with its real switches and buttons right there. Nothing turns on by itself: some switches are tagged (suggested), but each one stays off until you click it. Want it again? Click [B]Start here[/B] next to the window title, or type [FONT="Courier New"][B]/fgt start[/B][/FONT].
+[LIST=1]
+[*][B]Welcome:[/B] what the addon does and how the report window works.
+[*][B]Pick your guilds:[/B] alerts only come from the guilds you tick.
+[*][B]Catch bank theft:[/B] Bank alerts, the History log, and one guild's limits.
+[*][B]Keep the bank tidy:[/B] Bank space, Guild bank restack and Guild bank junk.
+[*][B]Who went quiet:[/B] Inactivity alerts and the days offline for each rank.
+[*][B]Who comes and goes:[/B] Bank hoppers, Member anniversaries and the Removed list.
+[*][B]Each guild has its own rules:[/B] the Guild rules page, parts 1 to 10.
+[*][B]Your guild trader:[/B] Trader and sales, the View lists and your bid list.
+[*][B]Recruiting:[/B] zone ads, the zone tour and the Applications log.
+[*][B]Events and raffles:[/B] Discord sign-ups, the Raffle and a draw show rehearsal.
+[*][B]Always on, no switch needed:[/B] the Guild tab, Communications and the Bank report.
+[*][B]You're set:[/B] what is on, what is off and what waits for a reload.
+[/LIST]
+Nothing happens unless you switch it on. Auto-demote is the only thing that changes ranks.[/SPOILER]
+[B]Every feature[/B]
+[SPOILER]Each part has its own tab in the report window. The full text for each one is in the [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md"]guide on GitHub[/URL].
 [LIST]
+[*][COLOR="#A08CFF"][B]Bank alerts:[/B][/COLOR] Catch members who take more than your rules allow. Warn, demote or remove them from one menu. A stack put back whole doesn't count.
+[*][COLOR="#A08CFF"][B]Members and Inactive:[/B][/COLOR] Your whole roster with everything the game's roster shows, plus time in guild and time at rank, and everyone gone too long for their rank. An Add member button. Removed members keep their old rank on a list, and returning members stand out so you can give it back.
+[*][COLOR="#A08CFF"][B]Member anniversaries:[/B][/COLOR] At 30, 90 or 365 days in the guild (your own list, set for each guild), a congratulation waits in guild chat for your Enter.
+[*][COLOR="#A08CFF"][B]Bad Guys:[/B][/COLOR] People who join, empty the bank and leave, your watchlist across all your guilds, and your guilds' blacklists.
+[*][COLOR="#A08CFF"][B]Bank report:[/B][/COLOR] After a bank robbery, everything one member took and put back, with when they joined and left, ready to copy.
+[*][COLOR="#A08CFF"][B]History:[/B][/COLOR] The game's guild history for your ticked guilds at once, with search, dates, and what was taken and what came back.
+[*][COLOR="#A08CFF"][B]Bank space, restack and junk:[/B][/COLOR] An alert when a bank is nearly full, one button that joins part stacks, and one button that clears the junk you marked.
+[*][COLOR="#A08CFF"][B]Guild:[/B][/COLOR] The game's guild screens in one tab: message of the day, About us, your Guild Finder listing, and ranks and permissions.
+[*][COLOR="#A08CFF"][B]Trader:[/B][/COLOR] Weekly trader results, what each trader really cost and what each member sold. Trader bidding is your own list of traders and amounts, with a key to the next one and a check that your bids went in.
+[*][COLOR="#A08CFF"][B]Communications:[/B][/COLOR] The Guild Crier (a menu of ready-made guild, zone and whisper messages) and Guild mail: see the mails that are out, write a new one, or send the week's events with a reminder.
+[*][COLOR="#A08CFF"][B]Recruiting:[/B][/COLOR] Up to five saved zone ads, a zone tour, a scoreboard of the zones and ads that bring in members, a log of every guild application with one-click accept, invites from whispers, and welcomes for new members.
+[*][COLOR="#A08CFF"][B]Raffle:[/B][/COLOR] Tickets bought with bank deposits or mailed gold (or given as gifts), numbers that never move, a random draw with an on-screen draw show, and the winners ready to post.
+[*][COLOR="#A08CFF"][B]Events:[/B][/COLOR] Read Discord sign-ups (sesh or any sheet), see who showed up, fill the empty slots, list the group in Group Finder, and copy the roster for ESO Logs.
+[*][COLOR="#A08CFF"][B]Command Center:[/B][/COLOR] Optional: [URL="https://www.esoui.com/downloads/info5131.html"]Fury's Command Center[/URL] shows this addon's counts on its strip and a card in its window.
+[/LIST]
+[B]Easy on the server:[/B] guild history comes through LibHistoire, the way the ESO addon community asks. No polling. It reads history only in the guilds you tick.
+[B]Keyboard and mouse:[/B] made for the keyboard and mouse interface. It is not built or tested for gamepad mode.[/SPOILER]
+[B]Commands and keys[/B]
+[SPOILER][LIST]
 [*][FONT="Courier New"][B]/fgt[/B][/FONT]: open or close the report window.
 [*][FONT="Courier New"][B]/fgt start[/B][/FONT]: open the Start here guide.
 [*][FONT="Courier New"][B]/fgtsettings[/B][/FONT]: open the settings.
+[*][FONT="Courier New"][B]/fgt report @name[/B][/FONT]: open the Bank report for that member.
 [*][FONT="Courier New"][B]/fcrier[/B][/FONT]: the Guild Crier menu.
+[*][FONT="Courier New"][B]/fgt help[/B][/FONT]: list every command.
 [/LIST]
-Keys: press Esc, click [B]Controls[/B], then click [B]Fury's Addons[/B]. The full command list is in the [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset#readme"]guide[/URL].
-
-[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Questions[/B][/COLOR][/FONT][/SIZE]
-[B]Will it kick, blacklist or invite people on its own?[/B]
-Kick, blacklist and Group Finder listings always need your click, and kicks and blacklists ask to confirm. It can do three things by itself, and only if you turn them on: demote (auto-demote), invite someone who types your event invite code (Invite by code on the Auto invite tab), and invite someone who whispers a recruiting keyword (Invite automatically under Recruiting).
+Keys: press Esc, click [B]Controls[/B], then click [B]Fury's Addons[/B]. There are 12 keys under Fury's Guild Toolset. The full command list is in the [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#finding-your-way-around"]guide[/URL].[/SPOILER]
+[B]Questions[/B]
+[SPOILER][B]Will it kick, blacklist or invite people on its own?[/B]
+Nothing happens unless you switch it on. Auto-demote is the only thing that changes ranks. Kick, blacklist and Group Finder listings always need your click, and kicks and blacklists ask to confirm. A few other things can run by themselves, each with its own switch that starts off: invites by event code, invites from a recruiting whisper, the welcome mail, the demotion mail, adding hoppers to the watchlist, and raffle ticket confirmations.
 
 [B]I just installed it and already have a pile of alerts. Did it do anything?[/B]
 No. The first time, it looks back 30 days so you can review older withdrawals. Nothing is done to anyone for those.
 
 [B]Why does Warn put the text in my chat box instead of sending it?[/B]
 Addons can't send chat messages. Press Enter to send it. Mails open filled in and you press Send.
+
+[B]My bankers keep getting flagged.[/B]
+Tick their rank or add their @name under [B]3. Bank: who to ignore[/B] in that guild's box on the Guild rules page, then type [FONT="Courier New"][B]/fgt reset[/B][/FONT].
+
+More answers are in the [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#questions"]guide[/URL].[/SPOILER]
+
+[SIZE="1"][COLOR="#A9A9A9"][B]Credits:[/B] Guild history is read through [B]LibHistoire[/B] by sirinsidiator (Artistic License 2.0). Settings pages use [B]LibAddonMenu-2.0[/B] by Seerah and sirinsidiator. Right-click menus use [B]LibCustomMenu[/B] by votan. Background work runs on [B]LibAsync[/B] by votan, Sharlikran and Dack. Game API details from the ESOUI wiki and ZeniMax's ESO UI source code. Thanks to Dack for code review feedback on how guild history should be read. The zone tour (Recruit tab) is built from the idea of [B]AutoRecruit[/B] by peniku8 and SirNightstorm; the code is my own, thank you for the idea. Guild bank restack is built from the idea of [B]Roomba[/B] by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes; the code is my own, thank you for the idea. Trader locations: hand-made from the public UESP wiki Guild Traders list. The Guild Crier started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset. License: PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.[/COLOR][/SIZE]
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Bugs, ideas and source[/B][/COLOR][/FONT][/SIZE]
 Bug reports and ideas are welcome in the comments.

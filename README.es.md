@@ -1,3 +1,5 @@
+![Fury's Guild Toolset](docs/images/banner.png)
+
 # Fury's Guild Toolset
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Español** | [Русский](README.ru.md) | [日本語](README.jp.md) | [简体中文](README.zh.md)
@@ -37,16 +39,30 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 
 ### Configuración guiada: Empieza aquí
 
-No hace falta leer toda esta página para empezar. Empieza aquí es un recorrido corto, paso a paso. Cada paso explica una parte en pocas líneas, con sus interruptores y botones reales ahí mismo. Lo que ajustas en la guía queda ajustado de verdad.
+No hace falta leer toda esta página para empezar. Empieza aquí es un recorrido corto, paso a paso. Cada paso trata una sola tarea en pocas líneas cortas, con sus interruptores y botones reales ahí mismo. Lo que ajustas en la guía queda ajustado de verdad.
 
 - Se abre sola la primera vez que abres la ventana del informe.
 - Puedes ir **Atrás**, **Siguiente** u **Omitir** en cualquier momento.
-- Nada se activa solo. Algunos interruptores llevan la etiqueta **(sugerido)** como buena configuración inicial para un oficial, pero cada uno sigue desactivado hasta que haces clic en él.
+- Nada se activa solo. Algunos interruptores llevan la etiqueta **(recomendado)** como buena configuración inicial para un oficial, pero cada uno sigue desactivado hasta que haces clic en él.
 - Deja el ratón sobre un interruptor para ver lo que hace.
-- El último paso enumera lo que activaste y lo que aún necesita una recarga, con un botón **Recargar para aplicar** (pregunta primero).
 - ¿La quieres otra vez? Haz clic en **Empieza aquí** junto al título de la ventana, o escribe `/fgt start`.
 
-Los pasos: bienvenida, elegir tus gremios, vigilar el banco del gremio (avisos del banco, registro del historial, espacio del banco, basura del banco del gremio, reagrupar), vigilar a tus miembros (miembros inactivos, saltadores del banco, aniversarios), configurar un gremio (días desconectado por rango, límites de aviso y degradación del banco), las reglas propias de cada gremio, el comerciante de tu gremio (con las pujas por comerciante), reclutamiento, eventos y sorteos, la pestaña Gremio y Comunicaciones, configurar LibHistoire, cómo usar la ventana del informe, y una última revisión de lo que está activado.
+Los 12 pasos:
+
+1. **Bienvenida.** Qué hace el addon y cómo funciona la ventana del informe: clic derecho en una fila, deja el ratón encima para ver un consejo, Exportar / copiar. Botón: Abrir la ventana del informe.
+2. **Elige tus gremios.** Marca los gremios que llevas. Los avisos solo llegan de estos.
+3. **Detectar robos en el banco.** Avisos del banco y Registro del historial, y luego los límites de un gremio: cuántas pilas en un día son demasiadas. Un gremio empieza con una marca de degradación a las 50 pilas y sin aviso.
+4. **Mantener el banco ordenado.** Espacio del banco, Reagrupado del banco del gremio y Basura del banco del gremio.
+5. **Quién dejó de entrar.** Avisos de inactividad para un gremio, y los días desconectado para oficiales, miembros y reclutas.
+6. **Quién entra y quién sale.** Saltadores del banco, Aniversarios de miembros, y dónde encontrar a quienes se fueron (pestaña Miembros, Mostrar, Bajas).
+7. **Cada gremio tiene sus propias reglas.** La página Reglas del gremio: un cuadro por gremio con las partes 1 a 10, Copiar reglas de, y dónde está la degradación automática.
+8. **Tu comerciante del gremio.** Comerciante y ventas, las listas de Vista, y tu propia lista de pujas (Vista: Pujas).
+9. **Reclutamiento.** Los anuncios de zona con la ruta por zonas, y el registro de solicitudes.
+10. **Eventos y sorteos.** Eventos a partir de inscripciones de Discord, el Sorteo, y un botón Ensayar espectáculo que reproduce el sorteo con ganadores de mentira.
+11. **Siempre activas, sin interruptor.** La pestaña Gremio, la pestaña Comunicaciones y el Informe del banco.
+12. **Todo listo.** Qué está activado, qué está desactivado y qué espera una recarga, con un botón **Recargar para aplicar** (pregunta primero).
+
+No pasa nada a menos que lo actives. La degradación automática es lo único que cambia rangos.
 
 ### Saca tus datos del juego
 
@@ -62,7 +78,7 @@ Necesitas cinco bibliotecas pequeñas. Son gratis, y el addon no carga sin ellas
 
 - **LibHistoire** (versión de AddOn 1112 o posterior), de sirinsidiator. Descarga el historial del gremio.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (versión 43 o posterior). Crea las páginas de ajustes.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.02 o posterior). Contiene el aspecto, las ventanas emergentes y las ventanas de ajustes que comparten todos los addons de Fury.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.21.07 o posterior). Contiene el aspecto, las ventanas emergentes y las ventanas de ajustes que comparten todos los addons de Fury.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 o posterior), de votan. Crea los menús de clic derecho.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 o posterior), de votan, Sharlikran y Dack. Reparte el trabajo del addon para que tu juego siga fluido.
 
@@ -81,7 +97,8 @@ El addon está hecho para teclado y ratón. No está hecho ni probado para el mo
 - **Reagrupar:**  Un botón en el banco del gremio vuelve a juntar las pilas incompletas para liberar huecos del banco. Tus propios objetos siguen siendo tuyos.
 - **Basura del banco del gremio:**  Haz clic derecho en la basura de un banco del gremio para marcarla; un botón la saca toda y la desmantela, la vende o la destruye.
 - **Historial:**  El historial de gremio del juego de todos tus gremios marcados a la vez, con búsqueda, fechas, y lo que se retiró y lo que se devolvió.
-- **Comerciante:**  Resultados semanales del comerciante, lo que costó de verdad cada comerciante y lo que vendió cada miembro.
+- **Gremio:**  Las pantallas de gremio del juego en una sola pestaña: mensaje del día, Sobre nosotros, tu anuncio en el buscador de gremios, y los rangos y permisos.
+- **Comerciante:**  Resultados semanales del comerciante, lo que costó de verdad cada comerciante, lo que vendió cada miembro, y Pujas por comerciantes: tu propia lista de comerciantes y cantidades, una tecla que te lleva al siguiente, y una comprobación de que tus pujas entraron.
 - **Crier:**  Un menú en el que haces clic con mensajes de gremio, de zona y susurros ya preparados.
 - **Reclutamiento:**  Hasta cinco anuncios de zona guardados que puedes alternar, una ruta por zonas, un marcador de las zonas y anuncios que traen miembros, un registro de cada solicitud al gremio con aceptación en un clic, invitaciones desde susurros (con un clic, o automáticas si lo activas) y bienvenidas para los nuevos miembros.
 - **Sorteo:**  Boletos comprados con depósitos en el banco o con oro enviado por correo (o dados como regalo), números que nunca cambian, un sorteo aleatorio con una presentación en pantalla, y los ganadores listos para publicar.
@@ -93,8 +110,8 @@ El addon está hecho para teclado y ratón. No está hecho ni probado para el mo
 2. Inicia sesión y escribe `/fgt`. La primera vez, la guía **Empieza aquí** se abre con la ventana. Más tarde: haz clic en **Empieza aquí** junto al título de la ventana, o escribe `/fgt start`.
 3. En la guía, marca los gremios de los que te ocupas. Los avisos del banco, de saltadores, de inactividad y de espacio del banco solo ocurren en ellos.
 4. Activa las funciones que quieras, unas pocas cada vez. Deja el ratón sobre una para ver lo que hace.
-5. Configura lo básico de un gremio: los días desconectado para cada rango, y los niveles de aviso y degradación del banco. Las reglas completas de cada gremio están en la página de ajustes Reglas del gremio. **Copiar reglas de** da a un gremio las mismas reglas que otro con un clic.
-6. Configura LibHistoire para que descargue solo el historial que usas (mira **Configurar LibHistoire** más abajo).
+5. En los pasos **Detectar robos en el banco** y **Quién dejó de entrar**, elige un gremio y ajusta lo básico: los niveles de aviso y degradación del banco, y los días desconectado para cada rango. Las reglas completas de cada gremio están en la página de ajustes Reglas del gremio. **Copiar reglas de** da a un gremio las mismas reglas que otro con un clic.
+6. Configura LibHistoire para que descargue solo el historial que usas (mira **Configurar LibHistoire** más abajo). El último paso de la guía remite aquí.
 7. Al final, si algo espera una recarga, haz clic en **Recargar para aplicar** (pregunta primero). Cerrar los ajustes de Guild Toolset con un cambio así también pregunta.
 8. Cada función tiene su propia pestaña. Una pestaña que aún no tiene nada que mostrar te dice para qué sirve, y su botón **Configurar** abre los ajustes de esa función.
 
@@ -133,7 +150,7 @@ Cada opción de la guía está también en los ajustes de Guild Toolset (`/fgtse
 
 - Esc > Ajustes > Complementos, o `/fgtsettings`. Hay seis páginas, todas empiezan por "Fury's Guild Toolset":
 - **Fury's Guild Toolset** (página principal): cuatro grupos de cuadros. Configurar primero (1. Gremios de los que recibir avisos, 2. Primera lectura y nueva revisión), Banco, Miembros y comerciante, y Páginas propias, con un botón que abre cada una de las otras páginas.
-- **- Guild rules** (Reglas del gremio)**:** un cuadro **Reglas de (gremio)** para cada gremio marcado, con las mismas nueve partes numeradas en cada cuadro, y Revisar avisos arriba.
+- **- Guild rules** (Reglas del gremio)**:** un cuadro **Reglas de (gremio)** para cada gremio marcado, con las mismas diez partes numeradas en cada cuadro, y Revisar avisos arriba.
 - **- Recruiting**, **- Raffle**, **- Events** y **- Crier:** todo lo de esas funciones (reclutamiento, sorteo, eventos y Crier).
 
 **Comandos**
@@ -154,7 +171,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 
 **Asignación de teclas**
 
-- Pulsa Esc, haz clic en **Controles** y luego en **Fury's Addons**. Bajo **Fury's Guild Toolset**: abrir o cerrar la ventana del informe, abrir o cerrar el menú del Crier, publicar el siguiente mensaje del Crier, poner el anuncio de zona en el chat, iniciar o detener la ruta por zonas, y viajar a la siguiente zona lista.
+- Pulsa Esc, haz clic en **Controles** y luego en **Fury's Addons**. Bajo **Fury's Guild Toolset** hay 12 teclas: abrir o cerrar la ventana del informe, abrir o cerrar el menú del Crier, publicar el siguiente mensaje del Crier, poner el anuncio de zona en el chat, iniciar o detener la ruta por zonas, viajar a la siguiente zona lista, cambiar al siguiente anuncio guardado, poner la siguiente felicitación de aniversario en el chat, viajar al siguiente comerciante de tu lista, reagrupar el banco del gremio, sacar la basura marcada del banco del gremio, y desmantelar la basura del banco del gremio en una estación de artesanía.
 
 ## Pestaña Gremio
 
@@ -571,7 +588,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 ## Preguntas
 
 **¿Expulsará, añadirá a la lista negra o invitará a gente por su cuenta?**  
-Expulsar, la lista negra y los anuncios del Buscador de grupo siempre necesitan tu clic, y las expulsiones y la lista negra piden confirmación. Puede hacer tres cosas por sí solo, y solo si las activas: degradar (degradación automática), invitar a quien escriba tu código de invitación del evento (Invitar por código en la pestaña Invitación automática) e invitar a quien susurre una palabra clave de reclutamiento (Invitar automáticamente en Reclutamiento).  
+No pasa nada a menos que lo actives. La degradación automática es lo único que cambia rangos. Expulsar, la lista negra y los anuncios del Buscador de grupo siempre necesitan tu clic, y las expulsiones y la lista negra piden confirmación. Algunas otras cosas pueden funcionar solas, cada una con su propio interruptor, que empieza desactivado: invitar a quien escriba tu código de invitación del evento y expulsar del grupo a los miembros desconectados (pestaña Invitación automática), invitar a quien susurre una palabra clave de reclutamiento (Invitar automáticamente en Reclutamiento), enviar el correo de bienvenida, enviar el correo de degradación tras una degradación automática, añadir saltadores a la lista de vigilancia, y enviar confirmaciones de boletos del sorteo cuando llega un pago.  
 
 **Lo acabo de instalar y ya tengo un montón de avisos. ¿Ha hecho algo?**  
 No. La primera vez, mira 30 días atrás para que puedas revisar retiradas anteriores. No se le hace nada a nadie por ellas.  

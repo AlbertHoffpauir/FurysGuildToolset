@@ -1,3 +1,5 @@
+![Fury's Guild Toolset](docs/images/banner.png)
+
 # Fury's Guild Toolset
 
 [English](README.md) | **Deutsch** | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md) | [日本語](README.jp.md) | [简体中文](README.zh.md)
@@ -37,16 +39,30 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 
 ### Geführte Einrichtung: Hier starten
 
-Du musst nicht diese ganze Seite lesen, um loszulegen. Hier starten ist eine kurze Tour, Schritt für Schritt. Jeder Schritt erklärt einen Teil in wenigen Zeilen, mit den echten Schaltern und Knöpfen direkt daneben. Was du in der Anleitung einstellst, ist wirklich eingestellt.
+Du musst nicht diese ganze Seite lesen, um loszulegen. Hier starten ist eine kurze Tour, Schritt für Schritt. Jeder Schritt behandelt eine Aufgabe in wenigen kurzen Zeilen, mit den echten Schaltern und Knöpfen direkt daneben. Was du in der Anleitung einstellst, ist wirklich eingestellt.
 
 - Sie öffnet sich von selbst, wenn du das Berichtsfenster zum ersten Mal öffnest.
 - Du kannst jederzeit **Zurück**, **Weiter** oder **Überspringen** wählen.
 - Nichts schaltet sich von selbst ein. Manche Schalter sind mit **(empfohlen)** markiert, als gute erste Einrichtung für einen Offizier, aber jeder bleibt aus, bis du ihn anklickst.
 - Halte die Maus über einen Schalter, um zu sehen, was er tut.
-- Der letzte Schritt zeigt, was du eingeschaltet hast und was noch ein Neuladen braucht, mit einem Knopf **Neu laden zum Anwenden** (er fragt erst).
 - Noch einmal? Klicke **Hier starten** neben dem Fenstertitel, oder gib `/fgt start` ein.
 
-Die Schritte: Willkommen, deine Gilden wählen, die Gildenbank beobachten (Bankalarme, Verlaufsprotokoll, Bankplatz, Gildenbank-Trödel, Neu stapeln), deine Mitglieder beobachten (inaktive Mitglieder, Bank-Hopper, Jubiläen), eine Gilde einrichten (Tage offline pro Rang, Grenzen für Warnen und Degradieren bei der Bank), die eigenen Regeln jeder Gilde, dein Gildenhändler (mit Händlergeboten), Rekrutierung, Ereignisse und Verlosungen, der Reiter Gilde und Kommunikation, LibHistoire einrichten, wie man das Berichtsfenster benutzt, und ein letzter Blick darauf, was eingeschaltet ist.
+Die 12 Schritte:
+
+1. **Willkommen.** Was das Addon tut und wie das Berichtsfenster funktioniert: Rechtsklick auf eine Zeile, Maus darüber halten für einen Tipp, Export / Kopieren. Knopf: Berichtsfenster öffnen.
+2. **Wähle deine Gilden.** Hake die Gilden an, um die du dich kümmerst. Alarme kommen nur aus diesen.
+3. **Bankdiebstahl erkennen.** Bankalarme und das Verlaufsprotokoll, dann die Limits einer Gilde: wie viele Stapel an einem Tag zu viele sind. Eine Gilde beginnt mit einer Markierung zur Degradierung bei 50 Stapeln und ohne Verwarnung.
+4. **Die Bank aufgeräumt halten.** Bankplatz, Gildenbank neu stapeln und Gildenbank-Trödel.
+5. **Wer still geworden ist.** Inaktivitätsalarme für eine Gilde und die Tage offline für Offiziere, Mitglieder und Rekruten.
+6. **Wer kommt und geht.** Bank-Hopper, Mitgliederjubiläen und wo du findest, wer gegangen ist (Reiter Mitglieder, Zeigen, Entfernt).
+7. **Jede Gilde hat ihre eigenen Regeln.** Die Seite Gildenregeln: ein Feld für jede Gilde mit den Teilen 1 bis 10, Regeln kopieren von und wo die Auto-Degradierung steht.
+8. **Dein Gildenhändler.** Händler und Verkäufe, die Listen unter Ansicht und deine eigene Gebotsliste (Ansicht: Gebote).
+9. **Rekrutierung.** Zonenwerbung mit der Zonentour und das Bewerbungsprotokoll.
+10. **Ereignisse und Verlosungen.** Ereignisse aus Discord-Anmeldungen, die Verlosung und ein Knopf Ziehungsshow proben, der die Ziehung mit erfundenen Gewinnern abspielt.
+11. **Immer an, kein Schalter nötig.** Der Reiter Gilde, der Reiter Kommunikation und der Bankbericht.
+12. **Alles bereit.** Was an ist, was aus ist und was auf ein Neuladen wartet, mit einem Knopf **Neu laden zum Anwenden** (er fragt erst).
+
+Nichts passiert, solange du es nicht einschaltest. Auto-Degradierung ist das Einzige, was Ränge ändert.
 
 ### Hol deine Daten aus dem Spiel
 
@@ -62,7 +78,7 @@ Du brauchst fünf kleine Bibliotheken. Sie sind kostenlos, und ohne sie lädt da
 
 - **LibHistoire** (AddOn-Version 1112 oder neuer), von sirinsidiator. Sie lädt die Gildenaufzeichnungen herunter.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (Version 43 oder neuer). Sie erstellt die Einstellungsseiten.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.02 oder neuer). Sie enthält den Look, die Fenster und Einstellungsfenster, die alle Fury-Addons teilen.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.21.07 oder neuer). Sie enthält den Look, die Fenster und Einstellungsfenster, die alle Fury-Addons teilen.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 oder neuer), von votan. Sie erstellt die Rechtsklick-Menüs.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 oder neuer), von votan, Sharlikran und Dack. Sie verteilt die Arbeit des Addons, damit dein Spiel flüssig bleibt.
 
@@ -81,7 +97,8 @@ Das Addon ist für Tastatur und Maus gemacht. Für den Gamepad-Modus ist es wede
 - **Neu stapeln:**  Ein Knopf an der Gildenbank fügt Teilstapel wieder zusammen und macht Bankplätze frei. Deine eigenen Gegenstände bleiben deine.
 - **Gildenbank-Trödel:**  Rechtsklicke auf Trödel in einer Gildenbank, um ihn zu markieren; ein Knopf nimmt alles heraus und verwertet, verkauft oder zerstört es.
 - **Verlauf:**  Die Gildenaufzeichnungen des Spiels für alle angehakten Gilden auf einmal, mit Suche, Daten und dem, was genommen wurde und was zurückkam.
-- **Gildenhändler:**  Wöchentliche Händlerergebnisse, was jeder Händler wirklich gekostet hat und was jedes Mitglied verkauft hat.
+- **Gilde:**  Die Gildenfenster des Spiels in einem Reiter: Nachricht des Tages, Über uns, dein Eintrag in der Gildensuche sowie Ränge und Berechtigungen.
+- **Gildenhändler:**  Wöchentliche Händlerergebnisse, was jeder Händler wirklich gekostet hat, was jedes Mitglied verkauft hat, und Händlergebote: deine eigene Liste von Händlern und Beträgen, eine Taste, die dich zum nächsten bringt, und eine Prüfung, ob deine Gebote abgegeben wurden.
 - **Crier:**  Ein anklickbares Menü mit fertigen Gilden-, Zonen- und Flüsternachrichten.
 - **Rekrutierung:**  Bis zu fünf gespeicherte Zonenwerbungen, die du rotieren kannst, eine Zonentour, eine Bilanz der Zonen und Werbungen, die Mitglieder bringen, ein Protokoll jeder Gildenbewerbung mit Annehmen per Klick, Einladungen aus Flüsternachrichten (per Klick oder automatisch, wenn du es einschaltest) und Begrüßungen für neue Mitglieder.
 - **Verlosung:**  Lose, gekauft mit Bankeinzahlungen oder per Post geschicktem Gold (oder als Geschenk), Nummern, die sich nie verschieben, eine Zufallsziehung mit einer Ziehungsshow auf dem Bildschirm und die Gewinner bereit zum Posten.
@@ -93,8 +110,8 @@ Das Addon ist für Tastatur und Maus gemacht. Für den Gamepad-Modus ist es wede
 2. Logge dich ein und gib `/fgt` ein. Beim ersten Mal öffnet sich die Anleitung **Hier starten** mit dem Fenster. Später: klicke **Hier starten** neben dem Fenstertitel, oder gib `/fgt start` ein.
 3. Hake in der Anleitung die Gilden an, um die du dich kümmerst. Bank-, Hopper-, Inaktivitäts- und Bankplatz-Alarme gibt es nur in diesen.
 4. Schalte die Funktionen ein, die du willst, ein paar auf einmal. Halte die Maus über eine, um zu sehen, was sie tut.
-5. Richte die Grundlagen einer Gilde ein: Tage offline für jeden Rang und die Grenzen für Warnen und Degradieren bei der Bank. Die vollständigen Regeln jeder Gilde stehen auf der Einstellungsseite Gildenregeln. **Regeln kopieren von** gibt einer Gilde mit einem Klick dieselben Regeln wie einer anderen.
-6. Richte LibHistoire so ein, dass es nur den Verlauf herunterlädt, den du nutzt (siehe **LibHistoire einrichten** unten).
+5. Wähle in den Schritten **Bankdiebstahl erkennen** und **Wer still geworden ist** eine Gilde und richte ihre Grundlagen ein: die Grenzen für Warnen und Degradieren bei der Bank und die Tage offline für jeden Rang. Die vollständigen Regeln jeder Gilde stehen auf der Einstellungsseite Gildenregeln. **Regeln kopieren von** gibt einer Gilde mit einem Klick dieselben Regeln wie einer anderen.
+6. Richte LibHistoire so ein, dass es nur den Verlauf herunterlädt, den du nutzt (siehe **LibHistoire einrichten** unten). Der letzte Schritt der Anleitung verweist hierher.
 7. Wenn am Ende etwas auf ein Neuladen wartet, klicke **Neu laden zum Anwenden** (es fragt erst). Auch das Schließen der Guild Toolset-Einstellungen mit einer solchen Änderung fragt nach.
 8. Jede Funktion hat ihren eigenen Reiter. Ein Reiter, der noch nichts anzuzeigen hat, sagt dir, wofür er da ist, und sein Knopf **Einrichten** öffnet die Einstellungen dieser Funktion.
 
@@ -133,7 +150,7 @@ Jede Wahl aus der Anleitung findest du auch in den Guild Toolset-Einstellungen (
 
 - Esc > Einstellungen > Erweiterungen, oder `/fgtsettings`. Es gibt sechs Seiten, alle beginnen mit „Fury's Guild Toolset“:
 - **Fury's Guild Toolset** (Hauptseite): vier Gruppen von Feldern. Zuerst einrichten (1. Gilden für Alarme, 2. Erste Prüfung und neu prüfen), Bank, Mitglieder und Händler und Eigene Seiten, mit einem Knopf, der jede der anderen Seiten öffnet.
-- **- Gildenregeln:** ein Feld **Regeln für (Gilde)** für jede angehakte Gilde, mit denselben neun nummerierten Teilen in jedem Feld, und Alarme neu prüfen oben.
+- **- Gildenregeln:** ein Feld **Regeln für (Gilde)** für jede angehakte Gilde, mit denselben zehn nummerierten Teilen in jedem Feld, und Alarme neu prüfen oben.
 - **- Rekrutierung**, **- Verlosung**, **- Ereignisse** und **- Crier:** alles für diese Funktionen.
 
 **Befehle**
@@ -154,7 +171,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 **Tastenbelegung**
 
-- Drücke Esc, klicke auf **Steuerung**, dann auf **Fury's Addons**. Unter **Fury's Guild Toolset**: das Berichtsfenster öffnen oder schließen, das Crier-Menü öffnen oder schließen, die nächste Crier-Nachricht posten, die Zonenwerbung in den Chat setzen, die Zonentour starten oder stoppen und zur nächsten bereiten Zone reisen.
+- Drücke Esc, klicke auf **Steuerung**, dann auf **Fury's Addons**. Unter **Fury's Guild Toolset** gibt es 12 Tasten: das Berichtsfenster öffnen oder schließen, das Crier-Menü öffnen oder schließen, die nächste Crier-Nachricht posten, die Zonenwerbung in den Chat setzen, die Zonentour starten oder stoppen, zur nächsten bereiten Zone reisen, zur nächsten gespeicherten Werbung wechseln, den nächsten Jubiläumsglückwunsch in den Chat setzen, zum nächsten Händler auf deiner Liste reisen, die Gildenbank neu stapeln, markierten Gildenbank-Trödel ausräumen und Gildenbank-Trödel an einer Handwerksstation verwerten.
 
 ## Reiter Gilde
 
@@ -571,7 +588,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 ## Fragen
 
 **Wirft es Leute von selbst raus, schließt sie aus oder lädt sie ein?**  
-Rauswerfen, Ausschließen und Gruppengesuche brauchen immer deinen Klick, und bei Rauswürfen und Ausschlüssen wird um Bestätigung gebeten. Drei Dinge kann es von selbst tun, und nur, wenn du sie einschaltest: degradieren (Auto-Degradierung), jemanden einladen, der deinen Event-Einladungscode schreibt (Einladen per Code auf dem Reiter Auto-Einladung), und jemanden einladen, der ein Rekrutierungsstichwort flüstert (Automatisch einladen unter Rekrutierung).  
+Nichts passiert, solange du es nicht einschaltest. Auto-Degradierung ist das Einzige, was Ränge ändert. Rauswerfen, Ausschließen und Gruppengesuche brauchen immer deinen Klick, und bei Rauswürfen und Ausschlüssen wird um Bestätigung gebeten. Ein paar andere Dinge können von selbst laufen, jedes mit eigenem Schalter, der aus beginnt: jemanden einladen, der deinen Event-Einladungscode schreibt, und Gruppenmitglieder entfernen, die offline sind (Reiter Auto-Einladung), jemanden einladen, der ein Rekrutierungsstichwort flüstert (Automatisch einladen unter Rekrutierung), die Willkommensnachricht senden, die Degradierungsnachricht nach einer Auto-Degradierung senden, Hopper auf die Beobachtungsliste setzen und Losbestätigungen verschicken, wenn eine Zahlung eingeht.  
 
 **Ich habe es gerade installiert und schon einen Haufen Alarme. Hat es etwas getan?**  
 Nein. Beim ersten Mal schaut es 30 Tage zurück, damit du ältere Entnahmen prüfen kannst. Deswegen wird gegen niemanden etwas unternommen.  
