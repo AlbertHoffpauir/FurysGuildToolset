@@ -3390,3 +3390,80 @@ FURYSGUILDTOOLSET_CC_BIDS_ALL_IN	card line | one line | trader bids
 FURYSGUILDTOOLSET_CC_BIDS_NOT_NOW	card line | one line | trader bids
 FURYSGUILDTOOLSET_CC_BIDS_TIP	tile hover text | wraps | trader bids
 FURYSGUILDTOOLSET_CC_BIDS_ACTION_TIP	button hover text | one line | trader bids
+FURYSGUILDTOOLSET_OUT_RAFFLE_N	raffle name when none is set | short | sent to other players
+FURYSGUILDTOOLSET_OUT_PRIZE_AND_MORE	raffle name: first prize and how many more | short | sent to other players
+FURYSGUILDTOOLSET_OUT_PRIZES_N	in posts: number of prizes | short | sent to other players
+FURYSGUILDTOOLSET_OUT_THE_RAFFLE	in posts when no prize is set | short | sent to other players
+FURYSGUILDTOOLSET_OUT_TIME_DH	time left: days hours | short | sent to other players
+FURYSGUILDTOOLSET_OUT_TIME_HM	time left: hours minutes | short | sent to other players
+FURYSGUILDTOOLSET_OUT_TIME_M	time left: minutes | short | sent to other players
+FURYSGUILDTOOLSET_OUT_TICKETS_1	one ticket (number first) | short | sent to other players
+FURYSGUILDTOOLSET_OUT_TICKETS_N	several tickets | short | sent to other players
+FURYSGUILDTOOLSET_OUT_BUYERS_1	one buyer | short | sent to other players
+FURYSGUILDTOOLSET_OUT_BUYERS_N	several buyers | short | sent to other players
+FURYSGUILDTOOLSET_OUT_WAY_BANK	how to buy tickets, %s = guild | part of a sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_WAY_BANK_EXACT	how to buy tickets when two raffles share the bank | part of a sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_WAY_MAIL	how to buy tickets, %s = @account | part of a sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_WAY_MAIL_SUBJECT	how to buy, with the word for the mail subject | part of a sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_OR	joins two ways to buy | one word | sent to other players
+FURYSGUILDTOOLSET_OUT_RULES_1	raffle rules | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_RULES_N	raffle rules | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_RULES_N_ONE_WIN	raffle rules | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_UP_TO	raffle rules | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_SALES_OPEN_IN	raffle chat post | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_SALES_END_IN	raffle chat post | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_HEAD_PRIZES	raffle chat post opening, list of prizes | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_HEAD_PRIZE	raffle chat post opening, one prize | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_TICKETS_ARE	raffle chat post: price, ways to buy, price | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_SO_FAR	raffle chat post: totals | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_GOOD_LUCK	raffle posts closing | short | sent to other players
+FURYSGUILDTOOLSET_OUT_DRAW_HEADER	raffle results chat post: prize, totals | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_DRAW_VOID	raffle results: draw number, winner who could not take it | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_DRAW_WIN	raffle results: draw, ticket, winner, held tickets, then two optional endings | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_FOR_PRIZE	ending added to a draw line: the prize | part of a sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_REPLACING	ending added to a draw line: whose win it replaces | part of a sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_CONGRATS	raffle results closing | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_D_TITLE	Discord post title, keep ** | one line | sent to other players
+FURYSGUILDTOOLSET_OUT_D_PRIZES	Discord post | one word | sent to other players
+FURYSGUILDTOOLSET_OUT_D_TICKETS	Discord post: price, ways to buy, price; keep ** | one paragraph | sent to other players
+FURYSGUILDTOOLSET_OUT_D_OPEN	Discord post; keep <t:%d:F> exactly | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_D_END	Discord post; keep <t:..> exactly | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_D_SO_FAR	Discord post; keep ** | one line | sent to other players
+FURYSGUILDTOOLSET_OUT_D_RESULTS	Discord results title; keep ** | one line | sent to other players
+FURYSGUILDTOOLSET_OUT_D_VOID	Discord results; keep ~~ | one line | sent to other players
+FURYSGUILDTOOLSET_OUT_D_WIN	Discord results: draw, winner, optional prize, ticket, held tickets, optional ending; keep ** | one line | sent to other players
+FURYSGUILDTOOLSET_OUT_D_WINS	Discord results: the prize won; keep ** | part of a sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_WIN_SUBJECT	mail subject to a raffle winner | mail subject | sent to other players
+FURYSGUILDTOOLSET_OUT_WIN_BODY	mail to a raffle winner: ticket, draw, prize; ends with a space, the officer types the code after it | mail text | sent to other players
+FURYSGUILDTOOLSET_OUT_CONFIRM_SUBJECT	mail subject to a ticket buyer | mail subject | sent to other players
+FURYSGUILDTOOLSET_OUT_CONFIRM_BODY	mail to a ticket buyer; keep {name} {tickets} {raffle} {numbers} {end} in English | mail text | sent to other players
+FURYSGUILDTOOLSET_OUT_END_SOON	ticket mail: when sales end, if unknown | one word | sent to other players
+FURYSGUILDTOOLSET_OUT_END_ENDED	ticket mail: end date, already past | short | sent to other players
+FURYSGUILDTOOLSET_OUT_END_IN	ticket mail: end date, time left | short | sent to other players
+FURYSGUILDTOOLSET_OUT_NUMBERED_AT_DRAW	ticket mail: tickets get numbers later | short | sent to other players
+FURYSGUILDTOOLSET_OUT_NUMBER_GROUPS	ticket mail: long number list shortened | short | sent to other players
+FURYSGUILDTOOLSET_OUT_BANK_DEMOTED	mail subject to a demoted member | mail subject | sent to other players
+FURYSGUILDTOOLSET_OUT_BANK_WITHDRAWALS	mail subject to a member about bank withdrawals | mail subject | sent to other players
+FURYSGUILDTOOLSET_OUT_PERIOD_ALL	sales period, goes into sentences | short | sent to other players
+FURYSGUILDTOOLSET_OUT_PERIOD_THIS	sales period, goes into sentences | short | sent to other players
+FURYSGUILDTOOLSET_OUT_PERIOD_LAST	sales period, goes into sentences | short | sent to other players
+FURYSGUILDTOOLSET_OUT_PERIOD_WEEK_OF	sales period, %s = a date | short | sent to other players
+FURYSGUILDTOOLSET_OUT_ORDINAL	a place in a ranking (2nd, 3rd); not used in English | short | sent to other players
+FURYSGUILDTOOLSET_OUT_SUBJ_1	mail subject to the top seller, %s = period | mail subject | sent to other players
+FURYSGUILDTOOLSET_OUT_SUBJ_N	mail subject: rank number, period | mail subject | sent to other players
+FURYSGUILDTOOLSET_OUT_WHERE_1	mail text: period, guild | part of a sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_WHERE_N	mail text: place (from the ORDINAL text), period, guild | part of a sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_OUT_OF	added after the place: how many sold | part of a sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_OPEN_1	mail text, %s = the place sentence | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_OPEN_3	mail text | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_OPEN_10	mail text | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_OPEN_ELSE	mail text | one sentence | sent to other players
+FURYSGUILDTOOLSET_OUT_LISTINGS_1	one listing sold | short | sent to other players
+FURYSGUILDTOOLSET_OUT_LISTINGS_N	several listings sold | short | sent to other players
+FURYSGUILDTOOLSET_OUT_CONGRATS_BODY	mail to a top seller: name, opening sentence, listings, sold for, tax, guild, your @account | mail text | sent to other players
+FURYSGUILDTOOLSET_OUT_SALES_1	one sale | short | sent to other players
+FURYSGUILDTOOLSET_OUT_SALES_N	several sales | short | sent to other players
+FURYSGUILDTOOLSET_OUT_SHOUT_1	guild chat shout-out: name, period, sales, worth, tax | one chat line | sent to other players
+FURYSGUILDTOOLSET_OUT_SHOUT_N	guild chat shout-out: name, rank, period, sales, worth, tax | one chat line | sent to other players
+FURYSGUILDTOOLSET_OUT_TOP_HEADER	guild chat top ten opening, %s = period | short | sent to other players
+FURYSGUILDTOOLSET_OUT_TOP_CLOSING	guild chat top ten closing | one sentence | sent to other players

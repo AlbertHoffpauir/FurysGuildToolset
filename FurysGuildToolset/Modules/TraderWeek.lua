@@ -766,6 +766,7 @@ end
 -- Congratulations mail for a seller ------------------------------------------------
 
 local function Ordinal(n)
+    if LibFury.LANG ~= "en" then return string.format(GetString(FURYSGUILDTOOLSET_OUT_ORDINAL), n) end
     local tens = n % 100
     if tens >= 11 and tens <= 13 then return n .. "th" end
     local last = n % 10
@@ -778,10 +779,12 @@ end
 -- "this week", "last week", "the week of Nov 10" or "of all time".
 function TraderWeek:SelectedPeriodText()
     local offset = self.sv.memberFilter.weekOffset
-    if offset < 0 then return "of all time" end
-    if offset == 0 then return "this week" end
-    if offset == 1 then return "last week" end
-    return "the week of " .. os.date("%b %d", self:SelectedWeekStart())  -- English post text
+    if offset < 0 then return GetString(FURYSGUILDTOOLSET_OUT_PERIOD_ALL) end
+    if offset == 0 then return GetString(FURYSGUILDTOOLSET_OUT_PERIOD_THIS) end
+    if offset == 1 then return GetString(FURYSGUILDTOOLSET_OUT_PERIOD_LAST) end
+    -- os.date only knows English month names: other languages get a number date.
+    local day = LibFury.LANG == "en" and os.date("%b %d", self:SelectedWeekStart()) or os.date("%Y-%m-%d", self:SelectedWeekStart())
+    return string.format(GetString(FURYSGUILDTOOLSET_OUT_PERIOD_WEEK_OF), day)
 end
 
 -- e: a Member sales entry with rank (by Sold for, within its guild) and sellers (how many sold).
@@ -789,23 +792,22 @@ end
 function TraderWeek:CongratsMail(e)
     local m, rank, guild = e.m, e.rank, U.GuildName(e.g)
     local period = self:SelectedPeriodText()
-    local place = rank == 1 and "top seller" or (Ordinal(rank) .. " best seller")
-    local subject = rank == 1 and ("Congrats, our #1 seller " .. period .. "!")
-        or ("Congrats, our #" .. rank .. " seller " .. period .. "!")
-    local where = "our " .. place .. " " .. period .. " in " .. guild
-        .. (e.sellers > 1 and (", out of " .. e.sellers .. " members who sold") or "")
+    local subject = rank == 1 and string.format(GetString(FURYSGUILDTOOLSET_OUT_SUBJ_1), period) or string.format(GetString(FURYSGUILDTOOLSET_OUT_SUBJ_N), rank, period)
+    local where = (rank == 1 and string.format(GetString(FURYSGUILDTOOLSET_OUT_WHERE_1), period, guild) or string.format(GetString(FURYSGUILDTOOLSET_OUT_WHERE_N), Ordinal(rank), period, guild))
+        .. (e.sellers > 1 and string.format(GetString(FURYSGUILDTOOLSET_OUT_OUT_OF), e.sellers) or "")
     local opener
     if rank == 1 then
-        opener = "Wow, what a run! You were " .. where .. "."
+        opener = string.format(GetString(FURYSGUILDTOOLSET_OUT_OPEN_1), where)
     elseif rank <= 3 then
-        opener = "You made the podium! You were " .. where .. "."
+        opener = string.format(GetString(FURYSGUILDTOOLSET_OUT_OPEN_3), where)
     elseif rank <= 10 then
-        opener = "Top ten! You were " .. where .. "."
+        opener = string.format(GetString(FURYSGUILDTOOLSET_OUT_OPEN_10), where)
     else
-        opener = "You were " .. where .. ", and every one of those sales counts."
+        opener = string.format(GetString(FURYSGUILDTOOLSET_OUT_OPEN_ELSE), where)
     end
-    local body = string.format("Congratulations, %s!\n\n%s\n\nYou sold %s %s for %s, and that brought the guild %s in tax. That gold goes straight into keeping our trader up, so the whole guild wins with you.\n\nThank you for all the effort you put in. Members like you are what make %s great. Keep it up, we are cheering you on!\n\n%s",
-        e.name, opener, ZO_CommaDelimitNumber(m.s), m.s == 1 and "listing" or "listings", U.FormatGold(m.v), U.FormatGold(m.x),
+    local listings = string.format(m.s == 1 and GetString(FURYSGUILDTOOLSET_OUT_LISTINGS_1) or GetString(FURYSGUILDTOOLSET_OUT_LISTINGS_N), ZO_CommaDelimitNumber(m.s))
+    local body = string.format(GetString(FURYSGUILDTOOLSET_OUT_CONGRATS_BODY),
+        e.name, opener, listings, U.FormatGold(m.v), U.FormatGold(m.x),
         guild, GetDisplayName())
     return subject, body
 end
@@ -865,9 +867,11 @@ end
 function TraderWeek:ShoutOutText(e)
     local m = e.m
     local period = self:SelectedPeriodText()
-    local place = e.rank == 1 and "our #1 seller" or ("our #" .. e.rank .. " seller")
-    return string.format("Big shout-out to %s, %s %s with %s %s worth %s, bringing the guild %s in tax! Thank you for keeping our trader thriving!",
-        e.name, place, period, ZO_CommaDelimitNumber(m.s), m.s == 1 and "sale" or "sales", U.FormatGold(m.v), U.FormatGold(m.x))
+    local sales = string.format(m.s == 1 and GetString(FURYSGUILDTOOLSET_OUT_SALES_1) or GetString(FURYSGUILDTOOLSET_OUT_SALES_N), ZO_CommaDelimitNumber(m.s))
+    if e.rank == 1 then
+        return string.format(GetString(FURYSGUILDTOOLSET_OUT_SHOUT_1), e.name, period, sales, U.FormatGold(m.v), U.FormatGold(m.x))
+    end
+    return string.format(GetString(FURYSGUILDTOOLSET_OUT_SHOUT_N), e.name, e.rank, period, sales, U.FormatGold(m.v), U.FormatGold(m.x))
 end
 
 -- Top ten sellers of one guild for the selected week (or all weeks), split into chat-sized parts.
@@ -884,8 +888,8 @@ function TraderWeek:TopTenParts(guildId)
     for _, e in ipairs(top) do
         entries[#entries + 1] = string.format("#%d %s %s", e.rank, e.name, U.FormatGold(e.m.v))
     end
-    local header = "Top sellers " .. self:SelectedPeriodText() .. ": "
-    local closing = " Congratulations, and thank you all for keeping our trader busy!"
+    local header = string.format(GetString(FURYSGUILDTOOLSET_OUT_TOP_HEADER), self:SelectedPeriodText()) .. " "
+    local closing = " " .. GetString(FURYSGUILDTOOLSET_OUT_TOP_CLOSING)
     local parts, line = {}, header
     for _, entry in ipairs(entries) do
         local sep = (line == header or line == "") and "" or ", "

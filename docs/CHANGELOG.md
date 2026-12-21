@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.21.06
+- Texts that go to other players now follow your game language: raffle chat and Discord posts, the winner mail and ticket confirmation mails, the bank watch mail subjects, and the trader sales mail, shout-out and top ten post. An English game sends exactly the same words as before. A ticket confirmation subject you never changed now follows your language too; one you typed yourself stays as you wrote it. Dates in mails show as numbers (2026-12-21) in other languages, since the game only names months in English for addons.
+
 ## 2026.12.21.05
 - Smaller and faster to load: English texts load once (an English game read them twice before), the translator notes moved out of the addon to docs/lang-notes.txt on GitHub, and the language files use one table each. The language files are about a fifth smaller. Common words (Start here, Open settings, Clear, Select all and others) now come from LibFury, so they read the same in every Fury addon. English is unchanged; a few translated words changed to match the other addons.
 - Code tidy (from Baertram's suggestions): fonts and the game language come from LibFury constants, action bar and trait numbers use the game's own constants, and the ESO theme for XML windows is one LibFury helper. Needs LibFury 2026.12.21.04. Needs a full game restart (new file lang/strings.lua).

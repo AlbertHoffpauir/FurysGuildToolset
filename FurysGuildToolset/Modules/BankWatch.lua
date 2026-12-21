@@ -688,7 +688,7 @@ end
 -- from the server's answer. If it fails, the alert keeps its Send mail button.
 function BankWatch:AutoSendDemotionMail(case, entry)
     case.mailSending = true
-    A.SendMailNow(case.name, "Guild bank: demoted", self:BuildMessage(case, self:G(case.guildId).demoteText), function(ok, reason)
+    A.SendMailNow(case.name, GetString(FURYSGUILDTOOLSET_OUT_BANK_DEMOTED), self:BuildMessage(case, self:G(case.guildId).demoteText), function(ok, reason)
         case.mailSending = nil
         if ok then
             case.mailPending = nil
@@ -850,14 +850,14 @@ local DEMOTE_MAIL_NOTE = GetString(FURYSGUILDTOOLSET_A_MAIL_EXPLAINING_WHY_WILL_
 
 -- After a confirmed demotion, open the demotion mail (you press Send).
 function BankWatch:MailDemotion(case)
-    A.Warn(case.name, "Guild bank: demoted", self:BuildMessage(case, self:G(case.guildId).demoteText), "mail")
+    A.Warn(case.name, GetString(FURYSGUILDTOOLSET_OUT_BANK_DEMOTED), self:BuildMessage(case, self:G(case.guildId).demoteText), "mail")
 end
 
 -- method: "whisper" or "mail"; nil uses the "Warn by" setting.
 function BankWatch:WarnCase(case, method)
     local g = self:G(case.guildId)
     local body = self:BuildMessage(case, g.warnText)
-    A.Warn(case.name, "Guild bank withdrawals", body, method or g.warnMethod)
+    A.Warn(case.name, GetString(FURYSGUILDTOOLSET_OUT_BANK_WITHDRAWALS), body, method or g.warnMethod)
     self:CloseCase(case, "warned")
 end
 
