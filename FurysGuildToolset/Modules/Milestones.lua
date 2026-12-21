@@ -397,11 +397,14 @@ end
 function Milestones:ShowList()
     GT.Report:Show("members")
     zo_callLater(function()
+        -- 2026.12.21.08: found by the button's own (translated) label, not the English word.
+        local want = self:FooterButton()
+        if not want then return end
         for _, button in ipairs(GT.Report.footerButtons or {}) do
             -- 2026.12.11.10: a button has no GetText of its own (UI error on the tile's Open list);
             -- its text is on its label.
             local label = button:GetLabelControl()
-            if not button:IsHidden() and label and (label:GetText() or ""):find("^Anniversaries") then
+            if not button:IsHidden() and label and label:GetText() == want.label then
                 self:ShowMenu(button)
                 return
             end

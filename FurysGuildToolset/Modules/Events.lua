@@ -2623,9 +2623,11 @@ function Events:PickTrial(ev)
     -- Trials list the difficulty as the first choice (Normal, Veteran) and the trial second.
     local numDifficulties = GetGroupFinderUserTypeGroupListingNumPrimaryOptions(DRAFT)
     local difficulty = (veteran and numDifficulties >= 2) and 2 or 1
+    -- 2026.12.21.08: the game's own words for Veteran and Normal, so it works in every game language.
+    local wanted = zo_strlower(GetString(veteran and SI_DUNGEONDIFFICULTY2 or SI_DUNGEONDIFFICULTY1))
     for i = 1, numDifficulties do
         local name = zo_strlower(GetGroupFinderUserTypeGroupListingPrimaryOptionByIndex(DRAFT, i))
-        if (veteran and name:find("veteran")) or (not veteran and name:find("normal")) then difficulty = i end
+        if wanted ~= "" and name:find(wanted, 1, true) then difficulty = i end
     end
     -- The trial list needs an options update after the difficulty (1.16.7 without it found no
     -- trial). The difficulty is set again after the trial in case the update changed it (1.16.8).

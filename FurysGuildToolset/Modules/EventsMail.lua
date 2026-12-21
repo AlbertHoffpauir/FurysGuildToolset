@@ -180,25 +180,52 @@ end
 
 -- text: the copy from the sesh calendar page. today = { y =, m =, d = } (your own date).
 -- A line that is only a number is a day of the month. The lines under it are that day's events:
--- a name, then (usually) its time. The month isn't in the copy: the first day number is taken as
--- the date with that number nearest to today, and each smaller number after a bigger one starts
--- the next month. Returns { { y, m, d, title, time }, ... } and the first and last day read.
+-- a name, then (usually) its time. The month isn't in the copy: each smaller number after a
+-- bigger one starts the next month, and the first number's month (last, this or next month) is
+-- the one that puts all the days read nearest to today. Returns { { y, m, d, title, time }, ... }
+-- and the first and last day read.
+local function DayLine(raw)
+    local n = Trim(raw:gsub("\194\160", " ")):match("^(%d%d?)$")
+    n = n and tonumber(n)
+    if n and n >= 1 and n <= 31 then return n end
+    return nil
+end
+
+-- 2026.12.21.08: the first number's month. When last, this or next month makes the days read
+-- cover today, that month (a whole month pasted on the 17th or later starts with 1, and was read
+-- as next month). Otherwise, as before, the date with the first number nearest to today.
+local function FirstMonth(text, today)
+    local days = {}
+    for raw in (tostring(text or "") .. "\n"):gmatch("([^\r\n]*)\r?\n") do
+        local n = DayLine(raw)
+        if n then days[#days + 1] = n end
+    end
+    local now = DayNumber(today.y, today.m, today.d)
+    local py, pm = PrevMonth(today.y, today.m)
+    local ny, nm = NextMonth(today.y, today.m)
+    for _, start in ipairs({ { today.y, today.m }, { ny, nm }, { py, pm } }) do
+        local y, m = start[1], start[2]
+        local from = DayNumber(y, m, days[1])
+        for i = 2, #days do
+            if days[i] < days[i - 1] then y, m = NextMonth(y, m) end
+        end
+        if from <= now and now <= DayNumber(y, m, days[#days]) then return start[1], start[2] end
+    end
+    if days[1] - today.d > 15 then return py, pm end
+    if today.d - days[1] > 15 then return ny, nm end
+    return today.y, today.m
+end
+
 function Events.ParseCalendar(text, today)
     local list, first, last = {}, nil, nil
     local y, m, prevDay, day = nil, nil, nil, nil
     for raw in (tostring(text or "") .. "\n"):gmatch("([^\r\n]*)\r?\n") do
         local line = Trim(raw:gsub("\194\160", " "))
         if line ~= "" then
-            local n = line:match("^(%d%d?)$")
-            n = n and tonumber(n)
-            if n and n >= 1 and n <= 31 then
+            local n = DayLine(raw)
+            if n then
                 if not y then
-                    y, m = today.y, today.m
-                    if n - today.d > 15 then
-                        y, m = PrevMonth(y, m)
-                    elseif today.d - n > 15 then
-                        y, m = NextMonth(y, m)
-                    end
+                    y, m = FirstMonth(text, today)
                 elseif n < prevDay then
                     y, m = NextMonth(y, m)
                 end
@@ -560,6 +587,10 @@ function Events:MailProblem(guildId, subject, body)
         return string.format(GetString(FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF), ZoUTF8StringLength(body), MAIL_MAX_BODY_CHARACTERS)
     end
     if self.mailBusy then return GetString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S) end
+    -- 2026.12.21.08: not a second copy of a mail that went out without an answer from the game.
+    if GT.GuildMail:AlreadyOut(guildId, subject, body, self:OldMail(guildId)) then
+        return zo_strformat(GetString(FURYSGUILDTOOLSET_GUILD_MAIL_ALREADY_OUT), U.GuildName(guildId))
+    end
     return nil
 end
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.21.08
+- Trader sales per day, hour, item and buyer are no longer counted twice when you reload the UI while the trader history is still being read the first time.
+- Raffle: a payment that comes in after the winners were drawn (for example after End and draw now) no longer gets tickets in the drawn raffle. It goes on the Unassigned payments list with the reason, so you can decide what to do with it.
+- Forget old rank on the Removed list now stays forgotten after a reload. A rank set for a member who came back also clears their old rank for good.
+- Weekly events mail: a sesh calendar paste of a whole month on the 17th or later is no longer read as next month. A copy that starts with the last days of the month before is read right too.
+- Guild mail: when the game gave no answer but the mail went out anyway, sending the same mail again is refused, so the guild gets no second copy.
+- Other game languages: the Group Finder listing picks Veteran or Normal with the game's own words, the Command Center's anniversaries tile opens its list, and a Trader bid at the same amount as another no longer gets two notes saying so.
+
 ## 2026.12.21.07
 - History tab opens much faster: working out "Log goes back to" checked your guild list once for every saved history line (20,000 times on a big log, about 0.6 s, measured with ESO Profiler). It now checks once per guild.
 

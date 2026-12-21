@@ -45,6 +45,8 @@ local DETAIL_WEEKS = 4
 --   weeks [guildId] = { [weekStart] = week totals }
 --   days [guildId] = { [local midnight] = { n =, q =, v =, x = } }   (1.34.42 sale details)
 --   detailsDone [guildId] = true once the sales already counted were read again for the details
+--   detailsFrom [guildId] = the first sale (event id) the regular reader counted with its details
+--     while detailsDone wasn't set yet (2026.12.21.08), so the details pass leaves it and every later one
 --   cursors ["weekly:<LibHistoire key>"] = last event id read (Core/History.lua), so the totals
 --   and the place reading got to always travel together.
 local function SharedData()
@@ -56,6 +58,7 @@ local function SharedData()
     data.weeks = data.weeks or {}
     data.days = data.days or {}
     data.detailsDone = data.detailsDone or {}
+    data.detailsFrom = data.detailsFrom or {}
     data.cursors = data.cursors or {}
     return data
 end
@@ -96,6 +99,7 @@ local function MoveOldCopy(sv, data)
             data.weeks[guildId] = sv.weeks and sv.weeks[guildId]
             data.days[guildId] = sv.days and sv.days[guildId]
             data.detailsDone[guildId] = sv.detailsDone and sv.detailsDone[guildId]
+            data.detailsFrom[guildId] = nil
             for key in pairs(data.cursors) do
                 if CursorGuild(key) == guildId then data.cursors[key] = nil end
             end
@@ -146,8 +150,6 @@ end
 -- w.buyers [@name] = { n, v, x }, w.hours [0-23, your PC's clock] = { n, v, x }; and per guild,
 -- data.days [local midnight] = { n, q, v, x }. Only for guilds ticked in the guild settings.
 
-TraderWeek.liveIds = {}    -- [guildId] = { [eventId] = true }: sales the regular reader counted this session
-
 local function Add(t, key, info)
     local e = t[key]
     if not e then
@@ -184,7 +186,9 @@ end
 -- One pass, once per guild, over the sales already counted before 1.34.42 (from LibHistoire's
 -- saved history, no server requests), to fill in their details. It collects into scratch tables
 -- and adds them only when the pass is complete, so a logout part way just means it runs again.
--- Sales the regular reader counted this session are skipped (they have their details already).
+-- Sales the regular reader counted with their details are skipped (from data.detailsFrom on).
+-- 2026.12.21.08: that place is saved. Before, only the sales of this session were skipped, so after
+-- a /reloadui part way through the first read the sales of the session before were added twice.
 function TraderWeek:StartDetailPass()
     if self.detailStarted or not self.sv.enabled then return end
     self.detailStarted = true
@@ -201,11 +205,11 @@ function TraderWeek:ReadDetails(lib, guildId)
     local from = self:CurrentWeekStart() - (self.sv.keepWeeks - 1) * WEEK
     local untilTs = GetTimeStamp()
     local weeks, days = {}, {}
-    local live = self.liveIds[guildId] or {}
+    local skipFrom = self.data.detailsFrom[guildId]
     processor:SetAfterEventTime(from - 1)
     processor:SetNextEventCallback(function(event)
         local info = GT.History.CopyEventInfo(event)
-        if info.isRedacted or live[info.eventId] or info.timestampS >= untilTs then return end
+        if info.isRedacted or (skipFrom and info.eventId >= skipFrom) or info.timestampS >= untilTs then return end
         if info.eventType ~= GUILD_HISTORY_TRADER_EVENT_ITEM_SOLD then return end
         local start = self:WeekStart(info.timestampS)
         weeks[start] = weeks[start] or {}
@@ -215,6 +219,7 @@ function TraderWeek:ReadDetails(lib, guildId)
         processor:Stop()
         if self.data.detailsDone[guildId] then return end
         self.data.detailsDone[guildId] = true
+        self.data.detailsFrom[guildId] = nil
         local function Merge(into, from)
             for key, e in pairs(from) do
                 local t = into[key]
@@ -346,8 +351,10 @@ function TraderWeek:OnHistoryEvent(guildId, category, info)
         w.tax = w.tax + info.tax
         local m = Member(w, info.sellerDisplayName)
         m.s, m.v, m.x = m.s + 1, m.v + info.price, m.x + info.tax
-        self.liveIds[guildId] = self.liveIds[guildId] or {}
-        self.liveIds[guildId][info.eventId] = true
+        if not self.data.detailsDone[guildId] and GT:IsAlertGuild(guildId) then
+            local from = self.data.detailsFrom[guildId]
+            if not from or info.eventId < from then self.data.detailsFrom[guildId] = info.eventId end
+        end
         self:AddDetails(guildId, info, w, self.data.days)
 
     elseif category == GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY then

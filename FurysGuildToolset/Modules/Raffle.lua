@@ -268,7 +268,8 @@ function Raffle:OnHistoryEvent(guildId, category, info, isLive)
     local key = guildId .. ":" .. tostring(info.eventId)
     if self.seen[key] then return end
     self.seen[key] = true
-    local d = { g = guildId, id = info.eventId, ts = info.timestampS, who = info.displayName, amt = info.amount }
+    -- got (2026.12.21.08): when this addon first saw it, so a deposit that came in after a draw can be told apart.
+    local d = { g = guildId, id = info.eventId, ts = info.timestampS, got = GetTimeStamp(), who = info.displayName, amt = info.amount }
     table.insert(self.sv.deposits, d)
     self:Dirty()
     self:ConfirmSoon()
@@ -602,7 +603,21 @@ function Raffle:Route(d)
     local locked = self.sv.locked[key]
     if locked then return self:ById(locked), nil, "locked" end
     local candidates = self:Candidates(d)
-    if #candidates == 0 then return nil end
+    -- 2026.12.21.08: a payment first seen after a raffle's winners were drawn (sales ended early
+    -- with End and draw now, or the history or mail came in late) is not added to that raffle,
+    -- which would hand out tickets after the draw. It goes on the Unassigned list instead.
+    local late
+    for i = #candidates, 1, -1 do
+        local r = candidates[i]
+        if r.draw and (d.got or 0) > r.draw.ts then
+            if not (d.src == "mail" and Keyword(r) ~= "" and not HasKeyword(r, d.subj)) then late = r end
+            table.remove(candidates, i)
+        end
+    end
+    if #candidates == 0 then
+        if late then return nil, zo_strformat(GetString(FURYSGUILDTOOLSET_RAFFLE_PAID_AFTER_DRAW), self:Name(late)) end
+        return nil
+    end
     if #candidates == 1 then
         -- Only one raffle could take it: as before 1.9.0, any amount counts, and a mail counts
         -- when the subject has the raffle's keyword (or it has none).
@@ -793,7 +808,7 @@ function Raffle:GetTally(r)
             if d.src == "mail" then b.mails = b.mails + 1 else b.deposits = b.deposits + 1 end
             b.first = math.min(b.first, d.ts)
             b.last = math.max(b.last, d.ts)
-            b.seen = math.max(b.seen, d.got or d.ts)   -- 1.34.45: when this addon first saw it (mail: when you opened the mailbox)
+            b.seen = math.max(b.seen, d.src == "mail" and d.got or d.ts)   -- 1.34.45: mail: when you opened the mailbox (bank: when paid)
         end
     end
     self:MergeNameCase(r, byName)

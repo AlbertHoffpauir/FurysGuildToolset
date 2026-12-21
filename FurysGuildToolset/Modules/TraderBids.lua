@@ -338,7 +338,7 @@ function TB:Compare(guildId)
             for _, j in ipairs(same) do
                 if j ~= i then
                     row.note = row.note .. string.format(GetString(FURYSGUILDTOOLSET_SAME_AMOUNT_AS), j)
-                    row.state = "warn"
+                    row.state, row.sameNoted = "warn", true
                     break
                 end
             end
@@ -357,7 +357,8 @@ function TB:Compare(guildId)
     for _, row in ipairs(rows) do
         if row.placed then
             local other = placedAt[row.placed]
-            if other and not row.note:find("same amount", 1, true) then
+            -- 2026.12.21.08: a flag, not the English words of the note (they are translated).
+            if other and not row.sameNoted then
                 row.note = row.note .. string.format(GetString(FURYSGUILDTOOLSET_NOTE_SAME_BID_AS), other.name)
                 row.state = "warn"
             end

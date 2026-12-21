@@ -102,6 +102,20 @@ function GM:Mails(guildId)
     return list
 end
 
+-- 2026.12.21.08: true when a guild mail of yours with this subject and text is already out in the
+-- guild (skipId: one that is about to be deleted). The game sometimes gives no answer within
+-- ANSWER_WAIT_MS although the mail went out; sending the same mail again then made a second copy.
+function GM:AlreadyOut(guildId, subject, body, skipId)
+    local me = zo_strlower(GetDisplayName())
+    local id = GetNextValidGuildMailIdForGuild(guildId, nil)
+    while id do
+        local _, s, b, _, _, _, sender = GetGuildMailItemInfo(id)
+        if s == subject and b == body and zo_strlower(sender or "") == me and not (skipId and AreId64sEqual(id, skipId)) then return true end
+        id = GetNextValidGuildMailIdForGuild(guildId, id)
+    end
+    return false
+end
+
 local function Shown(text)
     return zo_strtrim(tostring(text or "")) ~= "" and (text .. "|r") or GetString(FURYSGUILDTOOLSET_NO_SUBJECT)
 end
@@ -238,6 +252,7 @@ function GM:Problem(guildId, subject, body)
         return string.format(GetString(FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST_2), U.GuildName(guildId), MAX_GUILD_MAIL_PER_GUILD)
     end
     if self.busy or GT.Events.mailBusy then return GetString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_3) end
+    if self:AlreadyOut(guildId, subject, body) then return zo_strformat(GetString(FURYSGUILDTOOLSET_GUILD_MAIL_ALREADY_OUT), U.GuildName(guildId)) end
     return nil
 end
 
