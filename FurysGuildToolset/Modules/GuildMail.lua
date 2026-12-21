@@ -170,7 +170,7 @@ end
 function GM:AskDelete(guildId, mail)
     if self.busy then U.Print(GetString(FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_3)) return end
     GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_DELETE_GUILD_MAIL), string.format(GetString(FURYSGUILDTOOLSET_DELETE_THIS_GUILD_MAIL_IN_FOR),
-        U.GuildName(guildId), Shown(mail.subject), ZO_FormatUserFacingDisplayName(mail.sender)), GetString(FURYSGUILDTOOLSET_DELETE_2), function()
+        U.GuildName(guildId), Shown(mail.subject), ZO_FormatUserFacingDisplayName(mail.sender)), GetString(LIBFURY_W_DELETE), function()
         if not IsValidGuildMail(mail.id) then U.Print(GetString(FURYSGUILDTOOLSET_THAT_GUILD_MAIL_IS_ALREADY_GONE)) GT.Report:RefreshIfShown() return end
         local job = { delete = true }
         self:Wait(job)
@@ -278,7 +278,7 @@ function GM:AnyFooter()
             GetString(FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS_2),
             function(value) m.ranks[tostring(guildId)] = value end, true)
     end
-    footer[#footer + 1] = { label = GetString(FURYSGUILDTOOLSET_CLEAR), width = 90, tip = GetString(FURYSGUILDTOOLSET_EMPTIES_THE_SUBJECT_AND_THE_TEXT),
+    footer[#footer + 1] = { label = GetString(LIBFURY_W_CLEAR), width = 90, tip = GetString(FURYSGUILDTOOLSET_EMPTIES_THE_SUBJECT_AND_THE_TEXT),
         fn = function() m.subject, m.body = "", ""; self:FillBoxes() end }
     footer[#footer + 1] = { label = GetString(FURYSGUILDTOOLSET_SEND_GUILD_MAIL_2), width = 170, main = true,
         tip = GetString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL_2),

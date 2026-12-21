@@ -599,18 +599,18 @@ function Setup:StepDone()
         { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
           tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE),
           func = function() GT.Report:Show() end },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_SETTINGS), width = "half",
+        { type = "button", name = GetString(LIBFURY_W_OPEN_SETTINGS), width = "half",
           tooltip = GetString(FURYSGUILDTOOLSET_OPENS_GUILD_TOOLSET_SETTINGS_WHERE_EVERY),
           func = function() GT.Settings:Open() end },
         { type = "button", name = GetString(FURYSGUILDTOOLSET_GUILD_RULES), width = "half",
           tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_2),
           func = function() GT.Settings:OpenRules() end },
-        { type = "button", name = GetString(FURYSGUILDTOOLSET_VIDEO_TUTORIAL), width = "half",
+        { type = "button", name = GetString(LIBFURY_W_VIDEO_TUTORIAL), width = "half",
           tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_VIDEO_TUTORIAL_IN_YOUR),
           func = function() RequestOpenUnsafeURL(VIDEO_URL) end },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_TYPE_FGT_HELP_TO_SEE_EVERY) },
     }
-    return { title = GetString(FURYSGUILDTOOLSET_YOU_RE_SET), note = NOTE_LAST, controls = controls }
+    return { title = GetString(LIBFURY_W_YOURE_SET), note = NOTE_LAST, controls = controls }
 end
 
 function Setup:ShowWalkthrough()

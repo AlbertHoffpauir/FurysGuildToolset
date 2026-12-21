@@ -1188,7 +1188,7 @@ for _, v in ipairs(VIEWS) do VIEW_BY_ID[v.id] = v end
 -- Views that take the Period button, and its choices.
 local USES_PERIOD = { days = true, stats = true, sellers = true, items = true, buyers = true, hours = true }
 local PERIODS = {
-    { id = "this", label = GetString(FURYSGUILDTOOLSET_THIS_WEEK_2) },
+    { id = "this", label = GetString(LIBFURY_W_THIS_WEEK) },
     { id = "last", label = GetString(FURYSGUILDTOOLSET_LAST_WEEK_2) },
     { id = "4", label = GetString(FURYSGUILDTOOLSET_LAST_4_WEEKS) },
     { id = "all", label = GetString(FURYSGUILDTOOLSET_ALL_KEPT_WEEKS) },
@@ -1330,7 +1330,7 @@ V.compare = {
     sort = "order",
     columns = {
         { title = GetString(FURYSGUILDTOOLSET_WHAT), width = 260, sort = "label" },
-        { title = GetString(FURYSGUILDTOOLSET_THIS_WEEK_2), width = 140, sort = "now", tip = GetString(FURYSGUILDTOOLSET_STILL_RUNNING_IT_IS_NOT_A) },
+        { title = GetString(LIBFURY_W_THIS_WEEK), width = 140, sort = "now", tip = GetString(FURYSGUILDTOOLSET_STILL_RUNNING_IT_IS_NOT_A) },
         { title = GetString(FURYSGUILDTOOLSET_LAST_WEEK_2), width = 140, sort = "before" },
         { title = GetString(FURYSGUILDTOOLSET_CHANGE), width = 140, sort = "change" },
         { title = GetString(FURYSGUILDTOOLSET_CHANGE_2), width = 100, sort = "pct" },
@@ -1495,7 +1495,7 @@ V.items = {
     sort = "v",
     detail = true,
     columns = {
-        { title = GetString(FURYSGUILDTOOLSET_ITEM_2), width = 290, sort = "label" },
+        { title = GetString(LIBFURY_W_ITEM), width = 290, sort = "label" },
         { title = GetString(FURYSGUILDTOOLSET_SALES), width = 75, sort = "n" },
         { title = GetString(FURYSGUILDTOOLSET_ITEMS_4), width = 75, sort = "q" },
         { title = GetString(FURYSGUILDTOOLSET_SOLD_FOR), width = 130, sort = "v" },
@@ -1656,7 +1656,7 @@ V.bids = {
     columns = {
         { title = "#", width = 40, sort = "rank", tip = GetString(FURYSGUILDTOOLSET_ITS_PLACE_ON_YOUR_LIST_YOUR) },
         { title = GetString(SI_GUILDHISTORYEVENTCATEGORY3), width = 210, sort = "label" },
-        { title = GetString(FURYSGUILDTOOLSET_ZONE_2), width = 150, sort = "zone" },
+        { title = GetString(LIBFURY_W_ZONE), width = 150, sort = "zone" },
         { title = GetString(FURYSGUILDTOOLSET_PLANNED), width = 120, sort = "planned", tip = GetString(FURYSGUILDTOOLSET_YOUR_OWN_AMOUNT_RIGHT_CLICK_A) },
         { title = GetString(FURYSGUILDTOOLSET_PLACED), width = 120, sort = "placed", tip = GetString(FURYSGUILDTOOLSET_THE_BID_THAT_IS_IN_FROM) },
         { title = GetString(FURYSGUILDTOOLSET_PLACED_BY), width = 150, sort = "who" },
@@ -1787,7 +1787,7 @@ V.history = {
     sort = "label",
     columns = {
         { title = GetString(SI_GUILDHISTORYEVENTCATEGORY3), width = 210, sort = "label" },
-        { title = GetString(FURYSGUILDTOOLSET_ZONE_2), width = 150, sort = "zone" },
+        { title = GetString(LIBFURY_W_ZONE), width = 150, sort = "zone" },
         { title = GetString(FURYSGUILDTOOLSET_BIDS_2), width = 60, sort = "bids", tip = GetString(FURYSGUILDTOOLSET_BIDS_YOUR_GUILD_PLACED_THERE_IN) },
         { title = GetString(FURYSGUILDTOOLSET_WON_3), width = 60, sort = "won" },
         { title = GetString(FURYSGUILDTOOLSET_LOST), width = 60, sort = "lost", tip = GetString(FURYSGUILDTOOLSET_OPENED_AND_LOST_THAT_TRADER_WENT) },
@@ -2101,7 +2101,7 @@ function TraderWeek:RegisterTab()
             if Members() then return MemberButtons(buttons[2]) end
             if USES_PERIOD[f.view] then
                 local current = f.period
-                local label = GetString(FURYSGUILDTOOLSET_THIS_WEEK_2)
+                local label = GetString(LIBFURY_W_THIS_WEEK)
                 for _, p in ipairs(PERIODS) do if p.id == current then label = p.label end end
                 buttons[#buttons + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_WHEN_CHOICE), label), tip = GetString(FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEKS_TO_COUNT), filter = true, fn = function(button)
                     ClearMenu()
@@ -2116,7 +2116,7 @@ function TraderWeek:RegisterTab()
             end
             -- 2026.12.17.11: Bid history's Show drop-down (All first, then A to Z)
             if f.view == "history" then
-                buttons[#buttons + 1] = GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_SHOW), HISTORY_SHOW, f.historyShow or "all",
+                buttons[#buttons + 1] = GT.Report.ChoiceButton(GetString(LIBFURY_W_SHOW), HISTORY_SHOW, f.historyShow or "all",
                     GetString(FURYSGUILDTOOLSET_PICK_WHICH_BIDS_TO_SHOW_ALL),
                     function(value) f.historyShow = value end)
             end

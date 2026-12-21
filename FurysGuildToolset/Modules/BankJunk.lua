@@ -609,7 +609,7 @@ function Junk.KeyDecon()
         if items > 0 then SendDeconstructMessage() end
     end
     GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK_2),
-        string.format(GetString(FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD), Plural(#list, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(FURYSGUILDTOOLSET_DECONSTRUCT), Go)
+        string.format(GetString(FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD), Plural(#list, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(LIBFURY_W_DECONSTRUCT), Go)
 end
 
 ------------------------------------------------------------------------------

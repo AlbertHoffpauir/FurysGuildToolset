@@ -474,7 +474,7 @@ end
 function Report:ShowCopy(text)
     self.exportParts = { text }
     self.exportIndex = 1
-    self.exportTitle = GetString(FURYSGUILDTOOLSET_COPY_2)
+    self.exportTitle = GetString(LIBFURY_W_COPY)
     self.exportTitles = nil
     self.exportHint = nil
     GT.Util.ShowOnTop(FurysGuildToolset_Export)
@@ -691,7 +691,7 @@ function Report:Initialize()
         local start = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_ReportStart", FurysGuildToolset_Report, "ZO_DefaultButton"))
         start:SetDimensions(124, 28)
         start:SetAnchor(LEFT, FurysGuildToolset_ReportTitle, RIGHT, GT.Theme.StartOffset(FurysGuildToolset_Report), 0)
-        start:SetText(GetString(FURYSGUILDTOOLSET_START_HERE))
+        start:SetText(GetString(LIBFURY_START_HERE))
         start:SetHandler("OnClicked", function() GT:GetModule("setup"):ShowWalkthrough() end)
         Report.SetTip(start, GetString(FURYSGUILDTOOLSET_A_SHORT_GUIDE_TO_GET_YOU))
         self.startButton = start
@@ -946,7 +946,7 @@ function Report:FitColumns(rows, columns, right)
         self.measureHead:SetFont(GT.Theme.FONT_HEADER)
         self.measureHead:SetHidden(true)
     end
-    self.measure:SetFont(GT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+    self.measure:SetFont(GT.Theme.Font(LibFury.FONT_18))
     local need, fixed, grows = {}, {}, {}
     for i, column in ipairs(columns) do
         fixed[i] = column.head ~= nil or column.width < 48
@@ -1000,7 +1000,7 @@ end
 function Report:CountLines(row, columns)
     if not self.measure then
         self.measure = WINDOW_MANAGER:CreateControl("FurysGuildToolset_ReportMeasure", FurysGuildToolset_Report, CT_LABEL)
-        self.measure:SetFont(GT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+        self.measure:SetFont(GT.Theme.Font(LibFury.FONT_18))
         self.measure:SetHidden(true)
     end
     local lines = 1
@@ -1747,7 +1747,7 @@ local function CopyBox(name, win, shown, maxChars)
     if copyBox then return copyBox end
     local T = GT.Theme
     copyBox = WINDOW_MANAGER:CreateControl(name, win, CT_EDITBOX)
-    copyBox:SetFont(GT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+    copyBox:SetFont(GT.Theme.Font(LibFury.FONT_18))
     copyBox:SetDimensions(1, 1)
     copyBox:SetAlpha(0)
     copyBox:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)

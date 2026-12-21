@@ -880,7 +880,7 @@ function TB:BuildSettings(options)
         { type = "header", name = GetString(FURYSGUILDTOOLSET_WHAT_IT_SHOWS) },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_SAY_YOUR_PLANNED_AMOUNT_AT_THE),
           tooltip = GetString(FURYSGUILDTOOLSET_WHEN_YOU_TALK_TO_A_TRADER),
-          getFunc = function() return sv.sayAtTrader end, setFunc = function(v) sv.sayAtTrader = v end, default = defaults.sayAtTrader },
+          getFunc = LibFury.SvGet(sv, "sayAtTrader"), setFunc = LibFury.SvSet(sv, "sayAtTrader"), default = defaults.sayAtTrader },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_FILL_IN_THE_PLANNED_AMOUNT),
           tooltip = GetString(FURYSGUILDTOOLSET_PUTS_YOUR_PLANNED_AMOUNT_IN_THE),
           getFunc = function() return sv.fillBid end,

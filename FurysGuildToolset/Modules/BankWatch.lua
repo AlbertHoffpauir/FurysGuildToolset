@@ -1194,16 +1194,16 @@ end
 function BankWatch:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
     local controls = {
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ENABLE_BANK_ALERTS), getFunc = function() return sv.enabled end,
-          setFunc = function(v) sv.enabled = v end, default = defaults.enabled, requiresReload = true },
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ENABLE_BANK_ALERTS), getFunc = LibFury.SvGet(sv, "enabled"),
+          setFunc = LibFury.SvSet(sv, "enabled"), default = defaults.enabled, requiresReload = true },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_LIMITS_WHO_TO_IGNORE_MAIL_TEXTS) },
         GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_3)),
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_MOST_PER_SESSION), min = 1, max = 20, step = 1,
           tooltip = GetString(FURYSGUILDTOOLSET_A_SAFETY_CAP_FOR_AUTO_DEMOTE),
-          getFunc = function() return sv.autoDemoteMaxPerSession end, setFunc = function(v) sv.autoDemoteMaxPerSession = v end,
+          getFunc = LibFury.SvGet(sv, "autoDemoteMaxPerSession"), setFunc = LibFury.SvSet(sv, "autoDemoteMaxPerSession"),
           default = defaults.autoDemoteMaxPerSession },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN),
-          getFunc = function() return sv.openWindowOnLogin end, setFunc = function(v) sv.openWindowOnLogin = v end,
+          getFunc = LibFury.SvGet(sv, "openWindowOnLogin"), setFunc = LibFury.SvSet(sv, "openWindowOnLogin"),
           default = defaults.openWindowOnLogin },
     }
     options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_BANK_ALERTS), state = function() return sv.enabled end, controls = controls }

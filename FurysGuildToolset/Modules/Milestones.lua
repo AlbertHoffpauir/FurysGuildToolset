@@ -438,18 +438,18 @@ function Milestones:BuildSettings(options)
         { type = "description", text = GetString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_OF_A_GUILD) },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES), requiresReload = true,
           tooltip = GetString(FURYSGUILDTOOLSET_LOOKS_FOR_MILESTONES_AT_LOGIN_AND),
-          getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v end, default = d.enabled },
+          getFunc = LibFury.SvGet(sv, "enabled"), setFunc = LibFury.SvSet(sv, "enabled"), default = d.enabled },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ONLY_WHILE_THEY_RE_ONLINE),
           tooltip = GetString(FURYSGUILDTOOLSET_WAITS_UNTIL_THE_MEMBER_IS_ONLINE),
-          getFunc = function() return sv.onlyOnline end, setFunc = function(v) sv.onlyOnline = v end, default = d.onlyOnline,
+          getFunc = LibFury.SvGet(sv, "onlyOnline"), setFunc = LibFury.SvSet(sv, "onlyOnline"), default = d.onlyOnline,
           disabled = function() return not sv.enabled end },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_PUT_IT_IN_THE_CHAT_BOX),
           tooltip = GetString(FURYSGUILDTOOLSET_ON_THE_CONGRATULATION_GOES_STRAIGHT_INTO),
-          getFunc = function() return sv.autoChat end, setFunc = function(v) sv.autoChat = v end, default = d.autoChat,
+          getFunc = LibFury.SvGet(sv, "autoChat"), setFunc = LibFury.SvSet(sv, "autoChat"), default = d.autoChat,
           disabled = function() return not sv.enabled end },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_DING_WHEN_ONE_IS_WAITING),
           tooltip = GetString(FURYSGUILDTOOLSET_PLAYS_A_SHORT_SOUND_WITH_EACH),
-          getFunc = function() return sv.ding end, setFunc = function(v) sv.ding = v end, default = d.ding,
+          getFunc = LibFury.SvGet(sv, "ding"), setFunc = LibFury.SvSet(sv, "ding"), default = d.ding,
           disabled = function() return not sv.enabled end },
         GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6)),
     }
@@ -465,11 +465,11 @@ function Milestones:BuildGuildSettings(controls, guildId)
     controls[#controls + 1] = { type = "header", name = "Member anniversaries" }
     controls[#controls + 1] = { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MILESTONES_DAYS),
         tooltip = GetString(FURYSGUILDTOOLSET_DAYS_IN_THE_GUILD_SEPARATED_BY),
-        getFunc = function() return g.days end, setFunc = function(v) g.days = v end, default = d.days, disabled = off }
+        getFunc = LibFury.SvGet(g, "days"), setFunc = LibFury.SvSet(g, "days"), default = d.days, disabled = off }
     controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_EVERY_YEAR_AFTER_THAT_TOO),
         tooltip = GetString(FURYSGUILDTOOLSET_ALSO_2_YEARS_3_YEARS_AND),
-        getFunc = function() return g.yearly end, setFunc = function(v) g.yearly = v end, default = d.yearly, disabled = off }
+        getFunc = LibFury.SvGet(g, "yearly"), setFunc = LibFury.SvSet(g, "yearly"), default = d.yearly, disabled = off }
     controls[#controls + 1] = { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MESSAGE), isMultiline = true, isExtraWide = true,
         tooltip = GetString(FURYSGUILDTOOLSET_MEMBER_THEIR_NAME_GUILD_THE_GUILD),
-        getFunc = function() return g.text end, setFunc = function(v) g.text = v end, default = d.text, disabled = off }
+        getFunc = LibFury.SvGet(g, "text"), setFunc = LibFury.SvSet(g, "text"), default = d.text, disabled = off }
 end

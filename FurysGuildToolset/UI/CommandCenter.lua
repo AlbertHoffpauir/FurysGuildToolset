@@ -262,10 +262,10 @@ end
 CC:RegisterTile({
     id = "FurysGuildToolset.guildBanks",
     addon = ADDON,
-    name = GetString(FURYSGUILDTOOLSET_GUILD_BANKS),
+    name = GetString(LIBFURY_W_GUILD_BANKS),
     glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds",
     order = 35,
-    action = { name = GetString(FURYSGUILDTOOLSET_OPEN_4), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB) },
+    action = { name = GetString(LIBFURY_W_OPEN), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB) },
     count = function() return #NearlyFull(), "warn" end,
     line = function()
         local bank = Bank()
@@ -485,7 +485,7 @@ CC:RegisterTile({
     action = {
         name = function()
             local _, worst = Raffles()
-            return worst == "bad" and (GetString(FURYSGUILDTOOLSET_DRAW)) or GetString(FURYSGUILDTOOLSET_OPEN_4)
+            return worst == "bad" and (GetString(FURYSGUILDTOOLSET_DRAW)) or GetString(LIBFURY_W_OPEN)
         end,
         tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_MOST_URGENT_RAFFLE_THE),
     },

@@ -49,7 +49,7 @@ local MAIL_DIM = "9A9A9A"
 -- icon) read as before: see MailLook. Every icon here is one Fury addons already draw.
 local PALETTE = {
     { id = "violet", label = GetString(FURYSGUILDTOOLSET_FURY_VIOLET), hex = "A08CFF" },
-    { id = "gold", label = GetString(FURYSGUILDTOOLSET_GOLD), hex = "E8C66B" },
+    { id = "gold", label = GetString(LIBFURY_W_GOLD), hex = "E8C66B" },
     { id = "sky", label = GetString(FURYSGUILDTOOLSET_SKY_BLUE), hex = "5CC2FF" },
     { id = "green", label = GetString(FURYSGUILDTOOLSET_GREEN), hex = "7BD88F" },
     { id = "teal", label = GetString(FURYSGUILDTOOLSET_TEAL), hex = "4FD1C5" },
@@ -64,11 +64,11 @@ local MAIL_ICONS = {
     { id = "calendar", label = GetString(FURYSGUILDTOOLSET_CALENDAR), path = "EsoUI/Art/Icons/MapKey/mapkey_events.dds" },
     { id = "guilds", label = GetString(FURYSGUILDTOOLSET_GUILDS), path = "EsoUI/Art/MainMenu/menuBar_guilds_up.dds" },
     { id = "heraldry", label = GetString(SI_WINDOW_TITLE_GUILD_HERALDRY), path = "EsoUI/Art/Guild/tabIcon_heraldry_up.dds" },
-    { id = "achievement", label = GetString(FURYSGUILDTOOLSET_ACHIEVEMENT), path = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds" },
+    { id = "achievement", label = GetString(LIBFURY_W_ACHIEVEMENT), path = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds" },
     { id = "champion", label = GetString(FURYSGUILDTOOLSET_CHAMPION_STAR), path = "EsoUI/Art/Champion/champion_icon.dds" },
     { id = "mail", label = GetString(FURYSGUILDTOOLSET_MAIL), path = "EsoUI/Art/MainMenu/menuBar_mail_up.dds" },
     { id = "housing", label = GetString(FURYSGUILDTOOLSET_HOUSING), path = "EsoUI/Art/Icons/mapKey/mapKey_housing.dds" },
-    { id = "tank", label = GetString(FURYSGUILDTOOLSET_TANK_SHIELD), path = "EsoUI/Art/LFG/LFG_tank_up.dds" },
+    { id = "tank", label = GetString(LIBFURY_W_TANK_SHIELD), path = "EsoUI/Art/LFG/LFG_tank_up.dds" },
     { id = "aldmeri", label = GetString(FURYSGUILDTOOLSET_ALDMERI_BANNER), path = "EsoUI/Art/Guild/guildBanner_icon_aldmeri.dds" },
     { id = "daggerfall", label = GetString(FURYSGUILDTOOLSET_DAGGERFALL_BANNER), path = "EsoUI/Art/Guild/guildBanner_icon_daggerfall.dds" },
     { id = "ebonheart", label = GetString(FURYSGUILDTOOLSET_EBONHEART_BANNER), path = "EsoUI/Art/Guild/guildBanner_icon_ebonheart.dds" },
@@ -661,7 +661,7 @@ function Events:MailFooter()
             GetString(FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS),
             function(value) m.ranks[tostring(guildId)] = value end, true)
     end
-    footer[#footer + 1] = { label = GetString(FURYSGUILDTOOLSET_CLEAR), width = 90, tip = GetString(FURYSGUILDTOOLSET_EMPTIES_THE_PASTE_AND_THE_MAIL),
+    footer[#footer + 1] = { label = GetString(LIBFURY_W_CLEAR), width = 90, tip = GetString(FURYSGUILDTOOLSET_EMPTIES_THE_PASTE_AND_THE_MAIL),
         fn = function() self:MailClear() end }
     footer[#footer + 1] = { label = GetString(FURYSGUILDTOOLSET_SEND_GUILD_MAIL_2), width = 170, main = true,
         tip = GetString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_SENDS_THE_MAIL),
@@ -902,7 +902,7 @@ function Events:MailRefreshPanel()
     local T = GT.Theme
     local m = self:MailSV()
     local guildId = self:MailGuild()
-    T.SetDrop(ui.show, { prefix = GetString(FURYSGUILDTOOLSET_SHOW), value = m.week and "week" or "all",
+    T.SetDrop(ui.show, { prefix = GetString(LIBFURY_W_SHOW), value = m.week and "week" or "all",
         choices = { { id = "week", label = GetString(FURYSGUILDTOOLSET_NEXT_7_DAYS) }, { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYTHING_PASTED) } },
         tip = GetString(FURYSGUILDTOOLSET_NEXT_7_DAYS_ONLY_EVENTS_FROM),
         onPick = function(id) m.week = (id == "week"); self:MailRead(true); self:MailRefreshPanel() end })
@@ -1003,7 +1003,7 @@ function Events:MailTemplateWindow()
         GetString(FURYSGUILDTOOLSET_THE_FIRST_LINE_OF_THE_MAIL))
     ui.headingBack:SetDimensions(W - 2 * X - LABEL_W, 30)
     ui.headingBack:SetAnchor(LEFT, headingLabel, RIGHT, 0, 0)
-    local lookLabel = Row("Look", GetString(FURYSGUILDTOOLSET_LOOK), headingLabel, 20)
+    local lookLabel = Row("Look", GetString(LIBFURY_W_LOOK), headingLabel, 20)
     ui.layout = T.DropDown("$(parent)LayoutDrop", win)
     ui.layout:SetAnchor(LEFT, lookLabel, RIGHT, 0, 0)
     ui.empty = T.DropDown("$(parent)EmptyDrop", win)
@@ -1198,7 +1198,7 @@ function Events:ShowMailReminder(guildId, r)
         ui.text = Label("$(parent)Text", win, "", T.FONT_BODY, T.TEXT)
         ui.text:SetWidth(440 - 32)
         ui.text:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 50)
-        ui.open = T.Button("$(parent)Open", win, GetString(FURYSGUILDTOOLSET_OPEN_4), function() self:AnswerMailReminder("open") end,
+        ui.open = T.Button("$(parent)Open", win, GetString(LIBFURY_W_OPEN), function() self:AnswerMailReminder("open") end,
             GetString(FURYSGUILDTOOLSET_OPENS_THE_WEEKLY_MAIL_VIEW_FOR), "main")
         ui.open:SetDimensions(100, 28)
         ui.open:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)

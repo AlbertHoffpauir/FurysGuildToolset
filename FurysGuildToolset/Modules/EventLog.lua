@@ -501,10 +501,10 @@ end
 function EventLog:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
     options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT), state = function() return sv.enabled end, controls = {
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG), getFunc = function() return sv.enabled end,
-          setFunc = function(v) sv.enabled = v end, default = defaults.enabled, requiresReload = true },
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG), getFunc = LibFury.SvGet(sv, "enabled"),
+          setFunc = LibFury.SvSet(sv, "enabled"), default = defaults.enabled, requiresReload = true },
         { type = "slider", name = GetString(FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS), min = 7, max = 365, step = 1,
-          getFunc = function() return sv.keepDays end, setFunc = function(v) sv.keepDays = v end, default = defaults.keepDays },
+          getFunc = LibFury.SvGet(sv, "keepDays"), setFunc = LibFury.SvSet(sv, "keepDays"), default = defaults.keepDays },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN) },
         { type = "button", name = GetString(FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP),
           tooltip = string.format(GetString(FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE_HISTORY_LOG), BACKUP_DAYS),
