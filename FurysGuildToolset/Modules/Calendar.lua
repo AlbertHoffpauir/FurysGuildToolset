@@ -58,7 +58,9 @@ local OTHER = { id = "other", hex = "B4B0D8", label = GetString(SI_FURYSGUILDTOO
 local function Trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
 
 local function KindOf(ev)
-    local text = " " .. zo_strlower((ev.w or "") .. " " .. (ev.t or "")) .. " "
+    -- sesh feeds carry no channel, so the first line of the description counts too ("FRIDAY FUN RUN TRIAL").
+    local first = (ev.d or ""):match("^[^\n]*") or ""
+    local text = " " .. zo_strlower((ev.w or "") .. " " .. (ev.t or "") .. " " .. first) .. " "
     for _, kind in ipairs(KINDS) do
         for _, word in ipairs(kind.words) do
             if text:find(word, 1, true) then return kind end

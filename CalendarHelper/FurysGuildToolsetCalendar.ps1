@@ -230,6 +230,8 @@ function Lua-String([string]$text, [int]$max) {
     if ($null -eq $text) { return '""' }
     $text = $text -replace "`r", ''
     $text = [regex]::Replace($text, '[\x00-\x08\x0B-\x1F\x7F]', '')
+    $text = [regex]::Replace($text, '[\uD800-\uDFFF\uFE0F\u200D]', '')   # emoji: the game font has none
+    $text = ($text -replace '[ \t]{2,}', ' ') -replace '(?m)^ | $', ''
     $text = $text -replace '\|', '||'        # a lone | is a markup code in the game
     if ($max -gt 0 -and $text.Length -gt $max) { $text = $text.Substring(0, $max).TrimEnd() + '...' }
     $text = $text -replace '\\', '\\' -replace '"', '\"' -replace "`n", '\n'
