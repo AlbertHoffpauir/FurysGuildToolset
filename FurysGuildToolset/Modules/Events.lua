@@ -1324,6 +1324,8 @@ function Events:RegisterTab()
         footer = function() return self:TabFooter() end,
         GetExportLines = function() return self:TabExportLines() end,
     })
+    -- 2026.12.22.04 (Albert): the Calendar tab (Modules/Calendar.lua) sits right after Events.
+    GT.Calendar:RegisterTab()
     -- 2026.12.13.10 (Albert, options A + C): Auto group has a tab of its own, right after Events,
     -- and follows Events' on / off. The weekly guild mail is on the Communications tab (Crier.lua).
     local function OffText() return GT:FeatureOffText(self.sv.enabled, GetString(SI_FURYSGUILDTOOLSET_EVENTS_2)) end

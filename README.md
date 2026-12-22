@@ -584,6 +584,27 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - **Send guild mail** asks first, then sends one guild mail with the game's guild mail. The last weekly mail the Toolset sent in that guild is deleted first, so there is only ever one. Mails you wrote yourself are never touched. A guild can have 5 guild mails at a time, and each lasts 14 days.
 - **Reminder** (for each guild, starts Off): **Every week** on a day, or **Every month** on a date (1st to 28th, or Last day), at a time on your own clock. When it's due, a small pop-up offers **Open**, **Later today** (asks again in 2 hours) and **Skip this time**. If you weren't logged in then, it shows at your next login. Sending the mail counts as done. It never sends anything by itself.
 
+## Calendar
+
+Your guild's sesh calendar inside Guild Toolset: a month grid like sesh's, with each event colored by kind (trial, dungeon, PvP, social). Hover an event for a quick look, click it for the details on the right.
+
+- **View:** Month or List. **Show:** All, or one kind. **Guild:** which guild's calendar.
+- **Event details:** Open in Events (read its sign-ups), Post in guild chat, Copy for Discord (times show in each reader's own time zone), Invite signed up.
+- **Tonight in chat:** puts "Tonight: ..." in your guild chat line. You press Enter.
+- **Update Message of the day...:** writes the coming events into the guild's Message of the day, after asking. Only the block Guild Toolset wrote is replaced; the rest of the message stays.
+- **Weekly guild mail:** fills Communications > Guild mail > Weekly events from the calendar.
+- **Paste calendar:** still works without the helper: copy the sesh website calendar and paste it.
+
+### Calendar helper
+
+Addons can't go on the internet, so a small Windows helper reads sesh for Guild Toolset. Set it up once:
+
+1. In Discord, type `/link` in any channel of your guild's server. Sesh answers with your calendar link. Keep it private.
+2. In game: Calendar tab > **Sesh link...**, paste the link, and say yes to the reload.
+3. Download [FurysGuildToolsetCalendarHelper.zip](downloads/FurysGuildToolsetCalendarHelper.zip), unzip it anywhere, and double-click **Calendar helper.cmd**. It reads sesh now and offers to run by itself every 15 minutes (hidden, no admin rights).
+
+The game picks up new events at your next login or `/reloadui`. Each PC keeps its own copy, so several officers can run it. More: [CalendarHelper/README.md](CalendarHelper/README.md).
+
 ## Questions
 
 **Will it kick, blacklist or invite people on its own?**  

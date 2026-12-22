@@ -77,6 +77,7 @@ Nothing happens unless you switch it on. Auto-demote is the only thing that chan
 [*][COLOR="#A08CFF"][B]Recruiting:[/B][/COLOR] Up to five saved zone ads, a zone tour, a scoreboard of the zones and ads that bring in members, a log of every guild application with one-click accept, invites from whispers, and welcomes for new members.
 [*][COLOR="#A08CFF"][B]Raffle:[/B][/COLOR] Tickets bought with bank deposits or mailed gold (or given as gifts), numbers that never move, a random draw with an on-screen draw show, and the winners ready to post.
 [*][COLOR="#A08CFF"][B]Events:[/B][/COLOR] Read Discord sign-ups (sesh or any sheet), see who showed up, fill the empty slots, list the group in Group Finder, and copy the roster for ESO Logs.
+[*][COLOR="#A08CFF"][B]Calendar:[/B][/COLOR] Your sesh calendar as a month grid with hover/click details, Tonight in guild chat, Copy for Discord, Message of the day and the weekly guild mail from it. A small Windows helper ([URL="https://github.com/AlbertHoffpauir/FurysGuildToolset#calendar-helper"]separate download[/URL]) reads sesh every 15 minutes; pasting still works without it.
 [*][COLOR="#A08CFF"][B]Command Center:[/B][/COLOR] Optional: [URL="https://www.esoui.com/downloads/info5131.html"]Fury's Command Center[/URL] shows this addon's counts on its strip and a card in its window.
 [/LIST]
 [B]Easy on the server:[/B] guild history comes through LibHistoire, the way the ESO addon community asks. No polling. It reads history only in the guilds you tick.
