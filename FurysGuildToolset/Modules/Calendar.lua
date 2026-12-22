@@ -26,7 +26,7 @@ local Cal = GT:RegisterModule("calendar", {
 })
 GT.Calendar = Cal
 
-local HELPER_URL = "https://github.com/AlbertHoffpauir/FurysGuildToolset#calendar-helper"
+local HELPER_URL = "https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolsetCalendarHelper.zip"
 local DETAIL_W = 330
 local GAP = 3
 local HEAD_H = 34          -- month name row
