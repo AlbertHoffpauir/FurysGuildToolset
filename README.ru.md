@@ -23,7 +23,7 @@
 - Лицензия: свободное использование и распространение в некоммерческих целях по лицензии **PolyForm Noncommercial License 1.0.0** (файл LICENSE на GitHub). Для продажи или любого другого коммерческого использования нужна отдельная лицензия от меня: напишите мне личное сообщение на ESOUI.
 
 *Банк, состав, торговец, набор, лотереи и события. Одно окно, ваши правила.*  
-АДДОНЫ FURY   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Tracker](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Ledger](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
+АДДОНЫ FURY   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
 **Видеоурок:** впервые пользуетесь набором? Посмотрите в моём видео, как всё работает. [Смотреть на YouTube](https://www.youtube.com/live/IoDgDIp34fA) (на английском).  
 
@@ -615,9 +615,9 @@ ESO держит записи вашей гильдии запертыми вн�
 
 - [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html): приведите другие учётные записи на этом ПК в соответствие с основной: настройки, клавиши, настройки аддонов и сборки.
 - [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html): больше сборок, чем ячеек в Вооружении: неограниченные варианты навыков, панелей, характеристик, снаряжения и очков героя, загружаемые по пошаговому списку.
-- [**Fury's Character Tracker**](https://www.esoui.com/downloads/info5078.html): все персонажи на одной доске: ветки навыков, ремесло, исследования, ежедневные заказы, кошелёк и снаряжение.
+- [**Fury's Character Toolset**](https://www.esoui.com/downloads/info5078.html): все персонажи на одной доске: ветки навыков, ремесло, исследования, ежедневные заказы, кошелёк и снаряжение.
 - [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html): маленькая панель живых счётчиков из всех ваших аддонов Fury (заявки, оповещения банка, заказы, место в сумке и другое) и одно окно с карточкой для каждого.
-- [**Fury's Inventory Ledger**](https://www.esoui.com/downloads/info5099.html): каждый ваш предмет в одном списке, по всем персонажам, банку и домам, с экспортом в Excel.
+- [**Fury's Inventory Toolset**](https://www.esoui.com/downloads/info5099.html): каждый ваш предмет в одном списке, по всем персонажам, банку и домам, с экспортом в Excel.
 - [**Fury's Quality of Life**](https://www.esoui.com/downloads/info5115.html): мелкие удобства на каждый день: «Выбрать всё» при разборе, сигнал поклёвки с нужной наживкой, сигнал очереди и замок на всё надетое.
 - [**Fury's Tank Toolset**](https://www.esoui.com/downloads/info5134-FurysTankTools.html): для танков: предупреждение, когда цель не спровоцирована, список провокаций с таймерами, измеритель, страница со смягчением урона против пределов и полный разбор каждого боя, который можно сохранить.
 

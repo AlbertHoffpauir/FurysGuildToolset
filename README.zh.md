@@ -23,7 +23,7 @@
 - 许可：依据 **PolyForm Noncommercial License 1.0.0**（GitHub 上的 LICENSE 文件），可免费用于非商业目的并分享。出售它或任何其他商业用途都需要我另行授权：请在 ESOUI 上给我发私信。
 
 *银行、花名册、商人、招募、抽奖和活动。一个窗口，你的规则。*  
-FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Tracker](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Ledger](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
+FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
 **视频教程：** 第一次用这个工具集？在我的视频里看看一切怎么用。[在 YouTube 上观看](https://www.youtube.com/live/IoDgDIp34fA)。  
 
@@ -615,9 +615,9 @@ ESO 把公会的记录锁在游戏里。在这里，每个标签页都有 **导�
 
 - [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html)：让这台电脑上的其他账号与你的主账号保持一致：设置、按键绑定、插件设置和配装。
 - [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html)：比军械库槽位更多的方案：技能、技能栏、属性、装备和勇士点数的无限变体，通过一步一步的清单载入。
-- [**Fury's Character Tracker**](https://www.esoui.com/downloads/info5078.html)：所有角色在一张面板上：技能线、制作、研究、每日委托、钱包和装备。
+- [**Fury's Character Toolset**](https://www.esoui.com/downloads/info5078.html)：所有角色在一张面板上：技能线、制作、研究、每日委托、钱包和装备。
 - [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html)：一条小小的图标条，实时显示你所有 Fury 插件的计数（申请、银行警报、委托、背包空间等），外加一个为每个插件各配一张卡片的窗口。
-- [**Fury's Inventory Ledger**](https://www.esoui.com/downloads/info5099.html)：你拥有的每件物品都在一个列表中，涵盖所有角色、银行和你的住宅，并可导出到 Excel。
+- [**Fury's Inventory Toolset**](https://www.esoui.com/downloads/info5099.html)：你拥有的每件物品都在一个列表中，涵盖所有角色、银行和你的住宅，并可导出到 Excel。
 - [**Fury's Quality of Life**](https://www.esoui.com/downloads/info5115.html)：日常游戏的小便利：分解时“全选”、提示正确鱼饵的钓鱼咬钩提醒、排队提醒，以及锁定你穿戴的所有物品。
 - [**Fury's Tank Toolset**](https://www.esoui.com/downloads/info5134-FurysTankTools.html)：为坦克准备：目标未被嘲讽时的警告、带计时器的嘲讽列表、计量表、一页显示你的减伤与上限的对比，以及可保存的每场战斗完整分析。
 

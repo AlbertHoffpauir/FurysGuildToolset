@@ -23,7 +23,7 @@
 - Lizenz: frei zu nutzen und weiterzugeben für nichtkommerzielle Zwecke unter der **PolyForm Noncommercial License 1.0.0** (die Datei LICENSE auf GitHub). Für den Verkauf oder jede andere kommerzielle Nutzung brauchst du eine separate Lizenz von mir: schick mir eine private Nachricht auf ESOUI.
 
 *Bank, Mitgliederliste, Gildenhändler, Rekrutierung, Verlosungen und Ereignisse. Ein Fenster, deine Regeln.*  
-FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Tracker](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Ledger](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
+FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
 **Video-Tutorial:** Neu beim Toolset? Sieh in meinem Video, wie alles funktioniert. [Auf YouTube ansehen](https://www.youtube.com/live/IoDgDIp34fA).  
 
@@ -615,9 +615,9 @@ Die Menüs tun, was das Spiel deinem Rang erlaubt. Darf dein Rang in dieser Gild
 
 - [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html): Gleiche deine anderen Accounts auf diesem PC an deinen Hauptaccount an: Einstellungen, Tastenbelegungen, Addon-Einstellungen und Builds.
 - [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html): mehr Zusammenstellungen, als das Arsenal Plätze hat: unbegrenzte Varianten von Fertigkeiten, Leisten, Attributen, Ausrüstung und Championpunkten, geladen mit einer Schritt-für-Schritt-Checkliste.
-- [**Fury's Character Tracker**](https://www.esoui.com/downloads/info5078.html): jeder Charakter auf einer Übersicht: Fertigkeitslinien, Handwerk, Analyse, tägliche Schriebe, Geldbeutel und Ausrüstung.
+- [**Fury's Character Toolset**](https://www.esoui.com/downloads/info5078.html): jeder Charakter auf einer Übersicht: Fertigkeitslinien, Handwerk, Analyse, tägliche Schriebe, Geldbeutel und Ausrüstung.
 - [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html): eine kleine Leiste mit Live-Zählern aus all deinen Fury-Addons (Bewerbungen, Bankalarme, Schriebe, Taschenplatz und mehr) und ein Fenster mit einer Karte für jedes.
-- [**Fury's Inventory Ledger**](https://www.esoui.com/downloads/info5099.html): jeder Gegenstand, den du besitzt, in einer Liste, über all deine Charaktere, die Bank und deine Häuser hinweg, mit Export nach Excel.
+- [**Fury's Inventory Toolset**](https://www.esoui.com/downloads/info5099.html): jeder Gegenstand, den du besitzt, in einer Liste, über all deine Charaktere, die Bank und deine Häuser hinweg, mit Export nach Excel.
 - [**Fury's Quality of Life**](https://www.esoui.com/downloads/info5115.html): kleine Annehmlichkeiten für das tägliche Spiel: Alles auswählen beim Verwerten, ein Anbiss-Alarm beim Angeln mit dem richtigen Köder, ein Warteschlangen-Alarm und eine Sperre für alles, was du trägst.
 - [**Fury's Tank Toolset**](https://www.esoui.com/downloads/info5134-FurysTankTools.html): für Tanks: eine Warnung, wenn dein Ziel nicht verspottet ist, eine Spottliste mit Timern, ein Meter, eine Seite mit deiner Schadensminderung im Vergleich zu den Obergrenzen und eine vollständige Auswertung jedes Kampfes, die du speichern kannst.
 
