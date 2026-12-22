@@ -607,7 +607,9 @@ function Members:GetMemberRow(m)
         items[#items + 1] = self:NoteItem(m)   -- 2026.12.15.01: your own note too (nil = left out)
         return GT.Report.AddMenu(row, items)
     end
-    return GT.Report.AddMenu(row, self:MemberItems(m, false))
+    -- 2026.12.22.01 (ESO Profiler): the menu is worked out when you right-click (it always has
+    -- Whisper and Mail), not for every member on every redraw.
+    return GT.Report.AddLazyMenu(row, function() return self:MemberItems(m, false) end, true)
 end
 
 -- Inactive -------------------------------------------------------------------
@@ -972,7 +974,7 @@ function Members:GetInactiveRow(m)
         string.format(GetString(SI_FURYSGUILDTOOLSET_LAST_ONLINE_TEXT), FormatDay(m.lastOnline)),
         string.format(GetString(SI_FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(SI_FURYSGUILDTOOLSET_NONE_3)),
     }, "\n")
-    return GT.Report.AddMenu({ cells = cells, tooltip = tooltip }, self:MemberItems(m, true))
+    return GT.Report.AddLazyMenu({ cells = cells, tooltip = tooltip }, function() return self:MemberItems(m, true) end, true)
 end
 
 -- Tabs -----------------------------------------------------------------------

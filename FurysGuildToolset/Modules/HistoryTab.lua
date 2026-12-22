@@ -646,9 +646,9 @@ function HT:BuildFiltered()
     local tab = GT.Report:GetTab("log")
     local search = zo_strlower(zo_strtrim(tab and tab.searchText or ""))
     local returns = self.log:GetReturns()
-    local list = {}
+    local list, live = {}, {}
 
-    local function Consider(e)
+    local function Consider(e, into)
         if e.ts < since or e.ts >= before then return end
         if not shown[e.g] then return end
         if not InCategory(f.cat, e) then return end
@@ -663,25 +663,37 @@ function HT:BuildFiltered()
                 or (e.text and zo_strlower(Plain(e.text)):find(search, 1, true))
             if not hit then return end
         end
-        list[#list + 1] = e
+        into[#into + 1] = e
     end
 
-    for _, e in ipairs(self.log.entries) do Consider(e) end
+    -- 2026.12.22.01 (ESO Profiler: sorting the whole log on every redraw took a quarter of a
+    -- second): the log comes newest first from EventLog:NewestFirst (sorted once per change),
+    -- so only the events read live from the game are sorted, then the two lists are merged.
+    for _, e in ipairs(self.log:NewestFirst()) do Consider(e, list) end
     local categories = self:LiveCategories()
     self:EnsureLive(guildIds, categories, since)
     for _, category in ipairs(categories) do
         for _, g in ipairs(guildIds) do
             local rec = self.live[g .. ":" .. category]
             if rec then
-                for _, e in ipairs(rec.list) do Consider(e) end
+                for _, e in ipairs(rec.list) do Consider(e, live) end
             end
         end
     end
-    table.sort(list, function(a, b)
-        if a.ts ~= b.ts then return a.ts > b.ts end
-        return a.id > b.id
-    end)
-    return list
+    if #live == 0 then return list end
+    table.sort(live, EventLog.Newer)
+    local merged, i, j = {}, 1, 1
+    while i <= #list or j <= #live do
+        local a, b = list[i], live[j]
+        if b == nil or (a ~= nil and EventLog.Newer(a, b)) then
+            merged[#merged + 1] = a
+            i = i + 1
+        else
+            merged[#merged + 1] = b
+            j = j + 1
+        end
+    end
+    return merged
 end
 
 -- Describing one event -------------------------------------------------------------
@@ -1082,6 +1094,14 @@ local function Number(n)
     return LibFury.Num(n or 0)
 end
 
+-- 2026.12.22.01 (ESO Profiler): whether MenuItems(e) has anything, without building it. The
+-- menus (and the events' tooltips) are worked out when you right-click or hover a row, not
+-- for all 2,000 rows on every redraw.
+local function HasMenu(e)
+    return (e.who and e.who ~= "") or (e.target and e.target ~= "")
+        or e.t == "item_out" or e.t == "item_in" or e.t == "gold_out" or e.t == "gold_in"
+end
+
 function HT:Rows()
     local view = self:View()
     local cat = self.filter.cat
@@ -1090,26 +1110,26 @@ function HT:Rows()
         for _, m in ipairs(self:TakenList()) do
             if #rows >= MAX_ROWS_SHOWN then break end
             local keptColor = m.kept > 0 and COLOR_OUT or COLOR_IN
-            rows[#rows + 1] = GT.Report.AddMenu({
+            rows[#rows + 1] = GT.Report.AddLazyMenu({
                 cells = { m.who, COLOR_SUB .. U.GuildName(m.g) .. "|r", ColoredItem(m.link),
                     string.format("%s (%d)", Number(m.taken), m.stacks), Number(m.back), keptColor .. Number(m.kept) .. "|r",
                     Number(m.gave), COLOR_SUB .. ShortDate(m.last) .. "|r" },
                 tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_TOOK_IN_STACKS_PUT_BACK_KEPT),
                     m.who, U.GuildName(m.g), ItemName(m.link), Number(m.taken), string.format(GetString(m.stacks == 1 and SI_FURYSGUILDTOOLSET_N_STACK_ONE or SI_FURYSGUILDTOOLSET_N_STACKS_MANY), m.stacks),
                     Number(m.back), Number(m.kept), Number(m.gave), U.FormatDate(m.last), GT:GuildSettings(self.log, m.g).returnHours),
-            }, self:MenuItems({ who = m.who, g = m.g, t = "item_out" }))
+            }, function() return self:MenuItems({ who = m.who, g = m.g, t = "item_out" }) end, HasMenu({ who = m.who, t = "item_out" }))
         end
     elseif view == "members" then
         for _, m in ipairs(self:MemberList()) do
             if #rows >= MAX_ROWS_SHOWN then break end
-            rows[#rows + 1] = GT.Report.AddMenu({
+            rows[#rows + 1] = GT.Report.AddLazyMenu({
                 cells = { m.who, COLOR_SUB .. U.GuildName(m.g) .. "|r", Number(m.stacks),
                     (m.whole + m.part > 0) and string.format(GetString(SI_FURYSGUILDTOOLSET_WHOLE_PARTLY_2), COLOR_IN, m.whole, m.part) or "",
                     string.format("%s / %s", Number(m.itemsOut), Number(m.itemsIn)),
                     U.FormatGold(m.goldOut), U.FormatGold(m.goldIn), Number(m.count) },
                 tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_STACKS_PUT),
                     m.who, U.GuildName(m.g), m.whole, m.part, U.FormatDate(m.last)),
-            }, self:MenuItems({ who = m.who, g = m.g, t = "member" }))
+            }, function() return self:MenuItems({ who = m.who, g = m.g, t = "member" }) end, HasMenu({ who = m.who, t = "member" }))
         end
     elseif view == "days" then
         for _, d in ipairs(self:DayList()) do
@@ -1125,12 +1145,12 @@ function HT:Rows()
     elseif view == "sellers" then
         for _, m in ipairs(self:SellerList()) do
             if #rows >= MAX_ROWS_SHOWN then break end
-            rows[#rows + 1] = GT.Report.AddMenu({
+            rows[#rows + 1] = GT.Report.AddLazyMenu({
                 cells = { m.who, COLOR_SUB .. U.GuildName(m.g) .. "|r", Number(m.count), Number(m.items),
                     U.FormatGold(m.gold), U.FormatGold(m.tax), COLOR_SUB .. ShortDate(m.last) .. "|r" },
                 tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_SALES_ITEMS_PAID_TAX_LAST_SALE), m.who, U.GuildName(m.g),
                     m.count, Number(m.items), U.FormatGold(m.gold), U.FormatGold(m.tax), U.FormatDate(m.last)),
-            }, self:MenuItems({ who = m.who, g = m.g, t = "sale" }))
+            }, function() return self:MenuItems({ who = m.who, g = m.g, t = "sale" }) end, HasMenu({ who = m.who, t = "sale" }))
         end
     else
         local returns = self.log:GetReturns()
@@ -1147,10 +1167,10 @@ function HT:Rows()
             else
                 cells = { date, guild, who, ColoredWhat(e), Details(e), self:Notes(e, returns) }
             end
-            rows[#rows + 1] = GT.Report.AddMenu({
+            rows[#rows + 1] = GT.Report.AddLazyMenu({
                 cells = cells,
-                tooltip = self:Tooltip(e, returns),
-            }, self:MenuItems(e))
+                tooltip = function() return self:Tooltip(e, returns) end,
+            }, function() return self:MenuItems(e) end, HasMenu(e))
         end
     end
     return rows

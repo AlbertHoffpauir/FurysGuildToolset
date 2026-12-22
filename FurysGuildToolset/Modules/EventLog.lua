@@ -328,6 +328,24 @@ function EventLog:OnHistoryEvent(guildId, category, info)
     self.returns = nil
 end
 
+-- 2026.12.22.01 (ESO Profiler): newest first (time, then id), the order every list shows.
+function EventLog.Newer(a, b)
+    if a.ts ~= b.ts then return a.ts > b.ts end
+    return a.id > b.id
+end
+
+-- The log newest first, sorted once and kept until the log changes (entries added, or the
+-- list replaced when it is trimmed or read again).
+function EventLog:NewestFirst()
+    local sorted = self.newestFirst
+    if sorted and sorted.from == self.entries and sorted.count == #self.entries then return sorted.list end
+    local list = {}
+    for i, e in ipairs(self.entries) do list[i] = e end
+    table.sort(list, EventLog.Newer)
+    self.newestFirst = { from = self.entries, count = #self.entries, list = list }
+    return list
+end
+
 -- Returns ---------------------------------------------------------------------
 
 -- Matches each item withdrawal with later deposits of the same item (U.ItemKey: same item id
@@ -348,13 +366,17 @@ function EventLog:GetReturns()
         end
     end
     local byEntry, byId = {}, {}
+    -- 2026.12.22.01 (ESO Profiler): one comparison function and one settings look-up per guild
+    -- (was a new function per group and a look-up per deposit); a group of one needs no sort.
+    local function Older(a, b)
+        if a.ts ~= b.ts then return a.ts < b.ts end
+        if a.t ~= b.t then return a.t == "item_out" end
+        return a.id < b.id
+    end
+    local windowOf = {}
     for _, list in pairs(groups) do
         -- Oldest first; at the same second the withdrawal comes before the deposit.
-        table.sort(list, function(a, b)
-            if a.ts ~= b.ts then return a.ts < b.ts end
-            if a.t ~= b.t then return a.t == "item_out" end
-            return a.id < b.id
-        end)
+        if #list > 1 then table.sort(list, Older) end
         local open = {}
         for _, e in ipairs(list) do
             if e.t == "item_out" then
@@ -364,10 +386,15 @@ function EventLog:GetReturns()
                 open[#open + 1] = { ts = e.ts, r = r }
             else
                 local left = e.qty or 1
+                local window = windowOf[e.g]
+                if not window then
+                    window = GT:GuildSettings(self, e.g).returnHours * 3600
+                    windowOf[e.g] = window
+                end
                 for _, o in ipairs(open) do
                     if left == 0 then break end
                     local need = o.r.taken - o.r.returned
-                    if need > 0 and e.ts - o.ts <= GT:GuildSettings(self, e.g).returnHours * 3600 then
+                    if need > 0 and e.ts - o.ts <= window then
                         local give = math.min(need, left)
                         o.r.returned = o.r.returned + give
                         o.r.lastTs = e.ts

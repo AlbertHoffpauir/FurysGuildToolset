@@ -317,6 +317,28 @@ function Report.AddMenu(row, items)
     return row
 end
 
+-- 2026.12.22.01 (ESO Profiler: the History tab spent most of a second building a menu for every
+-- one of its 2,000 rows): the same as AddMenu, but the items are worked out only when the menu
+-- opens. hasItems says whether there will be any (no "Right-click" line without them). The
+-- row's tooltip may be a function, worked out when the mouse comes over the row.
+function Report.AddLazyMenu(row, itemsFn, hasItems)
+    if not hasItems then return row end
+    local tip, right = row.tooltip, GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_FOR_OPTIONS)
+    if type(tip) == "function" then
+        row.tooltip = function()
+            local text = tip()
+            return (text and (text .. "\n") or "") .. right
+        end
+    else
+        row.tooltip = (tip and (tip .. "\n") or "") .. right
+    end
+    row.OnRightClick = function(control)
+        local menu = Report.AddMenu({}, itemsFn())
+        if menu.OnRightClick then menu.OnRightClick(control) end
+    end
+    return row
+end
+
 -- Whisper and Mail items for a menu. Nothing is sent until you press Enter or Send.
 -- 1.34.24 (Albert): also Kick and Kick and blacklist, on member names in every tab.
 -- opts (optional): guildId = only that guild (nil or 0: any of your guilds they are in),
@@ -607,6 +629,25 @@ function Report:Initialize()
             self:SetupColumnRow(control, data)
         end)
     end
+    -- 2026.12.22.01 (ESO Profiler: the first open spent 0.2 s making its first 22 rows): the
+    -- rows are made ahead of time, four at a time, once you stand idle after login
+    -- (LibFury.Prebuild), then handed back to the list. Report:Show finishes it first.
+    local pool = ZO_ScrollList_GetDataTypeTable(self.list, COLUMN_ROW_TYPE).pool
+    local warmKeys, steps = {}, {}
+    for _ = 1, 6 do
+        steps[#steps + 1] = function()
+            for _ = 1, 4 do
+                local row, key = pool:AcquireObject()
+                row:SetHidden(true)
+                warmKeys[#warmKeys + 1] = key
+            end
+        end
+    end
+    steps[#steps + 1] = function()
+        for _, key in ipairs(warmKeys) do pool:ReleaseObject(key) end
+        warmKeys = {}
+    end
+    self.finishWarm = LibFury.Prebuild(steps)
     -- Hide a row's hover text as soon as the list scrolls. Left anchored to a row that is moving
     -- (or being reused for another line), the tooltip could trip the game's
     -- "Too many anchors processed" error. Hovering the row again shows it.
@@ -965,14 +1006,20 @@ function Report:FitColumns(rows, columns, right)
         -- the heading needs room for the sort arrow too
         need[i] = column.head and 0 or (PlainWidth(self.measureHead, column.title or "") + 20)
     end
+    -- 2026.12.22.01 (ESO Profiler): a text seen before in this list is not measured again
+    local widthOf, numeric = {}, {}
     for r, row in ipairs(rows) do
         if r > FIT_ROWS then break end
         if row.cells then
             for i in ipairs(columns) do
                 local cell = row.cells[i]
                 if cell and cell ~= "" and cell ~= "-" then
-                    if not LooksNumeric(cell) then grows[i] = false end
-                    local width = PlainWidth(self.measure, PrettyCell(cell)) + 8
+                    local width = widthOf[cell]
+                    if not width then
+                        width = PlainWidth(self.measure, PrettyCell(cell)) + 8
+                        widthOf[cell], numeric[cell] = width, LooksNumeric(cell)
+                    end
+                    if not numeric[cell] then grows[i] = false end
                     if width > need[i] then need[i] = width end
                 end
             end
@@ -1187,12 +1234,13 @@ function Report.OnRowMouseEnter(control)
     Report.hoverRow = control
     GT.Theme.HideTip()
     local data = ZO_ScrollList_GetData(control)
-    if data and data.tooltip then
+    local tip = data and Resolve(data.tooltip)
+    if tip then
         -- Anchored to the list (which never moves) at the row's current height, not to the
         -- row itself: rows move and get reused while the list scrolls, and a tooltip tied
         -- to one could trip the game's "Too many anchors processed" error.
         local list = Report.list
-        GT.Theme.ShowTipAt(nil, Report.Pretty(data.tooltip), BOTTOM, list, TOP, 0, control:GetTop() - list:GetTop() - 4)
+        GT.Theme.ShowTipAt(nil, Report.Pretty(tip), BOTTOM, list, TOP, 0, control:GetTop() - list:GetTop() - 4)
     elseif data and data.cells then
         -- 1.34.48: a row with no tip of its own shows, in full, the cells that end in "...".
         local cut = {}
@@ -1269,6 +1317,7 @@ local function SetUpButton(tabId)
 end
 
 function Report:Refresh()
+    if self.finishWarm then self.finishWarm() end   -- 2026.12.22.01: see the row warm-up above
     if not self.control or self.control:IsHidden() then return end
     self.refreshPending = false
     -- Lists built during this redraw are shared through Report:Cached.
@@ -1604,6 +1653,7 @@ end
 local TAB_ALIAS = { hoppers = "watchlist", auto = "log", sales = "trader" }
 
 function Report:Show(tabId)
+    if self.finishWarm then self.finishWarm() end   -- 2026.12.22.01: rows made ahead are handed back first
     if tabId == "auto" then
         GT.HistoryTab:ShowAuto()
     elseif tabId == "sales" then

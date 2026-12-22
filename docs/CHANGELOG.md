@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.22.01
+- History tab: much faster to open and redraw. Hover text and right-click menus are made when you use them, the log is sorted once per change, and returns are matched with less work.
+- Opening the window and the Members tab: list rows are made ahead of time while you stand idle after login, member menus are made when you right-click, and column widths are measured once per text.
+- Command Center counts (inactive members): worked out in the background at most every 5 minutes, so the strip no longer pauses the game once a minute.
+
 ## 2026.12.21.15
 - Export / copy while Stealth mode hides gold amounts: the copy box no longer shows raw icon codes (like |t18:18:...|t), and the columns are copied with tabs (shown with | on screen) like every other export.
 

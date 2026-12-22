@@ -291,16 +291,23 @@ CC:RegisterTile({
 -- 1.34.36 tiles. All start turned off (not essential). Each one only counts while its feature
 -- is turned on in this addon; otherwise its card line says the feature is off.
 ------------------------------------------------------------------------------
-local KEEP_S = 60   -- roster and blacklist reads take some work, so they are kept for a minute
-
--- A value worked out at most once a minute. Reset(key) makes the next call work it out again.
+-- 2026.12.22.01 (ESO Profiler: every minute the strip's count stalled a frame while the inactive
+-- list was built again): kept for 5 minutes, and an old value is given out while the new one is
+-- worked out a moment later, in a frame of its own. Reset(key) makes the next call work it out
+-- again at once.
+local KEEP_S = 300
 local kept = {}
 local function Kept(key, build)
     local now = GetTimeStamp()
     local entry = kept[key]
-    if not entry or now - entry.at >= KEEP_S then
+    if not entry then
         entry = { at = now, value = build() }
         kept[key] = entry
+    elseif now - entry.at >= KEEP_S and not entry.pending then
+        entry.pending = true
+        zo_callLater(function()
+            if kept[key] == entry then kept[key] = { at = GetTimeStamp(), value = build() } end
+        end, 100)
     end
     return entry.value
 end
