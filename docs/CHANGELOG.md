@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.21.14
+- Export / copy and the bank report copy windows: the hint line shows the | mark again ("The | marks are only on screen"). The game hid it as a formatting character.
+
 ## 2026.12.21.12
 - Big numbers use the grouping mark of your game language (12,345 in English, 12.345 in German). The lines written to guild notes stay as they were.
 
