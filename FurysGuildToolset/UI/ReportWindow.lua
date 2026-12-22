@@ -1317,8 +1317,10 @@ local function SetUpButton(tabId)
 end
 
 function Report:Refresh()
-    if self.finishWarm then self.finishWarm() end   -- 2026.12.22.01: see the row warm-up above
     if not self.control or self.control:IsHidden() then return end
+    -- 2026.12.22.01: see the row warm-up above. 2026.12.22.02: only once the window shows, so a
+    -- refresh while it is closed no longer builds every warm-up row in one frame.
+    if self.finishWarm then self.finishWarm() end
     self.refreshPending = false
     -- Lists built during this redraw are shared through Report:Cached.
     self.frame = {}

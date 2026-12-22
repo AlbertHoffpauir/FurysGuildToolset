@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.22.02
+- Behind the scenes: the list rows made ahead of time are no longer all finished in one go when something refreshes the window while it is closed. Nothing changes on screen.
+
 ## 2026.12.22.01
 - History tab: much faster to open and redraw. Hover text and right-click menus are made when you use them, the log is sorted once per change, and returns are matched with less work.
 - Opening the window and the Members tab: list rows are made ahead of time while you stand idle after login, member menus are made when you right-click, and column widths are measured once per text.
