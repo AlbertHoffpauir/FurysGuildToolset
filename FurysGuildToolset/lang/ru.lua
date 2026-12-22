@@ -3485,7 +3485,7 @@ SI_FURYSGUILDTOOLSET_CAL_TODAY = "Сегодня",
 SI_FURYSGUILDTOOLSET_CAL_TODAY_TIP = "Назад к этому месяцу.",
 SI_FURYSGUILDTOOLSET_CAL_MORE = "+%d ещё",
 SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS = "Открыть в Событиях",
-SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS_TIP = "Открывает вкладку События с полем для записей на это событие. Скопируйте пост sesh в Discord и вставьте его туда.",
+SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS_TIP = "Показывает это событие на вкладке События: название, время и описание. В календаре sesh нет записей, добавьте их там кнопкой «Вставить записи» из поста sesh.",
 SI_FURYSGUILDTOOLSET_CAL_POST_IN_GUILD_CHAT = "В чат",
 SI_FURYSGUILDTOOLSET_CAL_POST_IN_GUILD_CHAT_TIP = "Помещает это событие в поле чата гильдии, с днём, временем и сколько осталось до начала. Вы нажимаете Enter, чтобы отправить.",
 SI_FURYSGUILDTOOLSET_CAL_COPY_FOR_DISCORD_TIP = "Это событие как сообщение Discord. Discord показывает время в часовом поясе каждого читателя.",
@@ -3561,6 +3561,6 @@ SI_FURYSGUILDTOOLSET_CAL_LINK_REMOVED = "Ссылка Sesh удалена для
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_TITLE = "Перезагрузить интерфейс сейчас?",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_TEXT = "Игра сохраняет ваши настройки при /reloadui или выходе. Помощник Календаря читает оттуда вашу ссылку Sesh, поэтому перезагрузка сейчас позволит ему начать раньше.",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_YES = "Перезагрузить UI",
-SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR = "Вставьте пост sesh для %s, чтобы прочитать записи.",
+SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR = "%s на вкладке События. Чтобы добавить записи, скопируйте пост sesh в Discord и нажмите «Вставить записи».",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

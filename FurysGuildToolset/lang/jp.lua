@@ -3485,7 +3485,7 @@ SI_FURYSGUILDTOOLSET_CAL_TODAY = "今日",
 SI_FURYSGUILDTOOLSET_CAL_TODAY_TIP = "今月に戻ります。",
 SI_FURYSGUILDTOOLSET_CAL_MORE = "+%d 件",
 SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS = "イベントで開く",
-SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS_TIP = "このイベントのサインアップ欄を開いた状態でイベントタブを開きます。Discord で sesh の投稿をコピーしてそこに貼り付けてください。",
+SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS_TIP = "このイベントをイベントタブに表示します（名前、時間、説明）。sesh のカレンダーにはサインアップがないので、そこで「サインアップを貼り付け」を使って sesh の投稿から追加してください。",
 SI_FURYSGUILDTOOLSET_CAL_POST_IN_GUILD_CHAT = "チャットに出す",
 SI_FURYSGUILDTOOLSET_CAL_POST_IN_GUILD_CHAT_TIP = "このイベントを日付、時刻、開始までの時間と一緒にギルドのチャット欄に入れます。送るには Enter を押します。",
 SI_FURYSGUILDTOOLSET_CAL_COPY_FOR_DISCORD_TIP = "このイベントを Discord のメッセージにします。Discord は時刻を読む人それぞれのタイムゾーンで表示します。",
@@ -3561,6 +3561,6 @@ SI_FURYSGUILDTOOLSET_CAL_LINK_REMOVED = "%s の Sesh リンクを削除しまし
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_TITLE = "今すぐ UI を再読み込みしますか？",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_TEXT = "ゲームは /reloadui かログアウトで設定を保存します。カレンダーヘルパーはそこから Sesh リンクを読むので、今再読み込みすると早く始められます。",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_YES = "UI を再読み込み",
-SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR = "%s の sesh 投稿を貼り付けてサインアップを読んでください。",
+SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR = "%s をイベントタブに表示しました。サインアップを追加するには、Discord で sesh の投稿をコピーして「サインアップを貼り付け」を使ってください。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

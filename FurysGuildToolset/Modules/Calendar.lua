@@ -767,12 +767,23 @@ function Cal:CopyEventForDiscord()
 end
 
 -- Sign-ups live on the Events tab: it reads the sesh post you paste there.
+-- Albert 2026-12-22: Open in Events fills the Events tab with the event (name, time, description)
+-- instead of opening the paste box. sesh's calendar feed carries no sign-ups, so the sheet starts
+-- with no roles; Paste sign-ups on the Events tab reads the sesh post and replaces it.
 function Cal:OpenInEvents()
     local ev = self:Chosen()
     if not ev then return end
+    local E = GT.Events
+    local desc = {}
+    for line in ((ev.d or ""):gsub("\r", "") .. "\n"):gmatch("(.-)\n") do
+        line = Trim(line)
+        if line ~= "" then desc[#desc + 1] = line end
+    end
+    E.sv.event = { title = ev.t, time = "<t:" .. ev.s .. ":F>", sections = {}, desc = desc, requirements = {},
+        pastedAt = GetTimeStamp(), sesh = true, calendarStart = ev.s }
+    E.cache = nil
     U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR), ev.t)
     GT.Report:Show("events")
-    GT.Events:AskPaste()
 end
 
 function Cal:InviteSignedUp()

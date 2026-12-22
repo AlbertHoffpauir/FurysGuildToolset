@@ -1,7 +1,7 @@
 # Changelog
 
-## 2026.12.22.06
-- New Calendar tab (after Events): your guild's sesh calendar as a month grid (or a list), colored by kind. Hover for a quick look, click for details: Open in Events, Post in guild chat, Copy for Discord, Invite signed up.
+## 2026.12.22.07
+- New Calendar tab (after Events): your guild's sesh calendar as a month grid (or a list), colored by kind. Hover for a quick look, click for details: Open in Events (fills the Events tab with the event; Paste sign-ups adds the names), Post in guild chat, Copy for Discord, Invite signed up.
 - Calendar tab buttons: Tonight in chat, Update Message of the day... (asks first, replaces only its own block), Weekly guild mail (fills the Weekly events mail from the calendar), Paste calendar (pasting still works), Sesh link....
 - New Windows Calendar helper (separate download on GitHub, not in the addon): reads each guild's sesh calendar link every 15 minutes and writes the events for the Calendar tab. New events show at your next login or /reloadui.
 
