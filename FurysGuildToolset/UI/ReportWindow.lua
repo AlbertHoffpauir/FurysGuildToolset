@@ -1703,13 +1703,25 @@ end
 -- The game's edit boxes hold a limited amount of text, so big exports are split into
 -- parts on line boundaries. Each part keeps the header line so it pastes on its own.
 
--- Removes color codes and turns item/guild links into their plain names.
+-- Removes color codes and icons and turns item/guild links into their plain names.
+-- 2026.12.21.15: icons (|t...|t) are taken out too; the copy box showed their raw codes.
 local function PlainText(text)
     text = tostring(text or "")
     text = text:gsub("|H[^|]*|h(.-)|h", "%1")
-    text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+    text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|t[^|]*|t", "")
     text = text:gsub("[\r\n\t]+", " ")
     return zo_strtrim(text)
+end
+
+-- 2026.12.21.15: one row's cells as tab-separated columns (shown with " | " in the box, copied
+-- with tabs). A cell that held only an icon is left out, so no empty column is made for it.
+local function PlainCells(cells)
+    local out = {}
+    for _, cell in ipairs(cells) do
+        local text = PlainText(cell)
+        if text ~= "" or tostring(cell) == "" then out[#out + 1] = text end
+    end
+    return table.concat(out, "\t")
 end
 
 -- 2026.12.11.08 (Albert: a search box on every list tab): for tabs with searchable = "rows",
@@ -1727,7 +1739,7 @@ function Report:GetVisibleLines(tab)
     if summary ~= "" then lines[#lines + 1] = summary end
     local rows = tab.GetRows() or {}
     if #rows == 0 then lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_NOTHING_TO_REVIEW) end
-    for _, row in ipairs(rows) do lines[#lines + 1] = PlainText(row.text or table.concat(row.cells or {}, "  ")) end
+    for _, row in ipairs(rows) do lines[#lines + 1] = row.text and PlainText(row.text) or PlainCells(row.cells or {}) end
     return lines
 end
 

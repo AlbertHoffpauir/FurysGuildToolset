@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.21.15
+- Export / copy while Stealth mode hides gold amounts: the copy box no longer shows raw icon codes (like |t18:18:...|t), and the columns are copied with tabs (shown with | on screen) like every other export.
+
 ## 2026.12.21.14
 - Export / copy and the bank report copy windows: the hint line shows the | mark again ("The | marks are only on screen"). The game hid it as a formatting character.
 
