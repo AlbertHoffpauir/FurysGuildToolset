@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.22.03
+- Smoother first seconds after a login or /reloadui: the list rows made ahead of time are made one at a time instead of four.
+
 ## 2026.12.22.02
 - Behind the scenes: the list rows made ahead of time are no longer all finished in one go when something refreshes the window while it is closed. Nothing changes on screen.
 

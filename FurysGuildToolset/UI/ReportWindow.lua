@@ -632,15 +632,14 @@ function Report:Initialize()
     -- 2026.12.22.01 (ESO Profiler: the first open spent 0.2 s making its first 22 rows): the
     -- rows are made ahead of time, four at a time, once you stand idle after login
     -- (LibFury.Prebuild), then handed back to the list. Report:Show finishes it first.
+    -- 2026.12.22.03 (ESO Profiler after a /reloadui: 4 rows a step took about 55 ms): one row a step.
     local pool = ZO_ScrollList_GetDataTypeTable(self.list, COLUMN_ROW_TYPE).pool
     local warmKeys, steps = {}, {}
-    for _ = 1, 6 do
+    for _ = 1, 24 do
         steps[#steps + 1] = function()
-            for _ = 1, 4 do
-                local row, key = pool:AcquireObject()
-                row:SetHidden(true)
-                warmKeys[#warmKeys + 1] = key
-            end
+            local row, key = pool:AcquireObject()
+            row:SetHidden(true)
+            warmKeys[#warmKeys + 1] = key
         end
     end
     steps[#steps + 1] = function()
