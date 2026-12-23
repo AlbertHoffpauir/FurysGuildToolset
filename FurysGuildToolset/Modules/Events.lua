@@ -305,6 +305,15 @@ local function ZoneIn(lower)
     return nil
 end
 
+-- 2026-12-23 (Albert): a sheet filled from the Calendar tab carries the Discord time code
+-- "<t:1798311630:F>"; on screen it reads as your own date and time. Discord copies keep the code.
+function Events.ShowTime(text)
+    if not text then return nil end
+    return (tostring(text):gsub("<t:(%d+)[^>]*>", function(ts)
+        return (GT.Theme.OsDate("%a %b %d, %I:%M %p", tonumber(ts)):gsub(" 0", " "))
+    end))
+end
+
 -- Returns the timestamp and the time zone name it used ("CT", or nil for your own).
 function Events.StartTime(text, now)
     if not text or text == "" then return nil end
@@ -1298,7 +1307,7 @@ function Events:Values(state, name, open)
     local need = self:NeedText(state, open)
     local tag = TrialTag(ev)
     return {
-        event = tag and string.format("%s (%s)", ev.title, tag) or ev.title, time = state.startTs and Relative(state.startTs) or ev.time or "now", date = ev.time or "", me = GetDisplayName(), name = name or "",
+        event = tag and string.format("%s (%s)", ev.title, tag) or ev.title, time = state.startTs and Relative(state.startTs) or Events.ShowTime(ev.time) or "now", date = Events.ShowTime(ev.time) or "", me = GetDisplayName(), name = name or "",
         need = need ~= "" and need or GetString(SI_FURYSGUILDTOOLSET_MORE_PEOPLE),
         cp = (ev.minCP or 0) > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_CP_2), ev.minCP) or "",
         code = Invite:Code(),
@@ -1396,7 +1405,7 @@ function Events:TabSummary()
         local name = section.flex and string.format(GetString(SI_FURYSGUILDTOOLSET_NAME_ANY_ROLE), section.name) or section.name
         parts[#parts + 1] = string.format("%s %d%s%s", name, count, section.max and ("/" .. section.max) or "", here)
     end
-    local line = string.format("|c" .. GT.Theme.HEX.TEXT .. "%s|r%s.  %s.", ev.title, ev.time and (", " .. ev.time) or "", table.concat(parts, "; "))
+    local line = string.format("|c" .. GT.Theme.HEX.TEXT .. "%s|r%s.  %s.", ev.title, ev.time and (", " .. Events.ShowTime(ev.time)) or "", table.concat(parts, "; "))
     if (ev.minCP or 0) > 0 then line = line .. string.format(GetString(SI_FURYSGUILDTOOLSET_CP_3), ev.minCP) end
     local signup, now = self:NeedText(state, state.openSignup), self:NeedText(state, state.openNow)
     if next(state.openNow) == nil then
