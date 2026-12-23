@@ -37,7 +37,7 @@ local ALERT_FEATURE = { bank = "bank", auto = "auto", raffle = "raffle", watchli
 -- 2026.12.11: an important line for the Chat messages levels ("alert": it is on screen already).
 function U.Alert(text, inbox)
     GT.Theme.Chat(text, inbox and ALERT_FEATURE[inbox.tab], "alert")
-    ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, text)
+    PlaySound(SOUNDS.GENERAL_ALERT_ERROR); GT.Theme.Note(text, "warn")
     if inbox then U.Inbox(text, inbox.level, inbox.tab) end
 end
 
