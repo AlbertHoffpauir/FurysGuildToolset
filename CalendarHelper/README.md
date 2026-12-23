@@ -16,7 +16,7 @@ The sesh calendar link has no sign-ups. To read them too, double-click **Calenda
 
 The sign-in is a Discord sign-in that lasts 7 days. The helper shows a Windows notification a day before it runs out and when it has; renewing is the same step, and the window remembers your Discord login, so it is usually one click. The Calendar tab in game also says when it has run out.
 
-The sign-in stays on your PC, scrambled with Windows' own protection so only your Windows user can read it. Never share it: with it, someone can use your sesh dashboard. The window keeps its own Edge profile in the helper's folder (%LOCALAPPDATA%), apart from your normal browser. This reads the sesh website the way your browser does; it is not an official sesh API and can stop working if sesh changes its site. Pick **4** to forget the sign-in.
+The sign-in stays on your PC, scrambled with Windows' own protection so only your Windows user can read it. Never share it: with it, someone can use your sesh dashboard. The window keeps its own Edge profile in the helper's folder (%LOCALAPPDATA%), apart from your normal browser. This reads the sesh website the way your browser does; it is not an official sesh API and can stop working if sesh changes its site. Pick **4** to forget the sign-in; that also removes the window's Edge profile with its Discord login.
 
 ## Good to know
 

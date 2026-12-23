@@ -26,7 +26,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$HelperVersion = '1.1.0'
+$HelperVersion = '1.1.1'
 $TaskName = "Fury's Guild Toolset Calendar"
 $PastDays = 7          # events kept from this many days ago
 $AheadDays = 62        # ... to this many days ahead
@@ -178,12 +178,20 @@ function Get-SignInFromWindow {
     $client = New-Object System.Net.WebClient
     $deadline = (Get-Date).AddMinutes(5)
     $found = $null
+    # 1.1.1: only the sesh dashboard itself is read (any site's /dashboard page matched before).
+    $dashboard = '^https://sesh\.fyi/dashboard'
+    if ($env:FGT_SIGNIN_URL) { $dashboard = '^https?://[^/]+/dashboard' }   # tests only
+    $answered = $false
     while ((Get-Date) -lt $deadline -and -not $found) {
         Start-Sleep -Seconds 2
-        if ($proc.HasExited -and -not $env:FGT_BROWSER) { }
-        try { $targets = $client.DownloadString("http://127.0.0.1:$port/json") | ConvertFrom-Json } catch { continue }
+        try { $targets = $client.DownloadString("http://127.0.0.1:$port/json") | ConvertFrom-Json; $answered = $true }
+        catch {
+            # 1.1.1: the window was closed by hand: stop waiting (it waited out the 5 minutes before).
+            if ($answered) { break }
+            continue
+        }
         foreach ($t in @($targets)) {
-            if ($t.type -ne 'page' -or "$($t.url)" -notmatch '^https?://[^/]+/dashboard') { continue }
+            if ($t.type -ne 'page' -or "$($t.url)" -notmatch $dashboard) { continue }
             try {
                 $expr = "JSON.stringify({t:localStorage.token_type||'',a:localStorage.access_token||'',s:location.pathname.split('/')[2]||''})"
                 $answer = Invoke-Cdp $t.webSocketDebuggerUrl 'Runtime.evaluate' @{ expression = $expr; returnByValue = $true }
@@ -201,7 +209,9 @@ function Get-SignInFromWindow {
 
 if ($SignOut) {
     Remove-Item $SignInFile -Force -ErrorAction SilentlyContinue
-    Say "Forgot the sesh sign-in. Sign-ups are no longer read."
+    # 1.1.1: the sign-in window's own browser profile goes too (it held your Discord login).
+    Remove-Item (Join-Path $StateDir 'browser') -Recurse -Force -ErrorAction SilentlyContinue
+    Say "Forgot the sesh sign-in and the sign-in window's Discord login. Sign-ups are no longer read."
     exit 0
 }
 if ($SignIn) {
@@ -527,11 +537,16 @@ foreach ($guildId in $links.Keys) {
         $moved = @{}
         foreach ($e in $events) {
             if ($e['RECURRENCE-ID'] -and $e['UID']) {
-                $rid = Read-IcsTime $e['RECURRENCE-ID'].Value $e['RECURRENCE-ID'].Params
-                $moved[$e['UID'].Value + '|' + (To-Unix $rid.Utc)] = $true
+                try {
+                    $rid = Read-IcsTime $e['RECURRENCE-ID'].Value $e['RECURRENCE-ID'].Params
+                    $moved[$e['UID'].Value + '|' + (To-Unix $rid.Utc)] = $true
+                } catch { }
             }
         }
+        $unread = 0
         foreach ($e in $events) {
+          # 1.1.1: an event whose dates can't be read is left out (it stopped the whole run before).
+          try {
             if (-not $e['DTSTART']) { continue }
             if ($e['STATUS'] -and $e['STATUS'].Value -eq 'CANCELLED') { continue }
             $start = Read-IcsTime $e['DTSTART'].Value $e['DTSTART'].Params
@@ -561,7 +576,9 @@ foreach ($guildId in $links.Keys) {
                     Roles = $null
                 })
             }
+          } catch { $unread++ }
         }
+        if ($unread -gt 0) { Say ("  Guild {0}: {1} event(s) left out, their dates couldn't be read." -f $guildId, $unread) }
     }
     $sorted = @($items | Sort-Object S | Select-Object -First $MaxEvents)
     if ($seshLogin -and $Script:SignInState -eq 'ok') {
