@@ -165,12 +165,18 @@ end
 
 -- Reads the saved lines into self.entries, the list every tab and module works from.
 function EventLog:LoadPacked()
-    local entries = {}
+    -- 2026.12.22.11 (Q221): each event's saved line is remembered until the log has been pruned, so
+    -- Prune can write the kept lines back as they are instead of packing 20,000 events again.
+    local entries, lines = {}, {}
     for _, line in ipairs(self.sv.packed) do
         local e = Unpack(line)
-        if e then entries[#entries + 1] = e end
+        if e then
+            entries[#entries + 1] = e
+            lines[e] = line
+        end
     end
     self.entries = entries
+    self.loadedLines = lines
 end
 
 -- 1.28.0: moves a log saved by an older version (sv.entries) into the packed log. Every event
@@ -201,6 +207,7 @@ function EventLog:ImportOldLog()
                 if back and SameEvent(e, back) then
                     known[key] = true
                     self.entries[#self.entries + 1] = back
+                    if self.loadedLines then self.loadedLines[back] = line end
                     sv.packed[#sv.packed + 1] = line
                     added = added + 1
                 else
@@ -246,7 +253,12 @@ function EventLog:Prune()
     end
     local overflow = #kept - self.sv.maxEntries
     if overflow > 0 then
-        table.sort(kept, function(a, b) return a.ts < b.ts end)
+        -- 2026.12.22.11 (Q221): a log already in time order (the usual case) isn't sorted again
+        local inOrder = true
+        for i = 2, #kept do
+            if kept[i].ts < kept[i - 1].ts then inOrder = false break end
+        end
+        if not inOrder then table.sort(kept, function(a, b) return a.ts < b.ts end) end
         local newest = {}
         for i = overflow + 1, #kept do newest[#newest + 1] = kept[i] end
         kept = newest
@@ -254,10 +266,11 @@ function EventLog:Prune()
     self.entries = kept
     -- The saved lines follow the list: written again only when something dropped out.
     if #kept ~= #self.sv.packed then
-        local packed = {}
-        for i, e in ipairs(kept) do packed[i] = Pack(e) end
+        local packed, lines = {}, self.loadedLines
+        for i, e in ipairs(kept) do packed[i] = (lines and lines[e]) or Pack(e) end
         self.sv.packed = packed
     end
+    self.loadedLines = nil
     self.returns = nil
 end
 

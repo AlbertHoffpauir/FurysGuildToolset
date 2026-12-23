@@ -12,7 +12,7 @@ That's all. It runs hidden, needs no admin rights, and only writes `AddOns\Furys
 
 ## Sign-ups (optional)
 
-The sesh calendar link has no sign-ups. To read them too, double-click **Calendar helper.cmd** and pick **3 Sign in to sesh**. A small Microsoft Edge window opens on the sesh dashboard: log in with Discord, click Authorize, then click your guild's server. The helper picks up the sign-in by itself and closes the window. (If the window can't open, it shows a manual way instead.)
+The sesh calendar link has no sign-ups. To read them too, double-click **Calendar helper.cmd** and pick **3 Sign in to sesh**. A small Microsoft Edge window opens on the sesh dashboard: log in with Discord, click Authorize, then click your guild's server. The helper picks up the sign-in by itself and closes the window. Sign-ups are read once an hour, and every 15 minutes for events that start within a day; a run by hand reads them all. (If the window can't open, it shows a manual way instead.)
 
 The sign-in is a Discord sign-in that lasts 7 days. The helper shows a Windows notification a day before it runs out and when it has; renewing is the same step, and the window remembers your Discord login, so it is usually one click. The Calendar tab in game also says when it has run out.
 

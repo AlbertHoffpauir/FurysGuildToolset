@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.22.11
+- Shorter load screen with a full History log: at the 20,000 event limit the whole log was sorted and written again at every login. The saved lines are now reused.
+- Calendar tab colors: an event's kind is found from whole words only ("available" no longer reads as PvP, "tournament" as social), and trial and dungeon names are looked for first, so "Moon Hunter Keep" is a dungeon.
+- Events tab: for an event opened from the Calendar tab, the time put in guild chat and whisper texts ({time}, {date}) now ends with your guild's time zone word from the Weekly events mail ("8:00 PM Central").
+- Windows Calendar helper 1.1.2 (separate download): sign-ups are asked for once an hour, and every 15 minutes only for events that start within a day. Helper 1.1.1: closing the sign-in window ends the wait, one unreadable event no longer stops the run, Forget also removes the sign-in window's Discord login.
+
 ## 2026.12.22.10
 - New Calendar tab (after Events): your guild's sesh calendar as a month grid (or a list), colored by kind. Hover for a quick look, click for details: Open in Events (fills the Events tab with the event; Paste sign-ups adds the names), Post in guild chat, Copy for Discord, Invite signed up.
 - Calendar tab buttons: Tonight in chat, Update Message of the day... (asks first, replaces only its own block), Weekly guild mail (fills the Weekly events mail from the calendar), Paste calendar (pasting still works), Sesh link....

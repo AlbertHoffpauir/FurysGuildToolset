@@ -26,7 +26,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$HelperVersion = '1.1.1'
+$HelperVersion = '1.1.2'
 $TaskName = "Fury's Guild Toolset Calendar"
 $PastDays = 7          # events kept from this many days ago
 $AheadDays = 62        # ... to this many days ahead
@@ -34,6 +34,8 @@ $MaxEvents = 400       # per guild
 $MaxDesc = 600         # characters of description kept
 $SignUpPastDays = 1    # sign-ups are read for events from yesterday ...
 $SignUpAheadDays = 14  # ... to two weeks ahead
+$SignUpEveryMinutes = 60   # 1.1.2 (Q216): sign-ups are asked for once an hour ...
+$SignUpSoonHours = 24      # ... and on every run for events that start within a day
 
 # ---------------------------------------------------------------------------------------------
 # Where things are
@@ -88,7 +90,6 @@ function Read-SignIn {
 
 # When the sesh sign-in runs out: Discord tells its own sign-ins' end date. Asked once per sign-in.
 $DiscordBase = 'https://discord.com'
-if ($env:FGT_DISCORD_TEST_BASE) { $DiscordBase = $env:FGT_DISCORD_TEST_BASE }   # offline tests only
 function Get-SignInExpiry($login) {
     try {
         $client = New-Object System.Net.WebClient
@@ -125,7 +126,6 @@ function Show-Reminder([string]$state, [string]$text) {
 # that window by itself (Edge's remote control, listening on this PC only). The window uses its own
 # Edge profile in the helper's folder, so it remembers your Discord login for next week.
 function Find-Browser {
-    if ($env:FGT_BROWSER) { return $env:FGT_BROWSER }   # tests only
     $roots = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA) | Where-Object { $_ }
     foreach ($r in $roots) {
         foreach ($rel in @('Microsoft\Edge\Application\msedge.exe', 'Google\Chrome\Application\chrome.exe')) {
@@ -167,10 +167,8 @@ function Get-SignInFromWindow {
     $listener.Start(); $port = $listener.LocalEndpoint.Port; $listener.Stop()
     $profileDir = Join-Path $StateDir 'browser'
     $start = 'https://sesh.fyi/dashboard'
-    if ($env:FGT_SIGNIN_URL) { $start = $env:FGT_SIGNIN_URL }   # tests only
     $browserArgs = @("--remote-debugging-port=$port", "--remote-debugging-address=127.0.0.1", "--user-data-dir=`"$profileDir`"",
         '--no-first-run', '--no-default-browser-check', '--window-size=560,780', "--app=$start")
-    if ($env:FGT_BROWSER_ARGS) { $browserArgs += ($env:FGT_BROWSER_ARGS -split ' ') }   # tests only
     $proc = Start-Process -FilePath $browser -ArgumentList $browserArgs -PassThru
     Write-Host ""
     Write-Host "A sesh window opened. Log in with Discord (click Authorize), then click your guild's server."
@@ -180,7 +178,6 @@ function Get-SignInFromWindow {
     $found = $null
     # 1.1.1: only the sesh dashboard itself is read (any site's /dashboard page matched before).
     $dashboard = '^https://sesh\.fyi/dashboard'
-    if ($env:FGT_SIGNIN_URL) { $dashboard = '^https?://[^/]+/dashboard' }   # tests only
     $answered = $false
     while ((Get-Date) -lt $deadline -and -not $found) {
         Start-Sleep -Seconds 2
@@ -211,6 +208,7 @@ if ($SignOut) {
     Remove-Item $SignInFile -Force -ErrorAction SilentlyContinue
     # 1.1.1: the sign-in window's own browser profile goes too (it held your Discord login).
     Remove-Item (Join-Path $StateDir 'browser') -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item (Join-Path $StateDir 'signups.json') -Force -ErrorAction SilentlyContinue
     Say "Forgot the sesh sign-in and the sign-in window's Discord login. Sign-ups are no longer read."
     exit 0
 }
@@ -458,7 +456,6 @@ function Lua-String([string]$text, [int]$max) {
 # One sesh website call (tRPC, batched). Answers the parsed results, or throws.
 $Script:SignInState = ''
 $SeshBase = 'https://sesh.fyi'
-if ($env:FGT_SESH_TEST_BASE) { $SeshBase = $env:FGT_SESH_TEST_BASE }   # offline tests only
 function Invoke-Sesh($seshLogin, [string]$procs, $inputs) {
     $map = [ordered]@{}
     for ($i = 0; $i -lt $inputs.Count; $i++) { $map["$i"] = $inputs[$i] }
@@ -510,6 +507,36 @@ if ($seshLogin) { $Script:SignInState = 'ok' } else { $Script:SignInState = 'non
 $signFrom = To-Unix $nowUtc.AddDays(-$SignUpPastDays)
 $signTo = To-Unix $nowUtc.AddDays($SignUpAheadDays)
 $signCount = 0
+# 1.1.2 (Q216): the 15 minute task asked sesh twice for every event on every run. Now an event's
+# sign-ups are asked for once an hour, and on every run only when it starts within a day (or began
+# in the last 3 hours). In between, the last answer is written again. A run by hand (no -Quiet)
+# asks for all of them. The answers are kept in signups.json beside the log.
+$SignCacheFile = Join-Path $StateDir 'signups.json'
+$signCache = $null
+if ($seshLogin -and $Quiet -and (Test-Path $SignCacheFile)) {
+    try { $signCache = [System.IO.File]::ReadAllText($SignCacheFile, [System.Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $signCache = $null }
+    if ($signCache -and ("$($signCache.state)" -ne 'ok' -or -not $signCache.events)) { $signCache = $null }
+}
+$nowUnix = To-Unix $nowUtc
+$signKept = @{}
+$signReused = 0
+# The last answer for an event, when it is still new enough to write again; otherwise $null.
+function Get-KeptSignUps($it) {
+    if (-not $signCache) { return $null }
+    if ($it.S -ge ($nowUnix - 3 * 3600) -and $it.S -le ($nowUnix + $SignUpSoonHours * 3600)) { return $null }
+    $old = $signCache.events.PSObject.Properties[$it.Id]
+    if (-not $old -or -not $old.Value) { return $null }
+    $age = $nowUnix - [long]$old.Value.at
+    if ($age -lt 0 -or $age -ge (($SignUpEveryMinutes - 5) * 60)) { return $null }
+    if ($old.Value.none) { return @{ at = [long]$old.Value.at; none = $true; roles = $null } }
+    if (-not $old.Value.roles) { return $null }
+    $roles = @()
+    foreach ($r in @($old.Value.roles)) {
+        $names = @(); foreach ($n in @($r.people)) { if ($n) { $names += "$n" } }
+        $roles += @{ name = "$($r.name)"; limit = [int]$r.limit; people = $names }
+    }
+    return @{ at = [long]$old.Value.at; roles = $roles }
+}
 
 foreach ($guildId in $links.Keys) {
     $url = $links[$guildId]
@@ -584,17 +611,22 @@ foreach ($guildId in $links.Keys) {
     if ($seshLogin -and $Script:SignInState -eq 'ok') {
         foreach ($it in $sorted) {
             if (-not $it.Id -or $it.S -lt $signFrom -or $it.S -gt $signTo) { continue }
+            $kept = Get-KeptSignUps $it
+            if ($kept) { $it.Roles = $kept.roles; $signKept[$it.Id] = $kept; if ($kept.roles) { $signReused++ }; continue }
+            $failed = $false
             foreach ($server in @($seshLogin.servers)) {
                 try { $it.Roles = Get-SignUps $seshLogin "$server" $it.Id }
                 catch {
                     $code = Get-HttpStatus $_
                     if ($code -eq 401) { $Script:SignInState = 'expired'; Say "The sesh sign-in has run out (it lasts 7 days). Run Calendar helper.cmd and pick Sign in to sesh."; break }
                     Say ("  Sign-ups for {0}: {1}" -f $it.T, ($_.Exception.Message -replace '[\r\n]+', ' '))
-                    $it.Roles = $null
+                    $it.Roles = $null; $failed = $true
                 }
-                if ($it.Roles) { $signCount++; break }
+                if ($it.Roles) { $signCount++; $signKept[$it.Id] = @{ at = $nowUnix; roles = $it.Roles }; break }
             }
             if ($Script:SignInState -ne 'ok') { break }
+            # an event sesh has no sign-ups for is asked about again in an hour too
+            if (-not $it.Roles -and -not $failed) { $signKept[$it.Id] = @{ at = $nowUnix; none = $true } }
         }
     }
     $lines = New-Object System.Collections.ArrayList
@@ -639,7 +671,11 @@ $tmp = $OutFile + '.tmp'
 New-Item -ItemType Directory -Force -Path (Split-Path $OutFile -Parent) | Out-Null
 [System.IO.File]::WriteAllText($tmp, $lua, (New-Object System.Text.UTF8Encoding $false))
 Move-Item -Force $tmp $OutFile
-if ($seshLogin) { Say ("Sign-ups read for {0} event(s)." -f $signCount) }
+if ($seshLogin) {
+    Say ("Sign-ups read for {0} event(s), kept from the last hour for {1}." -f $signCount, $signReused)
+    $keep = @{ state = $Script:SignInState; events = $signKept }
+    try { [System.IO.File]::WriteAllText($SignCacheFile, ($keep | ConvertTo-Json -Depth 7 -Compress), (New-Object System.Text.UTF8Encoding $false)) } catch { }
+}
 if ($seshLogin) {
     $until = $null
     if ($seshLogin.expires) { try { $until = ([datetimeoffset]::Parse("$($seshLogin.expires)")).UtcDateTime } catch { } }
