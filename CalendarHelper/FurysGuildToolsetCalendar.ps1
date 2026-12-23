@@ -104,10 +104,21 @@ if ($SignIn) {
     Write-Host "     $Snippet"
     if ($copied) { Write-Host "     (It is already copied for you: just paste it.)" }
     Write-Host ""
-    Write-Host "  3. That copied your sign-in. Paste it here (right-click or Ctrl+V) and press Enter."
+    Write-Host "  3. That copied your sign-in (the console shows 'undefined': that's normal)."
+    Write-Host "     Come back here and press Enter: the helper reads it from the clipboard itself."
     Write-Host "     It stays on this PC, scrambled so only your Windows user can read it. Never share it."
     Write-Host ""
-    $raw = Read-Host "Sign-in"
+    $raw = ''
+    for ($try = 0; $try -lt 3; $try++) {
+        [void](Read-Host "Press Enter when you've done step 2")
+        $raw = ''
+        try { $raw = "$(Get-Clipboard -Raw)".Trim() } catch { }
+        if ($raw -eq $Snippet) { Write-Host "The clipboard still holds the line itself: run it in the sesh page's Console first (step 2)."; continue }
+        if ($raw -match '^\{.*"a"\s*:') { break }
+        Write-Host "The clipboard doesn't hold a sesh sign-in yet. You can also paste it here instead (right-click), then press Enter."
+        $typed = Read-Host "Sign-in"
+        if ($typed) { $raw = $typed.Trim(); break }
+    }
     try { $got = $raw | ConvertFrom-Json } catch { $got = $null }
     if (-not $got -or -not $got.a -or -not $got.t -or "$($got.s)" -notmatch '^\d{15,22}$') {
         Write-Host "That isn't it. Make sure the page was your server's sesh dashboard (the address has a long number), then try again."
