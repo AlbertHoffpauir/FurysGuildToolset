@@ -114,11 +114,14 @@ if ($SignIn) {
         $raw = ''
         try { $raw = "$(Get-Clipboard -Raw)".Trim() } catch { }
         if ($raw -eq $Snippet) { Write-Host "The clipboard still holds the line itself: run it in the sesh page's Console first (step 2)."; continue }
-        if ($raw -match '^\{.*"a"\s*:') { break }
+        if ($raw -match '\{[^{}]*"a"\s*:') { break }
         Write-Host "The clipboard doesn't hold a sesh sign-in yet. You can also paste it here instead (right-click), then press Enter."
         $typed = Read-Host "Sign-in"
         if ($typed) { $raw = $typed.Trim(); break }
     }
+    # Take the first {...} only: a right-click paste in Windows Terminal can paste it twice.
+    $first = [regex]::Match("$raw", '\{[^{}]*\}')
+    if ($first.Success) { $raw = $first.Value }
     try { $got = $raw | ConvertFrom-Json } catch { $got = $null }
     if (-not $got -or -not $got.a -or -not $got.t -or "$($got.s)" -notmatch '^\d{15,22}$') {
         Write-Host "That isn't it. Make sure the page was your server's sesh dashboard (the address has a long number), then try again."
