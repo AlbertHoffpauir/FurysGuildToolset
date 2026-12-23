@@ -226,6 +226,7 @@ end
 local function Box(name, parent)
     local back = WINDOW_MANAGER:CreateControl(name, parent, CT_BACKDROP)
     back:SetEdgeTexture("", 1, 1, 1, 0)
+    back:SetCenterColor(0, 0, 0, 0)   -- a game backdrop starts solid white
     return back
 end
 
@@ -308,6 +309,7 @@ function Cal:BuildPanel(parent)
     d:SetAnchor(TOPRIGHT, root, TOPRIGHT, 0, 2)
     d:SetAnchor(BOTTOMRIGHT, root, BOTTOMRIGHT, 0, 0)
     d:SetWidth(DETAIL_W)
+    d:SetCenterColor(0, 0, 0, 0.35)   -- a dark shade over the window's worn texture, like the day boxes
     ui.dTitle = Label("$(parent)Title", d, T.FONT_HEADER, T.VIOLET)
     ui.dTitle:SetAnchor(TOPLEFT, d, TOPLEFT, 12, 10)
     ui.dTitle:SetWidth(DETAIL_W - 24)

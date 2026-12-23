@@ -105,15 +105,18 @@ end
 function Members:Initialize(sv)
     self.sv = sv
     -- Rank dates logged by the History tab before this module existed.
+    -- 2026.12.22.13: once the History log has been read (it is read in pieces after the load).
     local log = GT:GetModule("log")
-    for _, e in ipairs(log.entries) do
-        if e.t == "join" then self:Apply(e.g, "join", e.who, e.ts, e.rank)
-        elseif e.t == "app_ok" then self:Apply(e.g, "join", e.target, e.ts, e.rank)
-        elseif e.t == "promote" or e.t == "demote" then self:Apply(e.g, e.t, e.target, e.ts, e.rank)
-        elseif e.t == "leave" then self:Apply(e.g, "leave", e.who, e.ts)
-        elseif e.t == "kick" then self:Apply(e.g, "leave", e.target, e.ts, nil, nil, e.who)
+    log:WhenReady(function()
+        for _, e in ipairs(log.entries) do
+            if e.t == "join" then self:Apply(e.g, "join", e.who, e.ts, e.rank)
+            elseif e.t == "app_ok" then self:Apply(e.g, "join", e.target, e.ts, e.rank)
+            elseif e.t == "promote" or e.t == "demote" then self:Apply(e.g, e.t, e.target, e.ts, e.rank)
+            elseif e.t == "leave" then self:Apply(e.g, "leave", e.who, e.ts)
+            elseif e.t == "kick" then self:Apply(e.g, "leave", e.target, e.ts, nil, nil, e.who)
+            end
         end
-    end
+    end)
     -- 1.26.4: the Last promoted column is gone (Time at rank shows the same); its sort falls back.
     if self.sv.filter.sort == "promoted" then self.sv.filter.sort = "atrank" end
     self:RegisterTabs()

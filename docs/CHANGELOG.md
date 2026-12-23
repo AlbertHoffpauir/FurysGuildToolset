@@ -1,7 +1,10 @@
 # Changelog
 
-## 2026.12.22.12
-- The short notes that showed in the game's corner alerts now show in the shared Fury alert stack, with the addon's icon and name.
+## 2026.12.22.14
+- Calendar tab: the details panel on the right is dark like the rest of the window (it was bright white and hard to read).
+
+## 2026.12.22.13
+- Shorter freeze when the world shows after a login: the History log (up to 20,000 events) is read in small pieces right after the load instead of all at once during it. Guild history reading starts once it is read, a second or two later.
 
 ## 2026.12.22.11
 - Shorter load screen with a full History log: at the 20,000 event limit the whole log was sorted and written again at every login. The saved lines are now reused.
