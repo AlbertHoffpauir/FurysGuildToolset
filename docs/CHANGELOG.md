@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.22.12
+- The short notes that showed in the game's corner alerts now show in the shared Fury alert stack, with the addon's icon and name.
+
 ## 2026.12.22.11
 - Shorter load screen with a full History log: at the 20,000 event limit the whole log was sorted and written again at every login. The saved lines are now reused.
 - Calendar tab colors: an event's kind is found from whole words only ("available" no longer reads as PvP, "tournament" as social), and trial and dungeon names are looked for first, so "Moon Hunter Keep" is a dungeon.
