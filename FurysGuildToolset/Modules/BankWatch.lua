@@ -220,9 +220,15 @@ local function ItemName(link)
 end
 
 -- Midnight (on this PC's clock) at the start of the day that holds ts.
+-- 2026.12.23.06: the last answer is kept. The loops over a member's withdrawals ask for the same
+-- end time again and again; each asking made a new nine-field table (os.date), up to 3.4 million
+-- of them when all bank alerts were worked out again from the History log.
+local dayAskedFor, dayAnswer
 local function DayStart(ts)
+    if ts == dayAskedFor then return dayAnswer end
     local t = os.date("*t", ts)
-    return ts - (t.hour * 3600 + t.min * 60 + t.sec)
+    dayAskedFor, dayAnswer = ts, ts - (t.hour * 3600 + t.min * 60 + t.sec)
+    return dayAnswer
 end
 
 -- Whether a withdrawal at ts counts together with one at endTs: the same calendar day up to
@@ -948,7 +954,7 @@ function BankWatch:GetCaseRow(case)
     local lines = {
         zo_strformat(GetString(SI_FURYSGUILDTOOLSET_IN_3), case.name, case.guildName),
         string.format(GetString(SI_FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED_RANK), case.rankName or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN)),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_FROM_TO), U.FormatDate(case.firstTs), U.FormatDate(case.lastTs)),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_FROM_TO), U.ShownDate(case.firstTs), U.ShownDate(case.lastTs)),
     }
     if case.kind == "items" then
         local items = {}

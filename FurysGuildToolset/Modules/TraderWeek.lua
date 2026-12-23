@@ -643,7 +643,7 @@ function TraderWeek:WeekTooltip(guildId, start, w, o, prev)
     lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_GOLD_OUT_IN_ALL_TRADER_HERALDRY), U.FormatGold(GoldOut(w, o)))
     lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ITEMS_STACKS_IN_ITEMS_STACKS_OUT), w.stacksIn, w.qtyIn, w.stacksOut, w.qtyOut)
     lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_NET_TAX_AND_DEPOSITS_MINUS_GOLD), U.FormatGold(NetGold(w, o)))
-    if w.bankGold then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BANK_GOLD_COUNTED), U.FormatGold(w.bankGold), U.FormatDate(w.bankGoldTs)) end
+    if w.bankGold then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BANK_GOLD_COUNTED), U.FormatGold(w.bankGold), U.ShownDate(w.bankGoldTs)) end
     lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ROSTER_JOINED_LEFT_KICKED), w.joined, w.left, w.kicked)
     return table.concat(lines, "\n")
 end
@@ -1716,7 +1716,7 @@ V.bids = {
     tip = function(e)
         local lines = {}
         if e.rank then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ON_YOUR_LIST), e.rank, U.GuildName(e.g)) end
-        if e.placed then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BID_IN_BY), U.FormatGold(e.placed), e.who or "?", U.FormatDate(e.at)) end
+        if e.placed then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BID_IN_BY), U.FormatGold(e.placed), e.who or "?", U.ShownDate(e.at)) end
         local h = TraderWeek:TraderHistory(e.g, e.name)
         if h then lines[#lines + 1] = h.summary end
         lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_FOR_OPTIONS)

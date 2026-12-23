@@ -102,8 +102,16 @@ function U.FormatAgo(timestamp)
     return string.format(GetString(SI_FURYSGUILDTOOLSET_TIME_AGO), U.FormatDuration(GetTimeStamp() - (timestamp or 0)))
 end
 
+-- The fixed form (2026-12-23 20:05): for list columns (they sort by this text), exports, guild
+-- notes and saved lines.
 function U.FormatDate(timestamp)
     return os.date("%Y-%m-%d %H:%M", timestamp)
+end
+
+-- 2026.12.23.06: a date and time inside a sentence or hover text, written as the other Fury
+-- windows write it: the game language's month name and the 12 or 24 hour clock you chose.
+function U.ShownDate(timestamp)
+    return GT.Theme.DateTime(timestamp)
 end
 
 function U.FormatGold(amount)

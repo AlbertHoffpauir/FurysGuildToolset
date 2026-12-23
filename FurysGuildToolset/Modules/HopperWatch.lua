@@ -670,14 +670,14 @@ function HopperWatch:WatchlistTabRows()
         local function Tip()
         local tip = {}
         for _, ban in ipairs(e.bans) do
-            local by = ban.who and string.format(GetString(SI_FURYSGUILDTOOLSET_BY_ON), ban.who, U.FormatDate(ban.ts)) or GetString(SI_FURYSGUILDTOOLSET_BY_WHOM_IS_UNKNOWN)
+            local by = ban.who and string.format(GetString(SI_FURYSGUILDTOOLSET_BY_ON), ban.who, U.ShownDate(ban.ts)) or GetString(SI_FURYSGUILDTOOLSET_BY_WHOM_IS_UNKNOWN)
             tip[#tip + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BLACKLISTED_IN_2), U.GuildName(ban.guildId), by, ban.note ~= "" and ban.note or GetString(SI_FURYSGUILDTOOLSET_NO_NOTE))
         end
         for _, record in ipairs(e.hops) do
             tip[#tip + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_JOINED_3), record.status == "open" and (GetString(SI_FURYSGUILDTOOLSET_NEW_HOPPER_IN)) or GetString(SI_FURYSGUILDTOOLSET_HOPPED), record.guildName,
-                U.FormatDate(record.joinTs), record.kicked and "kicked" or "left", U.FormatDate(record.leaveTs))
+                U.ShownDate(record.joinTs), record.kicked and "kicked" or "left", U.ShownDate(record.leaveTs))
         end
-        if e.watch then tip[#tip + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ON_YOUR_WATCHLIST_SINCE_DATE), U.FormatDate(e.watch.ts), e.watch.reason or "") end
+        if e.watch then tip[#tip + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ON_YOUR_WATCHLIST_SINCE_DATE), U.ShownDate(e.watch.ts), e.watch.reason or "") end
         return table.concat(tip, "\n")
         end
         local ts = self:LatestTs(e)

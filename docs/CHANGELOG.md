@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.23.06
+- Bank alerts: working them all out again from the History log (Rescan, and after the gap check adds events) is 4 to 10 times faster. Same alerts, far fewer date look-ups.
+- Dates inside hover texts and chat lines (bank alerts, History, Raffle, Bad Guys, Trader, Auto log) now use the game language's month name and your 12 or 24 hour clock, like the other Fury windows. List columns and exports keep the fixed 2026-12-23 20:05 form, because they sort by it.
+
 ## 2026.12.23.05
 - Faster window: a redraw works out only the open tab's title; the other tabs' counts follow within 2 seconds. Before, every redraw of any tab read every roster again for the counts.
 - History: sorting a long list by Details, Guild or Member no longer freezes the game (the sort text is worked out once per event, not for every comparison).

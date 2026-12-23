@@ -2207,12 +2207,12 @@ function Raffle:RowTooltip(r, b)
         if owed > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_STILL_HOLD_OF_MAILED_TICKET), U.FormatGold(owed)) end
     end
     for _, c in ipairs(r.changes) do
-        if c.who == b.who then lines[#lines + 1] = string.format("%s: %s", U.FormatDate(c.ts), c.text) end
+        if c.who == b.who then lines[#lines + 1] = string.format("%s: %s", U.ShownDate(c.ts), c.text) end
     end
     if self:ConfirmOn() then
         local c = r.confirmed[b.who]
         if c then
-            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CONFIRMATION), c.how == "hand" and (GetString(SI_FURYSGUILDTOOLSET_MARKED)) or GetString(SI_FURYSGUILDTOOLSET_MAILED), U.FormatDate(c.ts), TicketsWord(c.n or 0))
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CONFIRMATION), c.how == "hand" and (GetString(SI_FURYSGUILDTOOLSET_MARKED)) or GetString(SI_FURYSGUILDTOOLSET_MAILED), U.ShownDate(c.ts), TicketsWord(c.n or 0))
         elseif b.tickets > 0 then
             lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_NO_TICKET_CONFIRMATION_YET)
         end
@@ -2704,7 +2704,7 @@ function Raffle:UnassignedRows()
         end
         local row = {
             cells = { d.who, U.FormatGold(d.amt), PaymentWhere(d), U.FormatDate(d.ts), d.subj or "", self:UnassignedState(u) },
-            tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_PAID_BY_ON_RAFFLES_SELLING_THEN), d.who, U.FormatGold(d.amt), PaymentWhere(d), U.FormatDate(d.ts),
+            tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_PAID_BY_ON_RAFFLES_SELLING_THEN), d.who, U.FormatGold(d.amt), PaymentWhere(d), U.ShownDate(d.ts),
                 #names > 0 and table.concat(names, "; ") or GetString(SI_FURYSGUILDTOOLSET_NONE)),
         }
         rows[#rows + 1] = GT.Report.AddMenu(row, self:UnassignedMenu(u))

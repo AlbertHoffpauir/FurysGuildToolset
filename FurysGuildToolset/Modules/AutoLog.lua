@@ -186,7 +186,7 @@ function AutoLog:RecordDemotion(info)
     U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO), entry.who, entry.guild, entry.fromRank or "?", entry.toRank)
     U.Inbox(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO_TOOK), entry.who, entry.guild, entry.fromRank or "?", entry.toRank, entry.amount), "bad", "auto")
     U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_WHY_TOOK_FROM_THE_GUILD_BANK),
-        entry.amount, U.FormatDate(entry.firstTs), U.FormatDate(entry.lastTs), entry.rule)
+        entry.amount, U.ShownDate(entry.firstTs), U.ShownDate(entry.lastTs), entry.rule)
     for i = 1, math.min(CHAT_WITHDRAWALS, #list) do
         U.Tell("auto", "imp", "    %s  %s", Time(list[i].ts), list[i].text)
     end
@@ -322,11 +322,11 @@ local function PlainRank(e)
 end
 
 function AutoLog:GetTooltip(e)
-    local lines = { U.FormatDate(e.ts) }
+    local lines = { U.ShownDate(e.ts) }
     if e.kind == "demote" then
         lines[#lines + 1] = zo_strformat(GetString(SI_FURYSGUILDTOOLSET_IN_TO), e.who, e.guild, e.fromRank or "?", e.toRank)
         lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_RULE_TEXT), e.rule)
-        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TOOK_BETWEEN_AND), e.amount, U.FormatDate(e.firstTs), U.FormatDate(e.lastTs))
+        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TOOK_BETWEEN_AND), e.amount, U.ShownDate(e.firstTs), U.ShownDate(e.lastTs))
         for i = 1, math.min(25, #e.withdrawals) do
             local w = e.withdrawals[i]
             lines[#lines + 1] = string.format("  %s  %s", os.date("%m-%d %H:%M", w.ts), w.text)
