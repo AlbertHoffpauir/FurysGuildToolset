@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.22.14
+- Calendar tab: the details panel on the right is dark like the rest of the window (it was bright white and hard to read).
+
 ## 2026.12.22.13
 - Shorter freeze when the world shows after a login: the History log (up to 20,000 events) is read in small pieces right after the load instead of all at once during it. Guild history reading starts once it is read, a second or two later.
 
