@@ -96,10 +96,13 @@ if ($SignIn) {
     Write-Host "Sign-ups come from the sesh website with your sesh sign-in. It lasts 7 days, then do this again."
     Write-Host ""
     Write-Host "  1. In your web browser, open https://sesh.fyi/dashboard, sign in, and click your server."
-    Write-Host "  2. Press F12, click Console, and paste this line, then press Enter"
+    $copied = $false
+    try { Set-Clipboard -Value $Snippet; $copied = $true } catch { }
+    Write-Host "  2. Press F12, click Console (the line with > at the bottom), paste this line with Ctrl+V, then press Enter"
     Write-Host "     (Chrome/Edge may ask you to type 'allow pasting' first):"
     Write-Host ""
     Write-Host "     $Snippet"
+    if ($copied) { Write-Host "     (It is already copied for you: just paste it.)" }
     Write-Host ""
     Write-Host "  3. That copied your sign-in. Paste it here (right-click or Ctrl+V) and press Enter."
     Write-Host "     It stays on this PC, scrambled so only your Windows user can read it. Never share it."
