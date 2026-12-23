@@ -86,38 +86,156 @@ function Read-SignIn {
     } catch { return $null }
 }
 
+# When the sesh sign-in runs out: Discord tells its own sign-ins' end date. Asked once per sign-in.
+$DiscordBase = 'https://discord.com'
+if ($env:FGT_DISCORD_TEST_BASE) { $DiscordBase = $env:FGT_DISCORD_TEST_BASE }   # offline tests only
+function Get-SignInExpiry($login) {
+    try {
+        $client = New-Object System.Net.WebClient
+        $client.Headers.Add('User-Agent', "FurysGuildToolsetCalendar/$HelperVersion")
+        $client.Headers.Add('Authorization', "$($login.t) $($login.a)")
+        $info = $client.DownloadString("$DiscordBase/api/oauth2/@me") | ConvertFrom-Json
+        if ($info.expires) { return ([datetimeoffset]::Parse("$($info.expires)")).UtcDateTime }
+    } catch { }
+    return $null
+}
+
+# Albert 2026-12-23: the helper reminds you when the sesh sign-in is about to run out or has. A Windows
+# notification (no window pops over the game), at most once a day for each state.
+$NotifyFile = Join-Path $StateDir 'reminded.txt'
+function Show-Reminder([string]$state, [string]$text) {
+    $key = "$state " + (Get-Date -Format 'yyyy-MM-dd')
+    if ((Test-Path $NotifyFile) -and ((Get-Content $NotifyFile -Raw).Trim() -eq $key)) { return }
+    Set-Content -Path $NotifyFile -Value $key -Encoding ASCII
+    Say $text
+    if ($IsWindows -eq $false) { return }
+    try {
+        [void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+        [void][Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
+        $esc = [Security.SecurityElement]::Escape($text)
+        $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
+        $xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>Fury's Guild Toolset calendar</text><text>$esc</text></binding></visual></toast>")
+        $appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+        [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show((New-Object Windows.UI.Notifications.ToastNotification $xml))
+    } catch { }
+}
+
+# Albert 2026-12-23 (Q215): the helper opens its own small Microsoft Edge window on the sesh
+# dashboard. You log in with Discord there and click your server; the helper reads the sign-in from
+# that window by itself (Edge's remote control, listening on this PC only). The window uses its own
+# Edge profile in the helper's folder, so it remembers your Discord login for next week.
+function Find-Browser {
+    if ($env:FGT_BROWSER) { return $env:FGT_BROWSER }   # tests only
+    $roots = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA) | Where-Object { $_ }
+    foreach ($r in $roots) {
+        foreach ($rel in @('Microsoft\Edge\Application\msedge.exe', 'Google\Chrome\Application\chrome.exe')) {
+            $path = Join-Path $r $rel
+            if (Test-Path $path) { return $path }
+        }
+    }
+    return $null
+}
+
+function Invoke-Cdp([string]$wsUrl, [string]$method, $params) {
+    $ws = New-Object System.Net.WebSockets.ClientWebSocket
+    $cts = New-Object System.Threading.CancellationTokenSource 10000
+    try {
+        $ws.ConnectAsync([Uri]$wsUrl, $cts.Token).Wait()
+        $msg = @{ id = 1; method = $method; params = $params } | ConvertTo-Json -Compress -Depth 5
+        $bytes = [Text.Encoding]::UTF8.GetBytes($msg)
+        $ws.SendAsync((New-Object ArraySegment[byte] -ArgumentList @(, $bytes)), [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).Wait()
+        if ($method -eq 'Browser.close') { return $null }
+        $buffer = New-Object byte[] 65536
+        $sb = New-Object System.Text.StringBuilder
+        while ($true) {
+            $seg = New-Object ArraySegment[byte] -ArgumentList @(, $buffer)
+            $res = $ws.ReceiveAsync($seg, $cts.Token).Result
+            [void]$sb.Append([Text.Encoding]::UTF8.GetString($buffer, 0, $res.Count))
+            if ($res.EndOfMessage) {
+                $answer = $sb.ToString() | ConvertFrom-Json
+                if ($answer.id -eq 1) { return $answer }
+                [void]$sb.Clear()
+            }
+        }
+    } finally { $ws.Dispose() }
+}
+
+function Get-SignInFromWindow {
+    $browser = Find-Browser
+    if (-not $browser) { return $null }
+    $listener = New-Object System.Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 0
+    $listener.Start(); $port = $listener.LocalEndpoint.Port; $listener.Stop()
+    $profileDir = Join-Path $StateDir 'browser'
+    $start = 'https://sesh.fyi/dashboard'
+    if ($env:FGT_SIGNIN_URL) { $start = $env:FGT_SIGNIN_URL }   # tests only
+    $browserArgs = @("--remote-debugging-port=$port", "--remote-debugging-address=127.0.0.1", "--user-data-dir=`"$profileDir`"",
+        '--no-first-run', '--no-default-browser-check', '--window-size=560,780', "--app=$start")
+    if ($env:FGT_BROWSER_ARGS) { $browserArgs += ($env:FGT_BROWSER_ARGS -split ' ') }   # tests only
+    $proc = Start-Process -FilePath $browser -ArgumentList $browserArgs -PassThru
+    Write-Host ""
+    Write-Host "A sesh window opened. Log in with Discord (click Authorize), then click your guild's server."
+    Write-Host "The helper picks up the sign-in by itself and closes the window. (Waiting up to 5 minutes.)"
+    $client = New-Object System.Net.WebClient
+    $deadline = (Get-Date).AddMinutes(5)
+    $found = $null
+    while ((Get-Date) -lt $deadline -and -not $found) {
+        Start-Sleep -Seconds 2
+        if ($proc.HasExited -and -not $env:FGT_BROWSER) { }
+        try { $targets = $client.DownloadString("http://127.0.0.1:$port/json") | ConvertFrom-Json } catch { continue }
+        foreach ($t in @($targets)) {
+            if ($t.type -ne 'page' -or "$($t.url)" -notmatch '^https?://[^/]+/dashboard') { continue }
+            try {
+                $expr = "JSON.stringify({t:localStorage.token_type||'',a:localStorage.access_token||'',s:location.pathname.split('/')[2]||''})"
+                $answer = Invoke-Cdp $t.webSocketDebuggerUrl 'Runtime.evaluate' @{ expression = $expr; returnByValue = $true }
+                $got = $answer.result.result.value | ConvertFrom-Json
+                if ($got.a -and $got.t -and "$($got.s)" -match '^\d{15,22}$') { $found = $got; break }
+            } catch { }
+        }
+    }
+    try {
+        $version = $client.DownloadString("http://127.0.0.1:$port/json/version") | ConvertFrom-Json
+        [void](Invoke-Cdp $version.webSocketDebuggerUrl 'Browser.close' @{})
+    } catch { }
+    return $found
+}
+
 if ($SignOut) {
     Remove-Item $SignInFile -Force -ErrorAction SilentlyContinue
     Say "Forgot the sesh sign-in. Sign-ups are no longer read."
     exit 0
 }
 if ($SignIn) {
-    Write-Host ""
-    Write-Host "Sign-ups come from the sesh website with your sesh sign-in. It lasts 7 days, then do this again."
-    Write-Host ""
-    Write-Host "  1. In your web browser, open https://sesh.fyi/dashboard, sign in, and click your server."
-    $copied = $false
-    try { Set-Clipboard -Value $Snippet; $copied = $true } catch { }
-    Write-Host "  2. Press F12, click Console (the line with > at the bottom), paste this line with Ctrl+V, then press Enter"
-    Write-Host "     (Chrome/Edge may ask you to type 'allow pasting' first):"
-    Write-Host ""
-    Write-Host "     $Snippet"
-    if ($copied) { Write-Host "     (It is already copied for you: just paste it.)" }
-    Write-Host ""
-    Write-Host "  3. That copied your sign-in (the console shows 'undefined': that's normal)."
-    Write-Host "     Come back here and press Enter: the helper reads it from the clipboard itself."
-    Write-Host "     It stays on this PC, scrambled so only your Windows user can read it. Never share it."
-    Write-Host ""
     $raw = ''
-    for ($try = 0; $try -lt 3; $try++) {
-        [void](Read-Host "Press Enter when you've done step 2")
+    $fromWindow = Get-SignInFromWindow
+    if ($fromWindow) { $raw = ($fromWindow | ConvertTo-Json -Compress) }
+    else {
+        Write-Host ""
+        Write-Host "The sign-in window didn't work, so here is the manual way. It lasts 7 days, then do this again."
+        Write-Host ""
+        Write-Host "  1. In your web browser, open https://sesh.fyi/dashboard, sign in, and click your server."
+        $copied = $false
+        try { Set-Clipboard -Value $Snippet; $copied = $true } catch { }
+        Write-Host "  2. Press F12, click Console (the line with > at the bottom), paste this line with Ctrl+V, then press Enter"
+        Write-Host "     (Chrome/Edge may ask you to type 'allow pasting' first):"
+        Write-Host ""
+        Write-Host "     $Snippet"
+        if ($copied) { Write-Host "     (It is already copied for you: just paste it.)" }
+        Write-Host ""
+        Write-Host "  3. That copied your sign-in (the console shows 'undefined': that's normal)."
+        Write-Host "     Come back here and press Enter: the helper reads it from the clipboard itself."
+        Write-Host "     It stays on this PC, scrambled so only your Windows user can read it. Never share it."
+        Write-Host ""
         $raw = ''
-        try { $raw = "$(Get-Clipboard -Raw)".Trim() } catch { }
-        if ($raw -eq $Snippet) { Write-Host "The clipboard still holds the line itself: run it in the sesh page's Console first (step 2)."; continue }
-        if ($raw -match '\{[^{}]*"a"\s*:') { break }
-        Write-Host "The clipboard doesn't hold a sesh sign-in yet. You can also paste it here instead (right-click), then press Enter."
-        $typed = Read-Host "Sign-in"
-        if ($typed) { $raw = $typed.Trim(); break }
+        for ($try = 0; $try -lt 3; $try++) {
+            [void](Read-Host "Press Enter when you've done step 2")
+            $raw = ''
+            try { $raw = "$(Get-Clipboard -Raw)".Trim() } catch { }
+            if ($raw -eq $Snippet) { Write-Host "The clipboard still holds the line itself: run it in the sesh page's Console first (step 2)."; continue }
+            if ($raw -match '\{[^{}]*"a"\s*:') { break }
+            Write-Host "The clipboard doesn't hold a sesh sign-in yet. You can also paste it here instead (right-click), then press Enter."
+            $typed = Read-Host "Sign-in"
+            if ($typed) { $raw = $typed.Trim(); break }
+        }
     }
     # Take the first {...} only: a right-click paste in Windows Terminal can paste it twice.
     $first = [regex]::Match("$raw", '\{[^{}]*\}')
@@ -360,40 +478,6 @@ function Get-SignUps($seshLogin, [string]$server, [string]$eventId) {
         $roles += @{ name = "$($opts[$i].name)"; limit = $limit; people = $names }
     }
     return $roles
-}
-
-# When the sesh sign-in runs out: Discord tells its own sign-ins' end date. Asked once per sign-in.
-$DiscordBase = 'https://discord.com'
-if ($env:FGT_DISCORD_TEST_BASE) { $DiscordBase = $env:FGT_DISCORD_TEST_BASE }   # offline tests only
-function Get-SignInExpiry($login) {
-    try {
-        $client = New-Object System.Net.WebClient
-        $client.Headers.Add('User-Agent', "FurysGuildToolsetCalendar/$HelperVersion")
-        $client.Headers.Add('Authorization', "$($login.t) $($login.a)")
-        $info = $client.DownloadString("$DiscordBase/api/oauth2/@me") | ConvertFrom-Json
-        if ($info.expires) { return ([datetimeoffset]::Parse("$($info.expires)")).UtcDateTime }
-    } catch { }
-    return $null
-}
-
-# Albert 2026-12-23: the helper reminds you when the sesh sign-in is about to run out or has. A Windows
-# notification (no window pops over the game), at most once a day for each state.
-$NotifyFile = Join-Path $StateDir 'reminded.txt'
-function Show-Reminder([string]$state, [string]$text) {
-    $key = "$state " + (Get-Date -Format 'yyyy-MM-dd')
-    if ((Test-Path $NotifyFile) -and ((Get-Content $NotifyFile -Raw).Trim() -eq $key)) { return }
-    Set-Content -Path $NotifyFile -Value $key -Encoding ASCII
-    Say $text
-    if ($IsWindows -eq $false) { return }
-    try {
-        [void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
-        [void][Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
-        $esc = [Security.SecurityElement]::Escape($text)
-        $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
-        $xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>Fury's Guild Toolset calendar</text><text>$esc</text></binding></visual></toast>")
-        $appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
-        [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show((New-Object Windows.UI.Notifications.ToastNotification $xml))
-    } catch { }
 }
 
 function Get-HttpStatus($err) {

@@ -12,9 +12,11 @@ That's all. It runs hidden, needs no admin rights, and only writes `AddOns\Furys
 
 ## Sign-ups (optional)
 
-The sesh calendar link has no sign-ups. To read them too, double-click **Calendar helper.cmd** and pick **3 Sign in to sesh**. It shows a one-line copy step to run on the sesh website (F12 > Console) and asks you to paste the result. The sign-in is a Discord sign-in that lasts 7 days, so do this once a week; the Calendar tab tells you when it has run out.
+The sesh calendar link has no sign-ups. To read them too, double-click **Calendar helper.cmd** and pick **3 Sign in to sesh**. A small Microsoft Edge window opens on the sesh dashboard: log in with Discord, click Authorize, then click your guild's server. The helper picks up the sign-in by itself and closes the window. (If the window can't open, it shows a manual way instead.)
 
-The sign-in stays on your PC, scrambled with Windows' own protection so only your Windows user can read it. Never share it: with it, someone can use your sesh dashboard. This reads the sesh website the way your browser does; it is not an official sesh API and can stop working if sesh changes its site. Pick **4** to forget it.
+The sign-in is a Discord sign-in that lasts 7 days. The helper shows a Windows notification a day before it runs out and when it has; renewing is the same step, and the window remembers your Discord login, so it is usually one click. The Calendar tab in game also says when it has run out.
+
+The sign-in stays on your PC, scrambled with Windows' own protection so only your Windows user can read it. Never share it: with it, someone can use your sesh dashboard. The window keeps its own Edge profile in the helper's folder (%LOCALAPPDATA%), apart from your normal browser. This reads the sesh website the way your browser does; it is not an official sesh API and can stop working if sesh changes its site. Pick **4** to forget the sign-in.
 
 ## Good to know
 
