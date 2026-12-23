@@ -432,7 +432,9 @@ foreach ($guildId in $links.Keys) {
                     U = if ($e['URL']) { $e['URL'].Value } else { '' }
                     AllDay = $start.AllDay
                     # The sesh event id (the same number as in the sesh website's address); past ones end in -done.
-                    Id = if (-not $e['RRULE'] -and $uid -match '^\d{15,22}$') { $uid } else { '' }
+                    # sesh writes each repeating event as its next date (UID = that date's event id) plus a
+                    # repeat rule, so the id belongs to the first date only.
+                    Id = if ($uid -match '^\d{15,22}$' -and (-not $e['RRULE'] -or $su -eq (To-Unix $start.Utc))) { $uid } else { '' }
                     Roles = $null
                 })
             }
@@ -447,6 +449,7 @@ foreach ($guildId in $links.Keys) {
                 catch {
                     $code = Get-HttpStatus $_
                     if ($code -eq 401) { $Script:SignInState = 'expired'; Say "The sesh sign-in has run out (it lasts 7 days). Run Calendar helper.cmd and pick Sign in to sesh."; break }
+                    Say ("  Sign-ups for {0}: {1}" -f $it.T, ($_.Exception.Message -replace '[\r\n]+', ' '))
                     $it.Roles = $null
                 }
                 if ($it.Roles) { $signCount++; break }
