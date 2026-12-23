@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.22.13
+- Shorter freeze when the world shows after a login: the History log (up to 20,000 events) is read in small pieces right after the load instead of all at once during it. Guild history reading starts once it is read, a second or two later.
+
 ## 2026.12.22.11
 - Shorter load screen with a full History log: at the 20,000 event limit the whole log was sorted and written again at every login. The saved lines are now reused.
 - Calendar tab colors: an event's kind is found from whole words only ("available" no longer reads as PvP, "tournament" as social), and trial and dungeon names are looked for first, so "Moon Hunter Keep" is a dungeon.

@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.22.12"
+GT.version = "2026.12.22.13"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -219,7 +219,8 @@ function OnPlayerActivated()
         GT.Theme.Welcome(GT.sv, "welcomeShown", GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_TYPE_FGT))
     end
     GT:ForEachModule("OnPlayerActivated")
-    GT.History:Start()
+    -- 2026.12.22.13: guild history is read once the History log is, so nothing is counted twice.
+    GT.EventLog:WhenReady(function() GT.History:Start() end)
 end
 
 -- Rebuilds bank alerts and the hopper report from the History log using the current
@@ -227,6 +228,11 @@ end
 -- the current settings flag.
 function GT:Rescan()
     local log = self:GetModule("log")
+    -- 2026.12.22.13: right after a login the History log may still be being read
+    if log and not log.ready then
+        log:WhenReady(function() GT:Rescan() end)
+        return
+    end
     local entries = log and log.entries or {}
     local bank, hoppers = self:GetModule("bank"), self:GetModule("hoppers")
     local bankCount = bank and bank.sv and bank:RebuildFromLog(entries) or 0

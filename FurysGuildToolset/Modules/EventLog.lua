@@ -153,14 +153,73 @@ function EventLog:Initialize(sv)
         if sv.maxEntries == 50000 then sv.maxEntries = EventLog.defaults.maxEntries end
         sv.settingsVersion = 2
     end
-    self:LoadPacked()
-    self:ImportOldLog()
-    self:Prune()
-    self.seen = {}
-    for _, e in ipairs(self.entries) do
-        self.seen[SeenKey(e.g, GroupOfType(e.t), e.id)] = true
-    end
+    -- 2026.12.22.13 (Albert Q243 A1, the freeze at login): the saved log (up to 20,000 lines) is
+    -- read in small pieces after the load instead of all at once during it. Until it is read the
+    -- log is empty; everything that needs it waits with EventLog:WhenReady (guild history reading,
+    -- Members' rank dates, Blacklisted by, Rescan).
+    self.entries, self.seen, self.ready = {}, {}, false
+    self.waiting = self.waiting or {}
     self:RegisterTab()
+    self:ReadInPieces()
+end
+
+-- fn runs once the saved log has been read (at once when it already has).
+function EventLog:WhenReady(fn)
+    if self.ready then fn() return end
+    self.waiting = self.waiting or {}
+    self.waiting[#self.waiting + 1] = fn
+end
+
+local READ_STEP = 250   -- saved lines read per step (LibAsync decides how many steps fit in a frame)
+local readTask = LibAsync:Create(GT.name .. "_LogRead")
+
+-- Same work as the old load (LoadPacked, ImportOldLog, Prune, the seen keys), in steps.
+function EventLog:ReadInPieces()
+    local packed = self.sv.packed
+    local entries, lines, i, stage = {}, {}, 1, 1
+    local function Step()
+        if stage == 1 then
+            local last = zo_min(i + READ_STEP - 1, #packed)
+            for n = i, last do
+                local line = packed[n]
+                local e = Unpack(line)
+                if e then
+                    entries[#entries + 1] = e
+                    lines[e] = line
+                end
+            end
+            i = last + 1
+            if i <= #packed then return true end
+            self.entries, self.loadedLines = entries, lines
+            self:ImportOldLog()
+            self:Prune()
+            stage, i = 2, 1
+            return true
+        end
+        local list, seen = self.entries, self.seen
+        local last = zo_min(i + READ_STEP * 4 - 1, #list)
+        for n = i, last do
+            local e = list[n]
+            seen[SeenKey(e.g, GroupOfType(e.t), e.id)] = true
+        end
+        i = last + 1
+        if i <= #list then return true end
+        self:Ready()
+        return false
+    end
+    readTask:Call(Step)
+end
+
+function EventLog:Ready()
+    self.ready = true
+    local waiting = self.waiting or {}
+    self.waiting = {}
+    for _, fn in ipairs(waiting) do fn() end
+    if self.importNote and self.activated then
+        U.Print("%s", self.importNote)
+        self.importNote = nil
+    end
+    GT.Report:RefreshIfShown()
 end
 
 -- Reads the saved lines into self.entries, the list every tab and module works from.
@@ -239,6 +298,7 @@ function EventLog:RemoveOldLog()
 end
 
 function EventLog:OnPlayerActivated()
+    self.activated = true
     if self.importNote then
         U.Print("%s", self.importNote)
         self.importNote = nil
