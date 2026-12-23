@@ -137,7 +137,7 @@ function Cal:EventsFor(guildId)
         local key = ev.s .. "|" .. zo_strlower(ev.t)
         if seen[key] then return end
         seen[key] = true
-        list[#list + 1] = { s = ev.s, e = ev.e, t = ev.t, d = ev.d, w = ev.w, u = ev.u, allDay = ev.allDay, pasted = pasted,
+        list[#list + 1] = { s = ev.s, e = ev.e, t = ev.t, d = ev.d, w = ev.w, u = ev.u, allDay = ev.allDay, pasted = pasted, id = ev.id, r = ev.r,
             key = key, kind = KindOf(ev) }
     end
     local g = self:Feed(guildId)
@@ -482,7 +482,17 @@ function Cal:UpdateDetails()
     where[#where + 1] = GetString(ev.pasted and SI_FURYSGUILDTOOLSET_CAL_FROM_PASTE or SI_FURYSGUILDTOOLSET_CAL_FROM_SESH)
     ui.dWhere:SetText(table.concat(where, "  ·  "))
     ui.dDesc:SetText(ev.d or "")
-    ui.dSign:SetText("|c" .. T.HEX.VIOLET .. GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS) .. "|r\n" .. GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_HOW))
+    local sign = {}
+    for _, role in ipairs(type(ev.r) == "table" and ev.r or {}) do
+        local names = table.concat(role.p or {}, ", ")
+        if (role.l or 0) > 0 then
+            sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE), role.n or "", #(role.p or {}), role.l, names)
+        else
+            sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE_NO_LIMIT), role.n or "", #(role.p or {}), names)
+        end
+    end
+    if #sign == 0 then sign[1] = GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_HOW) end
+    ui.dSign:SetText("|c" .. T.HEX.VIOLET .. GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS) .. "|r\n" .. table.concat(sign, "\n"))
 end
 
 -- A click redraws the window at once (the panel is filled again from PanelShown).
@@ -555,6 +565,7 @@ function Cal:Summary()
         if GetTimeStamp() - read > STALE_HOURS * 3600 then text = "|c" .. T.HEX.WARN .. text .. "  " .. GetString(SI_FURYSGUILDTOOLSET_CAL_HELPER_STALE) .. "|r" end
         parts[#parts + 1] = text
         if g.err and g.err ~= "" then parts[#parts + 1] = "|c" .. T.HEX.BAD .. string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_LAST_ERROR), g.err) .. "|r" end
+        if feed.signin == "expired" then parts[#parts + 1] = "|c" .. T.HEX.WARN .. GetString(SI_FURYSGUILDTOOLSET_CAL_SIGNIN_EXPIRED) .. "|r" end
     end
     local nextEv = self:NextEvent(guildId)
     if nextEv then
@@ -778,6 +789,25 @@ function Cal:OpenInEvents()
     for line in ((ev.d or ""):gsub("\r", "") .. "\n"):gmatch("(.-)\n") do
         line = Trim(line)
         if line ~= "" then desc[#desc + 1] = line end
+    end
+    -- 2026-12-23 (Albert, Q213/Q214): the helper reads the sign-ups from sesh with your sesh sign-in.
+    -- They are written as a sesh-style sheet and read by the Events tab's own paste reader, so the
+    -- tab works exactly as after a paste (matching names to @accounts, Invite, Fill).
+    if type(ev.r) == "table" and #ev.r > 0 then
+        local lines = { ev.t, "Time", "<t:" .. ev.s .. ":F>", "" }
+        for _, role in ipairs(ev.r) do
+            local count = #(role.p or {})
+            lines[#lines + 1] = (role.l or 0) > 0 and string.format("%s (%d/%d)", role.n or "", count, role.l) or string.format("%s (%d)", role.n or "", count)
+            for _, name in ipairs(role.p or {}) do lines[#lines + 1] = name end
+        end
+        E:ReadPaste(table.concat(lines, "\n"))
+        if E.sv.event and E.sv.event.title == ev.t then
+            E.sv.event.desc = desc
+            E.sv.event.calendarStart = ev.s
+            E.cache = nil
+            GT.Report:RefreshIfShown()
+        end
+        return
     end
     E.sv.event = { title = ev.t, time = "<t:" .. ev.s .. ":F>", sections = {}, desc = desc, requirements = {},
         pastedAt = GetTimeStamp(), sesh = true, calendarStart = ev.s }

@@ -10,6 +10,12 @@ ESO addons can't go on the internet, so Guild Toolset can't read sesh by itself.
 
 That's all. It runs hidden, needs no admin rights, and only writes `AddOns\FurysGuildToolset\Data\Calendar.lua` on your PC.
 
+## Sign-ups (optional)
+
+The sesh calendar link has no sign-ups. To read them too, double-click **Calendar helper.cmd** and pick **3 Sign in to sesh**. It shows a one-line copy step to run on the sesh website (F12 > Console) and asks you to paste the result. The sign-in is a Discord sign-in that lasts 7 days, so do this once a week; the Calendar tab tells you when it has run out.
+
+The sign-in stays on your PC, scrambled with Windows' own protection so only your Windows user can read it. Never share it: with it, someone can use your sesh dashboard. This reads the sesh website the way your browser does; it is not an official sesh API and can stop working if sesh changes its site. Pick **4** to forget it.
+
 ## Good to know
 
 - Several officers can run it: each PC keeps its own copy. Nothing goes to the guild unless you click (Message of the day, guild mail, chat posts).

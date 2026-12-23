@@ -603,6 +603,8 @@ Addons can't go on the internet, so a small Windows helper reads sesh for Guild 
 2. In game: Calendar tab > **Sesh link...**, paste the link, and say yes to the reload.
 3. Download [FurysGuildToolsetCalendarHelper.zip](downloads/FurysGuildToolsetCalendarHelper.zip), unzip it anywhere, and double-click **Calendar helper.cmd**. It reads sesh now and offers to run by itself every 15 minutes (hidden, no admin rights).
 
+**Sign-ups (optional):** pick **3 Sign in to sesh** in the helper to read each event's sign-ups too, so **Open in Events** fills the sheet. The sign-in lasts 7 days; the Calendar tab says when to renew it.
+
 The game picks up new events at your next login or `/reloadui`. Each PC keeps its own copy, so several officers can run it. More: [CalendarHelper/README.md](CalendarHelper/README.md).
 
 ## Questions

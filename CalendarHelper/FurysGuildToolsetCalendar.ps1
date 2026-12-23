@@ -12,22 +12,28 @@
 #   FurysGuildToolsetCalendar.ps1 -Quiet      the same with no window (the 15 minute task runs this)
 #   FurysGuildToolsetCalendar.ps1 -Install    run by itself every 15 minutes and at Windows sign-in
 #   FurysGuildToolsetCalendar.ps1 -Uninstall  stop running by itself
+#   FurysGuildToolsetCalendar.ps1 -SignIn     save your sesh sign-in so sign-ups come along (renew weekly)
+#   FurysGuildToolsetCalendar.ps1 -SignOut    forget the sesh sign-in
 #   -Live <folder>                            another game folder (default Documents\Elder Scrolls Online\live)
 
 param(
     [switch]$Quiet,
     [switch]$Install,
     [switch]$Uninstall,
+    [switch]$SignIn,
+    [switch]$SignOut,
     [string]$Live
 )
 
 $ErrorActionPreference = 'Stop'
-$HelperVersion = '1.0.0'
+$HelperVersion = '1.1.0'
 $TaskName = "Fury's Guild Toolset Calendar"
 $PastDays = 7          # events kept from this many days ago
 $AheadDays = 62        # ... to this many days ahead
 $MaxEvents = 400       # per guild
 $MaxDesc = 600         # characters of description kept
+$SignUpPastDays = 1    # sign-ups are read for events from yesterday ...
+$SignUpAheadDays = 14  # ... to two weeks ahead
 
 # ---------------------------------------------------------------------------------------------
 # Where things are
@@ -51,6 +57,67 @@ function Say([string]$text) {
 # ---------------------------------------------------------------------------------------------
 # Run by itself (Task Scheduler, this Windows user only, no admin needed)
 # ---------------------------------------------------------------------------------------------
+# ---------------------------------------------------------------------------------------------
+# sesh sign-in (Albert 2026-12-23, Q213/Q214): sign-ups aren't in the calendar feed. The sesh
+# website reads them with your sesh login, a Discord sign-in that lasts 7 days. You copy it once a
+# week from the sesh website; it is kept scrambled with Windows' own protection (DPAPI), so only
+# your Windows user on this PC can read it. Not an official sesh API: it can stop working.
+# ---------------------------------------------------------------------------------------------
+$SignInFile = Join-Path $StateDir 'sesh-signin.dat'
+$Snippet = "copy(JSON.stringify({t:localStorage.token_type,a:localStorage.access_token,s:location.pathname.split('/')[2]}))"
+
+function Save-SignIn($obj) {
+    $json = $obj | ConvertTo-Json -Compress
+    if ($IsWindows -eq $false) { $text = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json)) }   # test runs off Windows only
+    else { $text = ConvertTo-SecureString $json -AsPlainText -Force | ConvertFrom-SecureString }
+    Set-Content -Path $SignInFile -Value $text -Encoding ASCII
+}
+function Read-SignIn {
+    if (-not (Test-Path $SignInFile)) { return $null }
+    try {
+        $text = (Get-Content -Path $SignInFile -Raw).Trim()
+        if ($IsWindows -eq $false) { $json = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($text)) }
+        else {
+            $secure = ConvertTo-SecureString $text
+            $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+            try { $json = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+        }
+        return ($json | ConvertFrom-Json)
+    } catch { return $null }
+}
+
+if ($SignOut) {
+    Remove-Item $SignInFile -Force -ErrorAction SilentlyContinue
+    Say "Forgot the sesh sign-in. Sign-ups are no longer read."
+    exit 0
+}
+if ($SignIn) {
+    Write-Host ""
+    Write-Host "Sign-ups come from the sesh website with your sesh sign-in. It lasts 7 days, then do this again."
+    Write-Host ""
+    Write-Host "  1. In your web browser, open https://sesh.fyi/dashboard, sign in, and click your server."
+    Write-Host "  2. Press F12, click Console, and paste this line, then press Enter"
+    Write-Host "     (Chrome/Edge may ask you to type 'allow pasting' first):"
+    Write-Host ""
+    Write-Host "     $Snippet"
+    Write-Host ""
+    Write-Host "  3. That copied your sign-in. Paste it here (right-click or Ctrl+V) and press Enter."
+    Write-Host "     It stays on this PC, scrambled so only your Windows user can read it. Never share it."
+    Write-Host ""
+    $raw = Read-Host "Sign-in"
+    try { $got = $raw | ConvertFrom-Json } catch { $got = $null }
+    if (-not $got -or -not $got.a -or -not $got.t -or "$($got.s)" -notmatch '^\d{15,22}$') {
+        Write-Host "That isn't it. Make sure the page was your server's sesh dashboard (the address has a long number), then try again."
+        exit 4
+    }
+    $old = Read-SignIn
+    $servers = @("$($got.s)")
+    if ($old -and $old.servers) { foreach ($x in $old.servers) { if ($servers -notcontains "$x") { $servers += "$x" } } }
+    Save-SignIn ([pscustomobject]@{ t = "$($got.t)"; a = "$($got.a)"; servers = $servers; saved = (Get-Date).ToUniversalTime().ToString('o') })
+    Say "Saved the sesh sign-in. Sign-ups are read from the next run on."
+    exit 0
+}
+
 if ($Uninstall) {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
     Say "Stopped: the Calendar helper no longer runs by itself."
@@ -238,6 +305,47 @@ function Lua-String([string]$text, [int]$max) {
     return '"' + $text + '"'
 }
 
+# One sesh website call (tRPC, batched). Answers the parsed results, or throws.
+$Script:SignInState = ''
+$SeshBase = 'https://sesh.fyi'
+if ($env:FGT_SESH_TEST_BASE) { $SeshBase = $env:FGT_SESH_TEST_BASE }   # offline tests only
+function Invoke-Sesh($seshLogin, [string]$procs, $inputs) {
+    $map = [ordered]@{}
+    for ($i = 0; $i -lt $inputs.Count; $i++) { $map["$i"] = $inputs[$i] }
+    $q = [Uri]::EscapeDataString(($map | ConvertTo-Json -Compress -Depth 5))
+    $client = New-Object System.Net.WebClient
+    $client.Encoding = [System.Text.Encoding]::UTF8
+    $client.Headers.Add('User-Agent', "FurysGuildToolsetCalendar/$HelperVersion")
+    $client.Headers.Add('access_token', $seshLogin.a)
+    $client.Headers.Add('token_type', $seshLogin.t)
+    $text = $client.DownloadString("$SeshBase/trpc/$($procs)?batch=1&input=$q")
+    return @($text | ConvertFrom-Json)
+}
+
+# The sign-ups of one sesh event: @{ name; limit; people = @(names) } per sign-up option, in order.
+function Get-SignUps($seshLogin, [string]$server, [string]$eventId) {
+    $head = Invoke-Sesh $seshLogin 'event.getListItem' @(@{ guild_id = $server; message_id = $eventId })
+    $data = $head[0].result.data
+    if (-not $data -or -not $data.rsvp_options) { return $null }
+    $opts = @($data.rsvp_options | Sort-Object { [int]$_.index })
+    $inputs = @(); foreach ($o in $opts) { $inputs += @{ guild_id = $server; message_id = $eventId; rsvp_option_id = "$($o.id)" } }
+    $procs = (@('event.rsvpedUsers') * $opts.Count) -join ','
+    $users = Invoke-Sesh $seshLogin $procs $inputs
+    $roles = @()
+    for ($i = 0; $i -lt $opts.Count; $i++) {
+        $names = @(); foreach ($u in @($users[$i].result.data)) { if ($u -and $u.name) { $names += "$($u.name)" } }
+        $limit = 0; if ($opts[$i].limit) { $limit = [int]$opts[$i].limit }
+        $roles += @{ name = "$($opts[$i].name)"; limit = $limit; people = $names }
+    }
+    return $roles
+}
+
+function Get-HttpStatus($err) {
+    $ex = $err.Exception
+    while ($ex) { if ($ex.Response -and $ex.Response.StatusCode) { return [int]$ex.Response.StatusCode }; $ex = $ex.InnerException }
+    return 0
+}
+
 # ---------------------------------------------------------------------------------------------
 # Read each guild's feed, write Calendar.lua
 # ---------------------------------------------------------------------------------------------
@@ -247,6 +355,11 @@ $fromUtc = $nowUtc.AddDays(-$PastDays)
 $toUtc = $nowUtc.AddDays($AheadDays)
 $guildBlocks = New-Object System.Collections.ArrayList
 $total = 0
+$seshLogin = Read-SignIn
+if ($seshLogin) { $Script:SignInState = 'ok' } else { $Script:SignInState = 'none' }
+$signFrom = To-Unix $nowUtc.AddDays(-$SignUpPastDays)
+$signTo = To-Unix $nowUtc.AddDays($SignUpAheadDays)
+$signCount = 0
 
 foreach ($guildId in $links.Keys) {
     $url = $links[$guildId]
@@ -301,11 +414,29 @@ foreach ($guildId in $links.Keys) {
                     W = if ($e['LOCATION']) { Unescape-Ics $e['LOCATION'].Value } elseif ($e['CATEGORIES']) { Unescape-Ics $e['CATEGORIES'].Value } else { '' }
                     U = if ($e['URL']) { $e['URL'].Value } else { '' }
                     AllDay = $start.AllDay
+                    # The sesh event id (the same number as in the sesh website's address); past ones end in -done.
+                    Id = if (-not $e['RRULE'] -and $uid -match '^\d{15,22}$') { $uid } else { '' }
+                    Roles = $null
                 })
             }
         }
     }
     $sorted = @($items | Sort-Object S | Select-Object -First $MaxEvents)
+    if ($seshLogin -and $Script:SignInState -eq 'ok') {
+        foreach ($it in $sorted) {
+            if (-not $it.Id -or $it.S -lt $signFrom -or $it.S -gt $signTo) { continue }
+            foreach ($server in @($seshLogin.servers)) {
+                try { $it.Roles = Get-SignUps $seshLogin "$server" $it.Id }
+                catch {
+                    $code = Get-HttpStatus $_
+                    if ($code -eq 401) { $Script:SignInState = 'expired'; Say "The sesh sign-in has run out (it lasts 7 days). Run Calendar helper.cmd and pick Sign in to sesh."; break }
+                    $it.Roles = $null
+                }
+                if ($it.Roles) { $signCount++; break }
+            }
+            if ($Script:SignInState -ne 'ok') { break }
+        }
+    }
     $lines = New-Object System.Collections.ArrayList
     foreach ($it in $sorted) {
         $parts = @("s = $($it.S)")
@@ -315,6 +446,15 @@ foreach ($guildId in $links.Keys) {
         if ($it.W) { $parts += 'w = ' + (Lua-String $it.W 80) }
         if ($it.U) { $parts += 'u = ' + (Lua-String $it.U 300) }
         if ($it.AllDay) { $parts += 'allDay = true' }
+        if ($it.Id) { $parts += 'id = "' + $it.Id + '"' }
+        if ($it.Roles) {
+            $rl = @()
+            foreach ($r in $it.Roles) {
+                $ppl = @(); foreach ($n in $r.people) { $ppl += (Lua-String $n 60) }
+                $rl += '{ n = ' + (Lua-String $r.name 40) + ', l = ' + $r.limit + ', p = { ' + ($ppl -join ', ') + ' } }'
+            }
+            $parts += 'r = { ' + ($rl -join ', ') + ' }'
+        }
         [void]$lines.Add('            { ' + ($parts -join ', ') + ' },')
     }
     $errText = if ($err) { ', err = ' + (Lua-String $err 200) } else { '' }
@@ -329,6 +469,7 @@ $lua = @"
 FurysGuildToolset.calendarFeed = {
     read = $(To-Unix $nowUtc),
     helper = "$HelperVersion",
+    signin = "$($Script:SignInState)",
     guilds = {
 $($guildBlocks -join "`n")
     },
@@ -338,5 +479,6 @@ $tmp = $OutFile + '.tmp'
 New-Item -ItemType Directory -Force -Path (Split-Path $OutFile -Parent) | Out-Null
 [System.IO.File]::WriteAllText($tmp, $lua, (New-Object System.Text.UTF8Encoding $false))
 Move-Item -Force $tmp $OutFile
+if ($seshLogin) { Say ("Sign-ups read for {0} event(s)." -f $signCount) }
 Say ("Wrote {0} events for {1} guild(s). The game shows them at your next login or /reloadui." -f $total, $links.Count)
 exit 0
