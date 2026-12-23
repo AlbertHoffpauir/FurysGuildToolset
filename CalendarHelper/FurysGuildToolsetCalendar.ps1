@@ -130,7 +130,12 @@ if ($SignIn) {
     $old = Read-SignIn
     $servers = @("$($got.s)")
     if ($old -and $old.servers) { foreach ($x in $old.servers) { if ($servers -notcontains "$x") { $servers += "$x" } } }
-    Save-SignIn ([pscustomobject]@{ t = "$($got.t)"; a = "$($got.a)"; servers = $servers; saved = (Get-Date).ToUniversalTime().ToString('o') })
+    $newLogin = [pscustomobject]@{ t = "$($got.t)"; a = "$($got.a)"; servers = $servers; saved = (Get-Date).ToUniversalTime().ToString('o'); expires = '' }
+    $exp = Get-SignInExpiry $newLogin
+    if ($exp) { $newLogin.expires = $exp.ToString('o') }
+    Save-SignIn $newLogin
+    Remove-Item $NotifyFile -Force -ErrorAction SilentlyContinue
+    if ($exp) { Write-Host ("The sesh sign-in lasts until {0}. The helper reminds you a day before." -f $exp.ToLocalTime().ToString('ddd MMM d, h:mm tt')) }
     Say "Saved the sesh sign-in. Sign-ups are read from the next run on."
     exit 0
 }
@@ -357,6 +362,40 @@ function Get-SignUps($seshLogin, [string]$server, [string]$eventId) {
     return $roles
 }
 
+# When the sesh sign-in runs out: Discord tells its own sign-ins' end date. Asked once per sign-in.
+$DiscordBase = 'https://discord.com'
+if ($env:FGT_DISCORD_TEST_BASE) { $DiscordBase = $env:FGT_DISCORD_TEST_BASE }   # offline tests only
+function Get-SignInExpiry($login) {
+    try {
+        $client = New-Object System.Net.WebClient
+        $client.Headers.Add('User-Agent', "FurysGuildToolsetCalendar/$HelperVersion")
+        $client.Headers.Add('Authorization', "$($login.t) $($login.a)")
+        $info = $client.DownloadString("$DiscordBase/api/oauth2/@me") | ConvertFrom-Json
+        if ($info.expires) { return ([datetimeoffset]::Parse("$($info.expires)")).UtcDateTime }
+    } catch { }
+    return $null
+}
+
+# Albert 2026-12-23: the helper reminds you when the sesh sign-in is about to run out or has. A Windows
+# notification (no window pops over the game), at most once a day for each state.
+$NotifyFile = Join-Path $StateDir 'reminded.txt'
+function Show-Reminder([string]$state, [string]$text) {
+    $key = "$state " + (Get-Date -Format 'yyyy-MM-dd')
+    if ((Test-Path $NotifyFile) -and ((Get-Content $NotifyFile -Raw).Trim() -eq $key)) { return }
+    Set-Content -Path $NotifyFile -Value $key -Encoding ASCII
+    Say $text
+    if ($IsWindows -eq $false) { return }
+    try {
+        [void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+        [void][Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
+        $esc = [Security.SecurityElement]::Escape($text)
+        $xml = New-Object Windows.Data.Xml.Dom.XmlDocument
+        $xml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>Fury's Guild Toolset calendar</text><text>$esc</text></binding></visual></toast>")
+        $appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+        [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show((New-Object Windows.UI.Notifications.ToastNotification $xml))
+    } catch { }
+}
+
 function Get-HttpStatus($err) {
     $ex = $err.Exception
     while ($ex) { if ($ex.Response -and $ex.Response.StatusCode) { return [int]$ex.Response.StatusCode }; $ex = $ex.InnerException }
@@ -500,5 +539,19 @@ New-Item -ItemType Directory -Force -Path (Split-Path $OutFile -Parent) | Out-Nu
 [System.IO.File]::WriteAllText($tmp, $lua, (New-Object System.Text.UTF8Encoding $false))
 Move-Item -Force $tmp $OutFile
 if ($seshLogin) { Say ("Sign-ups read for {0} event(s)." -f $signCount) }
+if ($seshLogin) {
+    $until = $null
+    if ($seshLogin.expires) { try { $until = ([datetimeoffset]::Parse("$($seshLogin.expires)")).UtcDateTime } catch { } }
+    if (-not $until -and $Script:SignInState -eq 'ok') {
+        $until = Get-SignInExpiry $seshLogin
+        if ($until) { $seshLogin | Add-Member -NotePropertyName expires -NotePropertyValue $until.ToString('o') -Force; Save-SignIn $seshLogin }
+    }
+    $renew = "Double-click Calendar helper.cmd and pick 3 Sign in to sesh."
+    if ($Script:SignInState -eq 'expired' -or ($until -and $until -le $nowUtc)) {
+        Show-Reminder 'expired' "Your sesh sign-in has run out, so sign-ups aren't read. $renew"
+    } elseif ($until -and $until -le $nowUtc.AddDays(1)) {
+        Show-Reminder 'soon' ("Your sesh sign-in runs out {0}. $renew" -f $until.ToLocalTime().ToString('ddd h:mm tt'))
+    }
+}
 Say ("Wrote {0} events for {1} guild(s). The game shows them at your next login or /reloadui." -f $total, $links.Count)
 exit 0
