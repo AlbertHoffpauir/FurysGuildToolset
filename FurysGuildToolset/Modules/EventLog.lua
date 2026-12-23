@@ -551,10 +551,16 @@ function EventLog:GapWants(guildId, category)
     -- 2026.12.09.06: a full log (maxEntries) drops its oldest events; reading those back from the
     -- game would add them again and again.
     if #self.entries >= self.sv.maxEntries then
-        local oldest
-        for _, e in ipairs(self.entries) do
-            if not oldest or e.ts < oldest then oldest = e.ts end
+        -- 2026.12.23.05 (full review C8: all 20,000 entries were walked up to 15 times per
+        -- check). The oldest time is kept for as long as the list is the same one, same length.
+        if self.oldestOf ~= self.entries or self.oldestN ~= #self.entries then
+            local oldest
+            for _, e in ipairs(self.entries) do
+                if not oldest or e.ts < oldest then oldest = e.ts end
+            end
+            self.oldestOf, self.oldestN, self.oldestTs = self.entries, #self.entries, oldest
         end
+        local oldest = self.oldestTs
         if oldest then from = math.max(from, oldest) end
     end
     return from

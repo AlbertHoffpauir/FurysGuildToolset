@@ -595,11 +595,14 @@ function Members:GetMemberRow(m)
     }
     if all then cells[#cells + 1] = "|c" .. GT.Theme.HEX.SUB .. U.GuildName(m.guildId) .. "|r" end
     cells[#cells + 1] = "|c" .. GT.Theme.HEX.SUB .. OneLine(m.note) .. "|r"
+    -- 2026.12.23.05 (full review D3): the hover text is worked out when the mouse comes over the
+    -- row. It was written for every member on every redraw (2,500 texts with five full guilds).
+    local function tooltip()
     local who = {}
     for _, part in ipairs({ m.character, self:LevelText(m), self:ClassName(m), self:AllianceName(m) }) do
         if part ~= "" then who[#who + 1] = part end
     end
-    local tooltip = table.concat({
+    local text = table.concat({
         m.name .. " - " .. U.GuildName(m.guildId),
         string.format(GetString(SI_FURYSGUILDTOOLSET_STATUS_TEXT), self:StatusName(m)),
         string.format(GetString(SI_FURYSGUILDTOOLSET_CHARACTER_TEXT), (#who > 0) and table.concat(who, ", ") or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN)),
@@ -611,7 +614,9 @@ function Members:GetMemberRow(m)
         string.format(GetString(SI_FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(SI_FURYSGUILDTOOLSET_NONE_3)),
     }, "\n")
     local oldRank = self:ReturningLine(m.guildId, m.name)
-    if oldRank then tooltip = tooltip .. "\n" .. oldRank end
+    if oldRank then text = text .. "\n" .. oldRank end
+    return text
+    end
     -- Offline members are drawn a bit faded so the ones online now stand out.
     local row = { cells = cells, tooltip = tooltip, faded = not m.online,
         key = m.name .. "|" .. m.guildId, sel = { name = m.name, guildId = m.guildId } }   -- 2026.12.11.09: Ctrl-click / Shift-click
@@ -993,13 +998,16 @@ function Members:GetInactiveRow(m)
         self:InGuildCell(m),
         "|c" .. GT.Theme.HEX.SUB .. OneLine(m.note) .. "|r",
     }
-    local tooltip = table.concat({
-        m.name .. " - " .. U.GuildName(m.guildId),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_IN_GUILD_TEXT), self:DescribeJoined(m)),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_RANK_HELD_TIME), m.rankName, self:DescribeRankTime(m)),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_LAST_ONLINE_TEXT), FormatDay(m.lastOnline)),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(SI_FURYSGUILDTOOLSET_NONE_3)),
-    }, "\n")
+    -- 2026.12.23.05 (full review D3): worked out when the mouse comes over the row
+    local function tooltip()
+        return table.concat({
+            m.name .. " - " .. U.GuildName(m.guildId),
+            string.format(GetString(SI_FURYSGUILDTOOLSET_IN_GUILD_TEXT), self:DescribeJoined(m)),
+            string.format(GetString(SI_FURYSGUILDTOOLSET_RANK_HELD_TIME), m.rankName, self:DescribeRankTime(m)),
+            string.format(GetString(SI_FURYSGUILDTOOLSET_LAST_ONLINE_TEXT), FormatDay(m.lastOnline)),
+            string.format(GetString(SI_FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(SI_FURYSGUILDTOOLSET_NONE_3)),
+        }, "\n")
+    end
     return GT.Report.AddLazyMenu({ cells = cells, tooltip = tooltip }, function() return self:MemberItems(m, true) end, true)
 end
 

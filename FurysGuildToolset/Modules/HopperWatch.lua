@@ -666,6 +666,8 @@ function HopperWatch:WatchlistTabRows()
         local note = open[1] and self:BlacklistNote(open[1]) or e.watch and e.watch.reason or nil
         for _, item in ipairs(GT.Report.ContactItems(name, { note = note })) do actions[#actions + 1] = item end
         for _, item in ipairs(self:BlacklistEditItems(name, e.bans)) do actions[#actions + 1] = item end
+        -- 2026.12.23.05 (full review D3): worked out when the mouse comes over the row
+        local function Tip()
         local tip = {}
         for _, ban in ipairs(e.bans) do
             local by = ban.who and string.format(GetString(SI_FURYSGUILDTOOLSET_BY_ON), ban.who, U.FormatDate(ban.ts)) or GetString(SI_FURYSGUILDTOOLSET_BY_WHOM_IS_UNKNOWN)
@@ -676,10 +678,12 @@ function HopperWatch:WatchlistTabRows()
                 U.FormatDate(record.joinTs), record.kicked and "kicked" or "left", U.FormatDate(record.leaveTs))
         end
         if e.watch then tip[#tip + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ON_YOUR_WATCHLIST_SINCE_DATE), U.FormatDate(e.watch.ts), e.watch.reason or "") end
+        return table.concat(tip, "\n")
+        end
         local ts = self:LatestTs(e)
         rows[#rows + 1] = GT.Report.AddMenu({
             cells = { name, self:LevelText(e), self:ByText(e), self:NoteText(e), ts > 0 and U.FormatAgo(ts) or "" },
-            tooltip = table.concat(tip, "\n"),
+            tooltip = Tip,
             key = name, sel = { name = name, watched = e.watch ~= nil, note = (e.watch and e.watch.reason) or self:NoteText(e, true) },   -- 2026.12.11.09
         }, actions)
     end

@@ -908,8 +908,12 @@ function HT:SortList(list, values)
     local key = f.sortKey or DEFAULT_SORT[self:View()]
     local desc = f.sortDesc ~= false
     local get = values[key] or values[DEFAULT_SORT[self:View()]]
+    -- 2026.12.23.05 (full review D2: the sort text was worked out again for every comparison,
+    -- about 700,000 times for 20,000 events). Once per entry now; the list is dropped after.
+    local keyOf = {}
+    for _, entry in ipairs(list) do keyOf[entry] = get(entry) end
     table.sort(list, function(a, b)
-        local va, vb = get(a), get(b)
+        local va, vb = keyOf[a], keyOf[b]
         if va ~= vb then return Compare(va, vb, desc) end
         return (a.ts or a.last or a.day or 0) > (b.ts or b.last or b.day or 0)
     end)

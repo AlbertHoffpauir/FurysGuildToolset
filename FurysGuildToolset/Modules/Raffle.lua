@@ -2637,7 +2637,8 @@ function Raffle:TabRows()
                 b.last > 0 and U.FormatDate(b.last) or "",
                 self:RowResult(r, b),
             },
-            tooltip = self:RowTooltip(r, b),
+            -- 2026.12.23.05 (full review D3): worked out when the mouse comes over the row
+            tooltip = function() return self:RowTooltip(r, b) end,
         }
         rows[#rows + 1] = GT.Report.AddMenu(row, self:RowMenu(r, b))
     end

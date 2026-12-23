@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.23.05
+- Faster window: a redraw works out only the open tab's title; the other tabs' counts follow within 2 seconds. Before, every redraw of any tab read every roster again for the counts.
+- History: sorting a long list by Details, Guild or Member no longer freezes the game (the sort text is worked out once per event, not for every comparison).
+- Members, Inactive, Bad Guys and Raffle: the hover text of a row is worked out when the mouse comes over it, not for every row on every redraw.
+- The History log's gap check no longer walks the whole log up to 15 times, and waits while you are in a fight.
+- The auto-demote alert window no longer opens in the middle of a fight. The sound plays; the window opens when the fight is over.
+- Column widths are measured right at any UI scale and on 1440p and 4K screens.
+
 ## 2026.12.23.04
 - Mails the addon sends by itself (demotion, kick, welcome and raffle mails) now wait while you have a mail of your own started. Gold, a C.O.D. amount or items left in your started mail could have gone out with the addon's mail, and your started mail was emptied. Chat says once that mails are waiting.
 - Bank alerts: an alert more than two days old no longer closes itself as "put back" when the same member takes one stack and returns it.

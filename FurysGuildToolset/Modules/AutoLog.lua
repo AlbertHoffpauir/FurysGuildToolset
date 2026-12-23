@@ -132,7 +132,20 @@ function AutoLog:ShowAlert(entry)
     FurysGuildToolset_AutoAlertBody:SetText(table.concat(lines, "\n"))
     FurysGuildToolset_AutoAlert:SetHeight(20 + FurysGuildToolset_AutoAlertTitle:GetTextHeight() + 14 + FurysGuildToolset_AutoAlertBody:GetTextHeight() + 18 + 30 + 20)
     PlaySound(SOUNDS.GENERAL_ALERT_ERROR)
-    U.ShowOnTop(FurysGuildToolset_AutoAlert)
+    -- 2026.12.23.05 (full review C9): the window does not open (and take the mouse) in the middle
+    -- of a fight. The sound plays now; the window opens when the fight is over.
+    if not IsUnitInCombat("player") then
+        U.ShowOnTop(FurysGuildToolset_AutoAlert)
+        return
+    end
+    if self.alertWaits then return end
+    self.alertWaits = true
+    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_AutoAlertWait", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+        if inCombat then return end
+        EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_AutoAlertWait", EVENT_PLAYER_COMBAT_STATE)
+        self.alertWaits = false
+        U.ShowOnTop(FurysGuildToolset_AutoAlert)
+    end)
 end
 
 function AutoLog:HideAlert()
