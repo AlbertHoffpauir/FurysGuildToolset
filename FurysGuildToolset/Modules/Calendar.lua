@@ -250,10 +250,13 @@ function Cal:BuildPanel(parent)
     parts[#parts + 1] = "|c" .. OTHER.hex .. OTHER.label .. "|r"
     ui.legend:SetText(table.concat(parts, "   "))
 
-    -- Weekday names: the game's own, starting on Sunday like sesh.
+    -- Weekday names, starting on Sunday like sesh. (The game's own weekday names exist only at
+    -- character select, so they come from GT's language files.)
+    local dowNames = { GetString(SI_FURYSGUILDTOOLSET_SUNDAY), GetString(SI_FURYSGUILDTOOLSET_MONDAY), GetString(SI_FURYSGUILDTOOLSET_TUESDAY),
+        GetString(SI_FURYSGUILDTOOLSET_WEDNESDAY), GetString(SI_FURYSGUILDTOOLSET_THURSDAY), GetString(SI_FURYSGUILDTOOLSET_FRIDAY), GetString(SI_FURYSGUILDTOOLSET_SATURDAY) }
     for i = 1, 7 do
         local d = Label("$(parent)Dow" .. i, root, T.FONT_SMALL, T.BLUE)
-        d:SetText(GetString("SI_GREGORIANCALENDARWEEKDAYS", i))
+        d:SetText(dowNames[i])
         ui.dows[i] = d
     end
 
@@ -351,6 +354,8 @@ function Cal:Layout()
         local dow = ui.dows[i]
         dow:ClearAnchors()
         dow:SetAnchor(TOPLEFT, ui.root, TOPLEFT, (i - 1) * (cellW + GAP) + 5, HEAD_H)
+        dow:SetDimensions(cellW - 8, DOW_H)
+        dow:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     end
     local slots = zo_clamp(math.floor((cellH - 22) / SLOT_H), 0, MAX_SLOTS)
     self.slotsShown = slots
