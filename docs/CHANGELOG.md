@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.03
+- New settings box "On-screen notes": one switch for every notice that can show on screen by itself (automatic actions, bank alerts, bank hoppers and watchlist, bank space, Guild Crier reminder, inactive members at login, raffle, returning members, trader bids). Unticked, the notice only goes to chat.
+
 ## 2026.12.23.02
 - Bank tab: "Mark all seen" also takes the open alerts off Fury's Command Center ("waiting for a warn or demote") until one of them gets worse.
 

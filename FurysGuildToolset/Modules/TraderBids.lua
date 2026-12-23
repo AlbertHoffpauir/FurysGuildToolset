@@ -828,7 +828,7 @@ function TB:RemindCheck()
                 local _, totals = self:Compare(guildId)
                 if totals.missing > 0 then
                     U.Alert(string.format(GetString(SI_FURYSGUILDTOOLSET_OF_YOUR_PLANNED_TRADER_BIDS_AREN), U.GuildName(guildId),
-                        totals.missing, totals.planned, U.FormatDuration(self:Deadline() - GetTimeStamp())), { tab = "trader", level = "warn" })
+                        totals.missing, totals.planned, U.FormatDuration(self:Deadline() - GetTimeStamp())), { tab = "trader", level = "warn" }, "bids")
                 end
             end, true)
         end

@@ -73,7 +73,7 @@ local function TryReminder()
         GC.Say(GetString(SI_FURYSGUILDTOOLSET_REMINDER_NEXT_ROTATION_MESSAGE_LOADED_INTO), "crier", "imp")
         GC.Post(true)
     else
-        PlaySound(SOUNDS.NEW_NOTIFICATION); GT.Theme.Note(GetString(SI_FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD), "info")
+        if GT.Util.OnScreen("crier") then PlaySound(SOUNDS.NEW_NOTIFICATION); GT.Theme.Note(GetString(SI_FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD), "info") end
         GC.Say(GetString(SI_FURYSGUILDTOOLSET_TIME_FOR_A_GUILD_MESSAGE_USE), "crier", "alert")
     end
 end

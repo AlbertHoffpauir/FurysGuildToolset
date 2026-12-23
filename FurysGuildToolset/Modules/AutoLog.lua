@@ -97,7 +97,10 @@ end
 
 -- Large center-screen notice plus a note in the shared alert stack.
 function AutoLog:Notice(title, subtitle, sound)
-    if sound then PlaySound(sound) end; GT.Theme.Note(title, "info")
+    local onScreen = U.OnScreen("auto")
+    -- the big notice below plays the sound itself
+    if onScreen and sound and not self.sv.bigNotice then PlaySound(sound) end
+    if onScreen then GT.Theme.Note(title, "info") end
     if not self.sv.bigNotice then return end
     local params = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT, sound)
     params:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_DISPLAY_ANNOUNCEMENT)
