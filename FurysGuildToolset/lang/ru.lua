@@ -3580,5 +3580,8 @@ SI_FURYSGUILDTOOLSET_CAL_RELOAD_TITLE = "Перезагрузить интерф
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_TEXT = "Игра сохраняет ваши настройки при /reloadui или выходе. Помощник Календаря читает оттуда вашу ссылку Sesh, поэтому перезагрузка сейчас позволит ему начать раньше.",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_YES = "Перезагрузить UI",
 SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR = "%s на вкладке События. Чтобы добавить записи, скопируйте пост sesh в Discord и нажмите «Вставить записи».",
+SI_FURYSGUILDTOOLSET_MAIL_WAITS_FOR_YOUR_DRAFT = "Писем в очереди: %d. Они ждут, потому что у вас есть начатое письмо. Отправьте или очистите его, и они уйдут сами.",
+SI_FURYSGUILDTOOLSET_MAIL_YOU_STARTED_ONE = "у вас есть начатое письмо",
+SI_FURYSGUILDTOOLSET_RESCAN_NEEDS_THE_HISTORY_LOG = "Повторное сканирование читает журнал истории, а он выключен, поэтому ничего не изменено. Включите его в настройках Guild Toolset > Журнал истории и экспорт.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

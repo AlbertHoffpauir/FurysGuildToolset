@@ -3580,5 +3580,8 @@ SI_FURYSGUILDTOOLSET_CAL_RELOAD_TITLE = "¿Recargar la interfaz ahora?",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_TEXT = "El juego guarda tus ajustes con /reloadui o al desconectarte. El ayudante del Calendario lee de ahí tu enlace de Sesh, así que recargar ahora le permite empezar antes.",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_YES = "Recargar interfaz",
 SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR = "%s está en la pestaña Eventos. Para añadir sus inscripciones, copia la publicación de sesh en Discord y usa Pegar inscripciones.",
+SI_FURYSGUILDTOOLSET_MAIL_WAITS_FOR_YOUR_DRAFT = "Correos en espera: %d. Esperan porque tienes un correo empezado. Envíalo o bórralo y saldrán solos.",
+SI_FURYSGUILDTOOLSET_MAIL_YOU_STARTED_ONE = "tienes un correo empezado",
+SI_FURYSGUILDTOOLSET_RESCAN_NEEDS_THE_HISTORY_LOG = "El nuevo análisis lee el registro del historial, y está desactivado, así que no se cambió nada. Actívalo en los ajustes de Guild Toolset > Registro del historial y exportación.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

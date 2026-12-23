@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.23.03"
+GT.version = "2026.12.23.04"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -228,6 +228,12 @@ end
 -- the current settings flag.
 function GT:Rescan()
     local log = self:GetModule("log")
+    -- 2026.12.23.04 (full review A4): a rescan rebuilds from the History log. With the log
+    -- turned off it rebuilt from nothing (or from an old log) and wiped every bank alert.
+    if not (log and log.sv and log.sv.enabled) then
+        GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_RESCAN_NEEDS_THE_HISTORY_LOG))
+        return
+    end
     -- 2026.12.22.13: right after a login the History log may still be being read
     if log and not log.ready then
         log:WhenReady(function() GT:Rescan() end)

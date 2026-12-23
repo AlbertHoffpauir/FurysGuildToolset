@@ -3580,5 +3580,8 @@ SI_FURYSGUILDTOOLSET_CAL_RELOAD_TITLE = "今すぐ UI を再読み込みしま�
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_TEXT = "ゲームは /reloadui かログアウトで設定を保存します。カレンダーヘルパーはそこから Sesh リンクを読むので、今再読み込みすると早く始められます。",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_YES = "UI を再読み込み",
 SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR = "%s をイベントタブに表示しました。サインアップを追加するには、Discord で sesh の投稿をコピーして「サインアップを貼り付け」を使ってください。",
+SI_FURYSGUILDTOOLSET_MAIL_WAITS_FOR_YOUR_DRAFT = "送信待ちのメール: %d 通。書きかけのメールがあるため待機しています。送信するかクリアすると自動で送信されます。",
+SI_FURYSGUILDTOOLSET_MAIL_YOU_STARTED_ONE = "書きかけのメールがあります",
+SI_FURYSGUILDTOOLSET_RESCAN_NEEDS_THE_HISTORY_LOG = "再スキャンは履歴ログを読みますが、履歴ログがオフのため何も変更していません。Guild Toolset の設定 > 履歴ログとエクスポート でオンにしてください。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

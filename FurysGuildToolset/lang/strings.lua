@@ -3589,5 +3589,8 @@ SI_FURYSGUILDTOOLSET_CAL_RELOAD_TITLE = "Reload the UI now?",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_TEXT = "The game saves your settings at /reloadui or logout. The Calendar helper reads your Sesh link from them, so a reload now lets it start sooner.",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_YES = "Reload UI",
 SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR = "%s is on the Events tab. To add its sign-ups, copy the sesh post in Discord and use Paste sign-ups.",
+SI_FURYSGUILDTOOLSET_MAIL_WAITS_FOR_YOUR_DRAFT = "Mails waiting to go out: %d. They wait because you have a mail started. Send it or clear it and they go out by themselves.",
+SI_FURYSGUILDTOOLSET_MAIL_YOU_STARTED_ONE = "you have a mail started",
+SI_FURYSGUILDTOOLSET_RESCAN_NEEDS_THE_HISTORY_LOG = "Rescan reads the History log, and the History log is turned off, so nothing was changed. Turn it on in Guild Toolset settings > History log and export.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

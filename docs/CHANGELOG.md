@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.23.04
+- Mails the addon sends by itself (demotion, kick, welcome and raffle mails) now wait while you have a mail of your own started. Gold, a C.O.D. amount or items left in your started mail could have gone out with the addon's mail, and your started mail was emptied. Chat says once that mails are waiting.
+- Bank alerts: an alert more than two days old no longer closes itself as "put back" when the same member takes one stack and returns it.
+- Bank tab, Rescan: with the History log turned off it wiped every bank alert. It now says that it needs the History log and changes nothing.
+- Auto-demote, raffle payments by mail, the raffle draw and ticket confirmations now ask the game to write the saved file right away, so a game crash soon after no longer loses them (or repeats the demotion at the next login).
+- Raffle: old bank deposits and gold mails are cleaned up again once no raffle in the list needs them. A drawn raffle left in the list kept every deposit for ever.
+- Inactive members: the scan works out each rank's limit once and reads the full row only for members over their limit. Same list, about a tenth of the work.
+- The report window is made ahead of time after login only when this character opened it in the last 7 days (needs LibFury 2026.12.23.03).
+
 ## 2026.12.23.03
 - New settings box "On-screen notes": one switch for every notice that can show on screen by itself (automatic actions, bank alerts, bank hoppers and watchlist, bank space, Guild Crier reminder, inactive members at login, raffle, returning members, trader bids). Unticked, the notice only goes to chat.
 

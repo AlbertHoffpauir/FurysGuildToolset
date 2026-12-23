@@ -271,6 +271,8 @@ end
 
 -- Recomputes the hopper report from the History log (used by /gt reset).
 function HopperWatch:RebuildFromLog(entries)
+    -- 2026.12.23.04 (full review A4): turned off: the saved joins and records stay as they are.
+    if not self.sv.enabled then return 0 end
     local list = {}
     for _, e in ipairs(entries) do
         if e.t == "join" or e.t == "app_ok" or e.t == "leave" or e.t == "kick" then list[#list + 1] = e end

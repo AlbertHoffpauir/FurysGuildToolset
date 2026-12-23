@@ -646,7 +646,8 @@ function Report:Initialize()
         for _, key in ipairs(warmKeys) do pool:ReleaseObject(key) end
         warmKeys = {}
     end
-    self.finishWarm = LibFury.Prebuild(steps)
+    -- 2026.12.23.04: made ahead only when this character opened the report in the last 7 days.
+    self.finishWarm = LibFury.Prebuild(steps, "FurysGuildToolset.report")
     -- Hide a row's hover text as soon as the list scrolls. Left anchored to a row that is moving
     -- (or being reused for another line), the tooltip could trip the game's
     -- "Too many anchors processed" error. Hovering the row again shows it.

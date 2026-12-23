@@ -3580,5 +3580,8 @@ SI_FURYSGUILDTOOLSET_CAL_RELOAD_TITLE = "Benutzeroberfläche jetzt neu laden?",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_TEXT = "Das Spiel speichert deine Einstellungen bei /reloadui oder beim Ausloggen. Der Kalender-Helfer liest deinen Sesh-Link daraus, ein Neuladen jetzt lässt ihn also früher starten.",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_YES = "UI neu laden",
 SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR = "%s steht im Ereignisse-Reiter. Für die Anmeldungen kopiere den sesh-Beitrag in Discord und nutze Anmeldungen einfügen.",
+SI_FURYSGUILDTOOLSET_MAIL_WAITS_FOR_YOUR_DRAFT = "Wartende Nachrichten: %d. Sie warten, weil du eine Nachricht angefangen hast. Sende oder leere sie, dann gehen sie von selbst raus.",
+SI_FURYSGUILDTOOLSET_MAIL_YOU_STARTED_ONE = "du hast eine Nachricht angefangen",
+SI_FURYSGUILDTOOLSET_RESCAN_NEEDS_THE_HISTORY_LOG = "Der neue Scan liest das Verlaufsprotokoll, und das ist ausgeschaltet. Es wurde nichts geändert. Schalte es ein unter Guild Toolset-Einstellungen > Verlaufsprotokoll und Export.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

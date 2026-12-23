@@ -3580,5 +3580,8 @@ SI_FURYSGUILDTOOLSET_CAL_RELOAD_TITLE = "现在重新加载界面？",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_TEXT = "游戏会在 /reloadui 或登出时保存你的设置。日历助手从中读取你的 Sesh 链接，所以现在重新加载能让它更早开始。",
 SI_FURYSGUILDTOOLSET_CAL_RELOAD_YES = "重新加载界面",
 SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR = "%s 已在活动标签页。要添加报名，请在 Discord 复制 sesh 帖子并使用「粘贴报名」。",
+SI_FURYSGUILDTOOLSET_MAIL_WAITS_FOR_YOUR_DRAFT = "等待发送的邮件：%d 封。因为你有一封写了一半的邮件，它们在等待。发送或清空它后，这些邮件会自动发出。",
+SI_FURYSGUILDTOOLSET_MAIL_YOU_STARTED_ONE = "你有一封写了一半的邮件",
+SI_FURYSGUILDTOOLSET_RESCAN_NEEDS_THE_HISTORY_LOG = "重新扫描需要读取历史日志，而历史日志已关闭，因此没有任何更改。请在 Guild Toolset 设置 > 历史日志和导出 中开启。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
