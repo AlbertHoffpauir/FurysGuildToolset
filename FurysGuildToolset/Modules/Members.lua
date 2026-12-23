@@ -65,6 +65,7 @@ Members.defaults = {
     memberDays = 21,
     recruitDays = 14,
     alertOnLogin = false,
+    alertOnScreen = true,    -- 2026.12.23.01: off = the login notice only goes to chat
     -- Contact templates. <<1>> = @name, <<2>> = guild, <<3>> = days offline, <<4>> = their limit in days.
     contactSubject = "<<2>>",
     contactText = GetString(SI_FURYSGUILDTOOLSET_HI),
@@ -212,7 +213,13 @@ function Members:OnPlayerActivated()
         zo_callLater(function()
             local n = #self:GetInactive()
             if n > 0 then
-                U.Alert(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_BEEN_OFFLINE_LONGER_THAN_YOUR_LIMIT), n))
+                local text = zo_strformat(GetString(SI_FURYSGUILDTOOLSET_BEEN_OFFLINE_LONGER_THAN_YOUR_LIMIT), n)
+                -- 2026.12.23.01 (Albert Q252): "On screen" off keeps it in chat only
+                if self.sv.alertOnScreen == false then
+                    GT.Theme.Chat(text, nil, "alert")
+                else
+                    U.Alert(text)
+                end
             end
         end, 5000)
     end
@@ -1311,6 +1318,9 @@ function Members:BuildSettings(options)
     local controls = {
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_ALERT_AT_LOGIN), tooltip = GetString(SI_FURYSGUILDTOOLSET_TELL_ME_AT_LOGIN_HOW_MANY),
           getFunc = LibFury.SvGet(sv, "alertOnLogin"), setFunc = LibFury.SvSet(sv, "alertOnLogin"), default = defaults.alertOnLogin },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_ALERT_ON_SCREEN), tooltip = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_ALERT_ON_SCREEN_TIP),
+          getFunc = function() return sv.alertOnScreen ~= false end, setFunc = function(value) sv.alertOnScreen = value end,
+          disabled = function() return not sv.alertOnLogin end, default = defaults.alertOnScreen },
         -- 2026.12.20.03 (Albert): old ranks of people who left; Members tab Show: Removed lists them.
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TELL_ME_WHEN_A_REMOVED_MEMBER_COMES_BACK), tooltip = GetString(SI_FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_WHO_LEFT),
           getFunc = LibFury.SvGet(sv, "returnAlert"), setFunc = LibFury.SvSet(sv, "returnAlert"), default = defaults.returnAlert },

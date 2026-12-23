@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.01
+- Members and inactivity: new "On screen" switch under Alert at login. Off keeps the login notice about members over their limit in chat only.
+
 ## 2026.12.22.14
 - Calendar tab: the details panel on the right is dark like the rest of the window (it was bright white and hard to read).
 
