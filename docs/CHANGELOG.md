@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.23.07
+- Trader tab, past weeks: bids are now sorted out one line per trader. A raised bid is added to the first bid instead of counting as a second one, a trader with a refund lost, and only one trader can be won in a week. Where the bank history cannot tell which bid won, the bids read "unknown" and the week's cost shows "?" instead of a guess. Numbers in past weeks can change.
+- Bid box: another addon that fills the same box can now say so, and Guild Toolset then leaves the box and its chat line alone.
+
 ## 2026.12.23.06
 - Bank alerts: working them all out again from the History log (Rescan, and after the gap check adds events) is 4 to 10 times faster. Same alerts, far fewer date look-ups.
 - Dates inside hover texts and chat lines (bank alerts, History, Raffle, Bad Guys, Trader, Auto log) now use the game language's month name and your 12 or 24 hour clock, like the other Fury windows. List columns and exports keep the fixed 2026-12-23 20:05 form, because they sort by it.
