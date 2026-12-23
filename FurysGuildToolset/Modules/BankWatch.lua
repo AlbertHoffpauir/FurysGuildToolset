@@ -320,6 +320,7 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
         if severity > case.severity then
             case.severity = severity
             case.seen = nil   -- it got worse, so it is new again
+            case.quiet = nil  -- 2026.12.23.02: and back in Fury's Command Center
             if case.status ~= "open" then
                 case.status = "open"
                 case.escalated = true
@@ -1169,6 +1170,12 @@ function BankWatch:RegisterTab()
             { label = GetString(SI_FURYSGUILDTOOLSET_RESCAN_WITH_SETTINGS), tip = GetString(SI_FURYSGUILDTOOLSET_CHECKS_THE_BANK_HISTORY_AGAIN_WITH), fn = function() GT:Rescan() end },
             { label = GetString(SI_FURYSGUILDTOOLSET_MARK_ALL_SEEN), tip = GetString(SI_FURYSGUILDTOOLSET_TAKES_THE_NEW_TAG_OFF_EVERY), fn = function()
                 self:MarkShownSeen()
+                -- 2026.12.23.02 (Albert): the button also takes the open alerts off Fury's Command
+                -- Center ("waiting for a warn or demote") until one gets worse. Leaving the tab does not.
+                for _, case in ipairs(self:GetVisibleCases()) do
+                    if case.status == "open" then case.quiet = true end
+                end
+                if GT.BankTileChanged then GT.BankTileChanged() end
                 GT.Report:RefreshIfShown()
             end },
             { label = GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALL_OPEN), tip = GetString(SI_FURYSGUILDTOOLSET_HIDES_EVERY_ALERT_YOU_HAVEN_T), fn = function()

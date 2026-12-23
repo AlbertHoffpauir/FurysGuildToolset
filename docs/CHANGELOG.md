@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.02
+- Bank tab: "Mark all seen" also takes the open alerts off Fury's Command Center ("waiting for a warn or demote") until one of them gets worse.
+
 ## 2026.12.23.01
 - Members and inactivity: new "On screen" switch under Alert at login. Off keeps the login notice about members over their limit in chat only.
 
