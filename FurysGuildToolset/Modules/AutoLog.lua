@@ -95,9 +95,9 @@ end
 
 -- Notices -------------------------------------------------------------------
 
--- Large center-screen notice plus the usual corner alert.
+-- Large center-screen notice plus a note in the shared alert stack.
 function AutoLog:Notice(title, subtitle, sound)
-    ZO_Alert(UI_ALERT_CATEGORY_ALERT, sound, title)
+    if sound then PlaySound(sound) end; GT.Theme.Note(title, "info")
     if not self.sv.bigNotice then return end
     local params = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT, sound)
     params:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_DISPLAY_ANNOUNCEMENT)
