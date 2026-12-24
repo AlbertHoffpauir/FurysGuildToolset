@@ -588,6 +588,8 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 Your guild's sesh calendar inside Guild Toolset: a month grid like sesh's, with each event colored by kind (trial, dungeon, PvP, social). Hover an event for a quick look, click it for the details on the right.
 
+**Video:** see how the calendar, sesh and the Events tab work together. [Watch it on YouTube](https://www.youtube.com/watch?v=VsZIev_NruY).
+
 - **View:** Month or List. **Show:** All, or one kind. **Guild:** which guild's calendar.
 - **Event details:** Open in Events (read its sign-ups), Post in guild chat, Copy for Discord (times show in each reader's own time zone), Invite signed up.
 - **Tonight in chat:** puts "Tonight: ..." in your guild chat line. You press Enter.

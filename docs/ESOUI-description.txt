@@ -33,6 +33,17 @@ An officer's toolkit for the people who keep a guild running. It watches your gu
 [URL="https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/see-3.jpg"][IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/see-3-small.jpg[/IMG][/URL] [URL="https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/see-4.jpg"][IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/see-4-small.jpg[/IMG][/URL]
 [SIZE="1"][I]Click a picture to see it full size. More pictures are at the top of this page.[/I][/SIZE][/CENTER]
 
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Calendar[/B][/COLOR][/FONT][/SIZE]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/divider.png[/IMG]
+[CENTER][YOUTUBE]VsZIev_NruY[/YOUTUBE]
+[SIZE="1"][URL="https://www.youtube.com/watch?v=VsZIev_NruY"]Watch it on YouTube[/URL][/SIZE][/CENTER]
+Your guild's sesh calendar inside the game, tied to the Events tab. The video shows how the pieces work together.
+[LIST]
+[*][B]Month or List:[/B] each event is colored by kind. Hover for a quick look, click for the details.
+[*][B]Open in Events:[/B] reads an event's sign-ups into the Events tab, where you fill the group and list it in Group Finder.
+[*][B]Tell the guild:[/B] Tonight in guild chat, Copy for Discord, the Message of the day and the weekly guild mail, all written from the calendar.
+[/LIST]
+
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Start in one minute[/B][/COLOR][/FONT][/SIZE]
 [IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/divider.png[/IMG]
 [LIST=1]
