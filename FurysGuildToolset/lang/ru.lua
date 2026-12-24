@@ -271,7 +271,7 @@ SI_FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST = "0 = выкл. Отсчёт �
 SI_FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT = "Автоматически вставлять следующее сообщение в чат",
 SI_FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT = "Вкл.: напоминание вставляет следующее сообщение ротации в поле чата, остаётся нажать Enter. Неотправленное вернётся при следующем напоминании. Выкл.: только оповещение.",
 SI_FURYSGUILDTOOLSET_RESTART_ROTATION = "Начать ротацию заново",
-SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Начинает ротацию заново с начала списка, как новый круг.",
+SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Начинает ротацию заново с начала списка.",
 SI_FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE = "Строка напоминания в чате.",
 SI_FURYSGUILDTOOLSET_MESSAGES = "Сообщения",
 SI_FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA = "По умолчанию (Messages.lua)",

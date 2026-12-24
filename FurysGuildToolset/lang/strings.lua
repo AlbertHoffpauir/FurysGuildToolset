@@ -274,7 +274,7 @@ SI_FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST = "0 = off. Counts from the las
 SI_FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT = "Load the next message into chat automatically",
 SI_FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT = "On: the reminder puts the next rotation message in your chat box, ready for Enter. One you don't send comes back at the next reminder. Off: you just get an alert.",
 SI_FURYSGUILDTOOLSET_RESTART_ROTATION = "Restart rotation",
-SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Start the rotation over from the top of your list, as a new round.",
+SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Start the rotation over from the top of your list.",
 SI_FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE = "The reminder's chat line.",
 SI_FURYSGUILDTOOLSET_MESSAGES = "Messages",
 SI_FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA = "Defaults (Messages.lua)",

@@ -271,7 +271,7 @@ SI_FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST = "0 = aus. Zählt ab der letzt
 SI_FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT = "Nächste Nachricht automatisch in den Chat laden",
 SI_FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT = "An: die Erinnerung setzt die nächste Rotationsnachricht in dein Chatfeld, bereit für Enter. Eine nicht gesendete kommt bei der nächsten Erinnerung wieder. Aus: du bekommst nur einen Hinweis.",
 SI_FURYSGUILDTOOLSET_RESTART_ROTATION = "Neu starten",
-SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Startet die Rotation wieder ab dem Anfang deiner Liste, als neue Runde.",
+SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Startet die Rotation wieder ab dem Anfang deiner Liste.",
 SI_FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE = "Die Chatzeile der Erinnerung.",
 SI_FURYSGUILDTOOLSET_MESSAGES = "Nachrichten",
 SI_FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA = "Standardnachrichten (Messages.lua)",

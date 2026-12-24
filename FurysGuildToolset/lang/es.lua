@@ -271,7 +271,7 @@ SI_FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST = "0 = desactivado. Cuenta desd
 SI_FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT = "Cargar el siguiente mensaje en el chat automáticamente",
 SI_FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT = "Activado: el recordatorio pone el siguiente mensaje de la rotación en tu cuadro de chat, listo para Enter. Uno que no envíes vuelve en el siguiente recordatorio. Desactivado: solo recibes un aviso.",
 SI_FURYSGUILDTOOLSET_RESTART_ROTATION = "Reiniciar rotación",
-SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Empieza la rotación de nuevo desde el principio de tu lista, como una ronda nueva.",
+SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Empieza la rotación de nuevo desde el principio de tu lista.",
 SI_FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE = "La línea de chat del recordatorio.",
 SI_FURYSGUILDTOOLSET_MESSAGES = "Mensajes",
 SI_FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA = "Predeterminados (Messages.lua)",

@@ -271,7 +271,7 @@ SI_FURYSGUILDTOOLSET_N0_OFF_COUNTS_FROM_THE_LAST = "0 = désactivé. Compte depu
 SI_FURYSGUILDTOOLSET_LOAD_THE_NEXT_MESSAGE_INTO_CHAT = "Charger automatiquement le message suivant dans le chat",
 SI_FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT = "Activé : le rappel place le message suivant de la rotation dans votre zone de chat, prêt pour Entrée. Un message non envoyé revient au rappel suivant. Désactivé : vous recevez seulement une alerte.",
 SI_FURYSGUILDTOOLSET_RESTART_ROTATION = "Recommencer la rotation",
-SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Recommence la rotation depuis le haut de votre liste, comme un nouveau tour.",
+SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE = "Recommence la rotation depuis le haut de votre liste.",
 SI_FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE = "La ligne de chat du rappel.",
 SI_FURYSGUILDTOOLSET_MESSAGES = "Messages",
 SI_FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA = "Valeurs par défaut (Messages.lua)",

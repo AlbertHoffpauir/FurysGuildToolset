@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.08
+- Guild Crier: a message added to the rotation no longer comes up several times close together. The rotation now goes by one formula: a message comes back after all weights added up divided by its own weight. With weights adding up to 47, weight 2 comes up about every 23 or 24 posts. A new message comes up once soon, then waits like the others. Your place in the rotation carries over.
+
 ## 2026.12.23.07
 - Trader tab, past weeks: bids are now sorted out one line per trader. A raised bid is added to the first bid instead of counting as a second one, a trader with a refund lost, and only one trader can be won in a week. Where the bank history cannot tell which bid won, the bids read "unknown" and the week's cost shows "?" instead of a guess. Numbers in past weeks can change.
 - Bid box: another addon that fills the same box can now say so, and Guild Toolset then leaves the box and its chat line alone.
