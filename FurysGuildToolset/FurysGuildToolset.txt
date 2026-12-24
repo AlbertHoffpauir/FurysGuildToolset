@@ -5,7 +5,7 @@
 ## AddOnVersion: 2026122309
 ## APIVersion: 101051 101052
 ## SavedVariables: FuryGMT_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibHistoire>=1112 LibCustomMenu>=730 LibAsync>=30106 LibFury>=2026122204
+## DependsOn: LibAddonMenu-2.0>=43 LibHistoire>=1112 LibCustomMenu>=730 LibAsync>=30106 LibFury>=2026122307
 ## OptionalDependsOn: FurysCommandCenter
 
 lang/strings.lua
