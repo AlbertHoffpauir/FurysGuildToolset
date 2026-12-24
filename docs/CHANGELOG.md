@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.13
+- Code tidy only: code this addon shared word for word with another Fury addon now lives once in LibFury. Needs LibFury 2026.12.23.11. Nothing changes in game.
+
 ## 2026.12.23.12
 - Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
 

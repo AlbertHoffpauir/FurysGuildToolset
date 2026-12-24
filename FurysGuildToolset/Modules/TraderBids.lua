@@ -494,13 +494,7 @@ local function AlreadyThere(nodeIndex, shrine, info)
     return true
 end
 
-local function TravelCost()
-    for nodeIndex = 1, GetNumFastTravelNodes() do
-        local known, _, _, _, _, _, poiType = GetFastTravelNodeInfo(nodeIndex)
-        if known and poiType == POI_TYPE_WAYSHRINE then return GetRecallCost(nodeIndex) end
-    end
-    return nil
-end
+local TravelCost = LibFury.TravelCost
 
 local function PaidPort(t)
     local nodeIndex, shrine = Wayshrine(t.zoneId, t.info.spot)
@@ -522,40 +516,7 @@ local function IsOpenZone(zoneId)
     return zoneId ~= nil and zoneId ~= 0 and GetParentZoneId(zoneId) == zoneId and CanJumpToPlayerInZone(zoneId)
 end
 
--- Everyone online you could jump to: group, then guildmates, then friends, each once.
-local function OnlinePeople()
-    local me, people, seen = GetDisplayName(), {}, {}
-    local function Add(kind, name, key, zoneId)
-        if key and key ~= "" and key ~= me and not seen[key] then
-            seen[key] = true
-            people[#people + 1] = { kind = kind, name = name, key = key, zoneId = zoneId }
-        end
-    end
-    for i = 1, GetGroupSize() do
-        local tag = GetGroupUnitTagByIndex(i)
-        if tag and IsUnitOnline(tag) and not AreUnitsEqual(tag, "player") then
-            Add("group", GetUnitName(tag), GetUnitDisplayName(tag), GetZoneId(GetUnitZoneIndex(tag)))
-        end
-    end
-    for g = 1, GetNumGuilds() do
-        local guildId = GetGuildId(g)
-        for i = 1, GetNumGuildMembers(guildId) do
-            local name, _, _, status = GetGuildMemberInfo(guildId, i)
-            if status ~= PLAYER_STATUS_OFFLINE then
-                local _, _, _, _, _, _, _, zoneId = GetGuildMemberCharacterInfo(guildId, i)
-                Add("guild", name, name, zoneId)
-            end
-        end
-    end
-    for i = 1, GetNumFriends() do
-        local name, _, status = GetFriendInfo(i)
-        if status ~= PLAYER_STATUS_OFFLINE then
-            local _, _, _, _, _, _, _, zoneId = GetFriendCharacterInfo(i)
-            Add("friend", name, name, zoneId)
-        end
-    end
-    return people
-end
+local OnlinePeople = LibFury.OnlinePeople
 
 local MAX_STONES = 3
 
