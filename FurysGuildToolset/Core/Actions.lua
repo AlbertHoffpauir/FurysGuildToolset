@@ -678,7 +678,8 @@ local function LayoutRemoveDialog()
     FurysGuildToolset_RemoveDialogCancel:SetAnchor(TOPRIGHT, last, BOTTOMRIGHT, 0, 18)
     local height = 18 + FurysGuildToolset_RemoveDialogTitle:GetTextHeight() + 12 + FurysGuildToolset_RemoveDialogBody:GetTextHeight()
     if job.blacklist then
-        height = height + 12 + FurysGuildToolset_RemoveDialogReasonLabel:GetTextHeight() + 4 + FurysGuildToolset_RemoveDialogReason:GetHeight()
+        height = height + 12 + FurysGuildToolset_RemoveDialogReasonLabel:GetTextHeight(
+            ) + 4 + FurysGuildToolset_RemoveDialogReason:GetHeight()
     end
     c:SetHeight(height + 18 + 30 + 22)
 end

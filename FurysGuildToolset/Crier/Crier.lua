@@ -650,13 +650,6 @@ module.defaults = defaults
 local IMPORT_KEYS = { "guild", "current", "signature", "winX", "winY", "messages", "closeOnClick",
     "timerMinutes", "timerAutoLoad", "collapsed" }
 
-local function DeepCopy(v)
-    if type(v) ~= "table" then return v end
-    local out = {}
-    for k, x in pairs(v) do out[k] = DeepCopy(x) end
-    return out
-end
-
 -- The standalone addon defines a global FurysGuildCrier with its own saved variables.
 local function StandaloneActive()
     return FurysGuildCrier ~= nil and FurysGuildCrier.sv ~= nil
@@ -703,7 +696,8 @@ function module:TabRows()
             rows[#rows + 1] = {
                 text = "|c" .. GT.Theme.HEX.VIOLET .. "[" .. tag .. "]|r " .. m.text,
                 tooltip = m.text,
-                actions = { { label = GetString(SI_LIBFURY_W_POST), tip = GetString(SI_FURYSGUILDTOOLSET_LOADS_THIS_MESSAGE_INTO_CHAT_PRESS),
+                actions = { { label = GetString(SI_LIBFURY_W_POST),
+                    tip = GetString(SI_FURYSGUILDTOOLSET_LOADS_THIS_MESSAGE_INTO_CHAT_PRESS),
                     fn = function() SendToChat(msg) end } },
             }
         end
@@ -763,7 +757,10 @@ function module:SectionBar()
     for _, section in ipairs(SECTIONS) do
         local id = section.id
         -- Drawn like the tabs above (words with a violet line under the one you're on).
-        local button = GT.Theme.Tab("FurysGuildToolset_CommSection_" .. id, bar)
+        local button = GT.Theme.Tab("FurysGuildToolset_CommSection_" .. id, bar, { OnClicked = function()
+            GT.sv.commSection = id
+            GT.Report:Refresh()
+        end })
         button:SetDimensions(section.width, 28)
         if previous then
             button:SetAnchor(LEFT, previous, RIGHT, 4, 0)
@@ -771,10 +768,6 @@ function module:SectionBar()
             button:SetAnchor(LEFT, bar, LEFT, 0, 0)
         end
         button:SetText(section.label)
-        button:SetHandler("OnClicked", function()
-            GT.sv.commSection = id
-            GT.Report:Refresh()
-        end)
         GT.Report.SetTip(button, section.tip)
         buttons[id] = button
         previous = button
@@ -836,7 +829,8 @@ function module:RegisterTab()
         SetPanelShown = function(shown, area) return self:CommPanelShown(shown, area) end,
         GetRows = CommGetRows,
         columns = function() if MailView() == "active" then return GT.GuildMail.COLUMNS end return nil end,
-        emptyText = function() if MailView() == "active" then return GetString(SI_FURYSGUILDTOOLSET_NO_GUILD_MAIL_OUT_IN_THIS) end return nil end,
+        emptyText = function() if MailView() == "active" then return GetString(
+            SI_FURYSGUILDTOOLSET_NO_GUILD_MAIL_OUT_IN_THIS) end return nil end,
         sectionBar = function() return self:SectionBar() end,
         UpdateSectionBar = function() self:UpdateSectionBar() end,
         footer = function()
@@ -882,7 +876,11 @@ local function ImportStandalone(sv)
     if sv.importedFromStandalone then return end
     local old = FurysGuildCrier.sv
     for _, key in ipairs(IMPORT_KEYS) do
-        if old[key] ~= nil then sv[key] = DeepCopy(old[key]) end
+        if type(old[key]) == "table" then
+            sv[key] = ZO_DeepTableCopy(old[key])
+        elseif old[key] ~= nil then
+            sv[key] = old[key]
+        end
     end
     sv.importedFromStandalone = GetTimeStamp()
     Say(GetString(SI_FURYSGUILDTOOLSET_COPIED_YOUR_MESSAGES_AND_SETTINGS_FROM))

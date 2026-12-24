@@ -546,7 +546,8 @@ function History:PrintStatus()
         local parts = {}
         for _, stats in ipairs(byGuild[guildId] or {}) do
             local range = stats.oldest
-                and string.format(GetString(SI_FURYSGUILDTOOLSET_TO_2), os.date("%m-%d", stats.oldest), os.date("%m-%d %H:%M", stats.newest))
+                and string.format(GetString(SI_FURYSGUILDTOOLSET_TO_2), os.date("%m-%d", stats.oldest),
+                    os.date("%m-%d %H:%M", stats.newest))
                 or ""
             local label = CategoryName(stats.category)
             if stats.reader ~= MAIN_READER then label = stats.reader .. " " .. label end

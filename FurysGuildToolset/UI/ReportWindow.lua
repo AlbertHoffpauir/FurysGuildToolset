@@ -625,22 +625,28 @@ function Report:Initialize()
 
     -- Column headers: clickable labels, created once and reused by every column tab.
     self.header = FurysGuildToolset_ReportHeader
+    -- A header you can sort by turns white under the mouse.
+    local function HeaderEnter(control)
+        if control.furySortable then GT.Theme.Paint(control, GT.Theme.TEXT) end
+        Report.ShowTip(control, Resolve(control.furyTip))
+    end
+    local function HeaderExit(control)
+        if control.furyColor then GT.Theme.Paint(control, control.furyColor) end
+        Report.HideTip()
+    end
+    local function HeaderUp(control, _, upInside)
+        if upInside and control.furySortClick then control.furySortClick() end
+    end
     self.headerLabels = {}
     for i = 1, MAX_COLUMNS do
-        local label = WINDOW_MANAGER:CreateControl("FurysGuildToolset_ReportHeaderCol" .. i, self.header, CT_LABEL)
+        local label = LibFury.Make("FurysGuildToolset_ReportHeaderCol" .. i, self.header, "Label",
+            { OnMouseEnter = HeaderEnter, OnMouseExit = HeaderExit, OnMouseUp = HeaderUp })
         label:SetFont(GT.Theme.FONT_HEADER)
         GT.Theme.Paint(label, GT.Theme.BLUE)
         label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         label:SetMouseEnabled(true)
         label:SetHidden(true)
-        -- A header you can sort by turns white under the mouse.
-        label:SetHandler("OnMouseEnter", function(control)
-            if control.furySortable then GT.Theme.Paint(control, GT.Theme.TEXT) end
-        end, "FuryNight")
-        label:SetHandler("OnMouseExit", function(control)
-            if control.furyColor then GT.Theme.Paint(control, control.furyColor) end
-        end, "FuryNight")
         self.headerLabels[i] = label
     end
 
@@ -677,14 +683,14 @@ function Report:Initialize()
         if not tab.hidden then
             slot = slot + 1
             -- Fury tabs (LibFury): words with a violet line under the tab you are on.
-            local button = GT.Theme.Tab("FurysGuildToolset_ReportTab" .. i, FurysGuildToolset_ReportTabs)
+            local button = GT.Theme.Tab("FurysGuildToolset_ReportTab" .. i, FurysGuildToolset_ReportTabs,
+                { OnClicked = function() self:SelectTab(tab.id) end })
             button:SetDimensions(width, 28)
             if (slot - 1) % perRow ~= 0 then
                 button:SetAnchor(TOPLEFT, previous, TOPRIGHT, 4, 0)
             else
                 button:SetAnchor(TOPLEFT, FurysGuildToolset_ReportTabs, TOPLEFT, 0, 2 + 32 * math.floor((slot - 1) / perRow))
             end
-            button:SetHandler("OnClicked", function() self:SelectTab(tab.id) end)
             -- The tip of a tab whose feature is turned off says so.
             Report.SetTip(button, function()
                 local tip = Resolve(tab.tip)
@@ -718,8 +724,8 @@ function Report:Initialize()
 
     previous = nil
     for i = 1, MAX_FOOTER_BUTTONS do
-        local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_ReportFooter" .. i,
-            FurysGuildToolset_ReportFooter, "ZO_DefaultButton"))
+        local button = GT.Theme.SkinButton(LibFury.Make("FurysGuildToolset_ReportFooter" .. i, FurysGuildToolset_ReportFooter,
+            "DefaultButton"))
         button:SetDimensions(180, 28)   -- wider, for labels like "Winners for Discord"
         if previous then
             button:SetAnchor(LEFT, previous, RIGHT, FOOTER_GAP, 0)
@@ -1153,8 +1159,7 @@ function Report:LayoutHeader(tab, columns, right, canSort)
             else
                 label:SetText(column.title .. arrow)
             end
-            label:SetHandler("OnMouseUp", function(_, button, upInside)
-                if not upInside then return end
+            label.furySortClick = function()
                 if tabSorts then
                     tab.furySort = nil
                     tab.OnSort(column.sort)
@@ -1164,10 +1169,10 @@ function Report:LayoutHeader(tab, columns, right, canSort)
                     tab.furySort = { index = i, desc = (now ~= nil and now.index == i) and not now.desc or false }
                     self:Refresh()
                 end
-            end)
+            end
             local sortTip = (tabSorts or windowSorts)
                 and string.format(GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_SORT_BY_COLUMN), GT.Util.Lower(column.title)) or nil
-            Report.SetTip(label, column.tip and (sortTip and (column.tip .. "\n" .. sortTip) or column.tip) or sortTip)
+            label.furyTip = column.tip and (sortTip and (column.tip .. "\n" .. sortTip) or column.tip) or sortTip
             label:SetHidden(false)
             x = x + column.width + COLUMN_GAP
         else
@@ -1204,7 +1209,8 @@ function Report.OnRowMouseEnter(control)
 end
 
 -- Rows can offer a right-click menu with data.OnRightClick(control). A row can also set
--- OnClick = function(control) end for a left click (the switches on the Start here page); whatever it does is in that row's right-click menu too.
+-- OnClick = function(control) end for a left click (the switches on the Start here page); whatever it does is in that row's right-click
+-- menu too.
 function Report.OnRowMouseUp(control, button, upInside)
     if not upInside then return end
     if button == MOUSE_BUTTON_INDEX_LEFT then
@@ -1504,7 +1510,7 @@ function Report:Refresh()
         if action then
             button:SetText(Report.FooterText(action))
             button:SetWidth(widths[i])
-            button:SetHandler("OnClicked", function(control) action.fn(control) end)
+            button.furyOn.OnClicked = function(control) action.fn(control) end
             Report.SetTip(button, action.tip)
             button:SetHidden(false)
         else
@@ -1870,7 +1876,8 @@ function Report:CopyExport()
     local index = self.exportIndex or 1
     local kept = self.exportCopy
     if kept and kept.parts == self.exportParts and kept.copy[index] then
-        box = CopyBox("FurysGuildToolset_ExportCopyBox", FurysGuildToolset_Export, FurysGuildToolset_ExportTextBox, EXPORT_PART_CHARS + 2000)
+        box = CopyBox("FurysGuildToolset_ExportCopyBox", FurysGuildToolset_Export, FurysGuildToolset_ExportTextBox,
+            EXPORT_PART_CHARS + 2000)
         box:SetText(GT.Theme.Scrub(kept.copy[index]))
     end
     box:TakeFocus()

@@ -138,11 +138,11 @@ local function PrevMonth(y, m) if m == 1 then return y - 1, 12 end return y, m -
 
 -- Reading the sesh calendar copy
 
-local function Trim(s) return zo_strtrim(tostring(s or "")) end
+local Trimmed = LibFury.Text.Trimmed
 
 -- "8pm", "8 PM", "8:30pm", "8:30 p.m.", "20:00" -> "8 PM", "8:30 PM", "8 PM"; anything else -> nil.
 local function TimeOf(text)
-    local s = Trim(text):lower()
+    local s = Trimmed(text):lower()
     local h, mi, ap = s:match("^(%d%d?):(%d%d)%s*([ap])%.?m%.?$")
     if not h then h, ap = s:match("^(%d%d?)%s*([ap])%.?m%.?$") end
     if h then
@@ -171,7 +171,7 @@ local function SplitLeadingTime(line)
             pattern in ipairs({ "^(%d%d?:%d%d%s*[AaPp]%.?[Mm]%.?)%s+(.+)$", "^(%d%d?%s*[AaPp]%.?[Mm]%.?)%s+(.+)$",
                 "^(%d%d?:%d%d)%s+(.+)$" }) do
         local t, rest = line:match(pattern)
-        if t and TimeOf(t) then return TimeOf(t), Trim(rest) end
+        if t and TimeOf(t) then return TimeOf(t), Trimmed(rest) end
     end
     return nil
 end
@@ -180,7 +180,7 @@ end
 -- is only a number is a day of the month. The lines under it are that day's events: a name, then
 -- (usually) its time.
 local function DayLine(raw)
-    local n = Trim(raw:gsub("\194\160", " ")):match("^(%d%d?)$")
+    local n = Trimmed(raw:gsub("\194\160", " ")):match("^(%d%d?)$")
     n = n and tonumber(n)
     if n and n >= 1 and n <= 31 then return n end
     return nil
@@ -235,7 +235,7 @@ function Events.ParseCalendar(text, today)
         list[#list + 1] = { day = day, y = day.y, m = day.m, d = day.d, title = rest or line, time = leadTime }
     end
     for raw in (tostring(text or "") .. "\n"):gmatch("([^\r\n]*)\r?\n") do
-        local line = Trim(raw:gsub("\194\160", " "))
+        local line = Trimmed(raw:gsub("\194\160", " "))
         local n = line ~= "" and DayLine(raw)
         if n then
             DayStarts(n)
@@ -281,13 +281,13 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
         if not hex or text == "" then return text end
         return "|c" .. hex .. text .. "|r"
     end
-    local zone = Trim(tpl.zone)
+    local zone = Trimmed(tpl.zone)
     local byDay = tpl.layout ~= "line"   -- every look but One line per event says the time zone once, at the end
     local parts = {}
 
     -- The heading, with the calendar icon.
-    local heading = Trim((tpl.heading or ""):gsub("{guild}", function() return guildName or "" end))
-    heading = Trim(heading:gsub("%[%s*:%s*", "[ "))   -- "{guild}: " with no guild name
+    local heading = Trimmed((tpl.heading or ""):gsub("{guild}", function() return guildName or "" end))
+    heading = Trimmed(heading:gsub("%[%s*:%s*", "[ "))   -- "{guild}: " with no guild name
     if heading ~= "" then
         parts[#parts + 1] = (iconCode and (iconCode .. " ") or "") .. Color(headHex, heading)
     end
@@ -297,7 +297,7 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
 
     -- This week's notes, each its own paragraph; "Label: text" gets a colored label.
     for line in (tostring(notes or "") .. "\n"):gmatch("([^\n]*)\n") do
-        line = Trim(line)
+        line = Trimmed(line)
         if line ~= "" then
             local label, rest = line:match("^([^:]+):%s*(.*)$")
             if label and #label <= 20 then
@@ -401,7 +401,7 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
     end
 
     -- The last lines, dimmed. By day the time zone is said once here instead of on each time.
-    local invite = Trim(tpl.invite)
+    local invite = Trimmed(tpl.invite)
     local foot = {}
     if byDay and zone ~= "" and #kept > 0 then
         foot[1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TIMES_ARE_ZONE), zone)
@@ -411,14 +411,14 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
             foot[#foot + 1] = (line:gsub("{invite}", function() return invite end))
         end
     end
-    local footText = Trim(table.concat(foot, "\n"))
+    local footText = Trimmed(table.concat(foot, "\n"))
     if footText ~= "" then
         parts[#parts + 1] = (headHex or noteHex) and ("|c" .. MAIL_DIM .. footText .. "|r") or footText
     end
 
     local dates = DateRange(lo, hi)
-    local subject = Trim((tpl.subject or ""):gsub("{dates}", dates))
-    subject = Trim(subject:gsub("%(%s*%)", ""))
+    local subject = Trimmed((tpl.subject or ""):gsub("{dates}", dates))
+    subject = Trimmed(subject:gsub("%(%s*%)", ""))
     -- A colored subject only when the codes still fit the game's subject limit.
     if headHex and subject ~= "" and ZoUTF8StringLength(subject) + 10 <= MAIL_MAX_SUBJECT_CHARACTERS then
         subject = "|c" .. headHex .. subject .. "|r"
@@ -580,7 +580,7 @@ function Events:MailProblem(guildId, subject, body)
     if not CanMail(guildId) then
         return string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_DON_T_HAVE_THE_GUILD), U.GuildName(guildId))
     end
-    if Trim(subject) == "" and Trim(body) == "" then
+    if Trimmed(subject) == "" and Trimmed(body) == "" then
         return GetString(SI_FURYSGUILDTOOLSET_THE_MAIL_IS_EMPTY_PASTE_THE)
     end
     if ZoUTF8StringLength(subject) > MAIL_MAX_SUBJECT_CHARACTERS then
@@ -610,7 +610,8 @@ function Events:AskSendMail()
     local text = string.format(GetString(SI_FURYSGUILDTOOLSET_TO_SUBJECT), U.GuildName(guildId), rankNames, subject, body)
     if old and sent then
         text = text
-            .. string.format(GetString(SI_FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS), GT.Theme.OsDate("%b %d", sent.at):gsub(" 0", " "))
+            .. string.format(GetString(SI_FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS),
+                GT.Theme.OsDate("%b %d", sent.at):gsub(" 0", " "))
     elseif GetNumActiveGuildMailsForGuild(guildId) >= MAX_GUILD_MAIL_PER_GUILD then
         U.Print(GetString(SI_FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST), U.GuildName(guildId), MAX_GUILD_MAIL_PER_GUILD)
         return
@@ -906,7 +907,8 @@ function Events:BuildMailPanel(parent)
     end)
     ui.tplNote = Label("$(parent)TplNote", root, "", T.FONT_SMALL, T.MUTED)
     ui.tplNote:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, LEFT_W + 24, -6)
-    ui.tplButton = T.Button("$(parent)Template", root, GetString(SI_FURYSGUILDTOOLSET_EDIT_TEMPLATE), function() self:OpenMailTemplate() end,
+    ui.tplButton = T.Button("$(parent)Template", root, GetString(SI_FURYSGUILDTOOLSET_EDIT_TEMPLATE), function() self:OpenMailTemplate(
+        ) end,
         GetString(SI_FURYSGUILDTOOLSET_THE_MAIL_TEMPLATE_FOR_THIS_GUILD))
     ui.tplButton:SetDimensions(150, 28)
     ui.tplButton:SetAnchor(BOTTOMRIGHT, root, BOTTOMRIGHT, 0, -2)
@@ -933,11 +935,11 @@ end
 -- The mail as the game will show it: a pop-up label shows the colors and the icon.
 function Events:MailPreview()
     local m = self:MailSV()
-    if Trim(m.body) == "" then
+    if Trimmed(m.body) == "" then
         U.Print(GetString(SI_FURYSGUILDTOOLSET_NOTHING_TO_PREVIEW_YET_PASTE_THE))
         return
     end
-    GT.Theme.Confirm(Trim(m.subject) ~= "" and ((m.subject or "") .. "|r") or GetString(SI_FURYSGUILDTOOLSET_PREVIEW), (m.body or "")
+    GT.Theme.Confirm(Trimmed(m.subject) ~= "" and ((m.subject or "") .. "|r") or GetString(SI_FURYSGUILDTOOLSET_PREVIEW), (m.body or "")
         .. "|r", GetString(SI_FURYSGUILDTOOLSET_SEND_2),
         function() self:AskSendMail() end)   -- Cancel closes; one Close button was a twin of Cancel
 end
@@ -1169,11 +1171,11 @@ function Events:SaveMailTemplate()
     local ui = self.tplUI
     if not ui then return end
     local t = self:MailTemplate(ui.guildId)
-    t.subject = Trim(ui.subject:GetText())
-    t.foot = Trim(ui.foot:GetText())
-    t.invite = Trim(ui.invite:GetText())
+    t.subject = Trimmed(ui.subject:GetText())
+    t.foot = Trimmed(ui.foot:GetText())
+    t.invite = Trimmed(ui.invite:GetText())
     t.zone = ui.zoneValue or ""
-    t.heading = Trim(ui.heading:GetText())
+    t.heading = Trimmed(ui.heading:GetText())
     t.layout = ui.layoutValue or "day"
     t.emptyDays = ui.emptyValue or "skip"
     t.trader = ui.traderValue or "off"
@@ -1182,7 +1184,7 @@ function Events:SaveMailTemplate()
     t.iconId = ui.iconValue or "calendar"
     t.iconSize = ui.sizeValue or 32
     SCENE_MANAGER:HideTopLevel(ui.win)
-    if Trim(self:MailSV().paste) ~= "" then self:MailRead() end
+    if Trimmed(self:MailSV().paste) ~= "" then self:MailRead() end
 end
 
 -- This week's trader for the mail, as the game words it ("Zulgozu in Daggerfall"), or nil.

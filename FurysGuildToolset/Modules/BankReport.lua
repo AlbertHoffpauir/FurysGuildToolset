@@ -382,13 +382,15 @@ local function JoinText(r, stamp)
     local when = stamp(r.join.ts)
     if r.join.t == "app_ok"
             and r.join.who ~= "" then return string.format(GetString(SI_FURYSGUILDTOOLSET_WHEN_APPLICATION_ACCEPTED_BY), when, r.join.who)
-    elseif r.invite and r.invite.who ~= "" then return string.format(GetString(SI_FURYSGUILDTOOLSET_WHEN_INVITED_BY), when, r.invite.who) end
+    elseif r.invite and r.invite.who ~= "" then return string.format(GetString(SI_FURYSGUILDTOOLSET_WHEN_INVITED_BY), when,
+        r.invite.who) end
     return when
 end
 
 local function LeftText(r, stamp)
     if not r.left then
-        return r.member and (GetString(SI_FURYSGUILDTOOLSET_STILL_A_MEMBER)) or GetString(SI_FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_THERE_IS_2)
+        return r.member and (GetString(SI_FURYSGUILDTOOLSET_STILL_A_MEMBER))
+            or GetString(SI_FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_THERE_IS_2)
     end
     if r.left.t == "kick" then
         return string.format(GetString(SI_FURYSGUILDTOOLSET_WHEN_KICKED_BY), stamp(r.left.ts), (r.left.who ~= "") and r.left.who or "?")
@@ -438,7 +440,8 @@ function BR:DiscordParts(r)
         bits[#bits + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_JOINED_WHEN), JoinText(r, function(ts) return Code(ts, "D") end))
     end
     if r.left then
-        bits[#bits + 1] = string.format(GetString(r.left.t == "kick" and SI_FURYSGUILDTOOLSET_KICKED_WHEN or SI_FURYSGUILDTOOLSET_LEFT_WHEN),
+        bits[#bits + 1] = string.format(GetString(r.left.t == "kick" and SI_FURYSGUILDTOOLSET_KICKED_WHEN
+            or SI_FURYSGUILDTOOLSET_LEFT_WHEN),
             Code(r.left.ts, "f"))
     end
     if #bits > 0 then who = who .. " (" .. table.concat(bits, "; ") .. ")" end
@@ -586,9 +589,19 @@ function BR:BuildWindow()
     list:SetMouseEnabled(true)
     list:SetHandler("OnMouseWheel", function(_, delta) self:Scroll(-delta * 3) end)
     self.list = list
+    local function RowEnter(control)
+        Th.RowHover(control, true)
+        if control.tip then GT.Report.ShowTip(control, control.tip) end
+    end
+    local function RowExit(control)
+        Th.RowHover(control, false)
+        GT.Report.HideTip()
+    end
+    local function RowWheel(_, delta) self:Scroll(-delta * 3) end
     self.rows = {}
     for i = 1, ROWS do
-        local row = WINDOW_MANAGER:CreateControl("$(parent)Row" .. i, list, CT_CONTROL)
+        local row = LibFury.Make("$(parent)Row" .. i, list, "WheelControl",
+            { OnMouseEnter = RowEnter, OnMouseExit = RowExit, OnMouseWheel = RowWheel })
         row:SetAnchor(TOPLEFT, list, TOPLEFT, 0, (i - 1) * ROW_H)
         row:SetDimensions(inner - 14, ROW_H)
         row:SetMouseEnabled(true)
@@ -607,15 +620,6 @@ function BR:BuildWindow()
             cell:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
             row.cells[c] = cell
         end
-        row:SetHandler("OnMouseEnter", function(control)
-            Th.RowHover(control, true)
-            if control.tip then GT.Report.ShowTip(control, control.tip) end
-        end)
-        row:SetHandler("OnMouseExit", function(control)
-            Th.RowHover(control, false)
-            GT.Report.HideTip()
-        end)
-        row:SetHandler("OnMouseWheel", function(_, delta) self:Scroll(-delta * 3) end)
         self.rows[i] = row
     end
     local track = Th.Rect("$(parent)Track", list, Th.STRIPE, DL_BACKGROUND, 1)
@@ -646,7 +650,8 @@ function BR:BuildWindow()
     local guild = Btn("GuildBtn", GetString(SI_FURYSGUILDTOOLSET_GUILD_2), function(c) self:GuildMenu(c) end,
         GetString(SI_FURYSGUILDTOOLSET_THEY_HAVE_HISTORY_IN_MORE_THAN), 170)
     guild:SetAnchor(LEFT, view, RIGHT, 10, 0)
-    local close = Btn("CloseBtn", GetString(SI_DIALOG_CLOSE), function() self:Close() end, GetString(SI_FURYSGUILDTOOLSET_CLOSES_THE_REPORT),
+    local close = Btn("CloseBtn", GetString(SI_DIALOG_CLOSE), function() self:Close() end,
+        GetString(SI_FURYSGUILDTOOLSET_CLOSES_THE_REPORT),
         100)
     close:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -PAD, -16)
     local remove = Btn("RemoveBtn", GetString(SI_FURYSGUILDTOOLSET_KICK_OR_BLACKLIST), function(c) self:RemoveMenu(c) end,
@@ -837,7 +842,8 @@ function BR:Draw()
                     or SI_FURYSGUILDTOOLSET_N_WITHDRAWALS_MANY),
                 s.goldOutCount) },
         { GetString(SI_FURYSGUILDTOOLSET_DEPOSITED),
-            string.format(GetString(s.inStacks == 1 and SI_FURYSGUILDTOOLSET_N_STACK_ONE or SI_FURYSGUILDTOOLSET_N_STACKS_MANY), s.inStacks),
+            string.format(GetString(s.inStacks == 1 and SI_FURYSGUILDTOOLSET_N_STACK_ONE or SI_FURYSGUILDTOOLSET_N_STACKS_MANY),
+                s.inStacks),
             string.format(GetString(SI_FURYSGUILDTOOLSET_N_ITEMS_NUM_GOLD), Num(s.inItems), U.FormatGold(s.goldIn)) },
     }
     for i, box in ipairs(boxes) do
@@ -946,7 +952,8 @@ function BR:GuildMenu(control)
     local entries = {}
     for _, g in ipairs(self.guilds or {}) do
         local id = g
-        entries[#entries + 1] = { label = GT.Report.Pick(U.GuildName(id), self.guildId == id), fn = function() self:Open(self.name, id) end }
+        entries[#entries + 1] = { label = GT.Report.Pick(U.GuildName(id), self.guildId == id),
+            fn = function() self:Open(self.name, id) end }
     end
     Menu(control, entries)
 end

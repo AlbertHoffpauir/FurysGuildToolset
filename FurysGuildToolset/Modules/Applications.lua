@@ -89,7 +89,8 @@ function Recruit:ListenApps()
             self:AppResponse(guildId, account, result)
         end)
         EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_MEMBER_ADDED, function(_, guildId, name) self:AppJoined(guildId, name) end)
-        EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_INVITE_REMOVED, function(_, guildId) self:AppScan(guildId); self:AppChanged() end)
+        EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_INVITE_REMOVED, function(_,
+            guildId) self:AppScan(guildId); self:AppChanged() end)
         EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_PLAYER_ACTIVATED, function()
             EVENT_MANAGER:UnregisterForEvent(EVENTS, EVENT_PLAYER_ACTIVATED)
             self.appsQuiet = true   -- no chat lines for what was already waiting at login
@@ -253,7 +254,9 @@ function Recruit:AppResponse(guildId, account, result)
     if result == GUILD_PROCESS_APP_RESPONSE_APPLICATION_PROCESSED_ACCEPT then st = "a"
     elseif result == GUILD_PROCESS_APP_RESPONSE_APPLICATION_PROCESSED_DECLINE then st = "d"
     elseif result == GUILD_PROCESS_APP_RESPONSE_APPLICATION_PROCESSED_RESCIND then st = "w"
-    elseif result == GUILD_PROCESS_APP_RESPONSE_APPLICANT_IN_MAX_GUILDS then self:AppFiveGuilds(guildId, account) end
+    elseif result == GUILD_PROCESS_APP_RESPONSE_APPLICANT_IN_MAX_GUILDS then
+        self:AppFiveGuilds(guildId, account)
+    end
     if st then
         local key = Key(guildId, account)
         local by
@@ -600,7 +603,8 @@ function Recruit:AppRows()
                 or GetString(SI_FURYSGUILDTOOLSET_NO_MESSAGE_2))
         -- A former member (gold, returning player icon; tooltip has their old rank).
         local members = GT:GetModule("members")
-        local row = { cells = { U.GuildName(r.g), members:FormerName(r.g, r.n), r.c or "", LevelText(r), When(r.at or r.seen), StatusText(r),
+        local row = { cells = { U.GuildName(r.g), members:FormerName(r.g, r.n), r.c or "", LevelText(r), When(r.at or r.seen),
+            StatusText(r),
             r.by or "", text },
             sortKeys = { [4] = (r.cp or 0) + (r.lv or 0), [5] = -(r.at or r.seen) },
             faded = r.st ~= "p" and r.st ~= "i",

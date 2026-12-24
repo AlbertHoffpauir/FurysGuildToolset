@@ -7,6 +7,9 @@ local GT = FurysGuildToolset
 local U = GT.Util
 local A = GT.Actions
 
+-- The Command Center's tile hears of a change through this; UI/CommandCenter.lua replaces it when that addon is on.
+function GT.BankTileChanged() end
+
 local BankWatch = GT:RegisterModule("bank", {})
 BankWatch.rebuildsFromLog = true   -- Rescan rebuilds it from the History log (see History:PrepareBackfill)
 
@@ -119,7 +122,8 @@ function BankWatch:Initialize(sv)
     end
     -- v0.3.5: warning names the date of the withdrawals and adds the bank rules.
     if sv.settingsVersion < 3 then
-        if sv.warnText == "Hi <<1>>, the <<3>> bank shows you withdrew <<2>> in the last <<4>> hours. Please return what you don't need or talk to an officer." then
+        if sv.warnText == "Hi <<1>>, the <<3>> bank shows you withdrew <<2>> in the last <<4>> hours. Please return what you don't " ..
+            "need or talk to an officer." then
             sv.warnText = BankWatch.defaults.warnText
         end
         sv.settingsVersion = 3
@@ -145,7 +149,8 @@ function BankWatch:Initialize(sv)
         if sv.warnText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour period.\n\n<<6>>" then
             sv.warnText = BankWatch.defaults.warnText
         end
-        if sv.demoteText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour period.\n\n<<6>>\n\nYou have been demoted until you contact the Guild Leader or one of the officers to discuss this." then
+        if sv.demoteText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour " ..
+            "period.\n\n<<6>>\n\nYou have been demoted until you contact the Guild Leader or one of the officers to discuss this." then
             sv.demoteText = BankWatch.defaults.demoteText
         end
         sv.settingsVersion = 6
@@ -286,7 +291,10 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
         name, kind, link, qty = info.displayName, "items", info.itemLink, info.quantity or 1
         amount = (g.countMode == "withdrawals") and 1 or qty
     elseif category == GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY then
-        if g.goldWarnAt <= 0 and g.goldDemoteAt <= 0 and g.goldKickAt <= 0 then return end   -- gold not watched
+        -- gold not watched
+        if g.goldWarnAt <= 0 and g.goldDemoteAt <= 0 and g.goldKickAt <= 0 then
+            return
+        end
         if info.eventType ~= GUILD_HISTORY_BANKED_CURRENCY_EVENT_WITHDRAWN then return end
         if info.currencyType ~= CURT_MONEY then return end
         name, kind, amount = info.displayName, "gold", info.amount or 0
@@ -805,7 +813,8 @@ function BankWatch:PrintStatus()
         local top = {}
         for i = 1, math.min(3, #list) do
             local excluded = U.IsExcluded(guildId, list[i].who, g)
-            top[#top + 1] = string.format("%s %d%s", list[i].who, list[i].peak, excluded and (GetString(SI_FURYSGUILDTOOLSET_IGNORED)) or "")
+            top[#top + 1] = string.format("%s %d%s", list[i].who, list[i].peak, excluded and (GetString(SI_FURYSGUILDTOOLSET_IGNORED))
+                or "")
         end
         if GT:IsAlertGuild(guildId) then
             local namesSuffix = ""
@@ -898,7 +907,8 @@ function BankWatch:WarnCase(case, method)
 end
 
 function BankWatch:BlacklistNote(case)
-    return zo_strformat("FGMT: took <<1>> from the bank on <<2>>", FormatAmount(case.kind, case.total, case.unit), U.FormatDate(case.lastTs))
+    return zo_strformat("FGMT: took <<1>> from the bank on <<2>>", FormatAmount(case.kind, case.total, case.unit),
+        U.FormatDate(case.lastTs))
 end
 
 -- One short line for the member's guild note, for example
@@ -952,7 +962,8 @@ function BankWatch:GetCaseRow(case)
     -- The tab title counts "new" alerts (still open), so mark which ones they are.
     -- New = open and not looked at yet. Leaving the tab (or closing the window) marks them seen.
     local row = {
-        cells = { self:IsNew(case) and (GetString(SI_FURYSGUILDTOOLSET_NEW)) or "", SEVERITY_LABEL[case.severity], case.name, case.guildName,
+        cells = { self:IsNew(case) and (GetString(SI_FURYSGUILDTOOLSET_NEW)) or "", SEVERITY_LABEL[case.severity], case.name,
+            case.guildName,
             took, stacks, back, partly, U.FormatAgo(case.lastTs), state },
         sortKeys = { [2] = case.severity, [9] = -(case.lastTs or 0) },
     }
@@ -1143,7 +1154,8 @@ function BankWatch:TabRows()
 end
 
 function BankWatch:TabExportLines()
-    local lines = { "Severity\tStatus\tGuild\tMember\tRank when flagged\tType\tAmount counted\tStacks taken\tItems taken\tPut back whole\tPut back partly\tFirst\tLast\tItems" }
+    local lines = { "Severity\tStatus\tGuild\tMember\tRank when flagged\tType\tAmount counted\tStacks taken\tItems taken\tPut back " ..
+        "whole\tPut back partly\tFirst\tLast\tItems" }
     local names = { [SEVERITY_WARN] = "Warn", [SEVERITY_DEMOTE] = "Demote", [SEVERITY_KICK] = "Kick" }
     for _, case in ipairs(self:GetVisibleCases()) do
         local returns = self:GetCaseReturns(case)
@@ -1234,19 +1246,21 @@ function BankWatch:RegisterTab()
                 for _, case in ipairs(self:GetVisibleCases()) do
                     if case.status == "open" then case.quiet = true end
                 end
-                if GT.BankTileChanged then GT.BankTileChanged() end
+                GT.BankTileChanged()
                 GT.Report:RefreshIfShown()
             end },
             { label = GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALL_OPEN), tip = GetString(SI_FURYSGUILDTOOLSET_HIDES_EVERY_ALERT_YOU_HAVEN_T),
                 fn = function()
-                A.Confirm(GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALERTS), GetString(SI_FURYSGUILDTOOLSET_DISMISS_EVERY_BANK_ALERT_YOU_HAVEN),
+                A.Confirm(GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALERTS),
+                    GetString(SI_FURYSGUILDTOOLSET_DISMISS_EVERY_BANK_ALERT_YOU_HAVEN),
                     function()
                     for _, case in ipairs(self.sv.cases) do
                         if case.status == "open" then self:CloseCase(case, "dismissed") end
                     end
                 end)
             end },
-            { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_HANDLED), tip = GetString(SI_FURYSGUILDTOOLSET_DELETES_ALERTS_THAT_ARE_NO_LONGER),
+            { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_HANDLED),
+                tip = GetString(SI_FURYSGUILDTOOLSET_DELETES_ALERTS_THAT_ARE_NO_LONGER),
                 fn = function()
                 for i = #self.sv.cases, 1, -1 do
                     if self.sv.cases[i].status ~= "open" then table.remove(self.sv.cases, i) end
@@ -1275,7 +1289,8 @@ function BankWatch:BuildSettings(options)
           getFunc = LibFury.SvGet(sv, "openWindowOnLogin"), setFunc = LibFury.SvSet(sv, "openWindowOnLogin"),
           default = defaults.openWindowOnLogin },
     }
-    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS), state = function() return sv.enabled end,
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS),
+        state = function() return sv.enabled end,
         controls = controls }
 end
 

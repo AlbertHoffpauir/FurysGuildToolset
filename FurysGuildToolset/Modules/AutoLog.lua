@@ -129,7 +129,8 @@ function AutoLog:ShowAlert(entry)
         lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_OPEN_LOG_SHOWS_THEM), n - ALERT_MAX_LINES)
     end
     FurysGuildToolset_AutoAlertBody:SetText(table.concat(lines, "\n"))
-    FurysGuildToolset_AutoAlert:SetHeight(20 + FurysGuildToolset_AutoAlertTitle:GetTextHeight() + 14 + FurysGuildToolset_AutoAlertBody:GetTextHeight() + 18 + 30 + 20)
+    FurysGuildToolset_AutoAlert:SetHeight(20 + FurysGuildToolset_AutoAlertTitle:GetTextHeight(
+        ) + 14 + FurysGuildToolset_AutoAlertBody:GetTextHeight() + 18 + 30 + 20)
     PlaySound(SOUNDS.GENERAL_ALERT_ERROR)
     -- The window does not open (and take the mouse) in the middle of a fight. The sound plays now; the
     -- window opens when the fight is over.
@@ -477,7 +478,8 @@ function AutoLog:TabColumns()
             tip = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_NOT_DEMOTED_AND_WHY) },
         { title = GetString(SI_FURYSGUILDTOOLSET_MEMBER), width = 140 },
         { title = GetString(SI_FURYSGUILDTOOLSET_GUILD_2), width = 120 },
-        { title = GetString(SI_FURYSGUILDTOOLSET_DETAILS), width = 200, tip = GetString(SI_FURYSGUILDTOOLSET_FROM_WHICH_RANK_TO_WHICH_AND) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_DETAILS), width = 200,
+            tip = GetString(SI_FURYSGUILDTOOLSET_FROM_WHICH_RANK_TO_WHICH_AND) },
         { title = GetString(SI_FURYSGUILDTOOLSET_RANK), width = 130,
             tip = GetString(SI_FURYSGUILDTOOLSET_WHETHER_THE_SERVER_CONFIRMED_THE_NEW) },
     }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.24.04
+- Tidier code, nothing you see changes: every finding of the addon checker is fixed (long lines, crammed lines, small helpers the game already has).
+- Windows with many rows, headers or tabs get their mouse handlers from a template, so opening them makes fewer slow game calls.
+- Needs LibFury 2026.12.24.13.
+
 ## 2026.12.24.03
 - The History log is saved packed much tighter: a full log of 20,000 events takes about 0.6 MB instead of 2.8 MB, and about 40% less game memory while you play. Same events, same tab. Your log is moved over by itself: the old copy stays until the new one has been read back from the saved file and compared, so the file gets small after your second login or /reloadui with this version. A Guild Toolset older than this one can't read the new form.
 

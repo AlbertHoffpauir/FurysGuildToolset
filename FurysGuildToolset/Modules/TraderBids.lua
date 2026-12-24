@@ -653,7 +653,8 @@ function TB:NextTrader(guildId)
                     U.Print(GetString(SI_FURYSGUILDTOOLSET_NEXT_RAISE_FROM_TO_FOR), row.rank, row.name, self:Place(row.name),
                         U.FormatGold(row.placed), amount, U.GuildName(guildId))
                 else
-                    U.Print(GetString(SI_FURYSGUILDTOOLSET_NEXT_FOR), row.rank, row.name, self:Place(row.name), amount, U.GuildName(guildId))
+                    U.Print(GetString(SI_FURYSGUILDTOOLSET_NEXT_FOR), row.rank, row.name, self:Place(row.name), amount,
+                        U.GuildName(guildId))
                 end
                 self:Port(row.name)
                 return

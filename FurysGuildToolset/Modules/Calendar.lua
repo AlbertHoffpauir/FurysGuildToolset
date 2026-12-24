@@ -47,7 +47,7 @@ local KINDS = {
 local KIND_CHECK = { KINDS[2], KINDS[3], KINDS[1], KINDS[4] }
 local OTHER = { id = "other", hex = "B4B0D8", label = GetString(SI_FURYSGUILDTOOLSET_CAL_KIND_OTHER) }
 
-local function Trim(s) return zo_strtrim(tostring(s or "")) end
+local Trimmed = LibFury.Text.Trimmed
 
 local function KindOf(ev)
     -- sesh feeds carry no channel, so the first line of the description counts too ("FRIDAY FUN RUN TRIAL").
@@ -168,7 +168,7 @@ end
 -- The guild's time zone word for text other people read (the weekly mail template's, e.g. "Central").
 function Cal:ZoneWord(guildId)
     local tpl = GT.Events.MailTemplate and GT.Events:MailTemplate(guildId)
-    local zone = tpl and Trim(tpl.zone) or ""
+    local zone = tpl and Trimmed(tpl.zone) or ""
     return zone ~= "" and (" " .. zone) or ""
 end
 
@@ -203,9 +203,10 @@ end
 
 -- The panel (Month view)
 
-local function Label(name, parent, font, color)
+-- own: mouse handlers for LibFury.Make, for labels made in a loop.
+local function Label(name, parent, font, color, own)
     local T = GT.Theme
-    local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
+    local label = own and LibFury.Make(name, parent, "Label", own) or WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
     label:SetFont(font or T.FONT_BODY)
     T.Paint(label, color or T.TEXT)
     return label
@@ -267,6 +268,23 @@ function Cal:BuildPanel(parent)
     -- 42 day boxes (6 weeks), each with a day number and up to MAX_SLOTS event lines.
     ui.mark = T.Rect("$(parent)Mark", root, T.SELECT, DL_CONTROLS, 2)   -- under the chosen event line
     ui.mark:SetHidden(true)
+    local function SlotEnter(control)
+        local ev = control.furySlot.ev
+        if not ev then return end
+        self.hover = ev
+        self:UpdateDetails()
+    end
+    local function SlotExit()
+        self.hover = nil
+        self:UpdateDetails()
+    end
+    local function SlotUp(control, button, upInside)
+        local ev = control.furySlot.ev
+        if upInside and button == MOUSE_BUTTON_INDEX_LEFT and ev then
+            self.selected = ev.key
+            self:UpdatePanel()
+        end
+    end
     for i = 1, 42 do
         local cell = { slots = {} }
         cell.back = Box("$(parent)Cell" .. i, root)
@@ -277,18 +295,12 @@ function Cal:BuildPanel(parent)
         for s = 1, MAX_SLOTS do
             local slot = {}
             slot.bar = T.Rect("$(parent)Cell" .. i .. "Bar" .. s, cell.back, T.VIOLET, DL_CONTROLS, 3)
-            slot.label = Label("$(parent)Cell" .. i .. "Ev" .. s, cell.back, T.FONT_SMALL, T.TEXT)
+            slot.label = Label("$(parent)Cell" .. i .. "Ev" .. s, cell.back, T.FONT_SMALL, T.TEXT,
+                { OnMouseEnter = SlotEnter, OnMouseExit = SlotExit, OnMouseUp = SlotUp })
+            slot.label.furySlot = slot
             slot.label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
             slot.label:SetMaxLineCount(1)
             slot.label:SetMouseEnabled(true)
-            slot.label:SetHandler("OnMouseEnter", function() if slot.ev then self.hover = slot.ev; self:UpdateDetails() end end)
-            slot.label:SetHandler("OnMouseExit", function() self.hover = nil; self:UpdateDetails() end)
-            slot.label:SetHandler("OnMouseUp", function(_, button, upInside)
-                if upInside and button == MOUSE_BUTTON_INDEX_LEFT and slot.ev then
-                    self.selected = slot.ev.key
-                    self:UpdatePanel()
-                end
-            end)
             cell.slots[s] = slot
         end
         ui.cells[i] = cell
@@ -504,7 +516,8 @@ function Cal:UpdateDetails()
         if (role.l or 0) > 0 then
             sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE), role.n or "", #(role.p or {}), role.l, names)
         else
-            sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE_NO_LIMIT), role.n or "", #(role.p or {}), names)
+            sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE_NO_LIMIT), role.n or "", #(role.p or {}),
+                names)
         end
     end
     if #sign == 0 then sign[1] = GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_HOW) end
@@ -699,7 +712,7 @@ function Cal:AskLink()
         defaultText = "https://sesh.fyi/...",
         text = self.sv.seshLinks[guildId] or "",
         onOk = function(text)
-            text = Trim(text):gsub("^webcal://", "https://")
+            text = Trimmed(text):gsub("^webcal://", "https://")
             if text ~= "" and not text:find("^https?://") then
                 U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_LINK_BAD))
                 return false
@@ -746,7 +759,7 @@ end
 
 function Cal:ReadPaste(guildId, text)
     local key = tostring(guildId)
-    if Trim(text) == "" then
+    if Trimmed(text) == "" then
         self.sv.pasted[key] = nil
         U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_PASTE_CLEARED))
         self:Changed()
@@ -834,7 +847,7 @@ function Cal:OpenInEvents()
     local E = GT.Events
     local desc = {}
     for line in ((ev.d or ""):gsub("\r", "") .. "\n"):gmatch("(.-)\n") do
-        line = Trim(line)
+        line = Trimmed(line)
         if line ~= "" then desc[#desc + 1] = line end
     end
     -- 2026-12-23: the helper reads the sign-ups from sesh with your sesh sign-in. They are written as
@@ -869,7 +882,7 @@ function Cal:InviteSignedUp()
     local ev = self:Chosen()
     if not ev then return end
     local loaded = GT.Events.sv.event
-    if loaded and loaded.title and zo_strlower(Trim(loaded.title)) == zo_strlower(Trim(ev.t)) then
+    if loaded and loaded.title and zo_strlower(Trimmed(loaded.title)) == zo_strlower(Trimmed(ev.t)) then
         GT.Report:Show("events")
         GT.Events:InviteOnline()
     else
@@ -952,7 +965,7 @@ function Cal:AskMotd()
     if at then
         new = old:sub(1, at - 1) .. block .. old:sub(at + #last)
     else
-        new = Trim(old) ~= "" and (Trim(old) .. "\n\n" .. block) or block
+        new = Trimmed(old) ~= "" and (Trimmed(old) .. "\n\n" .. block) or block
     end
     if ZoUTF8StringLength(new) > MAX_GUILD_MOTD_LENGTH then
         U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_MOTD_TOO_LONG), ZoUTF8StringLength(new), MAX_GUILD_MOTD_LENGTH)

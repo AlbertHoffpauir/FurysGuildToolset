@@ -511,7 +511,8 @@ function GI:FillListing()
         tip = GetString(SI_FURYSGUILDTOOLSET_THE_GAME_S_RECRUITMENT_STATUS_LISTED),
         onPick = function(id) Set("status", id) end })
     T.SetDrop(ui.primary, { prefix = GetString(SI_FURYSGUILDTOOLSET_MAIN_FOCUS), value = d.primary, allId = false, min = 300,
-        choices = Choices(GUILD_FOCUS_ATTRIBUTE_VALUE_TRADING, GUILD_FOCUS_ATTRIBUTE_VALUE_ITERATION_END, "SI_GUILDFOCUSATTRIBUTEVALUE", nil,
+        choices = Choices(GUILD_FOCUS_ATTRIBUTE_VALUE_TRADING, GUILD_FOCUS_ATTRIBUTE_VALUE_ITERATION_END, "SI_GUILDFOCUSATTRIBUTEVALUE",
+            nil,
             d.secondary),
         tip = GetString(SI_FURYSGUILDTOOLSET_WHAT_THE_GUILD_IS_MAINLY_ABOUT),
         onPick = function(id) Set("primary", id) end })

@@ -793,7 +793,8 @@ function HopperWatch:BulkItems(list)
                             math.ceil(#targets * GT.Report.BULK_GAP_MS / 1000)),
                         string.format(GetString(SI_FURYSGUILDTOOLSET_BLACKLIST_N), #targets), function()
                             GT.Report:RunBulk(GT.Report:GetTab("watchlist"),
-                                string.format(GetString(SI_FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD), U.GuildName(gid)), targets, function(entry)
+                                string.format(GetString(SI_FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD), U.GuildName(gid)),
+                                    targets, function(entry)
                                 return GT.Actions.Blacklist(gid, entry.name, entry.note or "", true)
                             end)
                         end, nil, "danger")
@@ -940,7 +941,8 @@ function HopperWatch:BuildGuildSettings(controls, guildId)
             tooltip = GetString(SI_FURYSGUILDTOOLSET_IS_HOW_LONG_THEY_STAYED),
           getFunc = LibFury.SvGet(g, "blacklistNote"), setFunc = LibFury.SvSet(g, "blacklistNote"), default = defaults.blacklistNote },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_ALERT_WHEN_A_WATCHED_OR_BLACKLISTED),
-            tooltip = GetString(SI_FURYSGUILDTOOLSET_ANYONE_ON_YOUR_WATCHLIST_OR_ANYONE), getFunc = LibFury.SvGet(g, "alertOnWatchlistJoin"),
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_ANYONE_ON_YOUR_WATCHLIST_OR_ANYONE),
+                getFunc = LibFury.SvGet(g, "alertOnWatchlistJoin"),
           setFunc = LibFury.SvSet(g, "alertOnWatchlistJoin"), default = defaults.alertOnWatchlistJoin },
     }
     for _, control in ipairs(list) do controls[#controls + 1] = control end

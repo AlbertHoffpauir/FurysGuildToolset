@@ -762,7 +762,8 @@ function HT:Tooltip(e, returns)
     if e.t == "item_out" then
         local state = EventLog.ReturnState(r)
         if state == "whole" then
-            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_BACK_WHOLE_BY), COLOR_IN, r.returned, U.ShownDate(r.lastTs))
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_BACK_WHOLE_BY), COLOR_IN, r.returned,
+                U.ShownDate(r.lastTs))
         elseif state == "partial" then
             lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_BACK_OF_BY_USED_OR), COLOR_OUT, r.returned, r.taken,
                 U.ShownDate(r.lastTs), r.taken - r.returned)
@@ -1366,7 +1367,8 @@ local QUICK = {
       set = { cat = "gold", type = "trader", when = "90", view = "events" } },
     { label = GetString(SI_FURYSGUILDTOOLSET_TRADER_SALES_TODAY), tip = GetString(SI_FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S_2),
       set = { cat = "trader", type = "all", when = "today", view = "events" } },
-    { label = GetString(SI_FURYSGUILDTOOLSET_BANK_ACTIVITY_PER_DAY_30_DAYS), tip = GetString(SI_FURYSGUILDTOOLSET_ITEMS_AND_GOLD_IN_AND_OUT),
+    { label = GetString(SI_FURYSGUILDTOOLSET_BANK_ACTIVITY_PER_DAY_30_DAYS),
+        tip = GetString(SI_FURYSGUILDTOOLSET_ITEMS_AND_GOLD_IN_AND_OUT),
       set = { cat = "all", type = "all", when = "30", view = "days" } },
 }
 
@@ -1461,7 +1463,8 @@ function HT:ExportLines()
                 m.back, m.kept, m.gave, U.FormatDate(m.last) }, "\t")
         end
     elseif view == "members" then
-        lines[1] = "Guild\tMember\tStacks withdrawn\tStacks put back whole\tStacks put back partly\tItems withdrawn\tItems deposited\tGold withdrawn\tGold deposited\tEvents\tLast activity"
+        lines[1] = "Guild\tMember\tStacks withdrawn\tStacks put back whole\tStacks put back partly\tItems withdrawn\tItems " ..
+            "deposited\tGold withdrawn\tGold deposited\tEvents\tLast activity"
         for _, m in ipairs(self:MemberList()) do
             lines[#lines + 1] = table.concat({ Clean(U.GuildName(m.g)), Clean(m.who), m.stacks, m.whole, m.part, m.itemsOut, m.itemsIn,
                 m.goldOut, m.goldIn, m.count, U.FormatDate(m.last) }, "\t")

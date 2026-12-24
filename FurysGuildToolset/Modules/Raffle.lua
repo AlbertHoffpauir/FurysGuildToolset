@@ -43,7 +43,8 @@ local RAFFLE_TABLES = { "adjust", "excluded", "changes", "confirmed" }
 Raffle.defaults = {
     enabled = false,        -- every feature starts turned off on a new install
     buyNotice = false,      -- chat line when someone buys tickets
-    deposits = {},          -- { g =, id =, ts =, who =, amt =, src = "mail" or nil, subj =, got = } bank deposits and gold mails, kept KEEP_DAYS
+    -- { g =, id =, ts =, who =, amt =, src = "mail" or nil, subj =, got = } bank deposits and gold mails, kept KEEP_DAYS
+    deposits = {},
     raffles = {},           -- the raffles, each like RAFFLE_DEFAULTS (before that one sv.raffle)
     current = 0,            -- id of the raffle shown on the tab and in the settings
     nextId = 1,
@@ -1097,7 +1098,10 @@ function Raffle:AddTickets(r, who, n, why)
     if not self:CanChangeTickets(r) then return end
     local new = (r.adjust[who] or 0) + n
     r.adjust[who] = new ~= 0 and new or nil
-    if r.hand then table.insert(r.hand, { ts = GetTimeStamp(), who = who, n = n }) end   -- when, for numbering by time
+    -- when, for numbering by time
+    if r.hand then
+        table.insert(r.hand, { ts = GetTimeStamp(), who = who, n = n })
+    end
     local text = string.format("%s %d %s by hand", n > 0 and "added" or "removed", math.abs(n), math.abs(n) == 1 and "ticket" or "tickets")
     if why and why ~= "" then text = text .. ": " .. why end
     self:Change(r, who, text)
@@ -1402,7 +1406,8 @@ function Raffle:PrintResult(r, res)
         U.Print(GetString(SI_FURYSGUILDTOOLSET_DRAW_REPLACES_TICKET_OF_TICKETS), self:Tag(r), res.n, res.replaces, res.ticket, r.draw.total,
             res.who, HeldText(res), self:ForPrize(r, res))
     else
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_DRAW_TICKET_OF_TICKETS), self:Tag(r), res.n, res.ticket, r.draw.total, res.who, HeldText(res),
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_DRAW_TICKET_OF_TICKETS), self:Tag(r), res.n, res.ticket, r.draw.total, res.who,
+            HeldText(res),
             self:ForPrize(r, res))
     end
 end
@@ -2220,7 +2225,9 @@ function Raffle:TabSummary()
     -- The running totals come first, right after the countdown.
     local sold = ""
     if status == "selling" then sold = string.format(GetString(SI_FURYSGUILDTOOLSET_SOLD_SO_FAR), self:TotalsText(r))
-    elseif status == "closed" or status == "drawn" then sold = string.format(GetString(SI_FURYSGUILDTOOLSET_SOLD_3), self:TotalsText(r)) end
+    elseif status == "closed" or status == "drawn" then
+        sold = string.format(GetString(SI_FURYSGUILDTOOLSET_SOLD_3), self:TotalsText(r))
+    end
     return string.format(GetString(r.winners == 1 and SI_FURYSGUILDTOOLSET_A_TICKET_1_WINNER or SI_FURYSGUILDTOOLSET_A_TICKET_N_WINNERS),
         head, sold,
         table.concat(where, " + "), self:PrizeText(r),
@@ -2703,7 +2710,8 @@ end
 Raffle.columns = {
     { title = GetString(SI_FURYSGUILDTOOLSET_BUYER), width = 190,
         tip = GetString(SI_FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_GOLD_DURING) },
-    { title = GetString(SI_FURYSGUILDTOOLSET_TICKETS_3), width = 80, tip = GetString(SI_FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW_GOLD_TICKET) },
+    { title = GetString(SI_FURYSGUILDTOOLSET_TICKETS_3), width = 80,
+        tip = GetString(SI_FURYSGUILDTOOLSET_TICKETS_IN_THE_DRAW_GOLD_TICKET) },
     { title = GetString(SI_FURYSGUILDTOOLSET_NUMBERS), width = 160, tip = GetString(SI_FURYSGUILDTOOLSET_THIS_BUYER_S_TICKET_NUMBERS_THE) },
     { title = GetString(SI_LIBFURY_W_GOLD), width = 120, tip = GetString(SI_FURYSGUILDTOOLSET_GOLD_DEPOSITED_OR_MAILED_DURING_THE) },
     { title = GetString(SI_FURYSGUILDTOOLSET_NOT_USED), width = 110, tip = GetString(SI_FURYSGUILDTOOLSET_GOLD_THAT_DIDN_T_BUY_A) },
@@ -2713,12 +2721,14 @@ Raffle.columns = {
 }
 
 Raffle.unassignedColumns = {
-    { title = GetString(SI_FURYSGUILDTOOLSET_PAID_BY), width = 190, tip = GetString(SI_FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_THE_GOLD) },
+    { title = GetString(SI_FURYSGUILDTOOLSET_PAID_BY), width = 190,
+        tip = GetString(SI_FURYSGUILDTOOLSET_WHO_DEPOSITED_OR_MAILED_THE_GOLD) },
     { title = GetString(SI_LIBFURY_W_GOLD), width = 100 },
     { title = GetString(SI_FURYSGUILDTOOLSET_HOW), width = 160, tip = GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_BANK_IT_WENT_INTO) },
     { title = GetString(SI_FURYSGUILDTOOLSET_WHEN), width = 150 },
     { title = GetString(SI_FURYSGUILDTOOLSET_MAIL_SUBJECT), width = 170 },
-    { title = GetString(SI_FURYSGUILDTOOLSET_WHY_IT_S_HERE), width = 250, tip = GetString(SI_FURYSGUILDTOOLSET_WHY_IT_COULDN_T_BE_COUNTED) },
+    { title = GetString(SI_FURYSGUILDTOOLSET_WHY_IT_S_HERE), width = 250,
+        tip = GetString(SI_FURYSGUILDTOOLSET_WHY_IT_COULDN_T_BE_COUNTED) },
 }
 
 function Raffle:TabRows()
@@ -2776,7 +2786,10 @@ end
 function Raffle:UnassignedMenu(u)
     local d = u.d
     local items = GT.Report.ContactItems(d.who)
-    if u.how == "hand" and (not u.r or u.r.draw) then return items end   -- that raffle is drawn or put away: keep it
+    -- that raffle is drawn or put away: keep it
+    if u.how == "hand" and (not u.r or u.r.draw) then
+        return items
+    end
     for _, r in ipairs(u.candidates) do
         if not r.draw and u.r ~= r then
             local n = math.floor(d.amt / math.max(1, r.price))
@@ -3327,7 +3340,8 @@ function Raffle:SettingsControls()
         { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_MAIL_SUBJECT_KEYWORD),
             tooltip = GetString(SI_FURYSGUILDTOOLSET_EMPTY_THE_DEFAULT_EVERY_MAIL_WITH),
           getFunc = function() return R().mailSubject end,
-              setFunc = function(v) self:SetValue(R(), "mailSubject", zo_strtrim(v or "")); self:PrintWarnings(R()) end, disabled = Locked },
+              setFunc = function(v) self:SetValue(R(), "mailSubject", zo_strtrim(v or "")); self:PrintWarnings(R()) end,
+                  disabled = Locked },
         { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_PRIZES_ONE_PER_LINE_OR_SEPARATE), isMultiline = true,
             tooltip = GetString(SI_FURYSGUILDTOOLSET_ONE_PRIZE_PER_WINNER_IN_ORDER),
           getFunc = function() return R().prize end, setFunc = function(v) self:SetPrizes(R(), v) end, disabled = Locked },
@@ -3342,7 +3356,8 @@ function Raffle:SettingsControls()
           getFunc = function() return R().oneWin end, setFunc = function(v) self:SetValue(R(), "oneWin", v) end, disabled = Locked },
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_MOST_TICKETS_PER_PERSON_0_NO), min = 0, max = 1000, step = 1,
             tooltip = GetString(SI_FURYSGUILDTOOLSET_GOLD_OVER_THE_LIMIT_SHOWS_AS),
-          getFunc = function() return R().maxTickets end, setFunc = function(v) self:SetValue(R(), "maxTickets", v) end, disabled = Locked },
+          getFunc = function() return R().maxTickets end, setFunc = function(v) self:SetValue(R(), "maxTickets", v) end,
+              disabled = Locked },
         { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_START_YYYY_MM_DD_HH_MM),
             tooltip = GetString(SI_FURYSGUILDTOOLSET_WHEN_SALES_START_IN_YOUR_LOCAL),
           getFunc = function() return R().startText end, setFunc = function(v) self:SetStartText(R(), v) end, disabled = Locked },

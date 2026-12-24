@@ -206,7 +206,8 @@ function Recruit:UpdateBar()
         local n = U.Count(self.sv.leadList)
         rest[#rest + 1] = Gray(GetString(SI_FURYSGUILDTOOLSET_WHISPERS)) .. GetString(SI_FURYSGUILDTOOLSET_LISTENING)
             .. (n > 0
-                and Gray(" (" .. string.format(GetString(n == 1 and SI_FURYSGUILDTOOLSET_N_LEAD_ONE or SI_FURYSGUILDTOOLSET_N_LEADS_MANY), n)
+                and Gray(" (" .. string.format(GetString(n == 1 and SI_FURYSGUILDTOOLSET_N_LEAD_ONE
+                    or SI_FURYSGUILDTOOLSET_N_LEADS_MANY), n)
                     .. ")")
                 or "")
     else
@@ -362,7 +363,8 @@ function Recruit:BuildZoneList()
     for i = 1, GetNumMaps() do
         local _, mapType, mapContentType, zoneIndex = GetMapInfoByIndex(i)
         local isZoneMap = mapType == MAPTYPE_ZONE or mapType == MAPTYPE_SUBZONE
-        local zoneId = isZoneMap and zoneIndex and zoneIndex > 0 and GetZoneId(zoneIndex) or 0
+        local zoneId = 0
+        if isZoneMap and zoneIndex and zoneIndex > 0 then zoneId = GetZoneId(zoneIndex) end
         if zoneId ~= 0 and not seen[zoneId] then
             seen[zoneId] = true
             local name = zo_strformat("<<C:1>>", GetZoneNameById(zoneId))
@@ -462,7 +464,9 @@ function Recruit:FindWaysInto(zoneId, houses)
             end
         end
     end
-    for i = 1, self.sv.useFriends and GetNumFriends() or 0 do
+    local friends = 0
+    if self.sv.useFriends then friends = GetNumFriends() end
+    for i = 1, friends do
         local name, _, status = GetFriendInfo(i)
         local free = status ~= PLAYER_STATUS_OFFLINE and not bad[name] and not seen[name]
         if free and FriendZone(i) == zoneId then ways[#ways + 1] = { kind = "friend", name = name } end
@@ -485,7 +489,8 @@ function Recruit:NextReadyZone(exclude)
     local count = #self:Zones()
     for step = 1, count do
         local zone = self:Zones()[(start + step - 1) % count + 1]
-        if zone.id ~= here and not self.sv.skipZones[zone.id] and not (exclude and exclude[zone.id]) and self:CooldownLeft(zone.id) == 0 then
+        if zone.id ~= here and not self.sv.skipZones[zone.id] and not (exclude and exclude[zone.id])
+            and self:CooldownLeft(zone.id) == 0 then
             local ways = self:FindWaysInto(zone.id, houses)
             if #ways > 0 then return zone, ways end
         end
@@ -1539,7 +1544,8 @@ function Recruit:ScoreExportLines()
 end
 
 function Recruit:ConfirmClearScore()
-    A.Confirm(GetString(SI_FURYSGUILDTOOLSET_CLEAR_THE_SCOREBOARD), GetString(SI_FURYSGUILDTOOLSET_FORGET_EVERY_AD_POST_AND_JOIN), function()
+    A.Confirm(GetString(SI_FURYSGUILDTOOLSET_CLEAR_THE_SCOREBOARD),
+        GetString(SI_FURYSGUILDTOOLSET_FORGET_EVERY_AD_POST_AND_JOIN), function()
         self.sv.adPosts, self.sv.adJoins, self.sv.adNames = {}, {}, {}
         U.Print(GetString(SI_FURYSGUILDTOOLSET_SCOREBOARD_CLEARED))
         GT.Report:RefreshIfShown()
@@ -1612,7 +1618,8 @@ function Recruit:TabColumns()
     if self.view == "removed" then return GT:GetModule("members"):RemovedColumns(#U.GetGuildIds() > 1) end
     if self.view == "score" and self.sv.score then
         local columns = {
-            { title = GetString(SI_FURYSGUILDTOOLSET_KIND), width = 130, tip = GetString(SI_FURYSGUILDTOOLSET_A_SAVED_AD_AN_OLDER_WORDING) },
+            { title = GetString(SI_FURYSGUILDTOOLSET_KIND), width = 130,
+                tip = GetString(SI_FURYSGUILDTOOLSET_A_SAVED_AD_AN_OLDER_WORDING) },
             { title = GetString(SI_FURYSGUILDTOOLSET_AD_OR_ZONE), width = 270 },
             { title = GetString(SI_FURYSGUILDTOOLSET_POSTS), width = 64,
                 tip = GetString(SI_FURYSGUILDTOOLSET_HOW_MANY_TIMES_YOU_POSTED_IT) },
@@ -1627,7 +1634,8 @@ function Recruit:TabColumns()
         return columns
     end
     local columns = {
-        { title = GetString(SI_FURYSGUILDTOOLSET_TYPE_2), width = 140, tip = GetString(SI_FURYSGUILDTOOLSET_A_WHISPER_LEAD_A_WELCOME_MAIL) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_TYPE_2), width = 140,
+            tip = GetString(SI_FURYSGUILDTOOLSET_A_WHISPER_LEAD_A_WELCOME_MAIL) },
         { title = GetString(SI_FURYSGUILDTOOLSET_NAME), width = 230, tip = GetString(SI_FURYSGUILDTOOLSET_WHO_OR_WHICH_ZONE) },
         { title = GetString(SI_FURYSGUILDTOOLSET_STATE), width = 120,
             tip = GetString(SI_FURYSGUILDTOOLSET_READY_ON_COOLDOWN_SKIPPED_A_LEAD) },
@@ -1773,7 +1781,8 @@ function Recruit:TabFooter()
             self:InviteButton(),
             { label = GetString(SI_FURYSGUILDTOOLSET_SWITCH_AD), tip = GetString(SI_FURYSGUILDTOOLSET_PUTS_THE_NEXT_SAVED_AD_IN),
               fn = function() self:SwitchAd() end },
-            { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_SCOREBOARD), tip = GetString(SI_FURYSGUILDTOOLSET_FORGETS_EVERY_AD_POST_AND_JOIN),
+            { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_SCOREBOARD),
+                tip = GetString(SI_FURYSGUILDTOOLSET_FORGETS_EVERY_AD_POST_AND_JOIN),
                 fn = function() self:ConfirmClearScore() end },
         }
     end
@@ -1928,7 +1937,8 @@ function Recruit:BuildSettings(options)
         { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_AUTO_RECRUIT) },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TURN_ON_AUTO_RECRUIT_ZONE_ADS),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_ADDS_ZONE_COOLDOWNS_AND_THE_ZONE),
-          getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; if not v then self:StopTour() end; refresh() end,
+          getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; if not v then self:StopTour() end; refresh(
+              ) end,
               default = d.enabled },
         { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_RECRUIT_FOR), choices = names, choicesValues = ids,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_YOUR_ZONE_AD_WHISPER),
@@ -2031,9 +2041,11 @@ function Recruit:BuildSettings(options)
           getFunc = LibFury.SvGet(sv, "welcomeWho"), setFunc = LibFury.SvSet(sv, "welcomeWho"), default = d.welcomeWho },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_MESSAGE_IN_GUILD_CHAT), requiresReload = true,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE),
-          getFunc = function() return sv.welcomeChat end, setFunc = function(v) sv.welcomeChat = v; refresh() end, default = d.welcomeChat },
+          getFunc = function() return sv.welcomeChat end, setFunc = function(v) sv.welcomeChat = v; refresh() end,
+              default = d.welcomeChat },
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_WELCOME) },
-        { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_SETTINGS_FOR), choices = welcomeNames, choicesValues = welcomeIds,
+        { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_SETTINGS_FOR), choices = welcomeNames,
+            choicesValues = welcomeIds,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_PICK_A_GUILD_TO_SEE_AND),
           getFunc = function() return editing end, setFunc = function(v) editing = v end, default = self:GuildId() },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_NEW_MEMBERS_IN_THIS_GUILD),
@@ -2050,7 +2062,8 @@ function Recruit:BuildSettings(options)
               default = d.welcomeCooldownMinutes },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_MAIL_2), requiresReload = true,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_WHEN_A_NEW_MEMBER_JOINS_WHILE_2),
-          getFunc = function() return sv.welcomeMail end, setFunc = function(v) sv.welcomeMail = v; refresh() end, default = d.welcomeMail },
+          getFunc = function() return sv.welcomeMail end, setFunc = function(v) sv.welcomeMail = v; refresh() end,
+              default = d.welcomeMail },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_MAIL_NEW_MEMBERS_WHO_JOIN_WHILE),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_NORMALLY_ONLY_MEMBERS_WHO_JOINED_WHILE),
           getFunc = LibFury.SvGet(sv, "welcomeMailOnline"), setFunc = LibFury.SvSet(sv, "welcomeMailOnline"), default = d.welcomeMailOnline,
@@ -2086,7 +2099,8 @@ end
 function Recruit.KeyAd() Recruit:PasteAd() end
 function Recruit.KeyTour() Recruit:ToggleTour() end
 function Recruit.KeyNextAd() Recruit:SwitchAd() end
-function Recruit.KeyNext() if Recruit.sv.enabled then Recruit:TravelNext() else U.Print(GetString(SI_FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN)) end end
+function Recruit.KeyNext() if Recruit.sv.enabled then Recruit:TravelNext() else U.Print(
+    GetString(SI_FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN)) end end
 GT.Recruit = Recruit
 Recruit.Link = Link     -- for Modules/Applications.lua
 Recruit.Short = Short

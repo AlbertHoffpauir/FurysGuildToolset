@@ -140,7 +140,10 @@ function Members:OnHistoryEvent(guildId, category, info, isLive)
     local t = info.eventType
     -- The rank in each event too, for the old rank of people who leave.
     local rankName, rankId = info.rankName, info.rankId
-    if rankName == GetString(SI_GUILD_HISTORY_DEFAULT_PARSED_TEXT) then rankName = nil end   -- a rank deleted since
+    -- a rank deleted since
+    if rankName == GetString(SI_GUILD_HISTORY_DEFAULT_PARSED_TEXT) then
+        rankName = nil
+    end
     if t == GUILD_HISTORY_ROSTER_EVENT_JOIN then
         self:Apply(guildId, "join", info.actingDisplayName, info.timestampS, rankName, rankId)
     elseif t == GUILD_HISTORY_ROSTER_EVENT_APPLICATION_ACCEPTED then
@@ -907,14 +910,17 @@ end
 function Members:MemberItems(m, inactive)
     local g = self:G(m.guildId)
     local days = tostring(math.floor(m.offlineSecs / DAY))
-    local subject = zo_strformat(inactive and g.inactiveSubject or g.contactSubject, m.name, U.GuildName(m.guildId), days, m.limitDays or "")
+    local subject = zo_strformat(inactive and g.inactiveSubject or g.contactSubject, m.name, U.GuildName(m.guildId), days, m.limitDays
+        or "")
     local text = zo_strformat(inactive and g.inactiveText or g.contactText, m.name, U.GuildName(m.guildId), days, m.limitDays or "")
     local done = function() GT.Report:RefreshIfShown() end
     local items = {}
     local function Add(item) items[#items + 1] = item end
     if inactive then
-        Add({ label = GetString(SI_FURYSGUILDTOOLSET_MAIL_THE_WE_MISS_YOU_TEXT), fn = function() A.Warn(m.name, subject, text, "mail") end })
-        Add({ label = string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_NAME), m.name), fn = function() A.Warn(m.name, "", "", "mail") end })
+        Add({ label = GetString(SI_FURYSGUILDTOOLSET_MAIL_THE_WE_MISS_YOU_TEXT),
+            fn = function() A.Warn(m.name, subject, text, "mail") end })
+        Add({ label = string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_NAME), m.name),
+            fn = function() A.Warn(m.name, "", "", "mail") end })
         Add(GT.Report.CopyItem(m.name))
         Add(GT.Report.TravelItem(m.name))
         Add(GT.Report.HouseItem(m.name))
@@ -1092,7 +1098,9 @@ function Members:GetInvitees(searchText)
     if self:ShowFilter() == "online" or self:ShowFilter() == "removed" then return list end
     local search = zo_strlower(searchText or "")
     for _, guildId in ipairs(U.GetGuildIds()) do
-        for i = 1, self:GuildShown(guildId) and GetNumGuildInvitees(guildId) or 0 do
+        local invitees = 0
+        if self:GuildShown(guildId) then invitees = GetNumGuildInvitees(guildId) end
+        for i = 1, invitees do
             local name, rankIndex = GetGuildInviteeInfo(guildId, i)
             local m = { guildId = guildId, name = name, rankIndex = rankIndex, rankName = GetFinalGuildRankName(guildId, rankIndex) }
             if self:RankMatches(self.sv.filter, m) and (search == "" or zo_strlower(name):find(search, 1, true)
@@ -1266,7 +1274,8 @@ end
 
 function Members:MembersTabExportLines(tab)
     if self:ShowFilter() == "removed" then return self:RemovedExportLines(tab.searchText) end
-    local lines = { "Guild\tMember\tRank\tStatus\tCharacter\tAlliance\tClass\tLevel\tChampion Points\tLocation\tIn guild since\tDays in guild\tAt rank since\tDays at rank\tLast promoted\tLast online\tDays offline\tNote" }
+    local lines = { "Guild\tMember\tRank\tStatus\tCharacter\tAlliance\tClass\tLevel\tChampion Points\tLocation\tIn guild " ..
+        "since\tDays in guild\tAt rank since\tDays at rank\tLast promoted\tLast online\tDays offline\tNote" }
     local now = GetTimeStamp()
     for _, m in ipairs(self:GetVisibleMembers(tab.searchText)) do
         local rec = self:GetRankInfo(m.guildId, m.name)
@@ -1375,11 +1384,13 @@ function Members:RegisterTabs()
     }
     GT.Report:RegisterTab(membersTab)
 
+    local function InactiveOffText()
+        return GT:FeatureOffText(self:AnyInactiveOn(), GetString(SI_FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ON_THE_GUILD_RULES), true)
+    end
     GT.Report:RegisterTab({
         id = "inactive",
         searchable = "rows",   -- search box on every list tab
-            GetOffText = function() return GT:FeatureOffText(self:AnyInactiveOn(),
-                GetString(SI_FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ON_THE_GUILD_RULES), true) end,
+        GetOffText = InactiveOffText,
         tip = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_WHO_HAVE_BEEN_OFFLINE_LONGER),
         title = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_INACTIVE), #self:GetInactive()) end,
         about = {
@@ -1453,7 +1464,8 @@ function Members:BuildGuildSettings(controls, guildId)
               default = defaults.officerDays,
           disabled = function() return not g.inactiveEnabled end },
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_MEMBER_LIMIT_DAYS_OFFLINE), min = 1, max = 180, step = 1,
-          getFunc = function() return g.memberDays end, setFunc = function(v) g.memberDays = v; Refresh() end, default = defaults.memberDays,
+          getFunc = function() return g.memberDays end, setFunc = function(v) g.memberDays = v; Refresh() end,
+              default = defaults.memberDays,
           disabled = function() return not g.inactiveEnabled end },
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_RECRUIT_LIMIT_DAYS_OFFLINE), min = 1, max = 180, step = 1,
           getFunc = function() return g.recruitDays end, setFunc = function(v) g.recruitDays = v; Refresh() end,

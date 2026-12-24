@@ -543,7 +543,10 @@ end
 -- "All guilds" means the guilds ticked in the guild settings (every guild while none is).
 function TraderWeek:GetGuildsShown(filter)
     local value = (filter or self.sv.filter).guildId
-    if GT.Report.GuildsText(value, "") ~= "" then return GT.Report.GuildsShown(value) end   -- one or several picked
+    -- one or several picked
+    if GT.Report.GuildsText(value, "") ~= "" then
+        return GT.Report.GuildsShown(value)
+    end
     if not GT:AnyAlertGuild() then return U.GetGuildIds() end
     local list = {}
     for _, id in ipairs(U.GetGuildIds()) do
@@ -1117,7 +1120,8 @@ function TraderWeek:GetTraderRows()
             end
             rows[#rows + 1] = {
                 cells = { showGuild and (st.name .. "  |c" .. GT.Theme.HEX.SUB .. U.GuildName(guildId) .. "|r") or st.name,
-                          string.format("%s (%d)", range, st.weeks), st.costKnown and GoldCell(st.cost) or "|c" .. GT.Theme.HEX.SUB .. "?|r",
+                          string.format("%s (%d)", range, st.weeks), st.costKnown and GoldCell(st.cost) or "|c" .. GT.Theme.HEX.SUB
+                              .. "?|r",
                           GoldCell(st.rev), st.costKnown and BalanceCell(st.rev, st.cost) or "",
                           tostring(math.floor(st.sales / st.weeks)), GoldCell(perWeek), vs },
                 tooltip = table.concat(tip, "\n"),
@@ -1181,7 +1185,8 @@ function TraderWeek:GetMemberExportLines()
     do
         local start = self:SelectedWeekStart()
         local weekText = start and U.FormatDate(start) or self:SelectedWeekLabel()
-        lines[1] = "Guild\tWeek start\tMember\tSales\tSold for\tTax made\tGold given\tStacks given\tItems given\tGold taken\tStacks taken\tItems taken"
+        lines[1] = "Guild\tWeek start\tMember\tSales\tSold for\tTax made\tGold given\tStacks given\tItems given\tGold taken\tStacks " ..
+            "taken\tItems taken"
         for _, e in ipairs(self:GetMemberList()) do
             local m = e.m
             lines[#lines + 1] = table.concat({ Clean(U.GuildName(e.g)), weekText, Clean(e.name), m.s, m.v, m.x,
@@ -1220,7 +1225,9 @@ function TraderWeek:GetExportLines()
     local lines = {}
     if self.views[self.sv.filter.view] then return self:ViewExportLines(self.sv.filter.view) end
     if self.sv.filter.view == "traders" then
-        lines[1] = "Guild\tTrader\tFirst week\tLast week ends\tWeeks\tCost\tCost complete\tSales\tSold for\tTax earned\tGold deposited\tRevenue (tax + deposits)\tRevenue minus cost\tRevenue covered %\tRevenue per week\tPrevious trader\tPrevious revenue per week"
+        lines[1] = "Guild\tTrader\tFirst week\tLast week ends\tWeeks\tCost\tCost complete\tSales\tSold for\tTax earned\tGold " ..
+            "deposited\tRevenue (tax + deposits)\tRevenue minus cost\tRevenue covered %\tRevenue per week\tPrevious " ..
+            "trader\tPrevious revenue per week"
         for _, guildId in ipairs(self:GetGuildsShown()) do
             for _, st in ipairs(self:GetStints(guildId)) do
                 lines[#lines + 1] = table.concat({ Clean(U.GuildName(guildId)), Clean(st.name), U.FormatDate(st.first),
@@ -1266,7 +1273,8 @@ local VIEWS = {
         tip = GetString(SI_FURYSGUILDTOOLSET_WHERE_THIS_WEEK_S_SALES_AND) },
     { id = "stats", label = GetString(SI_FURYSGUILDTOOLSET_AVERAGE_SALE_AND_SELLERS),
         tip = GetString(SI_FURYSGUILDTOOLSET_PER_TRADER_WEEK_SALES_ITEMS_SELLERS) },
-    { id = "sellers", label = GetString(SI_FURYSGUILDTOOLSET_TOP_SELLERS), tip = GetString(SI_FURYSGUILDTOOLSET_WHO_SOLD_THE_MOST_AT_YOUR) },
+    { id = "sellers", label = GetString(SI_FURYSGUILDTOOLSET_TOP_SELLERS),
+        tip = GetString(SI_FURYSGUILDTOOLSET_WHO_SOLD_THE_MOST_AT_YOUR) },
     { id = "items", label = GetString(SI_FURYSGUILDTOOLSET_TOP_ITEMS), tip = GetString(SI_FURYSGUILDTOOLSET_WHAT_SELLS_AT_YOUR_TRADER_BY) },
     { id = "buyers", label = GetString(SI_FURYSGUILDTOOLSET_TOP_BUYERS), tip = GetString(SI_FURYSGUILDTOOLSET_WHO_BUYS_THE_MOST_AT_YOUR) },
     { id = "hours", label = GetString(SI_FURYSGUILDTOOLSET_SALES_BY_HOUR),
@@ -1496,7 +1504,8 @@ V.projection = {
         { title = GetString(SI_FURYSGUILDTOOLSET_WITH_DEPOSITS), width = 160, sort = "left",
             tip = GetString(SI_FURYSGUILDTOOLSET_PROJECTED_TAX_PLUS_THE_DEPOSITS_SO) },
     },
-    values = { left = function(e) return e.left or -math.huge end, taxleft = function(e) return e.cost and (e.px - e.cost) or -math.huge end,
+    values = { left = function(e) return e.left or -math.huge end, taxleft = function(e) return e.cost and (e.px - e.cost)
+        or -math.huge end,
         cost = function(e) return e.cost or -1 end },
     build = function(self)
         local list = {}
@@ -1824,7 +1833,8 @@ V.bids = {
             elseif #TB:Plan(guildId) > 0 then
                 for i, p in ipairs(TB:Plan(guildId)) do
                     list[#list + 1] = { g = guildId, rank = i, name = p.n, label = WithGuild(p.n, { g = guildId }, showGuild),
-                        key = TB:Place(p.n), planned = p.a, note = GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEE_BIDS), state = "wait" }
+                        key = TB:Place(p.n), planned = p.a, note = GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_CAN_T_SEE_BIDS),
+                            state = "wait" }
                 end
             end
         end
@@ -2036,7 +2046,8 @@ function TraderWeek:ViewList(id)
     if search ~= "" then
         local kept = {}
         for _, e in ipairs(list) do
-            if zo_strlower(Plain(e.label or "")):find(search, 1, true) or (e.key and zo_strlower(tostring(e.key)):find(search, 1, true)) then
+            if zo_strlower(Plain(e.label or "")):find(search, 1, true)
+                or (e.key and zo_strlower(tostring(e.key)):find(search, 1, true)) then
                 kept[#kept + 1] = e
             end
         end
@@ -2218,9 +2229,12 @@ function TraderWeek:RegisterTab()
         end
         return kept
     end
+    local function TraderOffText()
+        return GT:FeatureOffText(self.sv.enabled, GetString(SI_FURYSGUILDTOOLSET_TRADER_AND_SALES_TRACKING))
+    end
     GT.Report:RegisterTab({
         id = "trader",
-            GetOffText = function() return GT:FeatureOffText(self.sv.enabled, GetString(SI_FURYSGUILDTOOLSET_TRADER_AND_SALES_TRACKING)) end,
+        GetOffText = TraderOffText,
         title = GetString(SI_GUILDHISTORYEVENTCATEGORY3),
         about = {
             GetString(SI_FURYSGUILDTOOLSET_SHOWS_WHAT_EACH_WEEK_S_GUILD),

@@ -105,9 +105,34 @@ function DP:Build()
     end
 
     -- Six weeks of day cells.
+    local function CellEnter(control)
+        if not control.day then return end
+        control.hover = true
+        self:PaintCell(control)
+        local when = string.format("%s, %s %d", WEEKDAY_NAMES[Weekday(self.viewY, self.viewM, control.day)], MONTHS[self.viewM],
+            control.day)
+        T.ShowTip(control,
+            string.format(GetString(control.usable and SI_FURYSGUILDTOOLSET_PICK_DATE
+                or SI_FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S),
+                when))
+    end
+    local function CellExit(control)
+        control.hover = false
+        self:PaintCell(control)
+        T.HideTip()
+    end
+    local function CellUp(control, button, upInside)
+        if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or not control.day or not control.usable then
+            return
+        end
+        self.pickY, self.pickM, self.pickD = self.viewY, self.viewM, control.day
+        PlaySound(SOUNDS.DEFAULT_CLICK)
+        self:Refresh()
+    end
     self.cells = {}
     for i = 1, 42 do
-        local cell = WINDOW_MANAGER:CreateControl("$(parent)Day" .. i, win, CT_CONTROL)
+        local cell = LibFury.Make("$(parent)Day" .. i, win, "Control",
+            { OnMouseEnter = CellEnter, OnMouseExit = CellExit, OnMouseUp = CellUp })
         cell:SetDimensions(CELL_W, CELL_H)
         local col, row = (i - 1) % 7, math.floor((i - 1) / 7)
         cell:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X + col * (CELL_W + GAP), 112 + row * (CELL_H + GAP))
@@ -122,29 +147,6 @@ function DP:Build()
         label:SetDrawLayer(DL_CONTROLS)
         label:SetDrawLevel(2)
         cell.bg, cell.label = bg, label
-        cell:SetHandler("OnMouseEnter", function(control)
-            if not control.day then return end
-            control.hover = true
-            self:PaintCell(control)
-            local when = string.format("%s, %s %d", WEEKDAY_NAMES[Weekday(self.viewY, self.viewM, control.day)], MONTHS[self.viewM],
-                control.day)
-            T.ShowTip(control,
-                string.format(GetString(control.usable and SI_FURYSGUILDTOOLSET_PICK_DATE or SI_FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S),
-                    when))
-        end)
-        cell:SetHandler("OnMouseExit", function(control)
-            control.hover = false
-            self:PaintCell(control)
-            T.HideTip()
-        end)
-        cell:SetHandler("OnMouseUp", function(control, button, upInside)
-            if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or not control.day or not control.usable then
-                return
-            end
-            self.pickY, self.pickM, self.pickD = self.viewY, self.viewM, control.day
-            PlaySound(SOUNDS.DEFAULT_CLICK)
-            self:Refresh()
-        end)
         self.cells[i] = cell
     end
 

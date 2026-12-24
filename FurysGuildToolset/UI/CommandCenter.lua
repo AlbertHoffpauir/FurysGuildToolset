@@ -572,7 +572,8 @@ CC:RegisterTile({
     name = GetString(SI_FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING),
     glyph = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds",
     order = 70,
-    action = { name = GetString(SI_FURYSGUILDTOOLSET_OPEN_LIST), tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GUILD_TOOLSET_MEMBERS_TAB) },
+    action = { name = GetString(SI_FURYSGUILDTOOLSET_OPEN_LIST),
+        tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GUILD_TOOLSET_MEMBERS_TAB) },
     -- While someone on the list is online, the tile is "To do" instead of good news (yellow, counted
     -- on the strip), its line says how many are online, and its strip icon glows softly (Command
     -- Center and later, older ones skip glow).

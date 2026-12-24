@@ -86,9 +86,7 @@ Events.columns = {
 
 -- Text helpers
 
-local function Trim(text)
-    return zo_strtrim(tostring(text or ""))
-end
+local Trimmed = LibFury.Text.Trimmed
 
 -- One Unicode code point as plain a-z / 0-9, or nil. Covers ASCII, the "fancy" math letters
 -- Discord names often use (𝖩𝖮𝖤 is U+1D5A9...) and full-width letters.
@@ -118,7 +116,8 @@ local function Norm(text)
         if c < 0x80 then
             cp, len = c, 1
         elseif c >= 0xF0 then
-            cp = (c % 8) * 262144 + ((s:byte(i + 1) or 128) % 64) * 4096 + ((s:byte(i + 2) or 128) % 64) * 64 + ((s:byte(i + 3) or 128) % 64)
+            cp = (c % 8) * 262144 + ((s:byte(i + 1) or 128) % 64) * 4096 + ((s:byte(i + 2) or 128) % 64) * 64 + (
+                (s:byte(i + 3) or 128) % 64)
             len = 4
         elseif c >= 0xE0 then
             cp = (c % 16) * 4096 + ((s:byte(i + 1) or 128) % 64) * 64 + ((s:byte(i + 2) or 128) % 64)
@@ -149,7 +148,7 @@ end
 local function Bare(line)
     line = Printable(line):gsub("%[%+%]", "")
     line = line:gsub("^[^%w@%(]+", "")
-    return Trim(line)
+    return Trimmed(line)
 end
 
 local function Fill(template, values)
@@ -561,9 +560,9 @@ end
 local function Tag(line)
     local label, value = Bare(line):match("^([^:]-)%s*:%s*(.-)$")
     if not label then return nil end
-    local tag = TAGS[zo_strlower(Trim(label:gsub("%*", "")))]
+    local tag = TAGS[zo_strlower(Trimmed(label:gsub("%*", "")))]
     if not tag then return nil end
-    return tag, Trim(Printable(value):gsub("%*", ""))
+    return tag, Trimmed(Printable(value):gsub("%*", ""))
 end
 
 local PRONOUNS = {
@@ -584,22 +583,22 @@ end
 -- (@MinuteHook)" -> account = "@MinuteHook"; "[Lion]" group tags and pronouns "(he/they)" dropped;
 -- "Staff | ewilliam" and "barzel or sabayor" try each part too.
 local function Person(raw)
-    raw = Trim(Printable(raw))
+    raw = Trimmed(Printable(raw))
     raw = raw:gsub("%b[]", "")
     raw = raw:gsub("%s*%b()", function(parens) if IsPronouns(parens) then return "" end end)
-    raw = Trim(raw:gsub("%s%s+", " "))
+    raw = Trimmed(raw:gsub("%s%s+", " "))
     raw = raw:gsub("^%d+[%.%)]%s+", "")
     raw = raw:gsub("^[%-%*]%s+", "")
-    raw = Trim((raw:gsub("^\226\128\162%s*", "")))
+    raw = Trimmed((raw:gsub("^\226\128\162%s*", "")))
     local base, nick = raw:match("^(.-)%s*%((.-)%)$")
-    base = Trim(base or raw)
+    base = Trimmed(base or raw)
     -- "sshogrin, barcabeagle, (sho)": one sign-up whose Discord name lists several names.
     --  The first is the name, the others are tried for the account too.
     local alts = {}
     if base:find(",", 1, true) then
         local parts = {}
         for part in (base .. ","):gmatch("([^,]*),") do
-            part = Trim(part)
+            part = Trimmed(part)
             if part ~= "" then parts[#parts + 1] = part end
         end
         base = parts[1] or ""
@@ -622,7 +621,7 @@ local function Person(raw)
     if nick and nick:match("^@[^%s]+$") then account = nick end
     local key = Norm(base)
     if key == "" then key = zo_strlower(base) end
-    return { raw = raw, base = base, nick = nick and Trim(nick) or nil, key = key, alts = alts, account = account }
+    return { raw = raw, base = base, nick = nick and Trimmed(nick) or nil, key = key, alts = alts, account = account }
 end
 
 -- "@Revan (Cantgetright86), @Suki" -> { "@Revan (Cantgetright86)", "@Suki" }: a new name starts at
@@ -630,7 +629,7 @@ end
 local function SplitNames(text)
     local names, current, depth = {}, {}, 0
     local function Push()
-        local name = Trim(table.concat(current))
+        local name = Trimmed(table.concat(current))
         if name ~= "" and name:find("[%w\128-\255]") then names[#names + 1] = name end
         current = {}
     end
@@ -641,7 +640,7 @@ local function SplitNames(text)
         elseif (c == ")" or c == "]") and depth > 0 then
             depth = depth - 1
         end
-        if depth == 0 and c == "@" and Trim(table.concat(current)) ~= "" then Push() end
+        if depth == 0 and c == "@" and Trimmed(table.concat(current)) ~= "" then Push() end
         if depth == 0 and c == "," then Push() else current[#current + 1] = c end
     end
     Push()
@@ -652,7 +651,7 @@ end
 -- an open slot). Returns the role label, the text after it (names), and the kind (nil = the
 -- sheet's own role). nil when the line isn't one.
 local function RoleLine(line, afterRoles)
-    if Trim(line):sub(1, 1) == "/" then return nil end   -- "/w @leader x"
+    if Trimmed(line):sub(1, 1) == "/" then return nil end   -- "/w @leader x"
     local text = Bare(line)
     if text == "" then return nil end
     -- "Label: names"
@@ -694,7 +693,7 @@ end
 
 -- The value line under a sesh label (Time, Duration, Repeat).
 local function SetSeshValue(ev, label, raw)
-    local value = Trim(Printable(raw):gsub("%[%+%]", ""):gsub("%s*%(in [^%)]*%)", ""))
+    local value = Trimmed(Printable(raw):gsub("%[%+%]", ""):gsub("%s*%(in [^%)]*%)", ""))
     if label == "time" or label == "when" then ev.time = ev.time or value
     elseif label == "duration" then ev.duration = value
     else ev.repeatText = value end
@@ -766,7 +765,7 @@ local function ReadSlots(ev, slots, blockNamed)
     end
     local anyNamed = false
     for _, slot in ipairs(slots) do
-        local rest = Trim(slot.rest)
+        local rest = Trimmed(slot.rest)
         if rest:find("@") then
             slot.names = SplitNames(rest:sub((rest:find("@"))))
         elseif not usesAt and rest ~= "" then
@@ -807,7 +806,7 @@ end
 -- Reads a pasted sign-up sheet. Returns the event table, or nil and a reason.
 function Events.Parse(text)
     local lines = {}
-    for line in (tostring(text or ""):gsub("\r", "") .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = Trim(line) end
+    for line in (tostring(text or ""):gsub("\r", "") .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = Trimmed(line) end
 
     local ev = { sections = {}, desc = {}, requirements = {}, pastedAt = GetTimeStamp() }
     local first
@@ -1374,6 +1373,10 @@ function Events:RegisterTab()
     -- Auto group has a tab of its own, right after Events, and follows Events' on / off. The weekly
     -- guild mail is on the Communications tab (Crier.lua).
     local function OffText() return GT:FeatureOffText(self.sv.enabled, GetString(SI_FURYSGUILDTOOLSET_EVENTS_2)) end
+    local function Summary()
+        if not self.sv.enabled then return "" end
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_INVITE_BY_CODE_STATE), Invite:StateText())
+    end
     GT.Report:RegisterTab({
         id = "group",
         title = function() return self.sv.enabled and Invite:IsOn()
@@ -1381,8 +1384,7 @@ function Events:RegisterTab()
             or GetString(SI_LIBFURY_AUTO_INVITE_2) end,
         tip = GetString(SI_FURYSGUILDTOOLSET_INVITE_BY_CODE_ANYONE_WHO_TYPES),
         GetOffText = OffText,
-        GetSummary = function() return self.sv.enabled
-            and string.format(GetString(SI_FURYSGUILDTOOLSET_INVITE_BY_CODE_STATE), Invite:StateText()) or "" end,
+        GetSummary = Summary,
         GetRows = function() return {} end,
         footer = function() return self:GroupFooter() end,
         GetExportLines = function() return { "Invite by code\t" .. Invite:StateText(), "Code\t" .. Invite:Code() } end,
@@ -1805,7 +1807,8 @@ local TEMPLATE_HELP = table.concat({
     GetString(SI_FURYSGUILDTOOLSET_LINES_UNDER_THE_TITLE_BEFORE_THE),
     "",
     GetString(SI_FURYSGUILDTOOLSET_TAGS_HAVE_A_COLON_AND_CAN),
-    "  Time: Sat Nov 28 8:00 PM CT   (write the time zone: CT, ET, PT, CET, UTC+2 and others. Also 2026-11-28 20:00 CT, 28.11.2026 20:00 CET or a Discord time code from the Discord time button)",
+    "  Time: Sat Nov 28 8:00 PM CT   (write the time zone: CT, ET, PT, CET, UTC+2 and others. Also 2026-11-28 20:00 CT, 28.11.2026 " ..
+        "20:00 CET or a Discord time code from the Discord time button)",
     "  CP: 600",
     "  Duration: 2 hours",
     "",
@@ -1883,7 +1886,7 @@ end
 function Events:ShowDiscordTime(text)
     local ts, zone = Events.StartTime(text)
     if not ts then
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_AS_A_DATE), Trim(text))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_AS_A_DATE), Trimmed(text))
         return false
     end
     local yours = os.date("%a %b %d, %Y %I:%M %p", ts):gsub(" 0", " ")
@@ -1987,7 +1990,7 @@ end
 -- typed yet: names that look like the Discord name.
 function Events:AccountMatches(text, person)
     local list = self.accountList or {}
-    local typed = zo_strlower(Trim(text or "")):gsub("^@", "")
+    local typed = zo_strlower(Trimmed(text or "")):gsub("^@", "")
     local found, seen = {}, {}
     local function Take(entry)
         if entry and #found < MAX_SUGGESTIONS and not seen[entry.name] then
@@ -2093,7 +2096,7 @@ end
 -- spelling. Not found: the window stays open and says so, with close names; pressing
 -- "Save anyway" on the same name keeps it.
 function Events:CheckAccount(person, text, def)
-    local account = U.NormalizeName(Trim((text:gsub("[\r\n].*", ""))))
+    local account = U.NormalizeName(Trimmed((text:gsub("[\r\n].*", ""))))
     if account == "" or account == "@" then
         self:SetAccount(person, "")
         return true
@@ -2433,7 +2436,7 @@ end
 -- Names on Sesh sheets have no @, so one is added. Not escaped: Discord usernames use "_" and "." and
 -- an escaped name would not ping.
 local function DiscordMention(person)
-    local name = Trim(person.base or ""):gsub("^@+", "")
+    local name = Trimmed(person.base or ""):gsub("^@+", "")
     if name == "" then return "" end
     return "@" .. name
 end
@@ -2443,7 +2446,7 @@ end
 local NOT_DISCORD_ROLES = { attending = true, attendees = true, ["sign-up"] = true, ["sign-ups"] = true, signups = true }
 local function DiscordRoleTag(section)
     if section.kind == "standby" or section.kind == "out" then return nil end
-    local name = Trim(section.name or ""):gsub("^@+", "")
+    local name = Trimmed(section.name or ""):gsub("^@+", "")
     if name == "" or NOT_DISCORD_ROLES[zo_strlower(name)] then return nil end
     return "@" .. name
 end
@@ -2458,7 +2461,8 @@ local function DiscordRoster(state, withNames)
             local count = section.max and string.format("%d/%d", #section.people, section.max) or tostring(#section.people)
             local tag = DiscordRoleTag(section)
             local line = tag and string.format("%s %s **(%s)**", DISCORD_EMOJI[section.kind] or ":small_blue_diamond:", tag, count)
-                or string.format("%s **%s (%s)**", DISCORD_EMOJI[section.kind] or ":small_blue_diamond:", DiscordEscape(section.name), count)
+                or string.format("%s **%s (%s)**", DISCORD_EMOJI[section.kind] or ":small_blue_diamond:", DiscordEscape(section.name),
+                    count)
             local names = {}
             for _, person in ipairs(withNames and section.people or {}) do names[#names + 1] = DiscordMention(person) end
             if #names > 0 then line = line .. ": " .. table.concat(names, ", ") end
@@ -2837,7 +2841,7 @@ function Events:ListingDescription(state)
     local ev = state.ev
     local paragraphs, current = {}, {}
     for _, line in ipairs(ev.desc) do
-        line = Trim(Printable(line))
+        line = Trimmed(Printable(line))
         if line == "" then
             if #current > 0 then paragraphs[#paragraphs + 1] = current; current = {} end
         else
@@ -2876,7 +2880,7 @@ function Events:ListingDescription(state)
         local cut = head:match("^(.*[%.!%?,])%s")
             or ((#description == max + 1 or description:sub(max + 1, max + 1) == " ") and head:match("^(.*[%.!%?,])$"))
         if not cut or #cut < max / 2 then cut = description:sub(1, max + 1):match("^(.*)%s") or head end
-        description = Trim(cut):gsub("[,:;]$", "")
+        description = Trimmed(cut):gsub("[,:;]$", "")
     end
     return voice .. description
 end
@@ -2898,11 +2902,11 @@ end
 
 local function CleanTitle(text, max, maxWords)
     local title = Printable(text):gsub("[^%a%s]", " "):gsub("%s+", " ")
-    title = FitWords(Trim(title), maxWords or MAX_TITLE_WORDS)
+    title = FitWords(Trimmed(title), maxWords or MAX_TITLE_WORDS)
     max = max or GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH
     if #title > max then
         local cut = title:sub(1, max + 1):match("^(.*)%s") or title:sub(1, max)
-        title = Trim(cut)
+        title = Trimmed(cut)
     end
     return (title:gsub("[^%a]+$", ""))
 end
@@ -2916,7 +2920,7 @@ end
 -- Text cut at a word to max characters.
 local function CutAtWord(text, max)
     if #text <= max then return text end
-    return Trim(text:sub(1, max + 1):match("^(.*)%s") or text:sub(1, max))
+    return Trimmed(text:sub(1, max + 1):match("^(.*)%s") or text:sub(1, max))
 end
 
 local function TitleOK(title)
@@ -3003,8 +3007,8 @@ function Events:CreateListing(text, switched)
         end
     end
     local title, description = text:match("^([^\n]*)\n?(.*)$")
-    title = Trim(title)
-    description = Trim(description):sub(1, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH)
+    title = Trimmed(title)
+    description = Trimmed(description):sub(1, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH)
     -- Tidy the title instead of refusing it: digits and symbols out, cut to the limit. If the game
     -- still won't take it, fall back to the event's name, tidied the same way.
     local typed = title

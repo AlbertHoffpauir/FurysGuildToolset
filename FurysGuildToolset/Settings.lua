@@ -323,7 +323,8 @@ function Settings:Build()
     self:AppendAlertGuildToggles(options)
     options[#options + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN),
         tip = GetString(SI_FURYSGUILDTOOLSET_HOW_FAR_BACK_THE_FIRST_SCAN) }
-    options[#options + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_FIRST_RUN_LOOK_BACK_DAYS), min = 1, max = 365, step = 1,
+    options[#options + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_FIRST_RUN_LOOK_BACK_DAYS), min = 1, max = 365,
+        step = 1,
         tooltip = GetString(SI_FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_SCAN_THE),
         getFunc = function() return GT.sv.firstRunLookbackDays end, setFunc = function(v) GT.sv.firstRunLookbackDays = v end, default = 30 }
     options[#options + 1] = { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_RESCAN_ALERTS), width = "half",
