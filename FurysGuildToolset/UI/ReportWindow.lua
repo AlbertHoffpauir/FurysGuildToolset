@@ -523,6 +523,7 @@ function Report:Initialize()
     local T = GT.Theme
     T.Window(FurysGuildToolset_Report, { bg = "BG" })
     T.Window(FurysGuildToolset_Export, { bg = "BG" })
+    T.KeepSize(FurysGuildToolset_Export)
     T.Window(FurysGuildToolset_EventsInput, { bg = "BG" })
     T.Window(FurysGuildToolset_AutoAlert, { bg = "BG", plain = true, font = GT.Theme.Font("$(ANTIQUE_FONT)|34|soft-shadow-thick") })
     T.Window(FurysGuildToolset_RemoveDialog, { bg = "BG", plain = true, font = T.FONT_SECTION })

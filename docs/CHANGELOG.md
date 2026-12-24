@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.24.01
+- The Export window can be resized and the Crier window made taller by dragging an edge; the size is remembered.
+
 ## 2026.12.23.14
 - Code tidy: /fcrier list lines print through the chat system instead of the debug print, two text trims use the game's own, one unneeded check removed. README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
 

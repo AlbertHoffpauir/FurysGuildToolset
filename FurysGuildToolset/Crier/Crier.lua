@@ -469,6 +469,8 @@ local function BuildWindow()
     -- Registering with the scene manager makes Esc close the window
     -- and handles the mouse cursor for us.
     SCENE_MANAGER:RegisterTopLevel(win, false)
+    -- Taller only: the message rows have a fixed width.
+    GT.Theme.KeepSize(win, { sides = "height", moved = function() GC.sv.winX, GC.sv.winY = win:GetLeft(), win:GetTop() end })
     GC.RefreshHeader()
     GC.RefreshRows()
 end
