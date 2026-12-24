@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.09
+- Dates inside sentences and hover texts are written as 2026-12-23 20:05 again, the same form as the lists.
+
 ## 2026.12.23.08
 - Guild Crier: a message added to the rotation no longer comes up several times close together. The rotation now goes by one formula: a message comes back after all weights added up divided by its own weight. With weights adding up to 47, weight 2 comes up about every 23 or 24 posts. A new message comes up once soon, then waits like the others. Your place in the rotation carries over.
 

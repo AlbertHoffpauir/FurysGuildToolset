@@ -108,10 +108,10 @@ function U.FormatDate(timestamp)
     return os.date("%Y-%m-%d %H:%M", timestamp)
 end
 
--- 2026.12.23.06: a date and time inside a sentence or hover text, written as the other Fury
--- windows write it: the game language's month name and the 12 or 24 hour clock you chose.
+-- 2026.12.23.09: a date and time inside a sentence or hover text is written in the same fixed
+-- form as the lists (2026-12-23 20:05). Albert, Q284: that is the form he uses.
 function U.ShownDate(timestamp)
-    return GT.Theme.DateTime(timestamp)
+    return U.FormatDate(timestamp)
 end
 
 function U.FormatGold(amount)
