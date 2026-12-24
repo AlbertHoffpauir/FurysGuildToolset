@@ -1,26 +1,7 @@
--- Applications log (2026.12.11.01, Albert): a running list of every guild application GT sees,
--- with the application text, when they applied and what was done with it, plus accept, decline,
--- whisper, mail and blacklist from a right-click menu. It is a third view of the Recruit tab
--- (zones, scoreboard, applications), part of the Recruit module and its saved settings.
---
--- What the game gives an addon (ESOUIDocumentation.txt):
---   GetGuildFinderNumGuildApplications(guildId), GetGuildFinderGuildApplicationInfoAt(guildId, i)
---   = level, CP, alliance, class, @account, character, achievement points, application text;
---   GetGuildFinderGuildApplicationDuration(guildId, i) = seconds left before it expires.
---   There is no "applied at" time: every application lasts MAX_GUILD_APPLICATION_TIME_IN_DAYS,
---   so applied = expiry minus that (never later than when GT first saw it).
---   AcceptGuildApplication / DeclineGuildApplication work by list position, so every action
---   looks the person up by @account right before it runs.
---   Who accepted or declined comes from roster history (APPLICATION_ACCEPTED / _DECLINED), for
---   guilds ticked under "Guilds to get alerts from"; your own clicks are known at once.
---   Nothing tells an addon "withdrawn" for sure: an application that is gone early with no
---   accept or decline is called withdrawn, one gone at the end of its time expired.
--- 2026.12.14.06 (Albert): invites sent to people who whispered a keyword (Auto recruit's auto
--- invite, the lead's Invite link or row) are logged here too, as "Invited (whisper)" rows with
--- what they whispered. GetNumGuildInvitees / GetGuildInviteeInfo say whether the invite is still
--- open; the join makes it "Joined (invite)". Gone without a join = "No answer" (the game doesn't
--- tell an addon declined from cancelled).
--- Off on a new install. While off, nothing is registered and nothing is saved.
+-- Applications log: a running list of every guild application GT sees, with the application text, when
+-- they applied and what was done with it, plus accept, decline, whisper, mail and blacklist from a
+-- right-click menu. It is a third view of the Recruit tab (zones, scoreboard, applications), part of
+-- the Recruit module and its saved settings.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -49,9 +30,9 @@ local STATUS = {
     w = { word = GetString(SI_FURYSGUILDTOOLSET_WITHDRAWN),   color = "8A86B0" },
     x = { word = GetString(SI_FURYSGUILDTOOLSET_EXPIRED),     color = "8A86B0" },
     j = { word = GetString(SI_FURYSGUILDTOOLSET_JOINED_INVITE), color = "5CC2FF" },
-    i = { word = GetString(SI_FURYSGUILDTOOLSET_INVITED), color = "FFC857" },   -- 2026.12.17.03: every invite you send, not only whisper ones
+    i = { word = GetString(SI_FURYSGUILDTOOLSET_INVITED), color = "FFC857" },   -- every invite you send, not only whisper ones
     n = { word = GetString(SI_FURYSGUILDTOOLSET_NO_ANSWER), color = "8A86B0" },
-    c = { word = GetString(SI_FURYSGUILDTOOLSET_INVITE_CANCELED), color = "8A86B0" },   -- 2026.12.17.05: you took the invite back
+    c = { word = GetString(SI_FURYSGUILDTOOLSET_INVITE_CANCELED), color = "8A86B0" },   -- you took the invite back
 }
 local SHOW = {
     { id = "pending", label = GetString(SI_FURYSGUILDTOOLSET_PENDING_FIRST) }, { id = "all", label = GetString(SI_FURYSGUILDTOOLSET_ALL_NEWEST_FIRST) },
@@ -61,7 +42,7 @@ local SHOW = {
 }
 
 local function Key(guildId, name) return guildId .. ":" .. zo_strlower(name) end
--- 2026.12.14.05: welcomes are for open, accepted and joined applications, not declined, withdrawn or expired.
+-- Welcomes are for open, accepted and joined applications, not declined, withdrawn or expired.
 local function WelcomeOK(r)
     return r ~= nil and (r.st == "p" or r.st == "a" or r.st == "j")
 end
@@ -82,14 +63,14 @@ local function StatusText(r, plain)
     return "|c" .. s.color .. text .. "|r"
 end
 
--- Switches ---------------------------------------------------------------------------
+-- Switches
 
 function Recruit:ListenApps()
     if self.sv.appLog then
         if self.appsListening then return end
         self.appsListening = true
-        -- 2026.12.17.03: every invite you send (game menu, chat name menu, this addon). A hook
-        -- can't be taken off, so it is set the first time the log is on; AppInvited checks the switch.
+        -- Every invite you send (game menu, chat name menu, this addon). A hook can't be taken off, so
+        -- it is set the first time the log is on; AppInvited checks the switch.
         if not self.inviteHooked then
             self.inviteHooked = true
             ZO_PreHook("GuildInvite", function(guildId, name) self:AppInvited(guildId, name) end)
@@ -133,7 +114,7 @@ function Recruit:AppPrune()
     end
 end
 
--- Reading the game's list ------------------------------------------------------------
+-- Reading the game's list
 
 function Recruit:AppScanAll()
     for _, guildId in ipairs(U.GetGuildIds()) do self:AppScan(guildId) end
@@ -176,9 +157,8 @@ function Recruit:AppScan(guildId)
     self:AppInvites(guildId, now)
 end
 
--- 2026.12.14.06: a whisper invite you sent. An open application for them stays as it is.
--- 2026.12.17.03 (Albert: an invite from the game's own menu didn't show): every invite you send
--- is logged; text = what they whispered, nil for a plain invite (src "i").
+-- A whisper invite you sent. An open application for them stays as it is. Every invite you send is
+-- logged; text = what they whispered, nil for a plain invite (src "i").
 function Recruit:AppInvited(guildId, name, text)
     if not self.sv.appLog then return end
     name = U.NormalizeName(name)
@@ -210,8 +190,8 @@ function Recruit:AppInvites(guildId, now)
             end
         end
     end
-    -- 2026.12.17.09 (Albert: pending invites on the Recruit tab): every invite the game lists
-    -- shows as Invited, also ones sent by other officers or before the log was on.
+    -- Every invite the game lists shows as Invited, also ones sent by other officers or before the log
+    -- was on.
     for i = 1, GetNumGuildInvitees(guildId) do
         local name = U.NormalizeName(GetGuildInviteeInfo(guildId, i))
         local key = Key(guildId, name)
@@ -248,7 +228,7 @@ function Recruit:AppTell(guildId, list)
         table.concat(names, ", "), Recruit.Link(GetString(SI_FURYSGUILDTOOLSET_SEE_APPLICATIONS), "apps", guildId, ""))
 end
 
--- Outcomes ---------------------------------------------------------------------------
+-- Outcomes
 
 -- The answer to an accept or decline you sent (also a rescind, when the game sends one).
 function Recruit:AppResponse(guildId, account, result)
@@ -331,7 +311,7 @@ function Recruit:AppFiveGuilds(guildId, account)
     end
 end
 
--- Actions ------------------------------------------------------------------------------
+-- Actions
 
 -- Where the application is in the game's list now, or nil.
 local function IndexOf(guildId, name)
@@ -349,7 +329,7 @@ local function GuildFull(guildId)
     return (numMembers or 0) + (numInvitees or 0) >= MAX_GUILD_MEMBERS
 end
 
--- Accept is one click (Albert). Returns true when the game took it.
+-- Accept is one click. Returns true when the game took it.
 function Recruit:AppAccept(guildId, name, quiet)
     if not CanManage(guildId) then U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_ACCEPT), U.GuildName(guildId)) return false end
     if GuildFull(guildId) then U.Print(GetString(SI_FURYSGUILDTOOLSET_IS_FULL), U.GuildName(guildId)) return false end
@@ -450,21 +430,21 @@ end
 
 function Recruit:SetView(view)
     self.view = view
-    self.sv.view = view   -- 2026.12.17.01: remembered between logins (List tab standard)
-    -- 2026.12.11.08: every view has the search box; Applications searches its own way.
+    self.sv.view = view   -- remembered between logins (List tab standard)
+    -- Every view has the search box; Applications searches its own way.
     if self.tabDef then
         if view == "apps" then self.tabDef.searchable = true else self.tabDef.searchable = "rows" end
-        -- 2026.12.11.09: several applications can be picked and accepted together.
+        -- Several applications can be picked and accepted together.
         self.tabDef.selectable = (view == "apps")
         self.tabDef.GetBulkItems = function(list) return self:AppBulkItems(list) end
     end
     GT.Report:Refresh()
 end
 
--- The view -------------------------------------------------------------------------------
+-- The view
 
 local function Matches(r, show, guildId, search)
-    if not GT.Report.GuildShown(guildId, r.g) then return false end   -- 2026.12.11.09: several guilds
+    if not GT.Report.GuildShown(guildId, r.g) then return false end   -- several guilds
     if show ~= "pending" and show ~= "all" and r.st ~= show and not (show == "d" and r.st == "b") then return false end
     if search ~= "" then
         local hay = zo_strlower(table.concat({ r.n or "", r.c or "", r.m or "", r.by or "" }, " "))
@@ -482,7 +462,7 @@ function Recruit:AppList()
     end
     local pendingFirst = sv.appShow == "pending"
     table.sort(list, function(a, b)
-        -- 2026.12.14.06: open whisper invites count as waiting too
+        -- Open whisper invites count as waiting too
         local aw, bw = a.st == "p" or a.st == "i", b.st == "p" or b.st == "i"
         if pendingFirst and aw ~= bw then return aw end
         return (a.at or a.seen) > (b.at or b.seen)
@@ -555,12 +535,12 @@ function Recruit:AppRows()
     local rows = {}
     for _, r in ipairs(self:AppList()) do
         local text = (r.m and r.m ~= "") and Recruit.Short(r.m, 90) or (r.src == "i" and (r.by == GetDisplayName() and (GetString(SI_FURYSGUILDTOOLSET_YOU_INVITED_THEM_2)) or GetString(SI_FURYSGUILDTOOLSET_INVITED_2)) or GetString(SI_FURYSGUILDTOOLSET_NO_MESSAGE_2))
-        -- 2026.12.20.04: a former member (gold, returning player icon; tooltip has their old rank).
+        -- A former member (gold, returning player icon; tooltip has their old rank).
         local members = GT:GetModule("members")
         local row = { cells = { U.GuildName(r.g), members:FormerName(r.g, r.n), r.c or "", LevelText(r), When(r.at or r.seen), StatusText(r), r.by or "", text },
             sortKeys = { [4] = (r.cp or 0) + (r.lv or 0), [5] = -(r.at or r.seen) },
             faded = r.st ~= "p" and r.st ~= "i",
-            key = r.n .. "|" .. r.g, sel = { name = r.n, guildId = r.g },   -- 2026.12.11.09: Ctrl-click / Shift-click
+            key = r.n .. "|" .. r.g, sel = { name = r.n, guildId = r.g },   -- Ctrl-click / Shift-click
             tooltip = self:AppTip(r) }
         local former = members:ReturningLine(r.g, r.n)
         if former then row.tooltip = row.tooltip .. "\n\n" .. former end
@@ -569,7 +549,7 @@ function Recruit:AppRows()
     return rows
 end
 
--- 2026.12.11.09: what the "N selected" button offers for applications. list = { { name =,
+-- What the "N selected" button offers for applications. list = { { name =,
 -- guildId = }, ... }. Accept asks once with the names, then accepts them one at a time.
 -- Declining stays one by one, because the game asks for a message and a blacklist tick each time.
 function Recruit:AppBulkItems(list)
@@ -582,7 +562,7 @@ function Recruit:AppBulkItems(list)
         end
         if r and r.st == "p" then pending[#pending + 1] = entry end
     end
-    -- 2026.12.14.05: one welcome naming every picked application (one guild at a time: one chat box).
+    -- One welcome naming every picked application (one guild at a time: one chat box).
     local guildId, names = list[1] and list[1].guildId, {}
     for _, entry in ipairs(list) do
         if entry.guildId ~= guildId then names = nil break end
@@ -651,17 +631,17 @@ function Recruit:AppMenu(r)
                 fn = function() U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE), U.GuildName(g)) end }
         end
     end
-    -- 2026.12.17.05 (Albert, G8): take back an invite they haven't answered yet, like the game
-    -- roster's "Uninvite from Guild". Needs the Remove permission, as in the game.
+    -- Take back an invite they haven't answered yet, like the game roster's "Uninvite from Guild".
+    -- Needs the Remove permission, as in the game.
     if r.st == "i" and U.HasPermission(g, GUILD_PERMISSION_REMOVE) then
         items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CANCEL_INVITE_ASKS_FIRST), tip = string.format(GetString(SI_FURYSGUILDTOOLSET_TAKES_BACK_THE_INVITE_TO_GUILD), U.GuildName(g)),
             fn = function() self:AppUninvite(g, name) end }
     end
     items[#items + 1] = { label = r.src == "w" and (GetString(SI_FURYSGUILDTOOLSET_SHOW_WHAT_THEY_WHISPERED)) or GetString(SI_FURYSGUILDTOOLSET_SHOW_THE_WHOLE_APPLICATION), tip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_WROTE_IN_A),
         fn = function() GT.Report:ShowCopy((r.m and r.m ~= "") and r.m or GetString(SI_FURYSGUILDTOOLSET_NO_MESSAGE)) end }
-    -- 2026.12.14.03 (Albert): the join welcome from here too, for a missed Enter. Same as the
-    -- Members tab item: only fills the chat box, never sends. Not for declined, withdrawn or expired.
-    -- 2026.12.14.05: with several rows picked (Ctrl-click / Shift-click), one welcome names them all.
+    -- The join welcome from here too, for a missed Enter. Same as the Members tab item: only fills the
+    -- chat box, never sends. Not for declined, withdrawn or expired. With several rows picked
+    -- (Ctrl-click / Shift-click), one welcome names them all.
     if WelcomeOK(r) and self:HasWelcome(g) then
         items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT), tip = string.format(GetString(SI_FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN), name, U.GuildName(g)),
             fn = function() self:AppWelcome(g, self:AppPicked(r)) end }
@@ -702,8 +682,8 @@ function Recruit:AppGuilds()
     return list
 end
 
--- 2026.12.11.08 (Albert: drop-downs, not clicking through): Show and Guild are drop-downs.
--- Show keeps Pending first and All on top; the single statuses follow A to Z.
+-- Show and Guild are drop-downs. Show keeps Pending first and All on top; the single statuses follow A
+-- to Z.
 local SHOW_MENU = {}
 for i, s in ipairs(SHOW) do SHOW_MENU[i] = s end
 do

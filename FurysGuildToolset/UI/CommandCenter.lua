@@ -1,11 +1,5 @@
--- This addon's tiles in Fury's Command Center (an optional addon): pending guild applications,
--- new bank alerts, and bank alerts still waiting for a warn or a demote (on at install), and since
--- 1.34.36 inactive members, watched players who joined, the raffle, and anniversaries waiting,
--- and since 1.34.38 trader sales this week (off until you turn them on in the Command Center's
--- settings). 1.34.62: named buttons for the Command Center's Bridge tab, and guild events and
--- raffle times for its "Coming up" list (at the end of this file). The Command Center
--- counts them every few seconds and shows them on its strip and on this addon's card.
--- Without the Command Center installed, nothing here runs.
+-- This addon's tiles, named buttons and "Coming up" lines for Fury's Command Center (an optional
+-- addon). Without the Command Center installed, nothing here runs.
 local GT = FurysGuildToolset
 if not FurysCommandCenter then return end
 local CC = FurysCommandCenter
@@ -26,9 +20,7 @@ end
 
 local function Plural(n, one, many) return n == 1 and one or many end
 
-------------------------------------------------------------------------------
 -- D1a: pending guild applications, in every guild you are in
-------------------------------------------------------------------------------
 local function Applications()
     local total, counts = 0, {}
     for _, guildId in ipairs(U.GetGuildIds()) do
@@ -99,9 +91,7 @@ CC:RegisterTile({
     end,
 })
 
-------------------------------------------------------------------------------
 -- D1b: bank alerts you haven't looked at yet; D1c: open bank alerts waiting for a warn or demote
-------------------------------------------------------------------------------
 local function Bank() return GT.modules.bank end
 
 local function OpenCases()
@@ -109,7 +99,7 @@ local function OpenCases()
     local list, counts = {}, {}
     if not (bank.sv and bank.sv.enabled) then return list, counts end
     for _, case in ipairs(bank.sv.cases) do
-        -- 2026.12.23.02: not the ones "Mark all seen" on the Bank tab set aside (case.quiet)
+        -- Not the ones "Mark all seen" on the Bank tab set aside (case.quiet)
         if case.status == "open" and not case.quiet and (case.severity or 0) >= 1 and GT:IsAlertGuild(case.guildId) then
             list[#list + 1] = case
             counts[case.guildId] = (counts[case.guildId] or 0) + 1
@@ -174,11 +164,9 @@ CC:RegisterTile({
     open = function() GT.Report:Show("bank") end,
 })
 
-------------------------------------------------------------------------------
--- 2026.12.13.26 (Albert): every "new" count on a Guild Toolset tab also shows here. Bank already
--- had its line; these two are Bad Guys (new bank hoppers) and History (automatic actions to
--- review). Both on at install, like New bank alerts.
-------------------------------------------------------------------------------
+-- Every "new" count on a Guild Toolset tab also shows here. Bank already had its line; these two are
+-- Bad Guys (new bank hoppers) and History (automatic actions to review). Both on at install, like New
+-- bank alerts.
 local function NewHoppers()
     local hoppers = GT.modules.hoppers
     if not (hoppers and hoppers.sv and hoppers.sv.enabled) then return nil end
@@ -244,11 +232,9 @@ CC:RegisterTile({
     open = function() GT.AutoLog:ShowNew() end,
 })
 
-------------------------------------------------------------------------------
--- 2026.12.11.03 (Albert): guild banks, the same lines as the top of the Bank tab: how full each
--- bank is, stacks taken today and put back, the last restack. Starts turned off (not essential).
--- The count is how many banks are nearly full.
-------------------------------------------------------------------------------
+-- Guild banks, the same lines as the top of the Bank tab: how full each bank is, stacks taken today
+-- and put back, the last restack. Starts turned off (not essential). The count is how many banks are
+-- nearly full.
 local function NearlyFull()
     local capacity = GT.modules.capacity
     local list = {}
@@ -290,14 +276,8 @@ CC:RegisterTile({
     open = function() GT.Report:Show("bank") end,
 })
 
-------------------------------------------------------------------------------
--- 1.34.36 tiles. All start turned off (not essential). Each one only counts while its feature
--- is turned on in this addon; otherwise its card line says the feature is off.
-------------------------------------------------------------------------------
--- 2026.12.22.01 (ESO Profiler: every minute the strip's count stalled a frame while the inactive
--- list was built again): kept for 5 minutes, and an old value is given out while the new one is
--- worked out a moment later, in a frame of its own. Reset(key) makes the next call work it out
--- again at once.
+-- Tiles. All start turned off (not essential). Each one only counts while its feature is turned on in
+-- this addon; otherwise its card line says the feature is off.
 local KEEP_S = 300
 local kept = {}
 local function Kept(key, build)
@@ -324,9 +304,7 @@ local function Lines(lines, list, most, fn)
     end
 end
 
-------------------------------------------------------------------------------
 -- Inactive members: offline longer than the limit for their rank (Members > Inactive tab)
-------------------------------------------------------------------------------
 local function Members() return GT.modules.members end
 
 local function Inactive()
@@ -373,10 +351,8 @@ CC:RegisterTile({
     end,
 })
 
-------------------------------------------------------------------------------
 -- Watched player joined: someone on your watchlist, or on another of your guilds' blacklists,
 -- who joined one of your guilds recently and is still in it (the joins Hopper Watch keeps)
-------------------------------------------------------------------------------
 local function Hoppers() return GT.modules.hoppers end
 
 local function WatchedJoins()
@@ -410,8 +386,8 @@ local function WatchedJoins()
     end)
 end
 
--- A join shows on the tile at once, not after the next minute.
--- 2026.12.13.13 (ESOUI review): registered once this addon has loaded, not while the file loads.
+-- A join shows on the tile at once, not after the next minute. Registered once this addon has loaded,
+-- not while the file loads.
 EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_CCWatched", EVENT_ADD_ON_LOADED, function(_, addonName)
     if addonName ~= GT.name then return end
     EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_CCWatched", EVENT_ADD_ON_LOADED)
@@ -455,10 +431,8 @@ CC:RegisterTile({
     open = function() GT.Report:Show("watchlist") end,
 })
 
-------------------------------------------------------------------------------
 -- Raffle: raffles selling or waiting for the draw. Green while selling, yellow in the last hours
 -- (Raffle settings > Ending soon), red once sales have ended and the winners aren't drawn.
-------------------------------------------------------------------------------
 local Raffle = GT.Raffle
 local LEVEL_RANK = { good = 1, warn = 2, bad = 3 }
 
@@ -491,7 +465,7 @@ CC:RegisterTile({
     name = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2),
     glyph = "EsoUI/Art/Vendor/vendor_tabIcon_sell_up.dds",
     order = 60,
-    -- 1.34.62: the button on the Command Center's Bridge says "Draw" once sales have ended
+    -- The button on the Command Center's Bridge says "Draw" once sales have ended
     action = {
         name = function()
             local _, worst = Raffles()
@@ -546,9 +520,7 @@ CC:RegisterTile({
     end,
 })
 
-------------------------------------------------------------------------------
 -- Anniversaries waiting: members who reached a milestone and haven't been congratulated yet
-------------------------------------------------------------------------------
 local Milestones = GT.Milestones
 
 local function Waiting()
@@ -571,9 +543,9 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds",
     order = 70,
     action = { name = GetString(SI_FURYSGUILDTOOLSET_OPEN_LIST), tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GUILD_TOOLSET_MEMBERS_TAB) },
-    -- 2026.12.11.13 (Albert): while someone on the list is online, the tile is "To do" instead of
-    -- good news (yellow, counted on the strip), its line says how many are online, and its strip
-    -- icon glows softly (Command Center 2026.12.11.04 and later; older ones skip glow).
+    -- While someone on the list is online, the tile is "To do" instead of good news (yellow, counted
+    -- on the strip), its line says how many are online, and its strip icon glows softly (Command
+    -- Center and later, older ones skip glow).
     count = function()
         local list = Waiting()
         if not list then return 0, "good" end
@@ -604,7 +576,7 @@ CC:RegisterTile({
         lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_LIST_ON)
         return table.concat(lines, "\n")
     end,
-    -- 2026.12.10.04 (Albert): the tile only opens the list; it never fills chat by itself.
+    -- The tile only opens the list; it never fills chat by itself.
     open = function()
         local list = Waiting()
         if list and #list > 0 then
@@ -618,10 +590,8 @@ CC:RegisterTile({
 -- The tile's count follows the list when your guild chat line takes a name off.
 Milestones.onChanged = function() CC:Changed("FurysGuildToolset.anniversaries") end
 
-------------------------------------------------------------------------------
--- 1.34.38: trader sales this week (and today, since midnight on your PC's clock), per guild,
--- from the Trader week totals. Green: it never asks for attention.
-------------------------------------------------------------------------------
+-- Trader sales this week (and today, since midnight on your PC's clock), per guild, from the Trader
+-- week totals. Green: it never asks for attention.
 local function Trader() return GT.modules.trader end
 
 -- { { guildId, w, today, todayTax, read } } for every guild with sales this week, most first.
@@ -633,7 +603,7 @@ local function SalesList()
     for _, guildId in ipairs(U.GetGuildIds()) do
         local w = tw:GetWeek(guildId, start)
         local today, todayTax, read = tw:Today(guildId)
-        -- 1.34.40: only the guilds ticked in Guild Toolset's guild settings, like every alert
+        -- Only the guilds ticked in Guild Toolset's guild settings, like every alert
         if GT:IsAlertGuild(guildId) and ((w and w.sales > 0) or today > 0) then
             list[#list + 1] = { guildId = guildId, sales = w and w.sales or 0, tax = w and w.tax or 0, value = w and w.value or 0,
                 today = today, todayTax = todayTax, read = read }
@@ -685,16 +655,9 @@ CC:RegisterTile({
     open = function() GT.Report:Show("trader") end,
 })
 
-------------------------------------------------------------------------------
--- 1.34.62: "Coming up" on the Command Center's Bridge tab: the event you have sign-ups for, and
--- when each raffle starts or ends. Asked only while the Bridge is on screen. An older Command
--- Center has no "Coming up" list, so nothing is handed over.
-------------------------------------------------------------------------------
-------------------------------------------------------------------------------
--- 2026.12.21.04 (Albert, Command Center review B4): trader bids on your list that aren't in yet,
--- in the last 24 hours before bidding closes, for guilds where you may bid. The game's weekly
--- bids list is asked for at most once a minute (Trader bidding does it), and only in that window.
-------------------------------------------------------------------------------
+-- "Coming up" on the Command Center's Bridge tab: the event you have sign-ups for, and when each
+-- raffle starts or ends. Asked only while the Bridge is on screen. An older Command Center has no
+-- "Coming up" list, so nothing is handed over.
 local BID_WINDOW = 24 * 3600
 
 -- { { guildId, missing, planned } } for each guild with planned bids not in, and the seconds left.
@@ -782,9 +745,9 @@ if CC.RegisterTimeline then
     })
 end
 
--- 2026.12.21.11 (one-product review, C5): "Before the pull" (the role toolsets' tile) says when your
--- group role is not the role you signed up as on the pasted event, from four hours before its
--- start to four hours after. The sign-up role is looked up at most once in 30 seconds.
+-- "Before the pull" (the role toolsets' tile) says when your group role is not the role you signed up
+-- as on the pasted event, from four hours before its start to four hours after. The sign-up role is
+-- looked up at most once in 30 seconds.
 if LibFury.Ready and LibFury.Ready.Add then
     local ROLE_OF_KIND = { tank = LFG_ROLE_TANK, heal = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
     local SPAN = 4 * 60 * 60
@@ -815,6 +778,6 @@ if LibFury.Ready and LibFury.Ready.Add then
     end)
 end
 
--- 2026.12.13.21: the Auto invite tile (ON / FULL / OFF). LibFury registers it once, for whichever
--- Fury addon that shows Auto invite asks first (this one or Fury's Quality of Life).
+-- The Auto invite tile (ON / FULL / OFF). LibFury registers it once, for whichever Fury addon that
+-- shows Auto invite asks first (this one or Fury's Quality of Life).
 LibFury.Invite:Tile(CC, ADDON)

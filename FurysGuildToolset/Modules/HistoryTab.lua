@@ -1,25 +1,5 @@
--- History tab (1.34.21, Albert: "all the options of the base game guild history with the added
--- features of the guild toolset"). Laid out like the game's own guild history window:
---
---   * a row of categories just above the footer (1.34.22: menus at the bottom, like every tab): All, Roster, Bank items, Bank gold, Trader, Unlocks,
---     Customization, Alliance War (the game's seven, in the game's order and words, plus All);
---   * drop-downs in the footer: Type (the game's subcategories and finer ones), When, Guild,
---     View, and Quick views (one-click setups for the questions officers ask most);
---   * sortable columns, and the search box in the title bar.
---
--- Where the events come from:
---   * Roster, Bank items, bank gold deposits and withdrawals: the Toolset's own History log
---     (Modules/EventLog.lua), kept for as many days as you set, in every ticked guild at once.
---   * Customization, Unlocks, Trader sales, Alliance War, hired trader bids and heraldry: read
---     from LibHistoire's saved guild history when you open them (a processor that iterates a
---     time range and stops), never copied into the saved file. Trader sales alone can be
---     thousands of lines a week.
---     1.34.47: Customization, Unlocks and Alliance War are read only when you pick that
---     category. Reading a category makes LibHistoire (request mode Automatic) download it for
---     the next 3 days, so "All" must not touch categories the Toolset doesn't otherwise use.
---
--- The Toolset's extras: the put back matching for bank items (EventLog:GetReturns), the
--- "Taken / put back" summary per member and item, and how far back the log goes.
+-- History tab, laid out like the game's own guild history window: categories above the footer,
+-- drop-downs in the footer, sortable columns and a search box.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -36,16 +16,16 @@ local COLOR_BAD = "|c" .. GT.Theme.HEX.BAD
 local COLOR_SUB = "|c" .. GT.Theme.HEX.SUB
 local COLOR_DIM = "|c" .. GT.Theme.HEX.MUTED
 
--- Categories -------------------------------------------------------------------
+-- Categories
 
--- 2026.12.11.08 (Albert): All first, then A to Z (was the game's order). One Category drop-down.
+-- All first, then A to Z (was the game's order). One Category drop-down.
 local CATS = {
     { id = "all", label = GetString(SI_FURYSGUILDTOOLSET_ALL),
       tip = GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_WATCHES_IN_ONE) },
     { id = "ava", label = GetString(SI_GUILDHISTORYEVENTCATEGORY6),
       tip = GetString(SI_FURYSGUILDTOOLSET_KEEPS_THE_GUILD_CLAIMED_AND_RELEASED) },
-    -- 2026.12.11.05 (Albert): the Auto tab is this category now. Its rows, columns and buttons
-    -- come from Modules/AutoLog.lua; the Type, When, Guild and View buttons don't apply to it.
+    -- The Auto tab is this category now. Its rows, columns and buttons come from Modules/AutoLog.lua;
+    -- the Type, When, Guild and View buttons don't apply to it.
     { id = "auto", label = GetString(SI_FURYSGUILDTOOLSET_AUTO),
       tip = GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_DID_BY_ITSELF) },
     { id = "gold", label = GetString(SI_FURYSGUILDTOOLSET_BANK_GOLD_2),
@@ -135,8 +115,8 @@ local VIEWS = {
 
 VIEWS[#VIEWS + 1] = { id = "sellers", label = GetString(SI_FURYSGUILDTOOLSET_BY_SELLER), tip = GetString(SI_FURYSGUILDTOOLSET_TRADER_SALES_PER_SELLER_HOW_MANY) }
 
--- 1.34.23 (Albert): each category only offers the views that mean something for it. Bank totals
--- on Customization or Trader were all zeros.
+-- Each category only offers the views that mean something for it. Bank totals on Customization or
+-- Trader were all zeros.
 local VIEWS_FOR = {
     all = { events = true, members = true, days = true },
     roster = { events = true, days = true },
@@ -150,8 +130,8 @@ local VIEWS_FOR = {
 
 local DEFAULT_SORT = { events = "date", taken = "kept", members = "stacks", days = "day", sellers = "gold" }
 
--- 2026.12.11.08 (Albert: All first, then A to Z): the first choice (All, Everything or
--- Events) stays on top; the rest of each Type and View list goes A to Z. When keeps its order.
+-- The first choice (All, Everything or Events) stays on top; the rest of each Type and View list goes
+-- A to Z. When keeps its order.
 local function SortTail(list)
     local first = table.remove(list, 1)
     table.sort(list, function(a, b) return zo_strlower(a.label) < zo_strlower(b.label) end)
@@ -167,7 +147,7 @@ local function FindChoice(list, id)
     return list[1]
 end
 
--- Helpers ----------------------------------------------------------------------
+-- Helpers
 
 local itemNameCache = {}
 local function ItemName(link)
@@ -212,7 +192,7 @@ local function ColoredItem(link)
     return GetItemQualityColor(quality):Colorize(name)
 end
 
--- Setup --------------------------------------------------------------------------
+-- Setup
 
 function HT:Register(log)
     EventLog = log
@@ -221,8 +201,8 @@ function HT:Register(log)
     self.live = {}
     self:MigrateFilter()
     self.filter = self.sv.filter
-    -- 2026.12.15 (ESOUI checker): the tab's longer handlers are named local functions, not
-    -- multi-line table fields (the checker reads `UpperCaseName = function(` lines as globals).
+    -- The tab's longer handlers are named local functions, not multi-line table fields (the checker
+    -- reads `UpperCaseName = function(` lines as globals).
     local function TabOffText()
         if self:IsAuto() then return nil end
         return GT:FeatureOffText(self.sv.enabled, GetString(SI_FURYSGUILDTOOLSET_THE_HISTORY_LOG))
@@ -233,8 +213,7 @@ function HT:Register(log)
         if hint == "" then return summary end
         return summary ~= "" and (hint .. "\n" .. summary) or hint
     end
-    -- 2026.12.13.26 (Albert, C1): a click on the top line, while it names new automatic
-    -- actions, shows them.
+    -- A click on the top line, while it names new automatic actions, shows them.
     local function TabSummaryClicked()
         if not self:IsAuto() and GT.AutoLog:CountNew() > 0 then GT.AutoLog:ShowNew() end
     end
@@ -283,8 +262,8 @@ function HT:Register(log)
     })
 end
 
--- 2026.12.13.26 (Albert, C1): the History tab's "(N new)" counts Auto entries not reviewed yet.
--- On every other category the top line says so first, and a click on it shows them.
+-- The History tab's "(N new)" counts Auto entries not reviewed yet. On every other category the top
+-- line says so first, and a click on it shows them.
 function HT:NewHint()
     local n = GT.AutoLog:CountNew()
     if n == 0 then return "" end
@@ -405,7 +384,7 @@ function HT:ShowMember(name)
     self:Redraw()
 end
 
--- Time range -------------------------------------------------------------------
+-- Time range
 
 function HT:KeptSince()
     return GetTimeStamp() - self.sv.keepDays * 86400
@@ -457,7 +436,7 @@ function HT:PickDates()
     })
 end
 
--- Reading from LibHistoire ------------------------------------------------------------
+-- Reading from LibHistoire
 
 local KIOSK_TYPES
 local function KioskTypes()
@@ -499,8 +478,8 @@ function HT:LiveCategories()
         end
         return {}
     end
-    -- 1.34.47: "All" reads only bank gold (hired trader bids, heraldry), which the Toolset's
-    -- own readers use anyway. Customization, Unlocks and Alliance War are read when picked.
+    -- "All" reads only bank gold (hired trader bids, heraldry), which the Toolset's own readers use
+    -- anyway. Customization, Unlocks and Alliance War are read when picked.
     if f.cat == "all" then return { GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY } end
     return {}
 end
@@ -540,7 +519,7 @@ function HT:EnsureLive(guildIds, categories, since)
     for _, guildId in ipairs(guildIds) do
         for _, category in ipairs(categories) do
             local rec = self.live[guildId .. ":" .. category]
-            -- 1.34.47: only ticked guilds. Reading a guild makes LibHistoire download it.
+            -- Only ticked guilds. Reading a guild makes LibHistoire download it.
             if not GT:IsAlertGuild(guildId) then
                 -- nothing read for this guild
             elseif not rec or (not rec.loading and (since < rec.since or now - rec.loadedAt > LIVE_MAX_AGE)) then
@@ -613,10 +592,10 @@ function HT:LiveNote(guildIds, categories)
     return table.concat(parts, "  "), missing
 end
 
--- Filtering ------------------------------------------------------------------------
+-- Filtering
 
--- 2026.12.11.09: the Guild drop-down takes several ticks. This is the one guild picked, or nil
--- for All guilds and for several; GuildIds lists the guilds shown.
+-- The Guild drop-down takes several ticks. This is the one guild picked, or nil for All guilds and for
+-- several; GuildIds lists the guilds shown.
 function HT:GuildFilter()
     return GT.Report.OneGuild(self.filter.guildId)
 end
@@ -666,9 +645,8 @@ function HT:BuildFiltered()
         into[#into + 1] = e
     end
 
-    -- 2026.12.22.01 (ESO Profiler: sorting the whole log on every redraw took a quarter of a
-    -- second): the log comes newest first from EventLog:NewestFirst (sorted once per change),
-    -- so only the events read live from the game are sorted, then the two lists are merged.
+    -- The log comes newest first from EventLog:NewestFirst (sorted once per change), so only the
+    -- events read live from the game are sorted, then the two lists are merged.
     for _, e in ipairs(self.log:NewestFirst()) do Consider(e, list) end
     local categories = self:LiveCategories()
     self:EnsureLive(guildIds, categories, since)
@@ -696,7 +674,7 @@ function HT:BuildFiltered()
     return merged
 end
 
--- Describing one event -------------------------------------------------------------
+-- Describing one event
 
 local function TypeLabel(e)
     local info = EventLog.TYPES[e.t]
@@ -813,7 +791,7 @@ function HT:MenuItems(e)
     return items
 end
 
--- Views --------------------------------------------------------------------------------
+-- Views
 
 local EVENT_COLUMNS = {
     { title = GetString(SI_FURYSGUILDTOOLSET_DATE), width = 112, sort = "date", tip = GetString(SI_FURYSGUILDTOOLSET_YOUR_LOCAL_TIME_HOVER_A_ROW) },
@@ -908,8 +886,7 @@ function HT:SortList(list, values)
     local key = f.sortKey or DEFAULT_SORT[self:View()]
     local desc = f.sortDesc ~= false
     local get = values[key] or values[DEFAULT_SORT[self:View()]]
-    -- 2026.12.23.05 (full review D2: the sort text was worked out again for every comparison,
-    -- about 700,000 times for 20,000 events). Once per entry now; the list is dropped after.
+    -- Once per entry now; the list is dropped after.
     local keyOf = {}
     for _, entry in ipairs(list) do keyOf[entry] = get(entry) end
     table.sort(list, function(a, b)
@@ -944,7 +921,7 @@ function HT:EventList()
     end)
 end
 
--- Taken / put back: bank items per member and item (Albert's "consolidation").
+-- Taken / put back: bank items per member and item.
 function HT:TakenList()
     return GT.Report:Cached("log:taken", function()
         local returns = self.log:GetReturns()
@@ -1098,9 +1075,8 @@ local function Number(n)
     return LibFury.Num(n or 0)
 end
 
--- 2026.12.22.01 (ESO Profiler): whether MenuItems(e) has anything, without building it. The
--- menus (and the events' tooltips) are worked out when you right-click or hover a row, not
--- for all 2,000 rows on every redraw.
+-- Whether MenuItems(e) has anything, without building it. The menus (and the events' tooltips) are
+-- worked out when you right-click or hover a row, not for all 2,000 rows on every redraw.
 local function HasMenu(e)
     return (e.who and e.who ~= "") or (e.target and e.target ~= "")
         or e.t == "item_out" or e.t == "item_in" or e.t == "gold_out" or e.t == "gold_in"
@@ -1180,7 +1156,7 @@ function HT:Rows()
     return rows
 end
 
--- Top line --------------------------------------------------------------------------------
+-- Top line
 
 function HT:FilterWords()
     local f = self.filter
@@ -1195,7 +1171,7 @@ end
 -- The oldest event in the History log, for "Log goes back to".
 function HT:OldestLogged()
     return GT.Report:Cached("log:oldest", function()
-        -- 2026.12.21.07 (profiler): ask GuildShown once per guild, not once per entry (was 0.6 s)
+        -- Ask GuildShown once per guild, not once per entry (was 0.6 s)
         local oldest, shown = nil, {}
         for _, e in ipairs(self.log.entries) do
             local s = shown[e.g]
@@ -1244,7 +1220,7 @@ function HT:Summary()
         if #list > MAX_ROWS_SHOWN then count = count .. string.format(GetString(SI_FURYSGUILDTOOLSET_NEWEST_SHOWN), Number(MAX_ROWS_SHOWN)) end
     end
     local text = string.format("%s: %s.", self:FilterWords(), count)
-    -- 1.34.41: a search left in the box filters every category, so say so up front.
+    -- A search left in the box filters every category, so say so up front.
     local search = zo_strtrim(f.search or "")
     if search ~= "" then
         text = string.format(GetString(SI_FURYSGUILDTOOLSET_ONLY_EVENTS_MATCHING_THE_SEARCH_BOX), COLOR_OUT, search, text)
@@ -1272,7 +1248,7 @@ function HT:EmptyText()
     return GetString(SI_FURYSGUILDTOOLSET_NO_EVENTS_MATCH_TRY_ANOTHER_CATEGORY)
 end
 
--- Category row and drop-downs ---------------------------------------------------------------
+-- Category row and drop-downs
 
 local function Menu(button, entries, current, onPick)
     ClearMenu()
@@ -1282,8 +1258,7 @@ local function Menu(button, entries, current, onPick)
     ShowMenu(button)
 end
 
--- 2026.12.11.08 (Albert: "the mini tabs just clutter up the place"): the category row is one
--- drop-down now, first in the footer. Auto shows its count of new entries.
+-- The category row is one drop-down now, first in the footer. Auto shows its count of new entries.
 function HT:CategoryButton()
     local n = GT.AutoLog:CountNew()
     local choices = {}
@@ -1341,7 +1316,7 @@ function HT:ShowQuickViews(button)
     for _, q in ipairs(QUICK) do
         AddCustomMenuItem(q.label, function() self:ApplyQuick(q) end)
     end
-    -- 2026.12.11.08: what the More button had, so the footer keeps room for the drop-downs.
+    -- What the More button had, so the footer keeps room for the drop-downs.
     AddCustomMenuItem("-", function() end)
     AddCustomMenuItem(GetString(SI_FURYSGUILDTOOLSET_CLEAR_FILTERS), function()
         self:ResetFilters()
@@ -1360,7 +1335,7 @@ function HT:ApplyQuick(q)
     self:Redraw()
 end
 
--- Footer and export ----------------------------------------------------------------------
+-- Footer and export
 
 function HT:WhenLabel()
     local f = self.filter

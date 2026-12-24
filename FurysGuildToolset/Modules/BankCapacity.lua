@@ -1,10 +1,7 @@
--- Bank Capacity: alerts when a guild bank gets close to full.
---
--- API limit: the game only lets an addon read guild bank slots while that bank is open.
--- So the count is taken with GetNumBagUsedSlots when the bank's items are ready
--- (EVENT_GUILD_BANK_ITEMS_READY) and refreshed on every deposit/withdrawal while it is open.
--- Between visits the last count is shown with how long ago it was taken; nothing is guessed
--- from bank history.
+-- Bank Capacity: alerts when a guild bank gets close to full. API limit: the game only lets an addon
+-- read guild bank slots while that bank is open. So the count is taken with GetNumBagUsedSlots when
+-- the bank's items are ready (EVENT_GUILD_BANK_ITEMS_READY) and refreshed on every deposit/withdrawal
+-- while it is open.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -14,7 +11,7 @@ local BankCapacity = GT:RegisterModule("capacity", {})
 local REARM_BELOW_POINTS = 5   -- alert again only after dropping 5 points below the threshold
 
 BankCapacity.defaults = {
-    enabled = false,   -- every feature starts turned off on a new install (Albert, 1.3.0)
+    enabled = false,   -- every feature starts turned off on a new install
     alertAtPercent = 90,
     snapshots = {},   -- [guildId] = { used, size, ts }
     alerted = {},     -- [guildId] = true while over the threshold and already alerted
@@ -33,7 +30,7 @@ function BankCapacity:Initialize(sv)
     self:Listen()
 end
 
--- 1.34.67: the guild bank is counted only while Bank space is turned on.
+-- The guild bank is counted only while Bank space is turned on.
 function BankCapacity:Listen()
     local name = "FurysGuildToolset_Capacity"
     if self.sv.enabled then
@@ -90,9 +87,8 @@ function BankCapacity:DescribeGuild(guildId)
     return string.format(GetString(SI_FURYSGUILDTOOLSET_C_SLOTS_COUNTED), color, percent, used, size, U.FormatAgo(ts))
 end
 
--- 2026.12.11.03 (Albert: a whole tab for one or two lines was a waste): no Bank space tab any
--- more. Each guild's count is on its line at the top of the Bank tab (BankWatch:TabSummary).
--- nil while Bank space is off.
+-- No Bank space tab any more. Each guild's count is on its line at the top of the Bank tab
+-- (BankWatch:TabSummary). nil while Bank space is off.
 function BankCapacity:SpaceText(guildId)
     if not self.sv.enabled then return nil end
     local used, size, ts = self:GetCount(guildId)

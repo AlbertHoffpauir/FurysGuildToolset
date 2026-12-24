@@ -1,13 +1,5 @@
--- Trader bidding (2026.12.17.11): your own list of traders to bid on, next to the bids the game
--- says are in, the guild's own bid history, and travel to any trader.
---
--- You pick the traders and the amounts. The addon never suggests a trader, an amount or an
--- order: it only shows what the game and your guild's own history say, and checks the plain
--- mechanics (a planned bid that isn't in yet, an amount that differs from your plan, two bids
--- at the same amount, a bid that isn't on your list, a bank that can't cover them).
---
--- The Trader tab shows it (views Bids and Bid history, Modules/TraderWeek.lua). Your lists sit
--- with the trader week totals, once for all your accounts on this megaserver.
+-- Trader bidding: your own list of traders to bid on, next to the bids the game says are in, the
+-- guild's own bid history, and travel to any trader. You pick the traders and the amounts.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -29,7 +21,7 @@ TB.defaults = {
 
 local function TW() return GT.modules.trader end
 
--- Names -----------------------------------------------------------------------------------
+-- Names
 -- The game names a trader "Zulgozu in Daggerfall" in guild history and in the weekly bids list,
 -- and plain "Zulgozu" when you talk to it. The name alone is the key.
 function TB.Name(text)
@@ -105,7 +97,7 @@ function TB:ByZone()
     return zones, names
 end
 
--- Your lists --------------------------------------------------------------------------------
+-- Your lists
 -- plans[guildId] = { { n = trader name, a = planned amount or 0 }, ... } in your order.
 
 local function Plans()
@@ -202,7 +194,7 @@ function TB:AskAmount(guildId, text)
     })
 end
 
--- The game's weekly bids list ------------------------------------------------------------------
+-- The game's weekly bids list
 
 TB.bids = {}      -- [guildId] = { list = { { name, key, a, who, at } }, at = when asked }
 TB.asked = {}     -- [guildId] = when last asked
@@ -229,8 +221,8 @@ local function ReadBids(guildId)
         end
     end
     TB.bids[guildId] = { list = list, at = now, deadline = TB:Deadline() }
-    -- 2026.12.17.13 (Albert): an empty list starts with the bids already in this week, highest
-    -- first, each planned at the amount that is in. From then on the list is yours to change.
+    -- An empty list starts with the bids already in this week, highest first, each planned at the
+    -- amount that is in. From then on the list is yours to change.
     local plan = TB:Plan(guildId)
     if #plan == 0 and #list > 0 then
         local sorted = {}
@@ -294,7 +286,7 @@ function TB:IsAsking(guildId)
     return self.waiting[guildId] ~= nil
 end
 
--- Your list next to the game's bids -----------------------------------------------------------
+-- Your list next to the game's bids
 -- Rows: { name, key, rank (nil = not on your list), planned, placed, who, at, note, warn }.
 -- Returns rows and totals { planned, placedPlanned, inHold, missing, notes }.
 function TB:Compare(guildId)
@@ -357,7 +349,7 @@ function TB:Compare(guildId)
     for _, row in ipairs(rows) do
         if row.placed then
             local other = placedAt[row.placed]
-            -- 2026.12.21.08: a flag, not the English words of the note (they are translated).
+            -- A flag, not the English words of the note (they are translated).
             if other and not row.sameNoted then
                 row.note = row.note .. string.format(GetString(SI_FURYSGUILDTOOLSET_NOTE_SAME_BID_AS), other.name)
                 row.state = "warn"
@@ -426,10 +418,8 @@ function TB:CheckNow(guildId)
     end, true)
 end
 
--- Travel to a trader ---------------------------------------------------------------------------
--- The game's own jumps, free ways first: from the wayshrine you stand at, to a group member,
--- guildmate or friend in the trader's zone, or to someone online elsewhere (from a wayshrine the
--- trip on is free). Wayshrine travel that costs gold asks first.
+-- Travel to a trader with the game's own jumps, free ways first. Wayshrine travel that costs gold
+-- asks first.
 
 local zoneIds
 
@@ -463,8 +453,8 @@ local function Wayshrine(zoneId, spot)
     want = (want:gsub(" outlaws refuge$", ""))
     want = (want:gsub("^%a+ of ", ""))
     want = (want:gsub(" wayshrine$", ""))
-    -- 2026.12.17.15: an exact name wins over one that only contains it (Grahtwood lists
-    -- "Elden Root Temple" before "Elden Root").
+    -- An exact name wins over one that only contains it (Grahtwood lists "Elden Root Temple" before
+    -- "Elden Root").
     local first, firstName, near, nearName
     for nodeIndex = 1, GetNumFastTravelNodes() do
         local known, name, _, _, _, _, poiType = GetFastTravelNodeInfo(nodeIndex)
@@ -714,7 +704,7 @@ function TB.KeyNext()
     TB:NextTrader(TB:KeyGuild())
 end
 
--- At the trader --------------------------------------------------------------------------------
+-- At the trader
 -- Where you arrived after a trip that Guild Toolset started, to measure the trader's wayshrine
 -- distance when you talk to it.
 
@@ -786,12 +776,9 @@ function TB:SayPlan(name)
     end
 end
 
--- Puts your planned amount in the game's bid window when it picks a guild. It only fills the
--- box: you still press Bid. A hook can't be taken off again, so it is added the first time the
--- setting is on and checks the setting each time.
--- GT.bidFillTaken (2026.12.23.07): another addon that fills the same box can set this function.
--- While it answers true for a guild, this one leaves the box and its chat line alone, so two
--- plans never write over each other.
+-- Puts your planned amount in the game's bid window when it picks a guild. It only fills the box: you
+-- still press Bid. A hook can't be taken off again, so it is added the first time the setting is on
+-- and checks the setting each time.
 function TB:HookBidWindow()
     if self.bidHooked then return end
     self.bidHooked = true
@@ -814,10 +801,8 @@ function TB:HookBidWindow()
     end)
 end
 
--- Bid reminder --------------------------------------------------------------------------------
--- At login and while you play: when bidding closes within 24 hours and a guild where you may
--- bid has planned bids not in yet, a small on-screen alert says so (once per window, and once
--- more in the last hour).
+-- Bid reminder: when bidding closes within 24 hours and planned bids are not in yet, a small alert
+-- says so (once per window, and once more in the last hour).
 
 TB.reminded = {}
 
@@ -853,7 +838,7 @@ function TB:StopReminder()
     EVENT_MANAGER:UnregisterForUpdate(EVENTS .. "Remind")
 end
 
--- Module ---------------------------------------------------------------------------------------
+-- Module
 
 
 function TB:Initialize(sv)

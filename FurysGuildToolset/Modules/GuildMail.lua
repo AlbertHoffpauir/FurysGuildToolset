@@ -1,15 +1,8 @@
--- Guild mail: Active mails and Create a new message (2026.12.17.05, Albert G5/G6: "everything the game's
--- guild screens do"). The Communications tab's Guild mail section gets a View drop-down:
+-- Guild mail: Active mails and Create a new message. The Communications tab's Guild mail section gets a View drop-down:
 --   Active mails    every guild mail still out in the guild, by anyone: who sent it, to which
 --                   ranks, when it runs out. Right-click to read it, copy it or delete it.
 --   Create a new message     write any guild mail: subject, text with a count, ranks, Send (asks first).
 --   Weekly events   the weekly events mail (Modules/EventsMail.lua), as before.
--- The guild picked is the same one in all three (GT.Events:MailGuild).
--- Game calls (public, ESOUI API list): RequestSendGuildMail(guildId, subject, body, rankId...),
--- RequestDeleteGuildMail(id), GetNextValidGuildMailIdForGuild, GetGuildMailItemInfo,
--- GetGuildMailTargetRanks, GetNumActiveGuildMailsForGuild, MAX_GUILD_MAIL_PER_GUILD,
--- EVENT_CREATE_GUILD_MAIL_RESULT, EVENT_DELETE_GUILD_MAIL_RESULT. Both need the "Manage Guild
--- Mail" rank permission, as in the game.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -73,7 +66,7 @@ function GM:GuildButton()
         function(id) GT.Events:MailSV().guild = id; GT.Events:MailRefreshPanel(); self:RefreshPanel() end)
 end
 
--- Active mails -------------------------------------------------------------------------------------
+-- Active mails
 
 GM.COLUMNS = {
     { title = GetString(SI_FURYSGUILDTOOLSET_SUBJECT_2), width = 320, tip = GetString(SI_FURYSGUILDTOOLSET_HOVER_A_ROW_TO_READ_THE) },
@@ -102,9 +95,9 @@ function GM:Mails(guildId)
     return list
 end
 
--- 2026.12.21.08: true when a guild mail of yours with this subject and text is already out in the
--- guild (skipId: one that is about to be deleted). The game sometimes gives no answer within
--- ANSWER_WAIT_MS although the mail went out; sending the same mail again then made a second copy.
+-- True when a guild mail of yours with this subject and text is already out in the guild (skipId: one
+-- that is about to be deleted). The game sometimes gives no answer within ANSWER_WAIT_MS although the
+-- mail went out; sending the same mail again then made a second copy.
 function GM:AlreadyOut(guildId, subject, body, skipId)
     local me = zo_strlower(GetDisplayName())
     local id = GetNextValidGuildMailIdForGuild(guildId, nil)
@@ -209,7 +202,7 @@ function GM:ActiveFooter()
     return footer
 end
 
--- Create a new message --------------------------------------------------------------------------------------
+-- Create a new message
 
 function GM:Ranks(guildId)
     local m = self:SV()

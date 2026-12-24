@@ -1,15 +1,8 @@
 -- Trader week: weekly totals per guild for the guild store and the guild bank, lined up
 -- with the guild trader week (it starts when traders change hands on Tuesday).
---
 --   Sales:    items sold in the guild store, what they sold for and the tax the guild earned.
 --   Trader:   what the week's trader cost: bids placed the week before (they buy this week's
 --             trader), minus bids refunded at the trader change, plus traders hired outright.
---   Bank:     gold and items members put in or took out.
---   Members:  per member, what they sold, the tax that made, and what they gave or took.
---
--- All data comes from LibHistoire through its own reader ("weekly"), so on first use it reads
--- the whole look-back period without replaying old events to the alert modules. Only the
--- weekly totals are saved, not the single events.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -23,10 +16,10 @@ local WEEK = 7 * 86400
 local KNOWN_FLIP = 1794924000
 
 TraderWeek.defaults = {
-    enabled = false,     -- every feature starts turned off on a new install (Albert, 1.3.0)
+    enabled = false,     -- every feature starts turned off on a new install
     keepWeeks = 12,
-    -- 2026.12.13.10: weeks, days and detailsDone live in TraderWeek.data, one copy for all your
-    -- accounts (see SharedData below), no longer in each account's settings.
+    -- Weeks, days and detailsDone live in TraderWeek.data, one copy for all your accounts (see
+    -- SharedData below), no longer in each account's settings.
     bankGold = {},       -- [guildId] = { amount =, ts = } last count, taken when that guild bank is opened
     flipAnchor = nil,    -- end of a trader week as reported by the game
     filter = { guildId = 0, view = "weeks" },                                        -- Trader tab
@@ -36,19 +29,11 @@ TraderWeek.defaults = {
 local WEEK_FIELDS = { "sales", "qty", "value", "tax", "goldIn", "goldInN", "goldOut", "goldOutN", "bids", "refunds",
     "hires", "heraldry", "stacksIn", "qtyIn", "stacksOut", "qtyOut", "joined", "left", "kicked" }
 
--- 1.34.42: how many trader weeks keep per-item and per-buyer totals (days and hours: every kept week)
+-- How many trader weeks keep per-item and per-buyer totals (days and hours: every kept week)
 local DETAIL_WEEKS = 4
 
--- 2026.12.13.10 (Albert: store each guild's trader weeks once): the totals of a guild were
--- saved again on every account in that guild, up to three copies of the same 1 MB. Now they
--- sit once per megaserver in FuryGMT_SV[world]["$Shared"].trader, for all your accounts:
---   weeks [guildId] = { [weekStart] = week totals }
---   days [guildId] = { [local midnight] = { n =, q =, v =, x = } }   (1.34.42 sale details)
---   detailsDone [guildId] = true once the sales already counted were read again for the details
---   detailsFrom [guildId] = the first sale (event id) the regular reader counted with its details
---     while detailsDone wasn't set yet (2026.12.21.08), so the details pass leaves it and every later one
---   cursors ["weekly:<LibHistoire key>"] = last event id read (Core/History.lua), so the totals
---   and the place reading got to always travel together.
+-- The totals of a guild were saved again on every account in that guild, up to three copies of the
+-- same 1 MB.
 local function SharedData()
     local world = FuryGMT_SV[GetWorldName()]
     world["$Shared"] = world["$Shared"] or {}
@@ -78,10 +63,9 @@ local function Newest(cursors, guildId)
     return newest
 end
 
--- Moves this account's old copy into the shared store. A guild's totals travel with the places
--- reading got to, so nothing is counted twice: the reader goes on from the place saved with the
--- totals that were kept. Of the copies your accounts hold, the one read furthest wins (event ids
--- only grow); an older copy is simply dropped.
+-- Moves this account's old copy into the shared store. A guild's totals travel with the places reading
+-- got to, so nothing is counted twice: the reader goes on from the place saved with the totals that
+-- were kept.
 local function MoveOldCopy(sv, data)
     local cursors = GT.sv.historyCursor or {}
     local guilds = {}
@@ -122,7 +106,7 @@ function TraderWeek:Initialize(sv)
     GT.readerCursors[self.historyReader] = self.data.cursors
     self:Prune()
     self:RegisterTab()
-    -- 1.34.67: bank gold is counted only with trader totals turned on (the switch needs a reload).
+    -- Bank gold is counted only with trader totals turned on (the switch needs a reload).
     if sv.enabled then
         EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_TraderWeek", EVENT_GUILD_BANK_ITEMS_READY, function() self:CountBankGold() end)
     end
@@ -134,21 +118,15 @@ function TraderWeek.DayStart(ts)
     return ts - h * 3600 - m * 60 - sec
 end
 
--- Today's sales in a guild (since midnight on your PC's clock): sales, tax, and true once the
--- trader history reader has caught up (false = still reading).
--- 1.34.77: read from the saved per-day totals (data.days, the Trader tab's "Sales per day"), which the
--- regular reader keeps across logins. Before, a separate login pass counted today's sales again,
--- kept them only in memory, and could miss the ones from earlier in the day (Command Center showed
--- "today 0" while guild history showed 8 sales).
+-- Today's sales in a guild (since midnight on your PC's clock): sales, tax, and true once the trader
+-- history reader has caught up (false = still reading).
 function TraderWeek:Today(guildId)
     local d = self.data.days[guildId] and self.data.days[guildId][self.DayStart(GetTimeStamp())]
     return d and d.n or 0, d and d.x or 0, GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_TRADER, guildId, "weekly")
 end
 
--- Sale details (1.34.42) ------------------------------------------------------------------
--- Per trader week: w.items [item name] = { n = sales, q = items, v = sold for, x = tax, l = a link },
--- w.buyers [@name] = { n, v, x }, w.hours [0-23, your PC's clock] = { n, v, x }; and per guild,
--- data.days [local midnight] = { n, q, v, x }. Only for guilds ticked in the guild settings.
+-- Sale details per trader week (items, buyers, hours) and per guild per day. Only for guilds ticked
+-- in the guild settings.
 
 local function Add(t, key, info)
     local e = t[key]
@@ -183,12 +161,9 @@ function TraderWeek:AddDetails(guildId, info, w, days)
     end
 end
 
--- One pass, once per guild, over the sales already counted before 1.34.42 (from LibHistoire's
--- saved history, no server requests), to fill in their details. It collects into scratch tables
--- and adds them only when the pass is complete, so a logout part way just means it runs again.
--- Sales the regular reader counted with their details are skipped (from data.detailsFrom on).
--- 2026.12.21.08: that place is saved. Before, only the sales of this session were skipped, so after
--- a /reloadui part way through the first read the sales of the session before were added twice.
+-- One pass, once per guild, over the sales already counted before 1.34.42 (from LibHistoire's saved
+-- history, no server requests), to fill in their details. It collects into scratch tables and adds
+-- them only when the pass is complete, so a logout part way just means it runs again.
 function TraderWeek:StartDetailPass()
     if self.detailStarted or not self.sv.enabled then return end
     self.detailStarted = true
@@ -254,7 +229,7 @@ function TraderWeek:OnPlayerActivated()
     self:NoteTraders()
 end
 
--- Week boundaries ------------------------------------------------------------------
+-- Week boundaries
 
 function TraderWeek:GetFlipAnchor()
     local _, endTime = GetGuildKioskCycleTimes()
@@ -284,7 +259,7 @@ function TraderWeek:WeekLabel(start)
     return range
 end
 
--- Data -------------------------------------------------------------------------------
+-- Data
 
 function TraderWeek:Prune()
     local cutoff = self:CurrentWeekStart() - (self.sv.keepWeeks - 1) * WEEK
@@ -294,7 +269,7 @@ function TraderWeek:Prune()
             if start < cutoff then
                 weeks[start] = nil
             elseif start < detailCutoff then
-                -- 1.34.42: items and buyers are kept for the last few weeks only (they are the big part)
+                -- Items and buyers are kept for the last few weeks only (they are the big part)
                 w.items, w.buyers = nil, nil
             end
         end
@@ -443,20 +418,7 @@ local function KioskName(name)
     return zo_strformat("<<1>>", name)
 end
 
--- Sorts out the bids placed for a week's trader. Returns:
---   { bids = { { k, a, who, ts, result = "won" | "lost" | "pending" | "unknown", raised } },
---     all = total bid, cost = what the trader really cost (the winning bid + traders hired
---     outright), won = name of the trader won or hired, pending = true while bidding is still open }
--- 2026.12.23.07 (full review E2): one line per trader.
---   * A raised bid is a second line in the bank history holding only the extra gold, so the
---     lines for one trader are added up.
---   * The refund gives the whole bid back as one line: a trader with a refund lost, and what
---     came back is what was bid.
---   * A guild wins one trader at most. Of the bids without a refund, the trader the guild had
---     that week (w.trader) won; when only one is left, that one won. When several are left and
---     the trader is not known, none is counted: they read "unknown" and the cost is not known.
--- Before, every line was its own bid: a raise counted as a second winning bid, and every bid
--- whose refund was not read yet counted as won and was added to the cost.
+-- Sorts out the bids placed for a week's trader.
 local function TraderKey(text)
     local TB = GT.TraderBids
     local key = TB and TB.Key(text)
@@ -559,15 +521,15 @@ local function KioskList(list)
     return table.concat(parts, ", ")
 end
 
--- Filters ----------------------------------------------------------------------------
+-- Filters
 
--- 2026.12.11.09: the Guild drop-down takes several ticks. This is the one guild picked, or nil
--- for All guilds and for several; GetGuildsShown lists them.
+-- The Guild drop-down takes several ticks. This is the one guild picked, or nil for All guilds and for
+-- several; GetGuildsShown lists them.
 function TraderWeek:GetGuildFilter(filter)
     return GT.Report.OneGuild((filter or self.sv.filter).guildId)
 end
 
--- 1.34.42: "All guilds" means the guilds ticked in the guild settings (every guild while none is).
+-- "All guilds" means the guilds ticked in the guild settings (every guild while none is).
 function TraderWeek:GetGuildsShown(filter)
     local value = (filter or self.sv.filter).guildId
     if GT.Report.GuildsText(value, "") ~= "" then return GT.Report.GuildsShown(value) end   -- one or several picked
@@ -615,7 +577,7 @@ function TraderWeek:SelectedWeekLabel()
     return oldest and string.format(GetString(SI_FURYSGUILDTOOLSET_ALL_WEEKS_SINCE_DATE), ShortDate(oldest)) or GetString(SI_FURYSGUILDTOOLSET_ALL_WEEKS)
 end
 
--- Rows: weeks view -------------------------------------------------------------------
+-- Rows: weeks view
 
 local WEEK_COLUMNS = {
     { title = GetString(SI_FURYSGUILDTOOLSET_WEEK), width = 215, tip = GetString(SI_FURYSGUILDTOOLSET_TRADER_WEEKS_START_WHEN_TRADERS_CHANGE) },
@@ -629,8 +591,8 @@ local WEEK_COLUMNS = {
 }
 
 local function GoldCell(amount)
-    -- 1.34.79: in Stealth mode every gold cell reads the same, zeros included, so a column
-    -- does not show who has an amount and who has none
+    -- In Stealth mode every gold cell reads the same, zeros included, so a column does not show who
+    -- has an amount and who has none
     if LibFury:HidesGold() then return LibFury.MASK_TEXT end
     if amount == 0 then return "|c" .. GT.Theme.HEX.MUTED .. "0|r" end
     return U.FormatGold(amount)
@@ -644,7 +606,7 @@ end
 -- Green when the tax covered the cost, red when it fell short.
 local function BalanceCell(tax, cost)
     local diff = tax - cost
-    if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- 1.34.79: no sign, color or percent either
+    if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- no sign, color or percent either
     if cost == 0 and tax == 0 then return "|c" .. GT.Theme.HEX.MUTED .. "0|r" end
     local pct = Percent(tax, cost)
     local text = (diff >= 0 and "+" or "-") .. U.FormatGold(math.abs(diff)) .. (pct and string.format(" (%d%%)", pct) or "")
@@ -730,7 +692,7 @@ function TraderWeek:GetWeekRows()
     return rows
 end
 
--- Rows: members view -----------------------------------------------------------------
+-- Rows: members view
 
 local MEMBER_COLUMNS = {
     { title = GetString(SI_FURYSGUILDTOOLSET_MEMBER), width = 236, sort = "name" },
@@ -822,7 +784,7 @@ local function RankSellers(list)
     end
 end
 
--- Congratulations mail for a seller ------------------------------------------------
+-- Congratulations mail for a seller
 
 local function Ordinal(n)
     if LibFury.LANG ~= "en" then return string.format(GetString(SI_FURYSGUILDTOOLSET_OUT_ORDINAL), n) end
@@ -871,10 +833,8 @@ function TraderWeek:CongratsMail(e)
     return subject, body
 end
 
--- Guild chat shout-outs ------------------------------------------------------------
--- The addon can't send chat itself: it puts the text in the guild chat box and you press
--- Enter. A long top ten is split into parts; each part goes in the box after you send the one
--- before it.
+-- Guild chat shout-outs. The addon can't send chat itself: it puts the text in the guild chat box
+-- and you press Enter. A long top ten is split into parts.
 
 local MAX_CHAT = 350
 local CHAT_EVENT_NAME = "FurysGuildToolset_TraderWeekChat"
@@ -999,8 +959,8 @@ function TraderWeek:ContactMenu(control, e)
             self:PostToGuild(e.g, { self:ShoutOutText(e) })
         end)
     end
-    -- 1.34.24 (Albert): Kick and Kick and blacklist, as on member names in every other tab.
-    -- 1.34.76: under a line, apart from the everyday items.
+    -- Kick and Kick and blacklist, as on member names in every other tab. Under a line, apart from the
+    -- everyday items.
     local removeItems = GT.Report.RemoveItems(e.name, { guildId = e.g })
     if #removeItems > 0 then AddCustomMenuItem("-") end
     for _, item in ipairs(removeItems) do
@@ -1030,10 +990,7 @@ function TraderWeek:GetMemberRows()
     return rows
 end
 
--- Rows: traders view -----------------------------------------------------------------
--- One row per trader you held, for as many weeks in a row as you held it, so you can see
--- whether the revenue at each trader (tax plus member deposits) paid for it, and compare one
--- trader with the next.
+-- Rows of the traders view: one row per trader you held, for as many weeks in a row as you held it.
 
 local TRADER_COLUMNS = {
     { title = GetString(SI_GUILDHISTORYEVENTCATEGORY3), width = 200, tip = GetString(SI_FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED_2) },
@@ -1111,14 +1068,14 @@ function TraderWeek:GetTraderRows()
     return rows
 end
 
--- Summary ----------------------------------------------------------------------------
+-- Summary
 
 function TraderWeek:GetSummary()
     self:NoteTraders()
     local guildId = self:GetGuildFilter()
     local nextFlip = self:CurrentWeekStart() + WEEK
     local flip = string.format(GetString(SI_FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN), GT.Theme.OsDate("%a %b %d %H:%M", nextFlip), U.FormatDuration(nextFlip - GetTimeStamp()))
-    -- 1.34.41: today's trader sales (since midnight on your PC's clock)
+    -- Today's trader sales (since midnight on your PC's clock)
     local todaySales, todayTax, reading = 0, 0, false
     for _, id in ipairs(guildId and { guildId } or U.GetGuildIds()) do
         if guildId or GT:IsAlertGuild(id) then
@@ -1150,7 +1107,7 @@ function TraderWeek:GetMemberSummary()
         GT.Report.GuildsText(self.sv.memberFilter.guildId), self:SelectedWeekLabel(), #list)
 end
 
--- Export -----------------------------------------------------------------------------
+-- Export
 
 local function Clean(value)
     return (tostring(value or ""):gsub("[\t\n]", " "))
@@ -1222,12 +1179,12 @@ function TraderWeek:GetExportLines()
     return lines
 end
 
--- Tab ----------------------------------------------------------------------------------
+-- Tab
 
--- 1.34.42: the View button picks one of these; each is a sortable list (click a column header).
+-- The View button picks one of these; each is a sortable list (click a column header).
 local VIEWS = {
     { id = "weeks", label = GetString(SI_FURYSGUILDTOOLSET_WEEKS), tip = GetString(SI_FURYSGUILDTOOLSET_TOTALS_PER_TRADER_WEEK_TRADER_SALES) },
-    -- 2026.12.11.05 (Albert): the Member sales tab is this view now (its own filter, sort and buttons).
+    -- The Member sales tab is this view now (its own filter, sort and buttons).
     { id = "members", label = GetString(SI_FURYSGUILDTOOLSET_MEMBER_SALES), tip = GetString(SI_FURYSGUILDTOOLSET_ONE_TRADER_WEEK_PER_MEMBER_WHAT) },
     { id = "traders", label = GetString(SI_FURYSGUILDTOOLSET_TRADERS), tip = GetString(SI_FURYSGUILDTOOLSET_EACH_TRADER_YOU_HELD_AND_WHETHER_2) },
     { id = "days", label = GetString(SI_FURYSGUILDTOOLSET_SALES_PER_DAY), tip = GetString(SI_FURYSGUILDTOOLSET_SALES_AND_TAX_PER_DAY_MIDNIGHT) },
@@ -1238,12 +1195,12 @@ local VIEWS = {
     { id = "items", label = GetString(SI_FURYSGUILDTOOLSET_TOP_ITEMS), tip = GetString(SI_FURYSGUILDTOOLSET_WHAT_SELLS_AT_YOUR_TRADER_BY) },
     { id = "buyers", label = GetString(SI_FURYSGUILDTOOLSET_TOP_BUYERS), tip = GetString(SI_FURYSGUILDTOOLSET_WHO_BUYS_THE_MOST_AT_YOUR) },
     { id = "hours", label = GetString(SI_FURYSGUILDTOOLSET_SALES_BY_HOUR), tip = GetString(SI_FURYSGUILDTOOLSET_WHEN_YOUR_TRADER_SELLS_BY_HOUR) },
-    -- 2026.12.17.11 (Albert): trader bidding. Your own list next to the game's weekly bids, and
-    -- your guild's own bid history. Bids also replaces the planned "This week's bids" view.
+    -- Trader bidding. Your own list next to the game's weekly bids, and your guild's own bid history.
+    -- Bids also replaces the planned "This week's bids" view.
     { id = "bids", label = GetString(SI_FURYSGUILDTOOLSET_BIDS_2), tip = GetString(SI_FURYSGUILDTOOLSET_YOUR_OWN_LIST_OF_TRADERS_TO_2) },
     { id = "history", label = GetString(SI_FURYSGUILDTOOLSET_BID_HISTORY), tip = GetString(SI_FURYSGUILDTOOLSET_EVERY_TRADER_YOUR_GUILD_BID_ON) },
 }
--- 2026.12.11.08 (Albert: A to Z). 2026.12.17.12 (Albert): fully A to Z, Weeks included.
+-- fully A to Z, Weeks included.
 table.sort(VIEWS, function(a, b) return a.label < b.label end)
 local VIEW_BY_ID = {}
 for _, v in ipairs(VIEWS) do VIEW_BY_ID[v.id] = v end
@@ -1257,7 +1214,7 @@ local PERIODS = {
     { id = "all", label = GetString(SI_FURYSGUILDTOOLSET_ALL_KEPT_WEEKS) },
 }
 
--- More views (1.34.42) ----------------------------------------------------------------------
+-- More views
 -- Each view: columns (with sort keys), a default sort, build() -> entries, and per entry
 -- cells / tip / sort values. All sorting and the search box are handled in ViewRows.
 
@@ -1340,7 +1297,7 @@ local LABEL = function(e) return zo_strlower(Plain(e.label)) end
 TraderWeek.views = {}
 local V = TraderWeek.views
 
--- 1: sales per day --------------------------------------------------------------------------
+-- 1: sales per day
 V.days = {
     sort = "label",
     columns = {
@@ -1378,7 +1335,7 @@ V.days = {
     tip = function(e) return string.format(GetString(SI_FURYSGUILDTOOLSET_SALES_ITEMS_FOR_TAX), Plain(e.label), e.n, e.q, U.FormatGold(e.v), U.FormatGold(e.x)) end,
 }
 
--- 2: this week against last week ------------------------------------------------------------
+-- 2: this week against last week
 local COMPARE = {
     { GetString(SI_FURYSGUILDTOOLSET_SALES), function(w) return w.sales end },
     { GetString(SI_FURYSGUILDTOOLSET_ITEMS_SOLD), function(w) return w.qty end },
@@ -1419,14 +1376,14 @@ V.compare = {
         local fmt = e.gold and GoldCell or tostring
         local color = e.change >= 0 and GOOD or BAD
         local change = (e.change >= 0 and "+" or "-") .. (e.gold and U.FormatGold(math.abs(e.change)) or tostring(math.abs(e.change)))
-        -- 1.34.79: a hidden gold line shows no sign, color or percent either
+        -- A hidden gold line shows no sign, color or percent either
         if e.gold and LibFury:HidesGold() then return { e.label, fmt(e.now), fmt(e.before), LibFury.MASK_TEXT, LibFury.MASK_TEXT } end
         return { e.label, fmt(e.now), fmt(e.before), color .. change .. "|r", e.pct and string.format("%s%+d%%|r", color, e.pct) or "-" }
     end,
     tip = function(e) return string.format(GetString(SI_FURYSGUILDTOOLSET_LABEL_THIS_TRADER_WEEK_SO_FAR), Plain(e.label)) end,
 }
 
--- 3: projected week ---------------------------------------------------------------------------
+-- 3: projected week
 V.projection = {
     sort = "label",
     columns = {
@@ -1434,9 +1391,9 @@ V.projection = {
         { title = GetString(SI_FURYSGUILDTOOLSET_WEEK_DONE), width = 90, sort = "done", tip = GetString(SI_FURYSGUILDTOOLSET_HOW_MUCH_OF_THIS_TRADER_WEEK) },
         { title = GetString(SI_FURYSGUILDTOOLSET_SALES_SO_FAR), width = 100, sort = "n" },
         { title = GetString(SI_FURYSGUILDTOOLSET_TAX_SO_FAR), width = 115, sort = "x" },
-        -- 2026.12.14.01 (Albert, A2): deposits get their own column and the tax-only result sits next
-        -- to the result with deposits, so the row adds up on screen. Projected sales moved to the hover.
-        -- 2026.12.14.02: narrower first columns so "With deposits" fits inside the window.
+        -- Deposits get their own column and the tax-only result sits next to the result with deposits,
+        -- so the row adds up on screen. Projected sales moved to the hover. Narrower first columns so
+        -- "With deposits" fits inside the window.
         { title = GetString(SI_FURYSGUILDTOOLSET_PROJECTED_TAX), width = 120, sort = "px", tip = GetString(SI_FURYSGUILDTOOLSET_THE_TAX_SO_FAR_CARRIED_ON) },
         { title = GetString(SI_FURYSGUILDTOOLSET_DEPOSITS_SO_FAR), width = 130, sort = "deposits", tip = GetString(SI_FURYSGUILDTOOLSET_GOLD_MEMBERS_DEPOSITED_THIS_WEEK_SO) },
         { title = GetString(SI_FURYSGUILDTOOLSET_TRADER_COST), width = 110, sort = "cost" },
@@ -1477,7 +1434,7 @@ V.projection = {
     end,
 }
 
--- 4: average sale and sellers per week --------------------------------------------------------
+-- 4: average sale and sellers per week
 V.stats = {
     sort = "start",
     columns = {
@@ -1513,7 +1470,7 @@ V.stats = {
     end,
 }
 
--- 5: top sellers ------------------------------------------------------------------------------
+-- 5: top sellers
 V.sellers = {
     sort = "x",
     columns = {
@@ -1553,7 +1510,7 @@ V.sellers = {
     menu = function(self, control, e) self:ContactMenu(control, { name = e.name, g = e.g }) end,
 }
 
--- 6: top items --------------------------------------------------------------------------------
+-- 6: top items
 V.items = {
     sort = "v",
     detail = true,
@@ -1587,7 +1544,7 @@ V.items = {
     tip = function(e) return string.format(GetString(SI_FURYSGUILDTOOLSET_SOLD_TIMES_ITEMS_FOR_EACH_ON), e.key, e.n, e.q, U.FormatGold(e.v), U.FormatGold(Avg(e.v, e.q))) end,
 }
 
--- 7: top buyers -------------------------------------------------------------------------------
+-- 7: top buyers
 V.buyers = {
     sort = "v",
     detail = true,
@@ -1623,7 +1580,7 @@ V.buyers = {
     end,
 }
 
--- 8: sales by hour ----------------------------------------------------------------------------
+-- 8: sales by hour
 V.hours = {
     sort = "hour",
     columns = {
@@ -1663,7 +1620,7 @@ V.hours = {
     tip = function(e) return string.format(GetString(SI_FURYSGUILDTOOLSET_SALES_FOR), e.label, e.n, U.FormatGold(e.v)) end,
 }
 
--- Trader bidding (2026.12.17.11) ------------------------------------------------------------
+-- Trader bidding
 -- Bids: your list (Modules/TraderBids.lua) next to the game's weekly bids. Bid history: what your
 -- guild's own bids did, from the bids and refunds the Weeks view already reads. Plain facts only.
 
@@ -1786,7 +1743,7 @@ V.bids = {
     end,
 }
 
--- Bid history -----------------------------------------------------------------------------------
+-- Bid history
 -- Per trader week, a refunded bid either lost (it went for more) or was never opened: the game
 -- opens the highest bid first, so every refunded bid under the one that won was never in play.
 
@@ -2042,7 +1999,7 @@ function TraderWeek:RegisterTab()
     f.period = f.period or "this"
     f.sorts = f.sorts or {}
     f.search = f.search or ""
-    -- 2026.12.11.05: the buttons of the old Member sales tab, with the View button second.
+    -- The buttons of the old Member sales tab, with the View button second.
     local function MemberButtons(viewButton)
         local selected = self:SelectedWeekStart()
         local list = {
@@ -2091,8 +2048,8 @@ function TraderWeek:RegisterTab()
         return list
     end
 
-    -- 2026.12.15 (ESOUI checker): the longer handlers are named local functions, not multi-line
-    -- table fields (the checker reads `UpperCaseName = function(` lines as globals).
+    -- The longer handlers are named local functions, not multi-line table fields (the checker reads
+    -- `UpperCaseName = function(` lines as globals).
     local function TabSort(key)
         if Members() then self:MemberTabSort(mf, key) return end
         local view = self.views[f.view]
@@ -2146,7 +2103,7 @@ function TraderWeek:RegisterTab()
         GetSummary = function() return Members() and self:GetMemberSummary() or self:GetSummary() end,
         GetRows = TabRows,
         footer = function()
-            -- 2026.12.11.08: View, When, Guild (the same order as every tab), then actions.
+            -- View, When, Guild (the same order as every tab), then actions.
             local buttons = {
                 GuildButton(self, f),
                 { label = GetString(SI_FURYSGUILDTOOLSET_VIEW_2) .. VIEW_BY_ID[f.view].label, filter = true,
@@ -2179,7 +2136,7 @@ function TraderWeek:RegisterTab()
                     ShowMenu(button)
                 end }
             end
-            -- 2026.12.17.11: Bid history's Show drop-down (All first, then A to Z)
+            -- Bid history's Show drop-down (All first, then A to Z)
             if f.view == "history" then
                 buttons[#buttons + 1] = GT.Report.ChoiceButton(GetString(SI_LIBFURY_W_SHOW), HISTORY_SHOW, f.historyShow or "all",
                     GetString(SI_FURYSGUILDTOOLSET_PICK_WHICH_BIDS_TO_SHOW_ALL),
@@ -2187,7 +2144,7 @@ function TraderWeek:RegisterTab()
             end
             -- Guild goes last of the drop-downs.
             table.insert(buttons, table.remove(buttons, 1))
-            -- 2026.12.17.11: the Bids view's actions, after the drop-downs (A to Z)
+            -- The Bids view's actions, after the drop-downs (A to Z)
             if f.view == "bids" then
                 buttons[#buttons + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_ADD_TRADER),
                     tip = GetString(SI_FURYSGUILDTOOLSET_ADDS_A_TRADER_TO_YOUR_LIST),
@@ -2210,7 +2167,7 @@ function TraderWeek:RegisterTab()
 
 end
 
--- Settings -----------------------------------------------------------------------------
+-- Settings
 
 function TraderWeek:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults

@@ -30,15 +30,15 @@ local STATUS_LABEL = {
 local KEEP_CLOSED_CASES_SECONDS = 30 * 86400
 
 BankWatch.defaults = {
-    enabled = false,                 -- every feature starts turned off on a new install (Albert, 1.3.0)
+    enabled = false,                 -- every feature starts turned off on a new install
     countMode = "withdrawals",       -- "withdrawals": each stack taken counts as 1. "quantity": every item in the stack counts
     windowMode = "day",              -- "day": per calendar day, midnight to midnight on this PC's clock. "rolling": any windowHours
     windowHours = 24,
-    warnAt = 0,                      -- 0 = off; new installs start with only the demote limit (Albert, 1.2.4)
+    warnAt = 0,                      -- 0 = off; new installs start with only the demote limit
     demoteAt = 50,
     kickAt = 0,                      -- 0 = off
-    goldEnabled = false,             -- not used since 1.32.3: gold is watched when one of its limits is above 0
-    goldWarnAt = 0,                  -- 0 = off, like the item limits (Albert, 1.32.3: all three start at 0)
+    goldEnabled = false,             -- not used: gold is watched when one of its limits is above 0
+    goldWarnAt = 0,                  -- 0 = off, like the item limits
     goldDemoteAt = 0,
     goldKickAt = 0,
     excludeNames = "",
@@ -53,7 +53,7 @@ BankWatch.defaults = {
     autoDemoteSince = 0,             -- only withdrawals after this time (set when auto-demote is turned on)
     autoDemoteMaxPerSession = 5,
     autoDemoteMail = false,          -- opt-in: send the demotion mail by itself after an auto-demote
-    autoDemoteNote = false,          -- after an auto-demote, add the reason to their guild note (Albert asked, 0.4.28)
+    autoDemoteNote = false,          -- after an auto-demote, add the reason to their guild note
     demoteToRank = 0,                -- 0 = one step down, otherwise the rank number to set
     blacklistOnKick = false,
     ledger = {},                     -- [guildId][displayName] = { {id, ts, n, kind, link, qty, ret, retTs, retIds} }
@@ -72,9 +72,9 @@ function BankWatch:G(guildId)
     return g
 end
 
--- 2026.12.20.05: ranks to ignore are one checkbox per rank, kept by rank id (so they follow a
--- rank that is moved or renamed). The first time, the old "top N ranks" number and rank name
--- list become the ticks. Waits while the game has no ranks for the guild yet.
+-- Ranks to ignore are one checkbox per rank, kept by rank id (so they follow a rank that is moved or
+-- renamed). The first time, the old "top N ranks" number and rank name list become the ticks. Waits
+-- while the game has no ranks for the guild yet.
 function BankWatch:MakeRankChecklist(guildId, g)
     local numRanks = GetNumGuildRanks(guildId)
     if numRanks == 0 then return end
@@ -101,10 +101,8 @@ end
 
 function BankWatch:Initialize(sv)
     self.sv = sv
-    -- 2026.12.09.04, once: alerts the gap check in 2026.12.09.01-.03 made from weeks-old history
-    -- (made more than 7 days after their last withdrawal) count as already seen.
-    -- 2026.12.09.05: and they are not "escalated" (that came from working out old history), so
-    -- the login summary leaves them out.
+    -- Once: alerts an early gap check made from weeks-old history (made more than 7
+    -- days after their last withdrawal) count as already seen.
     if (sv.oldAlertsSeen or 0) < 2 then
         sv.oldAlertsSeen = 2
         for _, case in ipairs(sv.cases or {}) do
@@ -113,7 +111,7 @@ function BankWatch:Initialize(sv)
             end
         end
     end
-    -- v0.2.2: count stacks by default (Albert: a stack of recipes counts as one).
+    -- Count stacks by default.
     if (sv.settingsVersion or 1) < 2 then
         sv.countMode = "withdrawals"
         sv.settingsVersion = 2
@@ -131,21 +129,21 @@ function BankWatch:Initialize(sv)
     if sv.cases then
         for _, c in ipairs(sv.cases) do c.mailSending = nil end  -- a reload interrupts sending
     end
-    -- v0.3.11: auto-demote is back (Albert asked). Only withdrawals from now on count.
+    -- Auto-demote is back. Only withdrawals from now on count.
     if sv.settingsVersion < 5 then
         sv.autoDemoteSince = GetTimeStamp()
         sv.settingsVersion = 5
     end
-    -- v0.4.17: limits count per calendar day (Albert), and the mails name the day instead of the hours.
+    -- Limits count per calendar day, and the mails name the day instead of the hours.
     if sv.settingsVersion < 6 then
         sv.windowMode = "day"
         if sv.warnText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour period.\n\n<<6>>" then sv.warnText = BankWatch.defaults.warnText end
         if sv.demoteText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour period.\n\n<<6>>\n\nYou have been demoted until you contact the Guild Leader or one of the officers to discuss this." then sv.demoteText = BankWatch.defaults.demoteText end
         sv.settingsVersion = 6
     end
-    -- 1.32.3: gold has three sliders like the items, 0 = off, and the "Watch gold withdrawals
-    -- too" box is gone. Where that box was off the gold limits become 0, so nothing starts
-    -- being watched by itself; where it was on the numbers stay as they are.
+    -- Gold has three sliders like the items, 0 = off, and the "Watch gold withdrawals too" box is
+    -- gone. Where that box was off the gold limits become 0, so nothing starts being watched by
+    -- itself; where it was on the numbers stay as they are.
     if sv.settingsVersion < 7 then
         for _, g in pairs(sv.guilds or {}) do
             local watched = g.goldEnabled
@@ -219,10 +217,7 @@ local function ItemName(link)
     return zo_strformat("<<t:1>>", name)
 end
 
--- Midnight (on this PC's clock) at the start of the day that holds ts.
--- 2026.12.23.06: the last answer is kept. The loops over a member's withdrawals ask for the same
--- end time again and again; each asking made a new nine-field table (os.date), up to 3.4 million
--- of them when all bank alerts were worked out again from the History log.
+-- Midnight (on this PC's clock) at the start of the day that holds ts. The last answer is kept.
 local dayAskedFor, dayAnswer
 local function DayStart(ts)
     if ts == dayAskedFor then return dayAnswer end
@@ -298,11 +293,9 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
     local ts = info.timestampS
     table.insert(entries, { id = info.eventId, ts = ts, n = amount, kind = kind, link = link, qty = qty })
 
-    -- Total for this person over the day (or window) this withdrawal belongs to.
-    -- 1.34.47: history can arrive late or out of order (LibHistoire hands over events it
-    -- missed earlier), so withdrawals made after this one may already be in the ledger. They
-    -- count too: the total is taken up to the newest withdrawal of that day or window, not
-    -- up to this one.
+    -- Total for this person over the day (or window) this withdrawal belongs to. History can arrive
+    -- late or out of order (LibHistoire hands over events it missed earlier), so withdrawals made
+    -- after this one may already be in the ledger.
     local total, endTs = self:PeakTotal(entries, kind, ts, guildId)
     local inWindow = {}
     local firstTs, lastTs = ts, ts
@@ -326,7 +319,7 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
         if severity > case.severity then
             case.severity = severity
             case.seen = nil   -- it got worse, so it is new again
-            case.quiet = nil  -- 2026.12.23.02: and back in Fury's Command Center
+            case.quiet = nil  -- and back in Fury's Command Center
             if case.status ~= "open" then
                 case.status = "open"
                 case.escalated = true
@@ -382,10 +375,8 @@ function BankWatch:WindowTotal(entries, kind, endTs, guildId)
     return total
 end
 
--- 1.34.47: the highest total of any day (or window) that holds a withdrawal at ts, and the
--- time that day or window ends at. In day mode that is the whole calendar day. In rolling
--- mode every window ending at a withdrawal made at or after ts, while ts is still inside it,
--- is tried.
+-- The highest total of any day (or window) that holds a withdrawal at ts, and the time that day or
+-- window ends at. In day mode that is the whole calendar day.
 function BankWatch:PeakTotal(entries, kind, ts, guildId)
     local best, bestEnd = self:WindowTotal(entries, kind, ts, guildId), ts
     for _, entry in ipairs(entries) do
@@ -419,9 +410,9 @@ function BankWatch:OnItemDeposit(guildId, info)
     if #list == 0 then return end
     table.sort(list, function(a, b) if a.ts ~= b.ts then return a.ts < b.ts end return a.id < b.id end)
     local left = info.quantity or 1
-    -- 2026.12.23.04 (full review A4): only the alerts that hold a withdrawal this deposit was
-    -- matched to are counted again. Every alert of the member was, and an alert older than the
-    -- two days the ledger keeps then counted 0 and closed itself as "put back".
+    -- Only the alerts that hold a withdrawal this deposit was matched to are counted again. Every
+    -- alert of the member was, and an alert older than the two days the ledger keeps then counted 0
+    -- and closed itself as "put back".
     local fromTs, toTs
     for _, entry in ipairs(list) do
         if left == 0 then break end
@@ -461,8 +452,8 @@ function BankWatch:RecountCase(case, entries)
             end
         end
     end
-    -- 2026.12.23.04: nothing of this alert is in the ledger any more (it keeps two days), so
-    -- there is nothing to count again and the alert stays as it is.
+    -- Nothing of this alert is in the ledger any more (it keeps two days), so there is nothing to
+    -- count again and the alert stays as it is.
     if not known then return end
     case.total = total
     local severity = self:GetSeverity(case.kind, total, case.guildId)
@@ -489,7 +480,7 @@ function BankWatch:RebuildFromLog(entries)
         if (a.t == "item_in") ~= (b.t == "item_in") then return b.t == "item_in" end
         return a.id < b.id
     end)
-    -- 2026.12.23.04: Bank alerts turned off: nothing is wiped and nothing is rebuilt.
+    -- Bank alerts turned off: nothing is wiped and nothing is rebuilt.
     if not self.sv.enabled then return 0 end
     local oldCases = self.sv.cases
     self.sv.cases, self.sv.ledger = {}, {}
@@ -506,8 +497,8 @@ function BankWatch:RebuildFromLog(entries)
         end
     end
     self.rebuilding = false
-    -- 2026.12.09.05: "escalated" from replaying old history means nothing new; RestoreActions
-    -- carries over the ones that were escalated before.
+    -- "escalated" from replaying old history means nothing new; RestoreActions carries over the ones
+    -- that were escalated before.
     for _, case in ipairs(self.sv.cases) do case.escalated = nil end
     self:RestoreActions(oldCases)
     return self:CountOpen()
@@ -525,8 +516,8 @@ function BankWatch:RestoreActions(oldCases)
                 break
             end
         end
-        -- 2026.12.09.05: an alert that was already there keeps when it was made and whether it
-        -- was escalated, so the login summary and auto-demote don't treat it as new.
+        -- An alert that was already there keeps when it was made and whether it was escalated, so the
+        -- login summary and auto-demote don't treat it as new.
         for _, old in ipairs(oldCases or {}) do
             if old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
                 and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
@@ -547,10 +538,9 @@ function BankWatch:RestoreActions(oldCases)
     end
 end
 
--- 2026.12.09.03 (Albert): after the History gap check added events LibHistoire skipped and the
--- alerts were worked out again, an alert that is new or worse than before pops up as usual, but
--- only while its withdrawals still fall in the current period (today, or the rolling window).
--- Older days just show on the Bank alerts tab. Nothing automatic happens either way.
+-- After the History gap check added events LibHistoire skipped and the alerts were worked out again,
+-- an alert that is new or worse than before pops up as usual, but only while its withdrawals still
+-- fall in the current period (today, or the rolling window).
 function BankWatch:AlertUncovered(oldCases)
     local now = GetTimeStamp()
     for _, case in ipairs(self.sv.cases) do
@@ -565,7 +555,7 @@ function BankWatch:AlertUncovered(oldCases)
             end
             if not before or case.severity > before.severity then self:AlertCase(case, before ~= nil) end
         elseif case.status == "open" and not case.seen and now - case.lastTs > 7 * 86400 then
-            -- 2026.12.09.04: an alert from weeks-old history the gap check uncovered comes in seen.
+            -- An alert from weeks-old history the gap check uncovered comes in seen.
             local known = false
             for _, old in ipairs(oldCases or {}) do
                 if old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
@@ -594,10 +584,6 @@ function BankWatch:OnHistoryCaughtUp(category)
 end
 
 -- Opt-in automatic demotion when an alert reaches the demote threshold.
--- Safeguards: only withdrawals after auto-demote was turned on, never anyone at or
--- above your rank, excluded names/ranks never get an alert in the first place, and
--- at most autoDemoteMaxPerSession per session. Every outcome (done, skipped, limit
--- reached) is announced and kept in the Auto tab with the withdrawals behind it.
 function BankWatch:DemoteRule(case)
     local _, demoteAt = self:GetThresholds(case.kind, case.guildId)
     return zo_strformat(GetString(SI_FURYSGUILDTOOLSET_DEMOTE_AT_RULE), FormatAmount(case.kind, demoteAt, case.unit), self:PeriodLabel(case.guildId))
@@ -622,10 +608,9 @@ function BankWatch:GetCaseWithdrawals(case)
     return list
 end
 
--- Which of the case's item withdrawals were put back by the same member (see OnItemDeposit).
--- Stacks put back whole don't count toward the total; partly used ones do.
--- Also counts what was taken (stacks and items). The ledger only keeps two days, so the
--- counts are saved on the case and used once its withdrawals have left the ledger.
+-- Which of the case's item withdrawals were put back by the same member (see OnItemDeposit). Stacks
+-- put back whole don't count toward the total; partly used ones do. Also counts what was taken (stacks
+-- and items).
 function BankWatch:GetCaseReturns(case)
     local out = { whole = 0, partial = 0, lines = {}, stacks = 0, items = 0 }
     if case.kind ~= "items" then return out end
@@ -694,8 +679,8 @@ function BankWatch:MaybeAutoDemote(case)
     })
     if g.autoDemoteNote then self:AutoNote(case, entry) end
     if g.autoDemoteMail then self:AutoSendDemotionMail(case, entry) end
-    -- 2026.12.23.04 (full review A4): ask the game to write the saved file soon. After a crash
-    -- the old file knew nothing of this demotion, and the next login demoted one more rank.
+    -- Ask the game to write the saved file soon. After a crash the old file knew nothing of this
+    -- demotion, and the next login demoted one more rank.
     GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
 end
 
@@ -735,7 +720,7 @@ function BankWatch:ShowLoginSummary()
     end
     local newCases, openCases = {}, 0
     for _, case in ipairs(self.sv.cases) do
-        -- 2026.12.09.06 (Albert): the login line counts only alerts you haven't seen yet.
+        -- The login line counts only alerts you haven't seen yet.
         if case.status == "open" and not case.seen and GT:IsAlertGuild(case.guildId) then
             openCases = openCases + 1
             if case.createdAt >= self.sessionStart or case.escalated then
@@ -818,7 +803,7 @@ function BankWatch:PrintStatus()
     end
 end
 
--- Actions -------------------------------------------------------------------
+-- Actions
 
 function BankWatch:CloseCase(case, status)
     case.status = status
@@ -920,8 +905,7 @@ end
 
 function BankWatch:GetCaseRow(case)
     local stillMember = U.IsPlayerInGuild(case.guildId) and U.IsMember(case.guildId, case.name)
-    -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns, the same as the
-    -- Members tab. The item list is in the hover and the export.
+    -- One row of columns, the same as the Members tab. The item list is in the hover and the export.
     local returns = self:GetCaseReturns(case)
     local took, stacks, back, partly
     if case.kind == "gold" then
@@ -943,7 +927,7 @@ function BankWatch:GetCaseRow(case)
         state = STATUS_LABEL[case.status] or case.status
     end
     if not stillMember then state = state .. GetString(SI_FURYSGUILDTOOLSET_LEFT_4) end
-    -- 1.26.5 (Albert): the tab title counts "new" alerts (still open), so mark which ones they are.
+    -- The tab title counts "new" alerts (still open), so mark which ones they are.
     -- New = open and not looked at yet. Leaving the tab (or closing the window) marks them seen.
     local row = {
         cells = { self:IsNew(case) and (GetString(SI_FURYSGUILDTOOLSET_NEW)) or "", SEVERITY_LABEL[case.severity], case.name, case.guildName,
@@ -1056,8 +1040,8 @@ end
 function BankWatch:GetVisibleCases()
     local list = {}
     for _, case in ipairs(self.sv.cases) do
-        -- 1.26.7 (Albert): alerts that cleared themselves (everything put back whole, e.g. a restack)
-        -- aren't shown; they come back if the member takes more and goes over a limit again.
+        -- Alerts that cleared themselves (everything put back whole, e.g. a restack) aren't shown;
+        -- they come back if the member takes more and goes over a limit again.
         if case.status ~= "dismissed" and case.status ~= "returned" and GT:IsAlertGuild(case.guildId) then list[#list + 1] = case end
     end
     -- Newest first, and a row keeps its place when you warn/demote it
@@ -1069,7 +1053,7 @@ function BankWatch:GetVisibleCases()
     return list
 end
 
--- An open alert you haven't looked at yet (1.26.6, Albert: seeing it is enough, no need to dismiss).
+-- An open alert you haven't looked at yet.
 function BankWatch:IsNew(case)
     return case.status == "open" and not case.seen
 end
@@ -1095,7 +1079,7 @@ function BankWatch:CountOpen()
     return n
 end
 
--- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
+-- The columns, the same look as the Members tab (click a heading to sort).
 function BankWatch:TabColumns()
     local columns = {
         { title = GetString(SI_FURYSGUILDTOOLSET_NEW_2), width = 44, tip = GetString(SI_FURYSGUILDTOOLSET_NEW_YOU_HAVEN_T_SEEN_THIS) },
@@ -1134,8 +1118,8 @@ function BankWatch:TabExportLines()
     return lines
 end
 
--- 2026.12.11.03: "Today 23 stacks taken, 6 put back" from the ledger (members your limits watch;
--- ranks and names you ignore are not counted). nil while bank alerts are off.
+-- "Today 23 stacks taken, 6 put back" from the ledger (members your limits watch; ranks and names you
+-- ignore are not counted). nil while bank alerts are off.
 function BankWatch:TodayText(guildId)
     if not self.sv.enabled then return nil end
     local from, taken, back = DayStart(GetTimeStamp()), 0, 0
@@ -1150,8 +1134,8 @@ function BankWatch:TodayText(guildId)
     return string.format(GetString(taken == 1 and SI_FURYSGUILDTOOLSET_TODAY_1_STACK_TAKEN_PUT_BACK or SI_FURYSGUILDTOOLSET_TODAY_N_STACKS_TAKEN_PUT_BACK), taken, back)
 end
 
--- 2026.12.11.03 (Albert): one line per ticked guild: space, today's withdrawals, last restack.
--- Each part only while its feature is on. Also the Command Center's "Guild banks" tile.
+-- One line per ticked guild: space, today's withdrawals, last restack. Each part only while its
+-- feature is on. Also the Command Center's "Guild banks" tile.
 function BankWatch:GuildLines()
     local lines = {}
     for _, guildId in ipairs(U.GetGuildIds()) do
@@ -1189,7 +1173,7 @@ function BankWatch:RegisterTab()
             GetString(SI_FURYSGUILDTOOLSET_THE_TOP_LINES_SHOW_EACH_GUILD),
         },
         emptyText = GetString(SI_FURYSGUILDTOOLSET_NO_ONE_IS_OVER_YOUR_LIMITS),
-        searchable = "rows",   -- 2026.12.11.08: search box on every list tab
+        searchable = "rows",   -- search box on every list tab
         OnLeave = function() self:MarkShownSeen() end,
         GetSummary = function() return self:TabSummary() end,
         columns = function() return self:TabColumns() end,
@@ -1199,8 +1183,8 @@ function BankWatch:RegisterTab()
             { label = GetString(SI_FURYSGUILDTOOLSET_RESCAN_WITH_SETTINGS), tip = GetString(SI_FURYSGUILDTOOLSET_CHECKS_THE_BANK_HISTORY_AGAIN_WITH), fn = function() GT:Rescan() end },
             { label = GetString(SI_FURYSGUILDTOOLSET_MARK_ALL_SEEN), tip = GetString(SI_FURYSGUILDTOOLSET_TAKES_THE_NEW_TAG_OFF_EVERY), fn = function()
                 self:MarkShownSeen()
-                -- 2026.12.23.02 (Albert): the button also takes the open alerts off Fury's Command
-                -- Center ("waiting for a warn or demote") until one gets worse. Leaving the tab does not.
+                -- The button also takes the open alerts off Fury's Command Center ("waiting for a warn
+                -- or demote") until one gets worse. Leaving the tab does not.
                 for _, case in ipairs(self:GetVisibleCases()) do
                     if case.status == "open" then case.quiet = true end
                 end
@@ -1224,7 +1208,7 @@ function BankWatch:RegisterTab()
     })
 end
 
--- Settings ------------------------------------------------------------------
+-- Settings
 
 -- Settings for all guilds.
 function BankWatch:BuildSettings(options)
@@ -1285,7 +1269,7 @@ function BankWatch:BuildGuildSettings(controls, guildId)
         { type = "header", name = "Bank: who to ignore" },
         { type = "description", title = GetString(SI_FURYSGUILDTOOLSET_IGNORE_THESE_RANKS), text = "" },
     }
-    -- One checkbox per rank of this guild, top rank first (2026.12.20.05).
+    -- One checkbox per rank of this guild, top rank first.
     for rankIndex = 1, GetNumGuildRanks(guildId) do
         local rankId = GetGuildRankId(guildId, rankIndex)
         list[#list + 1] = { type = "checkbox", name = string.format("%d %s", rankIndex, GetFinalGuildRankName(guildId, rankIndex)),

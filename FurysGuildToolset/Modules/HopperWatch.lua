@@ -13,7 +13,7 @@ local KEEP_JOINS_SECONDS = 30 * 86400
 local KEEP_RECORDS_SECONDS = 60 * 86400
 
 HopperWatch.defaults = {
-    enabled = false,   -- every feature starts turned off on a new install (Albert, 1.3.0)
+    enabled = false,   -- every feature starts turned off on a new install
     maxHours = 48,
     countKicks = false,
     autoWatchlist = false,
@@ -28,11 +28,11 @@ HopperWatch.defaults = {
 -- Settings each guild has its own copy of (see GT:GuildSettings).
 HopperWatch.guildKeys = { "maxHours", "countKicks", "autoWatchlist", "alertOnWatchlistJoin", "blacklistNote" }
 
--- 2026.12.09.04: an officer kicking someone and inviting them back within this time (fixing a
--- rank, for example) is not a new member, so leaving soon after doesn't make them a hopper.
+-- An officer kicking someone and inviting them back within this time (fixing a rank, for example) is
+-- not a new member, so leaving soon after doesn't make them a hopper.
 local REJOIN_S = 10 * 60
--- 2026.12.09.04: hoppers found when the log is worked out again (gap check, Rescan) that left
--- longer ago than this come in dismissed and are not added to the watchlist.
+-- Hoppers found when the log is worked out again (gap check, Rescan) that left longer ago than this
+-- come in dismissed and are not added to the watchlist.
 local OLD_FIND_S = 7 * 86400
 
 function HopperWatch:G(guildId)
@@ -53,9 +53,9 @@ function HopperWatch:Initialize(sv)
 end
 
 function HopperWatch:OnPlayerActivated()
-    -- 2026.12.09.04, once: the gap check in 2026.12.09.01-.03 rebuilt the hopper report and every
-    -- record came back "open". One on the guild's blacklist is blacklisted again; one found from
-    -- weeks-old history (made more than 7 days after the leave) is dismissed.
+    -- Once: an early gap check rebuilt the hopper report and every record came back
+    -- "open". One on the guild's blacklist is blacklisted again; one found from weeks-old history
+    -- (made more than 7 days after the leave) is dismissed.
     if self.sv.hopperFix ~= 1 then
         self.sv.hopperFix = 1
         for _, record in ipairs(self.sv.records) do
@@ -104,7 +104,7 @@ function HopperWatch:Prune()
     end
 end
 
--- Watchlist ------------------------------------------------------------------
+-- Watchlist
 
 function HopperWatch:GetWatch(name)
     return self.sv.watchlist[zo_strlower(name)]
@@ -127,7 +127,7 @@ function HopperWatch:OnMemberAdded(guildId, displayName)
         U.Alert(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_WATCHED_JUST_JOINED_NOTE), displayName, U.GuildName(guildId), watch.reason), { tab = "watchlist", level = "bad" })
         return
     end
-    -- 1.34.25 (Albert): people on another of your guilds' blacklists count as watched too.
+    -- People on another of your guilds' blacklists count as watched too.
     local bans = self:GetBlacklistedIn(displayName, guildId)
     if #bans > 0 then
         U.Alert(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_BLACKLISTED_JUST_JOINED_ON_THE_BLACKLIST), displayName, U.GuildName(guildId),
@@ -135,9 +135,8 @@ function HopperWatch:OnMemberAdded(guildId, displayName)
     end
 end
 
--- Everyone on the blacklists of your guilds (1.34.25, Albert: the Blacklist tab lists them
--- with their notes). [lowercase name] = { name, bans = { { guildId, note }, ... } }.
--- Read once per redraw of the window. Guilds whose blacklist you can't see add nobody.
+-- Everyone on the blacklists of your guilds. [lowercase name] = { name, bans = { { guildId, note },
+-- ... } }. Read once per redraw of the window. Guilds whose blacklist you can't see add nobody.
 function HopperWatch:GetBlacklists()
     return GT.Report:Cached("hoppers:blacklists", function()
         local people = {}
@@ -151,7 +150,7 @@ function HopperWatch:GetBlacklists()
                         person = { name = accountName, bans = {} }
                         people[key] = person
                     end
-                    -- 2026.12.13.12: who blacklisted them and when, from the guild history (Modules/BlacklistBy.lua)
+                    -- Who blacklisted them and when, from the guild history (Modules/BlacklistBy.lua)
                     local by = GT:GetModule("blacklistby"):Get(guildId, accountName)
                     person.bans[#person.bans + 1] = { guildId = guildId, note = note or "", who = by and by.who, ts = by and by.ts }
                 end
@@ -173,7 +172,7 @@ function HopperWatch:GetBlacklistedIn(name, exceptGuildId)
     return list
 end
 
--- History -------------------------------------------------------------------
+-- History
 
 local function RejoinKey(guildId, name)
     return tostring(guildId) .. ":" .. zo_strlower(name)
@@ -222,7 +221,7 @@ function HopperWatch:RecordLeave(guildId, name, ts, eventId, kicked)
 
     local stay = U.FormatDuration(ts - joinTs)
     local live = GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_ROSTER, guildId) and not self.rebuilding
-    -- 2026.12.13.26 (Albert, C5): one alert and one inbox notice, saying both things.
+    -- One alert and one inbox notice, saying both things.
     local watch = g.autoWatchlist and not oldFind and not self:GetWatch(name)
     if live then
         local text = zo_strformat(GetString(SI_FURYSGUILDTOOLSET_HOPPER_LEFT_AFTER_JOINING), name, record.guildName, stay)
@@ -271,7 +270,7 @@ end
 
 -- Recomputes the hopper report from the History log (used by /gt reset).
 function HopperWatch:RebuildFromLog(entries)
-    -- 2026.12.23.04 (full review A4): turned off: the saved joins and records stay as they are.
+    -- Turned off: the saved joins and records stay as they are.
     if not self.sv.enabled then return 0 end
     local list = {}
     for _, e in ipairs(entries) do
@@ -291,7 +290,7 @@ function HopperWatch:RebuildFromLog(entries)
         end
     end
     self.rebuilding = false
-    -- 2026.12.09.04: what you already did with a hopper (blacklisted, dismissed) is kept.
+    -- What you already did with a hopper (blacklisted, dismissed) is kept.
     for _, record in ipairs(self.sv.records) do
         local old = oldRecords[record.id]
         if old then record.status, record.createdAt = old.status, old.createdAt end
@@ -299,10 +298,8 @@ function HopperWatch:RebuildFromLog(entries)
     return self:CountOpen()
 end
 
--- 2026.12.09.04, once: the gap check in 2026.12.09.01-.03 worked the hoppers out again from
--- months of history and added everyone who had ever left quickly to the watchlist (and the Auto
--- tab) with today's date. An automatic entry whose leave date is more than two days before the
--- day it was added came from that, not from a live leave, so it is taken off again.
+-- Once: an early gap check worked the hoppers out again from months of history and
+-- added everyone who had ever left quickly to the watchlist (and the Auto tab) with today's date.
 local AUTO_REASON = "^left .- after .- %((%d%d%d%d%-%d%d%-%d%d)%)$"
 local AUTOLOG_REASON = "left .- later on (%d%d%d%d%-%d%d%-%d%d)"
 
@@ -333,13 +330,13 @@ function HopperWatch:UndoOldWatchlistAdds()
     end
 end
 
--- Blacklist helpers ----------------------------------------------------------
+-- Blacklist helpers
 
 function HopperWatch:BlacklistNote(record)
     return zo_strformat(self:G(record.guildId).blacklistNote, U.FormatDuration(record.leaveTs - record.joinTs))
 end
 
--- 1.27.0: the guild's blacklist is read once per redraw of the window, not once per row.
+-- The guild's blacklist is read once per redraw of the window, not once per row.
 function HopperWatch:IsOnGuildBlacklist(guildId, name)
     local set = GT.Report:Cached("hoppers:blacklist:" .. guildId, function()
         local names = {}
@@ -363,7 +360,7 @@ function HopperWatch:BlacklistRecord(record)
     if A.BlacklistAndMail(record.guildId, record.name, self:BlacklistNote(record)) then self:MarkBlacklisted(record) end
 end
 
--- Report tabs ---------------------------------------------------------------
+-- Report tabs
 
 function HopperWatch:CountOpen()
     local n = 0
@@ -373,7 +370,7 @@ function HopperWatch:CountOpen()
     return n
 end
 
--- 2026.12.13.26: the open hops themselves, for the Command Center line.
+-- The open hops themselves, for the Command Center line.
 function HopperWatch:OpenRecords()
     local list = {}
     for _, record in ipairs(self.sv.records) do
@@ -391,10 +388,9 @@ function HopperWatch:GetVisibleRecords()
     return list
 end
 
--- The Bad Guys tab (2026.12.11.04, Albert: hoppers, watchlist and blacklists in one tab, "Bad Guys").
+-- The Bad Guys tab.
 -- One row per person. entry = { name, watch = watchlist entry or nil, bans = { { guildId, note } },
--- hops = hopper records not dismissed, newest first }. A hop in a guild that has blacklisted them
--- since is marked blacklisted here, as the old Bank hoppers tab did.
+-- hops = hopper records not dismissed, newest first }.
 function HopperWatch:GetWatchEntries()
     return GT.Report:Cached("hoppers:watchentries", function()
         local byKey = {}
@@ -453,9 +449,9 @@ function HopperWatch:LatestTs(entry)
     return ts
 end
 
--- 2026.12.13.12 (Albert): who blacklisted them. One guild: "@Furyous"; several: "@Furyous (nUber),
--- @Katria_Kitten (nUber Vets)"; "unknown" when it was before your saved guild history.
--- Empty for people who are not blacklisted. plain = without colors.
+-- Who blacklisted them. One guild: "@Furyous"; several: "@Furyous (nUber), @Katria_Kitten (nUber
+-- Vets)"; "unknown" when it was before your saved guild history. Empty for people who are not
+-- blacklisted. plain = without colors.
 function HopperWatch:ByText(entry, plain)
     local parts = {}
     local several = #entry.bans > 1
@@ -524,7 +520,7 @@ function HopperWatch:NoteText(entry, plain)
     return table.concat(parts, plain and "; " or "  ")
 end
 
--- 2026.12.11.07 (Albert): Show, Guild and the search box narrow the Bad Guys list.
+-- Show, Guild and the search box narrow the Bad Guys list.
 local SHOW_CHOICES = {
     { id = "all", label = GetString(SI_FURYSGUILDTOOLSET_EVERYONE) },
     { id = "bans", label = GetString(SI_FURYSGUILDTOOLSET_BLACKLISTED) },
@@ -547,7 +543,8 @@ function HopperWatch:Matches(e)
     if f.show == "hops" and #OpenHops(e) == 0 then return false end
     if f.show == "watch" and not e.watch then return false end
     if GT.Report.GuildsText(f.guildId, "") ~= "" then
-        -- one or several guilds (2026.12.11.09): blacklisted there, or hopped there (the watchlist belongs to no guild)
+        -- one or several guilds: blacklisted there, or hopped there (the watchlist belongs to no
+        -- guild)
         local found = false
         for _, ban in ipairs(e.bans) do if GT.Report.GuildShown(f.guildId, ban.guildId) then found = true end end
         for _, record in ipairs(e.hops) do if GT.Report.GuildShown(f.guildId, record.guildId) then found = true end end
@@ -587,9 +584,9 @@ HopperWatch.watchColumns = {
     { title = GetString(SI_FURYSGUILDTOOLSET_WHEN), width = 110, sort = "added", tip = GetString(SI_FURYSGUILDTOOLSET_THE_NEWEST_OF_WHEN_THEY_WERE) },
 }
 
--- 2026.12.17.05 (Albert, G7): Edit blacklist note and Remove from blacklist, like the game's
--- Blacklist screen, for each guild blacklist they are on where your rank has Manage Blacklist.
--- The entry is looked up by name at the click: the list can change while the menu is open.
+-- Edit blacklist note and Remove from blacklist, like the game's Blacklist screen, for each guild
+-- blacklist they are on where your rank has Manage Blacklist. The entry is looked up by name at the
+-- click: the list can change while the menu is open.
 local function BlacklistIndex(guildId, name)
     local wanted = zo_strlower(name)
     for i = 1, GetNumGuildBlacklistEntries(guildId) do
@@ -656,7 +653,7 @@ function HopperWatch:WatchlistTabRows()
         if e.watch then
             actions[#actions + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_STOP_WATCHING), tip = GetString(SI_FURYSGUILDTOOLSET_TAKES_THEM_OFF_YOUR_WATCHLIST_THEY), fn = function() self:RemoveWatch(name) end }
         else
-            -- 2026.12.11.06 (Albert): anyone here can be watched, blacklisted ones too.
+            -- Anyone here can be watched, blacklisted ones too.
             actions[#actions + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_ADD_TO_WATCHLIST), tip = GetString(SI_FURYSGUILDTOOLSET_ADDS_THEM_TO_YOUR_OWN_WATCHLIST), fn = function()
                 self:AddWatch(name, self:NoteText(e, true))
             end }
@@ -666,7 +663,7 @@ function HopperWatch:WatchlistTabRows()
         local note = open[1] and self:BlacklistNote(open[1]) or e.watch and e.watch.reason or nil
         for _, item in ipairs(GT.Report.ContactItems(name, { note = note })) do actions[#actions + 1] = item end
         for _, item in ipairs(self:BlacklistEditItems(name, e.bans)) do actions[#actions + 1] = item end
-        -- 2026.12.23.05 (full review D3): worked out when the mouse comes over the row
+        -- Worked out when the mouse comes over the row
         local function Tip()
         local tip = {}
         for _, ban in ipairs(e.bans) do
@@ -684,13 +681,13 @@ function HopperWatch:WatchlistTabRows()
         rows[#rows + 1] = GT.Report.AddMenu({
             cells = { name, self:LevelText(e), self:ByText(e), self:NoteText(e), ts > 0 and U.FormatAgo(ts) or "" },
             tooltip = Tip,
-            key = name, sel = { name = name, watched = e.watch ~= nil, note = (e.watch and e.watch.reason) or self:NoteText(e, true) },   -- 2026.12.11.09
+            key = name, sel = { name = name, watched = e.watch ~= nil, note = (e.watch and e.watch.reason) or self:NoteText(e, true) },
         }, actions)
     end
     return rows
 end
 
--- 2026.12.11.09: what the "N selected" button offers on the Bad Guys tab. list = { { name =,
+-- What the "N selected" button offers on the Bad Guys tab. list = { { name =,
 -- watched =, note = }, ... }. Each asks first; blacklisting goes one person at a time.
 function HopperWatch:BulkItems(list)
     local items = { GT.Report.CopyNamesItem(list) }
@@ -763,7 +760,7 @@ function HopperWatch:WatchlistTabSummary()
 end
 
 function HopperWatch:RegisterTabs()
-    -- 2026.12.15 (ESOUI checker): a named local function, not a multi-line table field.
+    -- A named local function, not a multi-line table field.
     local function WatchSort(key)
         local sort = self.watchSort or { key = "added", desc = true }
         if sort.key == key then sort.desc = not sort.desc else sort = { key = key, desc = key == "added" } end
@@ -772,7 +769,7 @@ function HopperWatch:RegisterTabs()
     end
     GT.Report:RegisterTab({
         id = "watchlist",
-        -- 1.34.25: Blacklist (was Watchlist). 2026.12.11.04 (Albert): Bad Guys, with the Bank hoppers tab in it.
+        -- Blacklist (was Watchlist). Bad Guys, with the Bank hoppers tab in it.
         tip = GetString(SI_FURYSGUILDTOOLSET_EVERYONE_TO_KEEP_OUT_OR_KEEP),
         title = function()
             local new = self.sv.enabled and self:CountOpen() or 0
@@ -801,7 +798,7 @@ function HopperWatch:RegisterTabs()
         GetSummary = function() return self:WatchlistTabSummary() end,
         GetExportLines = function() return self:WatchlistTabExportLines() end,
         GetRows = function() return self:WatchlistTabRows() end,
-        selectable = true,   -- 2026.12.11.09: Ctrl-click / Shift-click picks several people
+        selectable = true,   -- Ctrl-click / Shift-click picks several people
         GetBulkItems = function(list) return self:BulkItems(list) end,
         footer = function() return {
             GT.Report.ChoiceButton(GetString(SI_LIBFURY_W_SHOW), SHOW_CHOICES, self:Filter().show,
@@ -824,7 +821,7 @@ function HopperWatch:RegisterTabs()
     })
 end
 
--- Settings ------------------------------------------------------------------
+-- Settings
 
 function HopperWatch:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults

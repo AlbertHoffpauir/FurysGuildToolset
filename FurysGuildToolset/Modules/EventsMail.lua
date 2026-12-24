@@ -1,17 +1,6 @@
--- Weekly mail (2026.12.13.01-.02, Albert): the Events tab's second view; since 2026.12.13.10 the
--- Guild mail section of the Communications tab (Crier.lua). You copy the week from the
--- sesh calendar page (the day numbers, event names and times), paste it here, and the Toolset
--- writes one guild mail from it with your mail template. Send gives it to the whole guild (or the
--- ranks you pick) with the game's guild mail, and deletes the last weekly mail the Toolset sent in
--- that guild first. Mails you wrote yourself are never touched.
---
--- Written from the ESO API and the ZOS UI source (guildmailmanagement_keyboard.lua):
---   RequestSendGuildMail(guildId, subject, body, rankId...)   no rank ids = all ranks
---   RequestDeleteGuildMail(id), EVENT_CREATE_GUILD_MAIL_RESULT / EVENT_DELETE_GUILD_MAIL_RESULT
---   GetNextValidGuildMailIdForGuild, GetGuildMailItemInfo, GetNumActiveGuildMailsForGuild,
---   MAX_GUILD_MAIL_PER_GUILD, GUILD_PERMISSION_SEND_DELETE_GUILD_MAILER
--- Nothing is sent without your click on Send. The reminder only shows a pop-up.
--- Part of Events, so it is off while Events is off.
+-- Weekly mail: the Events tab's second view; the Guild mail section of the Communications tab
+-- (Crier.lua). You copy the week from the sesh calendar page (the day numbers, event names and times),
+-- paste it here, and the Toolset writes one guild mail from it with your mail template.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -37,16 +26,15 @@ local DEFAULT_TEMPLATE = {
     zone = "Central",
     foot = GetString(SI_FURYSGUILDTOOLSET_SIGN_UP_IN_OUR_DISCORD_NOT),
     invite = "",
-    -- 2026.12.13.04 (Albert: "you're not going to let this other guild's addon out fancy you?"):
     layout = "day",                               -- day = a [Wednesday, Dec 16] header per day; line = one line per event
-    colors = "gold",                              -- 2026.12.13.04 only; read by MailLook when headColor etc. are missing
+    colors = "gold",                              -- only; read by MailLook when headColor etc. are missing
     heading = GetString(SI_FURYSGUILDTOOLSET_GUILD_THIS_WEEK_S_EVENTS),  -- the first line; empty = none
-    icon = true,                                  -- 2026.12.13.04 only (see colors)
+    icon = true,                                  -- only (see colors)
 }
 local MAIL_DIM = "9A9A9A"
--- 2026.12.13.06 (Albert: "options for Colors and Icons"): a heading color and a note color, each
--- picked from this list, and one of these icons at one of three sizes. Old templates (colors /
--- icon) read as before: see MailLook. Every icon here is one Fury addons already draw.
+-- A heading color and a note color, each picked from this list, and one of these icons at one of three
+-- sizes. Old templates (colors / icon) read as before: see MailLook. Every icon here is one Fury
+-- addons already draw.
 local PALETTE = {
     { id = "violet", label = GetString(SI_FURYSGUILDTOOLSET_FURY_VIOLET), hex = "A08CFF" },
     { id = "gold", label = GetString(SI_LIBFURY_W_GOLD), hex = "E8C66B" },
@@ -82,7 +70,7 @@ local ICON_SIZES = {
 local function FindById(list, id)
     for _, item in ipairs(list) do if item.id == id then return item end end
 end
--- The template's colors and icon: the new fields, or what the old ones (2026.12.13.04) meant.
+-- The template's colors and icon: the new fields, or what the old ones meant.
 local function MailLook(tpl)
     local old = tpl.colors
     local head = tpl.headColor or (old == "fury" and "violet") or (old == "none" and "none") or "gold"
@@ -92,7 +80,7 @@ local function MailLook(tpl)
     local h, n, i = FindById(PALETTE, head), FindById(PALETTE, note), FindById(MAIL_ICONS, icon)
     return h and h.hex, n and n.hex, i and i.path and string.format("|t%d:%d:%s|t", size, size, i.path)
 end
--- 2026.12.13.07 (Albert: "more options for Look"): six looks, and empty days shown or skipped.
+-- Six looks, and empty days shown or skipped.
 local LAYOUT_CHOICES = {
     { id = "day", label = GetString(SI_FURYSGUILDTOOLSET_BY_DAY_BRACKETS) },
     { id = "banner", label = GetString(SI_FURYSGUILDTOOLSET_BANNER_DAYS) },
@@ -106,8 +94,8 @@ local EMPTY_CHOICES = {
     { id = "show", label = GetString(SI_FURYSGUILDTOOLSET_EMPTY_DAYS_NO_EVENTS) },
 }
 local NO_EVENTS = GetString(SI_FURYSGUILDTOOLSET_NO_EVENTS)
--- 2026.12.17.09 (Albert: "trader name and location"): a Trader: line under the heading, off by
--- default. The game's text already says where it is ("Zulgozu in Daggerfall"), as on its Home page.
+-- A Trader: line under the heading, off by default. The game's text already says where it is ("Zulgozu
+-- in Daggerfall"), as on its Home page.
 local TRADER_CHOICES = {
     { id = "off", label = GetString(SI_FURYSGUILDTOOLSET_TRADER_LEAVE_OUT) },
     { id = "show", label = GetString(SI_FURYSGUILDTOOLSET_TRADER_UNDER_THE_HEADING) },
@@ -118,7 +106,7 @@ local ZONE_CHOICES = {
     { id = "UTC", label = "UTC" }, { id = "", label = GetString(SI_FURYSGUILDTOOLSET_NONE_NO_TIME_ZONE_IN_THE) },
 }
 
--- Dates ----------------------------------------------------------------------------------------
+-- Dates
 
 local function Leap(y) return (y % 4 == 0 and y % 100 ~= 0) or y % 400 == 0 end
 local function DaysIn(y, m)
@@ -140,7 +128,7 @@ local function WeekdayOf(y, m, d) return (DayNumber(y, m, d) + 4) % 7 end   -- 0
 local function NextMonth(y, m) if m == 12 then return y + 1, 1 end return y, m + 1 end
 local function PrevMonth(y, m) if m == 1 then return y - 1, 12 end return y, m - 1 end
 
--- Reading the sesh calendar copy ---------------------------------------------------------------
+-- Reading the sesh calendar copy
 
 local function Trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
 
@@ -178,12 +166,9 @@ local function SplitLeadingTime(line)
     return nil
 end
 
--- text: the copy from the sesh calendar page. today = { y =, m =, d = } (your own date).
--- A line that is only a number is a day of the month. The lines under it are that day's events:
--- a name, then (usually) its time. The month isn't in the copy: each smaller number after a
--- bigger one starts the next month, and the first number's month (last, this or next month) is
--- the one that puts all the days read nearest to today. Returns { { y, m, d, title, time }, ... }
--- and the first and last day read.
+-- text: the copy from the sesh calendar page. today = { y =, m =, d = } (your own date). A line that
+-- is only a number is a day of the month. The lines under it are that day's events: a name, then
+-- (usually) its time.
 local function DayLine(raw)
     local n = Trim(raw:gsub("\194\160", " ")):match("^(%d%d?)$")
     n = n and tonumber(n)
@@ -191,9 +176,9 @@ local function DayLine(raw)
     return nil
 end
 
--- 2026.12.21.08: the first number's month. When last, this or next month makes the days read
--- cover today, that month (a whole month pasted on the 17th or later starts with 1, and was read
--- as next month). Otherwise, as before, the date with the first number nearest to today.
+-- The first number's month. When last, this or next month makes the days read cover today, that month
+-- (a whole month pasted on the 17th or later starts with 1, and was read as next month). Otherwise, as
+-- before, the date with the first number nearest to today.
 local function FirstMonth(text, today)
     local days = {}
     for raw in (tostring(text or "") .. "\n"):gmatch("([^\r\n]*)\r?\n") do
@@ -264,7 +249,6 @@ end
 -- Builds the mail. events/first/last from ParseCalendar; tpl = the guild's template;
 -- weekOnly keeps today and the 7 days after it (the same weekday next week included).
 -- notes = this week's lines for the top ("Special: ..."), guildName fills {guild}.
--- Returns subject, body, the number of events in it.
 function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedFirst, pastedLast, trader)
     tpl = tpl or DEFAULT_TEMPLATE
     local from = DayNumber(today.y, today.m, today.d)
@@ -328,9 +312,9 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
         table.insert(byNumber[n].events, ev)
     end
     if tpl.emptyDays == "show" and lo then
-        -- 2026.12.13.09 (Albert: "No events just skips empty days like Skip does"): show every day
-        -- the paste covers (the sesh calendar's day numbers, Dec 14-19), not only the days between
-        -- the first and the last event; with Show: Next 7 days, only the ones in that week.
+        -- Show every day the paste covers (the sesh calendar's day numbers, Dec 14-19), not only the
+        -- days between the first and the last event; with Show: Next 7 days, only the ones in that
+        -- week.
         local a, b = lo, hi
         if pastedFirst and pastedLast then
             local pf = DayNumber(pastedFirst.y, pastedFirst.m, pastedFirst.d)
@@ -427,7 +411,7 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
     return subject, table.concat(parts, "\n\n"), #kept
 end
 
--- Saved settings ------------------------------------------------------------------------------
+-- Saved settings
 
 function Events:MailSV()
     local sv = self.sv
@@ -488,7 +472,7 @@ local function Today(now)
 end
 Events.MailToday = Today
 
--- Ranks -----------------------------------------------------------------------------------------
+-- Ranks
 
 function Events:RankChoices(guildId)
     local list = { { id = "all", label = GetString(SI_FURYSGUILDTOOLSET_ALL_RANKS) } }
@@ -520,7 +504,7 @@ function Events:MailRankIds(guildId)
     return ids, table.concat(names, ", ")
 end
 
--- The last weekly mail ----------------------------------------------------------------------------
+-- The last weekly mail
 
 local function IsMe(sender)
     if not sender or sender == "" then return false end
@@ -566,7 +550,7 @@ function Events:RememberSentMail(guildId)
     end
 end
 
--- Sending -----------------------------------------------------------------------------------------
+-- Sending
 
 local function ResultText(result)
     local text = GetString("SI_GUILDMAILERRESULT", result)
@@ -587,7 +571,7 @@ function Events:MailProblem(guildId, subject, body)
         return string.format(GetString(SI_FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF), ZoUTF8StringLength(body), MAIL_MAX_BODY_CHARACTERS)
     end
     if self.mailBusy then return GetString(SI_FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S) end
-    -- 2026.12.21.08: not a second copy of a mail that went out without an answer from the game.
+    -- Not a second copy of a mail that went out without an answer from the game.
     if GT.GuildMail:AlreadyOut(guildId, subject, body, self:OldMail(guildId)) then
         return zo_strformat(GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL_ALREADY_OUT), U.GuildName(guildId))
     end
@@ -672,7 +656,7 @@ function Events:SendMailNow(job)
     RequestSendGuildMail(job.guildId, job.subject, job.body, unpack(rankIds))
 end
 
--- The tab -----------------------------------------------------------------------------------------
+-- The tab
 
 function Events:MailFooter()
     local m = self:MailSV()
@@ -733,7 +717,7 @@ function Events:MailClear()
     GT.Report:RefreshIfShown()
 end
 
--- quiet: written as you type or paste (2026.12.13.10), so no "No events found" line.
+-- quiet: written as you type or paste, so no "No events found" line.
 function Events:MailRead(quiet)
     local m = self:MailSV()
     local ui = self.mailUI
@@ -756,7 +740,7 @@ function Events:MailRead(quiet)
     GT.Report:RefreshIfShown()
 end
 
--- The panel ---------------------------------------------------------------------------------------
+-- The panel
 
 local function Label(name, parent, text, font, color)
     local T = GT.Theme
@@ -805,10 +789,8 @@ end
 
 function Events:BuildMailPanel(parent)
     local T = GT.Theme
-    -- 2026.12.13.02: the root was "FurysGuildToolset_EventsMail", so its "$(parent)Template" button
-    -- clashed with the template window FurysGuildToolset_EventsMailTemplate. Built once only:
-    -- self.mailUI is set before anything else, and ui.done only at the end, so a build that
-    -- fails part way is never retried (that retry made the same error over and over).
+    -- The root was "FurysGuildToolset_EventsMail", so its "$(parent)Template" button clashed with the
+    -- template window FurysGuildToolset_EventsMailTemplate.
     local root = WINDOW_MANAGER:CreateControl("FurysGuildToolset_EventsMailPanel", parent, CT_CONTROL)
     local ui = { root = root }
     self.mailUI = ui
@@ -823,8 +805,8 @@ function Events:BuildMailPanel(parent)
         GetString(SI_FURYSGUILDTOOLSET_ON_THE_SESH_CALENDAR_PAGE_SELECT))
     ui.pasteBack:SetAnchor(TOPLEFT, ui.pasteHead, BOTTOMLEFT, 0, 6)
     ui.pasteBack:SetAnchor(BOTTOMRIGHT, root, BOTTOMLEFT, LEFT_W, -262)
-    -- 2026.12.13.10 (Albert: friendlier): no Read paste button; a changed paste or note writes the
-    -- mail half a second later. Only a real change: filling the boxes from the saved text doesn't.
+    -- No Read paste button; a changed paste or note writes the mail half a second later. Only a real
+    -- change: filling the boxes from the saved text doesn't.
     local function Changed(field, text)
         local m = self:MailSV()
         if (m[field] or "") == text then return end
@@ -840,7 +822,7 @@ function Events:BuildMailPanel(parent)
     ui.show = T.DropDown("$(parent)Show", root)
     ui.show:SetAnchor(TOPLEFT, ui.pasteBack, BOTTOMLEFT, 0, 8)
 
-    -- Left: this week's notes for the top of the mail (2026.12.13.04).
+    -- Left: this week's notes for the top of the mail.
     ui.notesHead = Label("$(parent)NotesHead", root, GetString(SI_FURYSGUILDTOOLSET_NOTES_AT_THE_TOP), T.FONT_BODY, T.SUB)
     ui.notesHead:SetAnchor(TOPLEFT, ui.show, BOTTOMLEFT, 0, 12)
     local notesHint = Label("$(parent)NotesHint", root, GetString(SI_FURYSGUILDTOOLSET_THIS_WEEK_ONLY_ONE_PER_LINE), T.FONT_SMALL, T.MUTED)
@@ -913,7 +895,7 @@ end
 function Events:MailPreview()
     local m = self:MailSV()
     if Trim(m.body) == "" then U.Print(GetString(SI_FURYSGUILDTOOLSET_NOTHING_TO_PREVIEW_YET_PASTE_THE)) return end
-    GT.Theme.Confirm(Trim(m.subject) ~= "" and ((m.subject or "") .. "|r") or GetString(SI_FURYSGUILDTOOLSET_PREVIEW), (m.body or "") .. "|r", GetString(SI_FURYSGUILDTOOLSET_SEND_2), function() self:AskSendMail() end)   -- 2026.12.13.08: Cancel closes; one Close button was a twin of Cancel
+    GT.Theme.Confirm(Trim(m.subject) ~= "" and ((m.subject or "") .. "|r") or GetString(SI_FURYSGUILDTOOLSET_PREVIEW), (m.body or "") .. "|r", GetString(SI_FURYSGUILDTOOLSET_SEND_2), function() self:AskSendMail() end)   -- Cancel closes; one Close button was a twin of Cancel
 end
 
 function Events:MailFillBoxes()
@@ -989,7 +971,7 @@ function Events:MailPanelShown(shown, area)
     return true
 end
 
--- The template window -----------------------------------------------------------------------------
+-- The template window
 
 function Events:MailTemplateWindow()
     if self.tplUI then return self.tplUI end
@@ -1028,7 +1010,7 @@ function Events:MailTemplateWindow()
         GetString(SI_FURYSGUILDTOOLSET_YOUR_DISCORD_INVITE_LIKE_DISCORD_GG))
     ui.inviteBack:SetDimensions(W - 2 * X - LABEL_W, 30)
     ui.inviteBack:SetAnchor(LEFT, inviteLabel, RIGHT, 0, 0)
-    -- 2026.12.13.04: the look of the mail.
+    -- The look of the mail.
     local headingLabel = Row("Heading", GetString(SI_FURYSGUILDTOOLSET_HEADING_LINE), inviteLabel, 20)
     ui.headingBack, ui.heading = EditBox("$(parent)Heading", win, false, 80,
         GetString(SI_FURYSGUILDTOOLSET_THE_FIRST_LINE_OF_THE_MAIL))
@@ -1039,7 +1021,7 @@ function Events:MailTemplateWindow()
     ui.layout:SetAnchor(LEFT, lookLabel, RIGHT, 0, 0)
     ui.empty = T.DropDown("$(parent)EmptyDrop", win)
     ui.empty:SetAnchor(LEFT, ui.layout, RIGHT, 8, 0)
-    -- 2026.12.13.06: heading color + note color, icon + icon size.
+    -- Heading color + note color, icon + icon size.
     local colorsLabel = Row("Colors", GetString(SI_FURYSGUILDTOOLSET_COLORS), lookLabel, 20)
     ui.headColor = T.DropDown("$(parent)HeadColorDrop", win)
     ui.headColor:SetAnchor(LEFT, colorsLabel, RIGHT, 0, 0)
@@ -1157,7 +1139,7 @@ function Events:MailTraderText(guildId)
     return zo_strformat("<<1>>", name)
 end
 
--- The reminder ------------------------------------------------------------------------------------
+-- The reminder
 
 -- The last time this reminder came due, at or before `now` (your own clock), or nil when off.
 function Events.MailDueTime(r, now)

@@ -1,17 +1,8 @@
 -- Recruiting: zone ads with a cooldown per zone, a zone tour that moves on when you post,
 -- whisper leads, "Invite to" on player names in chat, join notices, and welcomes.
---
 -- Written from the ESO API and the ZOS UI source. What the game lets an addon do here:
 --   Chat: an addon can't send chat. Ads and welcomes are put into the chat box with
 --   StartChatInput and you press Enter.
---   Travel: JumpToGuildMember, JumpToFriend and RequestJumpToHouse are normal API calls.
---   The tour only travels after you post the ad yourself (or press the Next zone key), so
---   every jump comes from a keypress of yours. There is no unattended loop.
---   Invites: GuildInvite only runs when you click Invite. Whispers never invite anyone
---   on their own.
---   Mail: the welcome mail opens filled in for you to send, unless you turn on
---   "Send automatically" (sent through GT.Actions.SendMailNow, like the demotion mail).
--- Every part starts turned off on a new install.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -33,19 +24,19 @@ local GUILD_CHANNELS = {
 }
 
 
-local MAX_ADS = 5                   -- 1.34.0: saved ads per guild (ad 1 is the old single ad)
+local MAX_ADS = 5                   -- saved ads per guild (ad 1 is the old single ad)
 local SCORE_KEEP_SECONDS = 90 * 86400
 
 Recruit.defaults = {
-    -- Every part starts turned off on a new install (Albert's rule).
+    -- Every part starts turned off on a new install.
     enabled = false,          -- zone ads, cooldowns and the zone tour
     guildId = 0,              -- guild you recruit for; 0 = your first guild
     ads = {},                 -- [guildId] = zone ad text ({guild} = guild name); saved ad 1
-    moreAds = {},             -- 1.34.0: [guildId] = { [2] = text, ..., [5] = text }: saved ads 2 to 5
-    adInUse = {},             -- 1.34.0: [guildId] = number of the saved ad that goes in chat
-    adRotate = "off",         -- 1.34.0: "off", "post" (next saved ad after every post) or "tour" (next ad each tour)
-    score = false,            -- 1.34.0: recruit scoreboard: which zones and ads bring in new members
-    view = "zones",           -- 2026.12.17.01: last view picked on the Recruit tab ("zones", "score" or "apps"), kept between logins
+    moreAds = {},             -- [guildId] = { [2] = text, ..., [5] = text }: saved ads 2 to 5
+    adInUse = {},             -- [guildId] = number of the saved ad that goes in chat
+    adRotate = "off",         -- "off", "post" (next saved ad after every post) or "tour" (next ad each tour)
+    score = false,            -- recruit scoreboard: which zones and ads bring in new members
+    view = "zones",           -- last view picked on the Recruit tab ("zones", "score" or "apps"), kept between logins
     scoreMinutes = 30,        -- a join counts for an ad posted in the new member's zone this many minutes before
     scoreDays = 30,           -- the scoreboard covers this many days
     adPosts = {},             -- packed "ts:zoneId:adKey", one per ad post, kept 90 days
@@ -74,7 +65,7 @@ Recruit.defaults = {
     skipZones = {},           -- [zoneId] = true: the tour never goes there
     leadList = {},            -- ["@name"] = { at =, text = }
     invited = {},             -- ["guildId:@name"] = when you invited them
-    contactAt = {},           -- 1.34.80: ["guildId:@name"] = when they first whispered you or you invited them (scoreboard credit)
+    contactAt = {},           -- ["guildId:@name"] = when they first whispered you or you invited them (scoreboard credit)
     mailWaiting = {},         -- ["guildId:@name"] = { guildId =, name =, at = }
 }
 
@@ -83,16 +74,16 @@ local WELCOME_TEXT = GetString(SI_FURYSGUILDTOOLSET_WELCOME_TO_GUILD_NEW_GLAD_TO
 local MAIL_SUBJECT = GetString(SI_FURYSGUILDTOOLSET_WELCOME_TO_GUILD)
 local MAIL_BODY = GetString(SI_FURYSGUILDTOOLSET_HI_NEW_WELCOME_TO_GUILD_WE)
 
--- Settings -------------------------------------------------------------------
+-- Settings
 
 function Recruit:Initialize(sv)
     self.sv = sv
     self.lastWelcome = {}
     self.badTargets = {}   -- people (and houses) a jump failed on this session
-    self.view = "zones"    -- 1.34.0: or "score" (the scoreboard)
+    self.view = "zones"    -- or "score" (the scoreboard)
     self:Prune()
     self:RegisterTab()
-    self:SetView(sv.view or "zones")   -- 2026.12.17.01: open on the view you used last
+    self:SetView(sv.view or "zones")   -- open on the view you used last
     self:Listen()
     -- The chat links serve the raffle and member anniversaries too, and only run when you click one.
     LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_MOUSE_UP_EVENT, self.OnLink, self)
@@ -103,10 +94,8 @@ function Recruit:Initialize(sv)
     self:SetUpBar()
 end
 
--- 1.34.67: listen only for what is turned on. Chat: zone ads (your own posts) and whisper leads.
--- New members: the scoreboard, join notices and welcomes. The "Invite to" line on a name in
--- chat is added to the game's menu the first time that switch is on (a hook can't be taken off,
--- so it checks the switch each time). Called at login and whenever one of these switches changes.
+-- Listen only for what is turned on. Chat: zone ads (your own posts) and whisper leads. New members:
+-- the scoreboard, join notices and welcomes.
 function Recruit:Listen()
     local sv = self.sv
     if sv.enabled or sv.leads then
@@ -123,7 +112,7 @@ function Recruit:Listen()
     else
         EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_Recruit", EVENT_GUILD_MEMBER_ADDED)
     end
-    self:ListenApps()   -- 2026.12.11.01: applications log (Modules/Applications.lua)
+    self:ListenApps()   -- applications log (Modules/Applications.lua)
     if sv.playerMenu and not self.menuHooked then
         self.menuHooked = true
         ZO_PostHook(CHAT_SYSTEM, "ShowPlayerContextMenu", function(_, playerName, rawName)
@@ -132,7 +121,7 @@ function Recruit:Listen()
     end
 end
 
--- Status bar -------------------------------------------------------------------
+-- Status bar
 -- One line on the HUD: zones posted out of the zones the tour can visit, pending guild
 -- applications, and whether whisper leads are on. Hidden in menus like the rest of the HUD.
 local BAR_UPDATE_MS = 2000
@@ -140,8 +129,8 @@ local BAR_UPDATE_MS = 2000
 function Recruit:SetUpBar()
     local bar = FurysGuildToolset_RecruitBar
     self.barText = bar:GetNamedChild("Text")
-    self.barAd = bar:GetNamedChild("Ad")       -- 2026.12.11.15
-    self.barApps = bar:GetNamedChild("Apps")   -- 2026.12.11.01
+    self.barAd = bar:GetNamedChild("Ad")
+    self.barApps = bar:GetNamedChild("Apps")
     self.barRest = bar:GetNamedChild("Rest")
     if self.sv.barX and self.sv.barY then
         bar:ClearAnchors()
@@ -182,9 +171,9 @@ function Recruit:ZoneProgress()
 end
 
 function Recruit:UpdateBar()
-    -- 1.34.71: the shared floating-panel look (thin frame, violet top line, 85% fill) in place of
-    -- the old solid box, like the other panels over the game world. Made the first time the bar
-    -- shows (off means off).
+    -- The shared floating-panel look (thin frame, violet top line, 85% fill) in place of the old solid
+    -- box, like the other panels over the game world. Made the first time the bar shows (off means
+    -- off).
     if not self.barHud then
         self.barHud = GT.Theme.Hud("FurysGuildToolset_RecruitBar", FurysGuildToolset_RecruitBar)
         self.barHud.Set(true, false)
@@ -198,13 +187,13 @@ function Recruit:UpdateBar()
         local done, total = self:ZoneProgress()
         parts[#parts + 1] = Gray(GetString(SI_FURYSGUILDTOOLSET_ZONES)) .. string.format("%d/%d", done, total)
     end
-    -- 2026.12.11.15 (Albert): "Ad N" is its own label; a click on it puts the next saved ad in use.
+    -- "Ad N" is its own label; a click on it puts the next saved ad in use.
     local adText = ""
     if self.sv.enabled and guildId and guildId ~= 0 and self:CountAds(guildId) > 1 then
         adText = Gray(GetString(SI_FURYSGUILDTOOLSET_AD)) .. tostring(self:AdInUse(guildId))
     end
-    -- 2026.12.11.01 (Albert): "Applications N" is its own label; a click on it opens the
-    -- applications log. The rest of the bar still drags.
+    -- "Applications N" is its own label; a click on it opens the applications log. The rest of the bar
+    -- still drags.
     local appsText = ""
     if guildId and guildId ~= 0 then
         local apps = GetGuildFinderNumGuildApplications(guildId)
@@ -235,7 +224,7 @@ function Recruit:UpdateBar()
     self.barRest:ClearAnchors()
     self.barRest:SetAnchor(LEFT, last, RIGHT, GAP, 0)
     width = width + GAP + self.barRest:GetTextWidth()
-    FurysGuildToolset_RecruitBar:SetWidth(width + 16)   -- 8 each side (1.34.71)
+    FurysGuildToolset_RecruitBar:SetWidth(width + 16)   -- 8 each side
 end
 
 function Recruit:BarTip()
@@ -254,12 +243,12 @@ end
 
 function Recruit:OnPlayerActivated()
     self:MoveOldWelcome()
-    -- 1.34.67: the zone list is made the first time something needs it (Zones), not at every login.
+    -- The zone list is made the first time something needs it (Zones), not at every login.
     self:RefreshBar()
 end
 
--- Every load screen while you travel (the tour waits for the one after a jump). 1.34.67: only
--- from your first trip on, not from login.
+-- Every load screen while you travel (the tour waits for the one after a jump). Only from your first
+-- trip on, not from login.
 function Recruit:WatchLoadScreens()
     if self.watchingLoads then return end
     self.watchingLoads = true
@@ -273,8 +262,8 @@ function Recruit:Zones()
     return self.zones
 end
 
--- Roster history tells us who invited or accepted whom; only needed for welcomes, and (2026.12.11.01)
--- for who accepted or declined an application in the applications log.
+-- Roster history tells us who invited or accepted whom; only needed for welcomes, and for who accepted
+-- or declined an application in the applications log.
 function Recruit:GetHistoryCategories()
     if not (self.sv.welcomeChat or self.sv.welcomeMail or self.sv.appLog) then return {} end
     return { GUILD_HISTORY_EVENT_CATEGORY_ROSTER }
@@ -344,7 +333,7 @@ local function Link(label, action, ...)
     return string.format("|c" .. GT.Theme.HEX.BLUE .. "|H1:%s|h[%s]|h|r", data, label)
 end
 
--- Guild slots ----------------------------------------------------------------
+-- Guild slots
 
 -- Open slots, counting invites that haven't been answered yet (they hold a slot too).
 function Recruit:OpenSlots(guildId)
@@ -357,11 +346,11 @@ function Recruit:HasTrader(guildId)
     return kiosk ~= nil and kiosk ~= ""
 end
 
--- Zones ----------------------------------------------------------------------
+-- Zones
 
--- Every zone on the world map's zone list that you can travel to. 1.31.4: small zones the game
--- files under another zone (a city with its own map, such as Fargrave) are on the list too, and
--- every zone that is left out is kept with the reason, shown at the end of the Recruiting tab.
+-- Every zone on the world map's zone list that you can travel to. Small zones the game files under
+-- another zone (a city with its own map, such as Fargrave) are on the list too, and every zone that is
+-- left out is kept with the reason, shown at the end of the Recruiting tab.
 function Recruit:BuildZoneList()
     local zones, seen, ids, leftOut = {}, {}, {}, {}
     for i = 1, GetNumMaps() do
@@ -388,11 +377,8 @@ function Recruit:BuildZoneList()
     self.zones, self.zoneIds, self.leftOut = zones, ids, leftOut
 end
 
--- 2026.12.13.19 (Albert's C1): an ad only counts out in a zone's open world, towns included.
--- A house, group dungeon, trial, arena, battleground, delve or public dungeon is not: zone chat
--- there stays in that place. Delves and public dungeons have "dungeon" maps (the check the
--- game's own map uses); the map is moved to where you stand first, unless the world map is open.
--- Returns what to call the place you're in when it isn't open world, or nil when it is.
+-- An ad only counts out in a zone's open world, towns included. A house, group dungeon, trial, arena,
+-- battleground, delve or public dungeon is not: zone chat there stays in that place.
 function Recruit:NotTourZone()
     if GetCurrentZoneHouseId() ~= 0 then return GetString(SI_FURYSGUILDTOOLSET_A_HOUSE) end
     if IsActiveWorldBattleground() then return GetString(SI_FURYSGUILDTOOLSET_A_BATTLEGROUND) end
@@ -445,12 +431,8 @@ function Recruit:OwnedHouses()
     return houses
 end
 
--- Everyone you could travel to in a zone's open world: guildmates, then friends, then a house
--- you own there. Only people standing in the zone itself count. Anyone inside a public
--- dungeon, delve, group dungeon, trial or any other instance has a different zone id (the
--- zone is only its parent), so they are skipped. People a jump already failed on this
--- session are left out too.
--- Returns a list of { kind =, name =, houseId = } (empty when there's no way in).
+-- Everyone you could travel to in a zone's open world: guildmates, then friends, then a house you own
+-- there. Only people standing in the zone itself count.
 function Recruit:FindWaysInto(zoneId, houses)
     local me, bad = GetDisplayName(), self.badTargets
     local ways, seen = {}, {}
@@ -501,9 +483,9 @@ function Recruit:NextReadyZone(exclude)
     return nil
 end
 
--- Zone ad --------------------------------------------------------------------
+-- Zone ad
 
--- Saved ads (1.34.0) ----------------------------------------------------------
+-- Saved ads
 -- Each guild has up to five saved ads. Ad 1 is the one ad of earlier versions (sv.ads), so an
 -- older version still finds it. One of them is "in use": that one goes in the chat box.
 
@@ -586,8 +568,8 @@ function Recruit:SwitchAd()
     self:UseAd(self:NextAdNumber())
 end
 
--- Status bar: "Ad N" is its own label, so a click on it switches ads and a drag anywhere else
--- still moves the bar (2026.12.11.15). With one saved ad the click does nothing.
+-- Status bar: "Ad N" is its own label, so a click on it switches ads and a drag anywhere else still
+-- moves the bar. With one saved ad the click does nothing.
 function Recruit:AdBarClick(button)
     if button ~= MOUSE_BUTTON_INDEX_LEFT or self:CountAds(self:GuildId()) < 2 then return end
     self:UseAd(self:NextAdNumber())
@@ -598,7 +580,7 @@ function Recruit:AdBarTip()
     if self:CountAds(guildId) < 2 then
         return GetString(SI_FURYSGUILDTOOLSET_ONLY_ONE_SAVED_AD_SO_THERE)
     end
-    -- 2026.12.12.02 (Albert): preview of the ad in use and the next one.
+    -- Preview of the ad in use and the next one.
     local now, nextAd = self:AdInUse(guildId), self:NextAdNumber()
     return string.format(GetString(SI_FURYSGUILDTOOLSET_AD_IS_IN_USE_CLICK_TO), now, Short(self:AdText(now), 400), nextAd, Short(self:AdText(nextAd), 400))
 end
@@ -643,17 +625,15 @@ function Recruit:PasteAd(skipCheck)
     self:PutInChatBox(ad)
 end
 
--- The ad goes into the chat box's text first (zone channel), then the box opens.
--- If the game window isn't in front (alt-tabbed during the load screen), opening can't take
--- the keyboard, and the box can sit "open" without it, so Enter never reaches it. The text is
--- already in the box either way, and the watch below closes a box that has no keyboard, keeping
--- the text: pressing Enter then opens chat with the ad ready to post.
+-- The ad goes into the chat box's text first (zone channel), then the box opens. If the game window
+-- isn't in front (alt-tabbed during the load screen), opening can't take the keyboard, and the box can
+-- sit "open" without it, so Enter never reaches it.
 local AD_WATCH_MS = 1000
 function Recruit:PutInChatBox(ad)
     local textEntry = CHAT_SYSTEM.textEntry
     CHAT_SYSTEM:SetChannel(CHAT_CHANNEL_ZONE)
     textEntry:SetText(ad)
-    GT.Theme.ChatThenGame(ad, CHAT_CHANNEL_ZONE)   -- 2026.12.12.03: cursor away once sent or dropped
+    GT.Theme.ChatThenGame(ad, CHAT_CHANNEL_ZONE)   -- cursor away once sent or dropped
     local pasted = self.pasted
     EVENT_MANAGER:UnregisterForUpdate("FurysGuildToolset_RecruitAdBox")
     EVENT_MANAGER:RegisterForUpdate("FurysGuildToolset_RecruitAdBox", AD_WATCH_MS, function()
@@ -667,9 +647,6 @@ function Recruit:PutInChatBox(ad)
 end
 
 -- Your own zone message that matches the ad starts that zone's cooldown, and moves the tour on.
--- Compares chat text by what it says: links become their names, colors and extra spaces go,
--- case doesn't matter. The game can send a posted message back with links or spacing
--- written a little differently from how it was typed.
 local function Plain(text)
     text = tostring(text or ""):gsub("|H[^|]*|h(.-)|h", "%1"):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
     return zo_strlower(zo_strtrim((text:gsub("%s+", " "))))
@@ -678,7 +655,7 @@ end
 -- A zone post counts as your ad when it reads the same as the ad, or when it's the first
 -- thing you post in that zone within a few minutes of the addon putting the ad in your chat box.
 
--- 1.34.0: any saved ad counts, not only the one in use. Returns true and the ad's number.
+-- Any saved ad counts, not only the one in use. Returns true and the ad's number.
 function Recruit:IsAdPost(text, zoneId)
     local plain = Plain(text)
     local guildId = self:GuildId()
@@ -717,10 +694,8 @@ function Recruit:OnChat(channel, text, fromDisplayName)
     end
 end
 
--- Zone tour ------------------------------------------------------------------
+-- Zone tour
 -- Start: you get the ad in this zone's chat box (or travel on if this zone is on cooldown).
--- Each time you press Enter on the ad, you travel to the next ready zone, and on arrival the
--- ad is in the chat box again. Nothing happens until you press Enter.
 
 function Recruit:ToggleTour()
     if self.touring then self:StopTour() else self:StartTour() end
@@ -768,10 +743,9 @@ function Recruit:StopTour(reason)
     GT.Report:RefreshIfShown()
 end
 
--- One trip. Called by your ad post during a tour, the Next zone key, or a row's menu.
--- If a jump fails (the game says no, or the travel never starts), the same trip tries the
--- next person in that zone, then the next ready zone, up to MAX_TRIP_TRIES jumps. It never
--- goes on to a second trip by itself: after you arrive, the next trip waits for your post.
+-- One trip. Called by your ad post during a tour, the Next zone key, or a row's menu. If a jump fails
+-- (the game says no, or the travel never starts), the same trip tries the next person in that zone,
+-- then the next ready zone, up to MAX_TRIP_TRIES jumps.
 local MAX_TRIP_TRIES = 8
 
 function Recruit:TravelNext()
@@ -841,14 +815,8 @@ function Recruit:Jump(trip)
     end, TRAVEL_TIMEOUT_MS)
 end
 
--- reason: the game's own text for a refused jump, or nil when the travel never started.
--- The next try always waits a moment. Jumping again straight from the game's error event
--- would register the next attempt's listener while that same error is still being handed
--- out, so one refusal would count as a failure for every attempt in a row (1.5.5 bug).
--- A refusal that is about you, not the person (you're in combat, or the game gave the same
--- answer for two different people in a row): the trip waits a few seconds, or until combat
--- clears, and tries the same person again, up to MAX_TRIP_WAITS times. (Before 1.24.5 it
--- gave up and asked you to press the Next zone key.)
+-- reason: the game's own text for a refused jump, or nil when the travel never started. The next try
+-- always waits a moment.
 local RETRY_DELAY_MS = 2000
 local SETTLE_MS = 4000        -- after combat ends (or a repeated refusal), wait this long before trying again
 local MAX_TRIP_WAITS = 5
@@ -972,7 +940,7 @@ function Recruit:TravelToZone(zoneId)
     self:StartTrip({ exclude = {} }, zoneId)
 end
 
--- Invites and leads ----------------------------------------------------------
+-- Invites and leads
 
 function Recruit:Invite(guildId, name, text)
     if not U.HasPermission(guildId, GUILD_PERMISSION_INVITE) then
@@ -983,10 +951,10 @@ function Recruit:Invite(guildId, name, text)
         U.Print(GetString(SI_FURYSGUILDTOOLSET_IS_ALREADY_IN), name, U.GuildName(guildId))
         return
     end
-    GuildInvite(guildId, name)   -- 2026.12.17.03: the hook in Applications.lua logs it as a plain invite
+    GuildInvite(guildId, name)   -- the hook in Applications.lua logs it as a plain invite
     self.sv.invited[guildId .. ":" .. name] = GetTimeStamp()
     self:NoteContact(guildId, name)
-    -- 2026.12.14.06 (Albert): invites to people who whispered a keyword go in the Applications log.
+    -- Invites to people who whispered a keyword go in the Applications log.
     local lead = self.sv.leadList[name]
     text = text or (lead and lead.text)
     if text then self:AppInvited(guildId, name, text) end
@@ -1051,7 +1019,7 @@ function Recruit:AddPlayerMenu(playerName, rawName)
     if added then ShowMenu() end
 end
 
--- Joins and welcomes ---------------------------------------------------------
+-- Joins and welcomes
 
 -- The game fires this twice for an invite: once when the invite goes out (they aren't on
 -- the roster yet) and again when they accept. Only the second one is a join.
@@ -1079,7 +1047,7 @@ end
 function Recruit:JoinNotice(guildId, name)
     local open, numMembers = self:OpenSlots(guildId)
     local line = string.format(GetString(SI_FURYSGUILDTOOLSET_JOINED_MEMBERS_OPEN), name, U.GuildName(guildId), numMembers, GUILD_MAX_MEMBERS, open)
-    -- 2026.12.13.25 (Albert): a plain join is informational; it is important only with a warning
+    -- A plain join is informational; it is important only with a warning
     local kind = "minor"
     if self.sv.nearlyFull > 0 and open <= self.sv.nearlyFull then
         line = line .. (open <= 0 and (GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_IS_FULL)) or GetString(SI_FURYSGUILDTOOLSET_NEARLY_FULL))
@@ -1114,12 +1082,8 @@ function Recruit:Welcome(guildId, name, mine)
     if self.sv.welcomeMail and (not online or self.sv.welcomeMailOnline) then self:WelcomeMail(guildId, name, online) end
 end
 
--- Puts the welcome in the guild's chat box, if you aren't typing and the cooldown is over.
--- Otherwise you get a chat line with a link that does it when you're ready.
---
--- 2026.12.14.03 (Albert): one welcome for everyone. While a welcome this put in the chat box is
--- still there unsent (Enter clears the box; clicking away closes it but keeps the text), the next
--- join in that guild is added to it: "Welcome @A, @B and @C". Too long for chat = a link instead.
+-- Puts the welcome in the guild's chat box, if you aren't typing and the cooldown is over. Otherwise
+-- you get a chat line with a link that does it when you're ready. One welcome for everyone.
 local function NameList(names)
     if #names == 1 then return names[1] end
     return table.concat(names, ", ", 1, #names - 1) .. GetString(SI_LIST_AND_SEPARATOR) .. names[#names]
@@ -1155,7 +1119,7 @@ function Recruit:WelcomeInChat(guildId, name, fromLink)
     if fromLink or (not recent and not fighting and not CHAT_SYSTEM:IsTextEntryOpen()) then
         self.lastWelcome[guildId] = GetTimeStamp()
         self.welcomeBatch = { guildId = guildId, names = { name }, has = { [name] = true }, text = text }
-        GT.Theme.ChatThenGame(text, channel)   -- 2026.12.12.03: cursor away once sent or dropped
+        GT.Theme.ChatThenGame(text, channel)   -- cursor away once sent or dropped
         if not fromLink then U.Print(GetString(SI_FURYSGUILDTOOLSET_WELCOME_FOR_IS_IN_THE_CHAT), name, U.GuildName(guildId)) end
     else
         U.Tell("recruit", "imp", GetString(SI_FURYSGUILDTOOLSET_JOINED_4), name, U.GuildName(guildId), Link(GetString(SI_FURYSGUILDTOOLSET_SAY_WELCOME), "welcome", guildId, name))
@@ -1216,24 +1180,17 @@ function Recruit:OnLink(link, button, text, color, linkType, action, guildId, na
     elseif action == "mail" then
         self:OpenWelcomeMail(guildId, name)
     elseif action == "congrats" then
-        GT.Milestones:FromLink(guildId, name, extra)   -- 1.34.0: member anniversaries
+        GT.Milestones:FromLink(guildId, name, extra)   -- member anniversaries
     elseif action == "apps" then
-        self:ShowApps()                                 -- 2026.12.11.01: applications log
+        self:ShowApps()                                 -- applications log
     elseif action == "raffleconfirm" then
-        GT.Raffle:FromLink(guildId, name)               -- 1.34.44: raffle id, buyer
+        GT.Raffle:FromLink(guildId, name)               -- raffle id, buyer
     end
     return true
 end
 
--- Recruit scoreboard (1.34.0) ------------------------------------------------------
--- Every ad you post is noted (when, which zone, which wording). When someone joins the guild
--- you recruit for, the join counts for an ad when:
---   * you posted an ad in the zone they are in, within the last scoreMinutes, or
---   * you invited them or accepted their application, and you posted an ad within the last
---     scoreMinutes (they may have moved on to another zone since).
--- The newest matching post gets the join. Other joins are counted as "not from an ad".
--- An ad is known by its words: change the words and it counts as a new ad, so the scoreboard
--- shows which wording works. Saved as short text lines to keep the saved file small.
+-- Recruit scoreboard
+-- Every ad you post is noted (when, which zone, which wording).
 
 local function AdKey(text)
     local plain = Plain(text)
@@ -1275,8 +1232,8 @@ function Recruit:BroughtInByYou(guildId, name)
     return at ~= nil and GetTimeStamp() - at <= 60
 end
 
--- 1.34.80: when they first reached you (keyword whisper or your invite), kept for the
--- scoreboard. The first contact counts: a second whisper doesn't move it.
+-- When they first reached you (keyword whisper or your invite), kept for the scoreboard. The first
+-- contact counts: a second whisper doesn't move it.
 function Recruit:NoteContact(guildId, name)
     local key = guildId .. ":" .. name
     if not self.sv.contactAt[key] then self.sv.contactAt[key] = GetTimeStamp() end
@@ -1308,9 +1265,9 @@ function Recruit:CountJoin(guildId, name)
         found = self:PostBefore(now, theirZone)
         if found then how = "zone" end
     end
-    -- By time (1.34.80): you brought them in, so your last post before they first whispered
-    -- you or you invited them gets the join, even if they accept hours later. For an accepted
-    -- application the game gives no arrival time, so the accept counts as the contact.
+    -- By time: you brought them in, so your last post before they first whispered you or you invited
+    -- them gets the join, even if they accept hours later. For an accepted application the game gives
+    -- no arrival time, so the accept counts as the contact.
     if not found and self:BroughtInByYou(guildId, name) then
         local contact = self.sv.contactAt[key] or self.sv.invited[key] or now
         found = self:PostBefore(contact)
@@ -1383,7 +1340,7 @@ function Recruit:Score()
                 if how == "other" then
                     total.other = total.other + 1
                 else
-                    -- 1.34.80: how each join was credited ("invite" in older lines = by time).
+                    -- How each join was credited ("invite" in older lines = by time).
                     local kind = how == "zone" and "zone" or "time"
                     local join = { ts = ts, name = name, kind = kind }
                     for _, s in ipairs({ Zone(zoneId), Ad(key) }) do
@@ -1399,13 +1356,13 @@ function Recruit:Score()
     end)
 end
 
--- 1.34.61: "4.0" posts for each join, or "-" with no joins yet.
+-- "4.0" posts for each join, or "-" with no joins yet.
 local function PerJoin(posts, joins)
     if joins == 0 or posts == 0 then return "-" end
     return string.format("%.1f", posts / joins)
 end
 
--- 1.34.80: "3 zone match, 1 by time", or "-" with no joins yet.
+-- "3 zone match, 1 by time", or "-" with no joins yet.
 local function HowCredited(s)
     local parts = {}
     if s.zone > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_N_ZONE_MATCH), s.zone) end
@@ -1413,7 +1370,7 @@ local function HowCredited(s)
     return #parts > 0 and table.concat(parts, ", ") or "-"
 end
 
--- 1.34.80: the joins behind a row, newest first, for its hover tip.
+-- The joins behind a row, newest first, for its hover tip.
 local function JoinList(s)
     if #s.list == 0 then return "" end
     table.sort(s.list, function(a, b) return a.ts > b.ts end)
@@ -1466,7 +1423,7 @@ function Recruit:ScoreRows()
     end
     table.sort(list, Better)
     for _, ad in ipairs(list) do
-        -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
+        -- One row of columns.
         local label = ad.n and string.format(GetString(SI_FURYSGUILDTOOLSET_AD_2), ad.n) or GetString(SI_FURYSGUILDTOOLSET_OLD_WORDING)
         local state = ad.n == inUse and (GetString(SI_FURYSGUILDTOOLSET_IN_USE)) or (ad.n and (GetString(SI_FURYSGUILDTOOLSET_SAVED)) or GetString(SI_FURYSGUILDTOOLSET_NOT_SAVED_ANY_MORE))
         local joins = JoinList(ad.s)
@@ -1535,11 +1492,11 @@ function Recruit:ZoneJoins(zoneId)
     return z and z.joins or 0
 end
 
--- Recruit tab ----------------------------------------------------------------
+-- Recruit tab
 
 function Recruit:TabTitle()
     local n = U.Count(self.sv.leadList) + U.Count(self.sv.mailWaiting)
-    -- 2026.12.17.14 (Albert): pending guild applications count too, in every guild.
+    -- Pending guild applications count too, in every guild.
     for i = 1, GetNumGuilds() do n = n + GetGuildFinderNumGuildApplications(GetGuildId(i)) end
     return n > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_RECRUIT_2), n) or GetString(SI_FURYSGUILDTOOLSET_RECRUIT)
 end
@@ -1576,7 +1533,7 @@ function Recruit:TabSummary()
     return line
 end
 
--- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
+-- The columns, the same look as the Members tab (click a heading to sort).
 local function FillRow(columns)
     local used = 0
     for _, c in ipairs(columns) do used = used + c.width + 8 end
@@ -1613,7 +1570,7 @@ end
 
 function Recruit:TabRows()
     if self.view == "apps" and self.sv.appLog then return self:AppRows() end
-    -- 2026.12.20.04 (Albert: the Removed list "needs to be in recruiting too"): same list as the
+    -- Same list as the
     -- Members tab's Show: Removed, for all your guilds (Modules/RemovedMembers.lua).
     if self.view == "removed" then return GT:GetModule("members"):RemovedRows("", true, #U.GetGuildIds() > 1) end
     if self.view == "score" and self.sv.score then return self:ScoreRows() end
@@ -1624,7 +1581,7 @@ function Recruit:TabRows()
     table.sort(leads, function(a, b) return a.lead.at > b.lead.at end)
     for _, entry in ipairs(leads) do
         local name = entry.name
-        -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
+        -- One row of columns.
         local row = { cells = { GetString(SI_FURYSGUILDTOOLSET_LEAD), name, GetString(SI_FURYSGUILDTOOLSET_WAITING), "-", U.FormatAgo(entry.lead.at), "-", string.format(GetString(SI_FURYSGUILDTOOLSET_WHISPERED_TEXT), Short(entry.lead.text, 80)) },
             sortKeys = { [5] = -entry.lead.at },
             tooltip = GetString(SI_FURYSGUILDTOOLSET_SOMEONE_WHISPERED_ONE_OF_YOUR_KEYWORDS) .. entry.lead.text }
@@ -1679,7 +1636,7 @@ function Recruit:TabRows()
             end
             rows[#rows + 1] = GT.Report.AddMenu(row, items)
         end
-        -- 1.31.4: zones on the world map that the tour leaves out, each with the reason.
+        -- Zones on the world map that the tour leaves out, each with the reason.
         for _, zone in ipairs(self.leftOut or {}) do
             rows[#rows + 1] = { cells = { GetString(SI_FURYSGUILDTOOLSET_NOT_IN_THE_TOUR), zone.name, GetString(SI_FURYSGUILDTOOLSET_LEFT_OUT_2), "-", "-", "-", zone.why },
                 faded = true,
@@ -1689,12 +1646,11 @@ function Recruit:TabRows()
     return rows
 end
 
--- 2026.12.11.08 (Albert: one View drop-down instead of Applications / Scoreboard / Back to zones
--- buttons). A to Z; only the views that are turned on (Removed is always there, 2026.12.20.04).
+-- A to Z; only the views that are turned on (Removed is always there).
 function Recruit:ViewButton()
     local choices = {}
     if self.sv.appLog then choices[#choices + 1] = { id = "apps", label = GetString(SI_GUILD_RECRUITMENT_CATEGORY_APPLICATIONS) } end
-    choices[#choices + 1] = { id = "removed", label = GetString(SI_FURYSGUILDTOOLSET_REMOVED) }   -- 2026.12.20.04
+    choices[#choices + 1] = { id = "removed", label = GetString(SI_FURYSGUILDTOOLSET_REMOVED) }
     if self.sv.score then choices[#choices + 1] = { id = "score", label = GetString(SI_FURYSGUILDTOOLSET_SCOREBOARD) } end
     choices[#choices + 1] = { id = "zones", label = GetString(SI_FURYSGUILDTOOLSET_ZONES_2) }
     local current = self.view
@@ -1705,9 +1661,8 @@ function Recruit:ViewButton()
     return button
 end
 
--- 2026.12.17.04 (Albert: "add an invite button to the recruit tab"): opens the game's own
--- guild invite box (name box with friend / recent-name suggestions). Its OK calls GuildInvite,
--- which the Applications log hook records as Invited.
+-- Opens the game's own guild invite box (name box with friend / recent-name suggestions). Its OK calls
+-- GuildInvite, which the Applications log hook records as Invited.
 function Recruit:InviteButton(guildId)
     return { label = GetString(SI_FURYSGUILDTOOLSET_INVITE_2), tip = function()
             return string.format(GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GAME_S_GUILD_INVITE), U.GuildName(guildId or self:GuildId()))
@@ -1748,7 +1703,7 @@ function Recruit:TabFooter()
         { label = GetString(SI_FURYSGUILDTOOLSET_RESET_ZONE_TIMERS), tip = GetString(SI_FURYSGUILDTOOLSET_CLEARS_THE_COOLDOWN_ON_EVERY_ZONE_2),
           fn = function() self:ConfirmResetTimers() end },
     }
-    -- 1.34.0: only while there are leads, to leave room for Switch ad and Scoreboard.
+    -- Only while there are leads, to leave room for Switch ad and Scoreboard.
     if next(self.sv.leadList) then
         footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_LEADS), tip = GetString(SI_FURYSGUILDTOOLSET_REMOVES_EVERY_LEAD_FROM_THE_LIST), fn = function() self:ClearLeads() end }
     end
@@ -1771,7 +1726,7 @@ function Recruit:TabFooter()
     return footer
 end
 
--- 1.33.5: clears every zone cooldown by hand, after a confirm.
+-- Clears every zone cooldown by hand, after a confirm.
 function Recruit:ConfirmResetTimers()
     local count = 0
     for zoneId in pairs(self.sv.posted) do
@@ -1787,7 +1742,7 @@ end
 function Recruit:ResetTimers()
     self.sv.posted = {}
     U.Print(GetString(SI_FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS))
-    if self:BarWanted() then self:UpdateBar() end   -- 1.34.71: only while the bar shows
+    if self:BarWanted() then self:UpdateBar() end   -- only while the bar shows
     GT.Report:RefreshIfShown()
 end
 
@@ -1825,7 +1780,7 @@ function Recruit:RegisterTab()
             GetString(SI_FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_WHISPER),
         },
         emptyText = GetString(SI_FURYSGUILDTOOLSET_NO_WHISPER_LEADS_OR_WELCOME_MAILS),
-        searchable = "rows",   -- 2026.12.11.08: search box on every view (Applications: its own search)
+        searchable = "rows",   -- search box on every view (Applications: its own search)
         GetSummary = function() return self:TabSummary() end,
         columns = function() return self:TabColumns() end,
         GetRows = function() return self:TabRows() end,
@@ -1835,7 +1790,7 @@ function Recruit:RegisterTab()
     GT.Report:RegisterTab(self.tabDef)
 end
 
--- Settings panel -------------------------------------------------------------
+-- Settings panel
 
 function Recruit:BuildSettings(options)
     local sv, d = self.sv, self.defaults
@@ -1981,8 +1936,8 @@ function Recruit:BuildSettings(options)
           getFunc = function() local w = W(); return w and w.body or MAIL_BODY end, setFunc = function(v) SetW("body", v) end, default = MAIL_BODY,
           disabled = NotOn },
     }
-    self:AppSettings(controls)   -- 2026.12.11.01: Applications log box
-    -- 1.10.0: on a page of its own, "Fury's Guild Toolset - Recruiting"; the main page points to it.
+    self:AppSettings(controls)   -- Applications log box
+    -- On a page of its own, "Fury's Guild Toolset - Recruiting"; the main page points to it.
     self.panel = GT.Settings:AddPage("Recruit", GetString(SI_FURYSGUILDTOOLSET_RECRUITING), controls, true)
     GT.Settings:AddPointer(options, GetString(SI_FURYSGUILDTOOLSET_RECRUITING), GetString(SI_FURYSGUILDTOOLSET_ZONE_ADS_THE_ZONE_TOUR_WELCOMES),
         function() self:OpenSettings() end, function() return self.sv.enabled end)
@@ -1998,5 +1953,5 @@ function Recruit.KeyTour() Recruit:ToggleTour() end
 function Recruit.KeyNextAd() Recruit:SwitchAd() end
 function Recruit.KeyNext() if Recruit.sv.enabled then Recruit:TravelNext() else U.Print(GetString(SI_FURYSGUILDTOOLSET_ZONE_ADS_ARE_TURNED_OFF_TURN)) end end
 GT.Recruit = Recruit
-Recruit.Link = Link     -- 2026.12.11.01: for Modules/Applications.lua
+Recruit.Link = Link     -- for Modules/Applications.lua
 Recruit.Short = Short

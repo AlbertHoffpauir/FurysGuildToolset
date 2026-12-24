@@ -1,20 +1,5 @@
--- Guild bank junk (2026.12.18.03, Albert): right-click an item in a guild bank and mark it as
--- guild bank junk. A button on the key strip at the guild bank then takes every marked stack out
--- and gets rid of it:
---   1. it can be deconstructed: it waits in your bag, and a "Deconstruct guild bank junk" button
---      shows at the next crafting station (or deconstruction assistant) that can take it,
---   2. else it can be sold to a merchant: it is marked as junk in your bag, so it sells with your
---      other junk,
---   3. else it is destroyed.
---
--- A mark is for the item, not one stack: every stack just like it is junk, now and when someone
--- puts more of it in later. Right-click it again to unmark it.
---
--- Items you carry are never touched: only what came out of the bank is split off, marked or
--- destroyed. Each stack taken out shows in guild history as a withdrawal by you.
---
--- Off means off: while the feature is off nothing is registered (the right-click line stays
--- hidden: LibCustomMenu can't take a menu back once it is added).
+-- Guild bank junk: mark an item in a guild bank as junk, and one button takes every marked stack out
+-- and deconstructs, sells or destroys it. Items you carry are never touched.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -31,7 +16,7 @@ local MAX_TRIES = 5
 local SCAN_DELAY_MS = 1500  -- a big guild bank says "ready" a few times while it loads
 local FREE_SLOTS = 2
 
--- What a mark is kept under (2026.12.19.06): the item's name, so every item called the same is junk.
+-- What a mark is kept under: the item's name, so every item called the same is junk.
 function Junk.Key(link)
     return zo_strformat("<<1>>", GetItemLinkName(link))
 end
@@ -43,16 +28,16 @@ end
 
 
 Junk.defaults = {
-    enabled = false,   -- every feature starts turned off on a new install (Albert's rule)
-    marks = {},        -- [item name] = true: items marked as guild bank junk (2026.12.19.06: by name)
+    enabled = false,   -- every feature starts turned off on a new install
+    marks = {},        -- [item name] = true: items marked as guild bank junk (by name)
     decon = {},        -- [unique id string] = true: taken out, waiting for a crafting station
 }
 
 function Junk:Initialize(sv)
     self.sv = sv
     sv.marks = sv.marks or {}
-    -- 2026.12.19.06 (Albert): a mark is for every item with the same name (every writ, every
-    -- trait and weight), not one exact item. Marks saved as links become names.
+    -- A mark is for every item with the same name (every writ, every trait and weight), not one exact
+    -- item. Marks saved as links become names.
     local old = {}
     for key in pairs(sv.marks) do
         if key:find("|H", 1, true) then old[#old + 1] = key end
@@ -92,9 +77,7 @@ function Junk:Listen()
     end
 end
 
-------------------------------------------------------------------------------
 -- Marking: the right-click menu on a guild bank item
-------------------------------------------------------------------------------
 
 function Junk:OnMenu(inventorySlot)
     if not self.sv.enabled or ZO_InventorySlot_GetType(inventorySlot) ~= SLOT_TYPE_GUILD_BANK_ITEM then return end
@@ -125,9 +108,7 @@ function Junk:NumMarks()
     return n
 end
 
-------------------------------------------------------------------------------
 -- Guild bank open / close
-------------------------------------------------------------------------------
 
 function Junk:OnOpen()
     self.list, self.allowed = nil, nil
@@ -194,9 +175,7 @@ function Junk:Scan()
     end
 end
 
-------------------------------------------------------------------------------
 -- The button on the game's key strip at the guild bank
-------------------------------------------------------------------------------
 
 function Junk:BuildKeys()
     self.keys = {
@@ -268,7 +247,7 @@ function Junk:Ask()
         return
     end
     local list, guildId = self.list, self.guildId
-    -- 2026.12.21.02 (Albert): always asks first; the "Ask before starting" switch is gone.
+    -- Always asks first; the "Ask before starting" switch is gone.
     local count, doomed = { decon = 0, junk = 0, destroy = 0 }, {}
     for _, entry in ipairs(list) do
         local fate = Fate(BAG_GUILDBANK, entry.slot)
@@ -287,9 +266,7 @@ function Junk:Ask()
     end)
 end
 
-------------------------------------------------------------------------------
 -- Your bag and craft bag
-------------------------------------------------------------------------------
 
 -- Your bag's stacks of this item: { [slot] = count }
 local function BagSlots(id)
@@ -324,12 +301,7 @@ local function Move(fromBag, fromSlot, toBag, toSlot, count)
     end
 end
 
-------------------------------------------------------------------------------
--- Running a clear-out: one stack at a time
-------------------------------------------------------------------------------
--- run = { list, guildId, index, entry, own, before (bag slots before), phase ("take", "split",
---         "act"), slot (the bag slot that holds just what came out), waiting, check, since,
---         tries, decon, junk, destroyed, left }
+-- Running a clear-out: one stack at a time. The fields of `run` are listed in docs/CODE-NOTES.md.
 
 function Junk:Start(list, guildId)
     self.run = { list = list, guildId = guildId, index = 0, decon = 0, junk = 0, destroyed = 0, left = {} }
@@ -530,9 +502,7 @@ function Junk:Abort(reason)
     end, 1500)
 end
 
-------------------------------------------------------------------------------
 -- Deconstructing at a crafting station (or a deconstruction assistant)
-------------------------------------------------------------------------------
 
 function Junk:OnStation(skill, mode)
     if not next(self.sv.decon) then return end
@@ -612,9 +582,7 @@ function Junk.KeyDecon()
         string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD), Plural(#list, SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(SI_LIBFURY_W_DECONSTRUCT), Go)
 end
 
-------------------------------------------------------------------------------
 -- Settings
-------------------------------------------------------------------------------
 
 function Junk:BuildSettings(options)
     local sv, d = self.sv, self.defaults

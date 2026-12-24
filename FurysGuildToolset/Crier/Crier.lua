@@ -14,8 +14,8 @@ GC.newest = {}   -- guildId -> @name of the newest member seen this session
 
 local MAX_CHAT = 350
 
--- Fury Night colors (LibFury): violet section heads, blue on hover. 2026.12.19: from the theme, so the
--- ESO theme gets the game's colors (Fury's theme: A08CFF, 5CC2FF, ECEAF8, B4B0D8, 0F0E1F as before).
+-- Fury Night colors (LibFury): violet section heads, blue on hover. From the theme, so the ESO theme
+-- gets the game's colors (Fury's theme: A08CFF, 5CC2FF, ECEAF8, B4B0D8, 0F0E1F as before).
 local function RGBA(key) local c = GT.Theme.RGB[key] return { c[1], c[2], c[3], 1 } end
 local GOLD      = RGBA("VIOLET")
 local GOLD_HI   = RGBA("BLUE")
@@ -46,7 +46,7 @@ local defaults = {
 local ICON_OPEN   = "|t20:20:EsoUI/Art/Buttons/tree_open_up.dds|t "
 local ICON_CLOSED = "|t20:20:EsoUI/Art/Buttons/tree_closed_up.dds|t "
 
-local function Say(msg, feature, kind) FurysGuildToolset.Theme.ChatAs("Guild Crier", msg, feature, kind) end   -- 2026.12.11: + Chat messages levels
+local function Say(msg, feature, kind) FurysGuildToolset.Theme.ChatAs("Guild Crier", msg, feature, kind) end   -- + Chat messages levels
 local function Messages()
     if GC.sv and GC.sv.messages then return GC.sv.messages end
     return GT.CrierMessages
@@ -84,7 +84,7 @@ local function GuildLabel(index)
     return nil
 end
 
--- ---------- placeholders ----------
+-- placeholders
 local function Fill(text)
     local id = GetGuildId(GC.sv.guild)
     local gname = GuildLabel(GC.sv.guild) or ""
@@ -97,7 +97,7 @@ local function Fill(text)
     return text
 end
 
--- ---------- sending ----------
+-- sending
 local function SendToChat(m)
     local chan = (m.chan or ""):lower()
     local zone = chan == "zone"
@@ -130,22 +130,9 @@ local function SendToChat(m)
     return text
 end
 
--- ---------- rotation (by formula, 2026.12.23.08, Albert) ----------
+-- rotation
 -- Every message has a gap: all weights added up / its own weight. It is due again that many posts
--- after its last one, and the message that is due first is the next one. With weights adding up
--- to 47, weight 1 comes up every 47 posts and weight 2 about every 23.5.
---
--- Before, the rotation worked in rounds and counted turns. A message added late in a round had
--- missed its turns, and got them all close together. Now there is nothing to catch up on: a new
--- message comes up once soon, then waits its gap like the others.
---
--- sv.round keeps { posts = posts so far, last = { message text -> post number of its last one } },
--- so the place carries over between reloads, logins and characters. The name is from the rounds:
--- Account Sync leaves that key alone, because every account has its own place.
---
--- A message only counts as posted when it shows up in chat under your name (OnChatMessage).
--- One that a reminder loaded and you did not send stays next, so it comes back at the next
--- reminder instead of being skipped. The rotation key and /crier next move on from it.
+-- after its last one, and the message that is due first is the next one.
 local function Rotating()
     local list, total = {}, 0
     for _, m in ipairs(Messages()) do
@@ -159,9 +146,7 @@ local function Rotating()
 end
 
 -- The starting order: the turns of one trip through the list, spread evenly. The k-th turn of a
--- message with weight w sits at (k + phase) / w of the way. The phase is the message's place among
--- the messages with the SAME weight (2026.12.13.23), so heavier messages don't all start at once
--- and weight 1 messages follow the order of your list.
+-- message with weight w sits at (k + phase) / w of the way.
 local function Sequence(list)
     local count, rank = {}, {}
     for i, m in ipairs(list) do
@@ -208,7 +193,7 @@ local function State()
     local sv = GC.sv
     if not sv.round or type(sv.round.last) ~= "table" then
         sv.round = StartState(sv.round or {})
-        -- Left over from before the rounds (1.32.1).
+        -- Left over from before the rounds.
         sv.rotation, sv.current, sv.signature = nil, nil, nil
     end
     return sv.round
@@ -325,7 +310,7 @@ function GC.Post(fromReminder)
     if filled then GC.offered = { text = m.text, filled = filled } end
 end
 
--- ---------- menu window ----------
+-- menu window
 local function Color(ctrl, c) ctrl:SetColor(c[1], c[2], c[3], c[4]) end
 
 local function MakeLabel(name, parent, font, color, text)
@@ -589,7 +574,7 @@ function GC.ToggleMenu()
     end
 end
 
--- ---------- slash commands ----------
+-- slash commands
 local function ShowList()
     local msgs = Messages()
     local total = 0
@@ -647,11 +632,8 @@ local function Slash(args)
     end
 end
 
--- ---------- module wiring ----------
--- Settings live in the toolset's saved variables (sv.modules.crier). The first
--- time this runs while the old standalone addon is still enabled, its messages
--- and settings are copied over. While the standalone addon is enabled, this
--- copy stays inactive so you never get two menus or two reminders.
+-- module wiring
+-- Settings live in the toolset's saved variables (sv.modules.crier).
 
 local module = GT:RegisterModule("crier", {})
 module.defaults = defaults
@@ -744,7 +726,7 @@ function module:TabSetPanelShown(shown, area)
     return true
 end
 
--- 2026.12.13.10 (Albert: option C, "rename the tab Communications"): the Crier tab is now
+-- The Crier tab is now
 -- Communications, with two sections picked by buttons under the tabs: Saved messages (the Crier
 -- menu) and Guild mail (the weekly guild mail, GT.Events in EventsMail.lua).
 local SECTIONS = {
@@ -753,8 +735,8 @@ local SECTIONS = {
 }
 
 local function Section() return GT.sv.commSection == "mail" and "mail" or "messages" end
--- 2026.12.17.05: the Guild mail section has views (Modules/GuildMail.lua): Active mails, Any
--- message, Weekly events (the sesh calendar mail, EventsMail.lua).
+-- The Guild mail section has views (Modules/GuildMail.lua): Active mails, Any message, Weekly events
+-- (the sesh calendar mail, EventsMail.lua).
 local function MailView() return Section() == "mail" and GT.GuildMail:View() or nil end
 
 function module:SectionBar()
@@ -791,9 +773,8 @@ function module:CommPanelShown(shown, area)
     local view = shown and MailView() or nil
     if view then
         if GC.active and GC.window then GC.Undock() end
-        -- 2026.12.21.03 (Albert: typing in Notes at the top kept stopping): only hide the panel
-        -- that is NOT shown. Hiding the shown one for a moment at every redraw took the cursor
-        -- out of its text box half a second after each key.
+        -- Only hide the panel that is NOT shown. Hiding the shown one for a moment at every redraw
+        -- took the cursor out of its text box half a second after each key.
         if view ~= "weekly" then GT.Events:MailPanelShown(false) end
         if view ~= "any" then GT.GuildMail:PanelShown(false) end
         if view == "weekly" then return GT.Events:MailPanelShown(true, area) end
@@ -806,7 +787,7 @@ function module:CommPanelShown(shown, area)
 end
 
 function module:RegisterTab()
-    -- 2026.12.17.05: named local functions (the ESOUI checker reads `UpperCaseName = function(` lines as globals).
+    -- Named local functions (the ESOUI checker reads `UpperCaseName = function(` lines as globals).
     local function CommGetSummary()
         local view = MailView()
         if view == "active" then return GT.GuildMail:ActiveSummary() end
@@ -894,7 +875,7 @@ function module:OnPlayerActivated()
     GC.active = true
     EVENT_MANAGER:RegisterForEvent(GC.name, EVENT_GUILD_MEMBER_ADDED, OnMemberAdded)
     EVENT_MANAGER:RegisterForEvent(GC.name, EVENT_CHAT_MESSAGE_CHANNEL, GC.OnChatMessage)
-    GT.Theme.Slash(Slash, "/furycrier", "/fcrier", "/crier")   -- 2026.12.08.01: /crier only when it is free
+    GT.Theme.Slash(Slash, "/furycrier", "/fcrier", "/crier")   -- /crier only when it is free
     GC.InitSettings()
     GC.StartTimer()
 end

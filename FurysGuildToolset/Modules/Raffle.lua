@@ -1,36 +1,6 @@
--- Raffle: sells raffle tickets for gold deposited into a guild bank and/or mailed to you, then
--- draws the winners. The guild is optional, so groups that aren't guilds (housing, fashion)
--- can run a mail-only raffle.
---
--- Tickets: the amount alone decides (Albert, 1.6.1). Every gold deposit into the raffle guild's
--- bank, and every mail with gold attached (optionally only with a word in the subject), between
--- the start and the end of the sale buys amount / ticket price tickets, rounded down. The
--- remainder of each payment is dropped, not carried over, and plain donations buy tickets too.
--- Tickets per person stop at the optional cap. Unused gold is shown as "Not used".
--- Tickets can also be added or removed by hand (right-click a row, or /gt raffle add).
--- Gold mailed to you and then deposited by you counts once, for the sender (1.29.0, see Routing).
---
--- Several raffles at once (1.9.0): each raffle has its own settings, sale, draw and posts.
--- A payment that only one raffle could take counts for it as above. When two or more raffles
--- could take it (same guild bank, or both take mail, and both selling at that moment):
---   mail counts for the raffle whose subject keyword is in the mail's subject;
---   a bank deposit counts for the raffle whose ticket price it is an exact multiple of
---   (so give each raffle an odd price: 1,001g, 1,003g, ...).
--- Anything still unclear (no match, or several) goes to the Unassigned list instead of being
--- dropped; you right-click it there to count it for a raffle or ignore it. When a raffle's
--- winners are drawn, every payment it counted is locked to it, so later raffles can't move it.
---
--- Bank deposits come from LibHistoire through the raffle's own reader, so the first time the
--- raffle is turned on it reads the whole look-back period, and every deposit is kept for
--- 45 days. A raffle can start in the past and still count every deposit since its start.
--- Mail: the game only lists your mail while the mailbox is open, so every time you open it,
--- each mail with gold attached is recorded once (by mail id) with the time it arrived. The
--- draw waits until you have opened the mailbox after the sale ended.
---
--- The draw numbers the tickets 1..N (buyers in order of their first deposit), then picks a
--- random ticket for each prize. With one win per person, tickets of earlier winners are
--- skipped. Results are put in the guild chat box for you to press Enter; nothing is sent
--- automatically.
+-- Raffle: sells raffle tickets for gold deposited into a guild bank and/or mailed to you, then draws
+-- the winners. The guild is optional, so groups that aren't guilds (housing, fashion) can run a
+-- mail-only raffle. Tickets: the amount alone decides.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -65,34 +35,30 @@ local RAFFLE_DEFAULTS = {
     oneWin = true,
     startText = "",     -- "YYYY-MM-DD HH:MM" local time; blank = when you click Start sales now
     hours = 72,
-    -- startedAt, endedAt: set by Start sales now / End sales now
-    -- adjust = { [name] = tickets added (+) or removed (-) by hand }
-    -- excluded = { [name] = true }: left out of the draw
-    -- changes = { { ts =, who =, text = } }: every change made by hand
-    -- confirmed = { [name] = { n = tickets confirmed, ts =, how = } }: ticket confirmations (1.34.44)
-    -- draw = { ts =, total =, results = { { n =, ticket =, who =, from =, to =, tickets =, void =, slot = } } }
+    -- The other fields of a raffle (sales times, hand changes, confirmations, the draw) are listed in
+    -- docs/CODE-NOTES.md.
 }
 local RAFFLE_TABLES = { "adjust", "excluded", "changes", "confirmed" }
 
 Raffle.defaults = {
-    enabled = false,        -- every feature starts turned off on a new install (Albert, 1.3.0)
+    enabled = false,        -- every feature starts turned off on a new install
     buyNotice = false,      -- chat line when someone buys tickets
     deposits = {},          -- { g =, id =, ts =, who =, amt =, src = "mail" or nil, subj =, got = } bank deposits and gold mails, kept KEEP_DAYS
-    raffles = {},           -- the raffles, each like RAFFLE_DEFAULTS (1.9.0; before that one sv.raffle)
+    raffles = {},           -- the raffles, each like RAFFLE_DEFAULTS (before that one sv.raffle)
     current = 0,            -- id of the raffle shown on the tab and in the settings
     nextId = 1,
     assign = {},            -- [payment key] = raffle id, or "ignore": decided by hand from the Unassigned list
     locked = {},            -- [payment key] = raffle id: counted by a raffle whose winners are drawn
     mailCheckedAt = 0,      -- last time the mailbox was read
     past = {},              -- finished raffles (last 20)
-    show = false,           -- 1.34.0: draw show (countdown and winner reveal on screen)
+    show = false,           -- draw show (countdown and winner reveal on screen)
     showCountdown = 5,      -- seconds of countdown before each winner
     showSpin = 4,           -- seconds of names spinning before each winner
     showSound = true,       -- sounds during the draw show
-    showFull = false,       -- 1.34.63: the draw show opens in full screen (for streaming)
-    soonAlert = false,      -- 1.34.36: a pop-up when ticket sales are about to end (off until turned on)
+    showFull = false,       -- the draw show opens in full screen (for streaming)
+    soonAlert = false,      -- a pop-up when ticket sales are about to end (off until turned on)
     soonHours = 12,         -- "ending soon" is the last this many hours (also the Command Center tile)
-    confirm = false,        -- 1.34.44: ticket confirmation mails (off until turned on)
+    confirm = false,        -- ticket confirmation mails (off until turned on)
     confirmMode = "link",   -- when a payment arrives: "button" (nothing), "link" (chat link) or "auto" (send it)
     confirmSince = 0,       -- "auto" only mails for payments after this time (when it was picked)
     confirmSubject = "",    -- empty = the built-in subject (CONFIRM_SUBJECT, in your game language)
@@ -105,8 +71,8 @@ function Raffle.SeenKey(d)
 end
 
 local function FillRaffle(r)
-    -- 1.29.0: gold mailed to you and then deposited by you counts once (see Raffle:Routing).
-    -- A raffle whose winners were drawn before 1.29.0 keeps the count it was drawn with.
+    -- Gold mailed to you and then deposited by you counts once (see Raffle:Routing). A raffle whose
+    -- winners were drawn before 1.29.0 keeps the count it was drawn with.
     if r.passMail == nil then r.passMail = (r.draw == nil) end
     for key, value in pairs(RAFFLE_DEFAULTS) do
         if r[key] == nil then r[key] = value end
@@ -124,8 +90,8 @@ function Raffle:MakeRaffle(copyFrom)
     if copyFrom then
         for _, key in ipairs({ "guildId", "useBank", "useMail", "price", "maxTickets", "oneWin", "hours" }) do r[key] = copyFrom[key] end
     end
-    -- 1.20.0: new raffles number tickets in the order they were bought. Raffles made before
-    -- have no numbering field. Since 1.20.1 every raffle keeps the numbers it has handed out (KeepNumbers).
+    -- New raffles number tickets in the order they were bought. Raffles made before have no numbering
+    -- field. Since 1.20.1 every raffle keeps the numbers it has handed out (KeepNumbers).
     r.numbering = "time"
     r.hand = {}
     return FillRaffle(r)
@@ -133,9 +99,9 @@ end
 
 function Raffle:Initialize(sv)
     self.sv = sv
-    -- 1.6.1: the amount alone decides, so mails no longer need "raffle" in the subject (1.6.0's default).
+    -- The amount alone decides, so mails no longer need "raffle" in the subject ('s default).
     if (sv.settingsVersion or 1) < 2 and sv.raffle and sv.raffle.mailSubject == "raffle" then sv.raffle.mailSubject = "" end
-    -- 1.9.0: one raffle (sv.raffle) became a list of raffles (sv.raffles).
+    -- One raffle (sv.raffle) became a list of raffles (sv.raffles).
     if sv.raffle then
         local r = sv.raffle
         sv.raffle = nil
@@ -167,20 +133,18 @@ function Raffle:Initialize(sv)
         EVENT_MANAGER:RegisterForEvent(UPDATE_NAME, EVENT_MAIL_INBOX_UPDATE, function() self:ScanMail() end)
         EVENT_MANAGER:RegisterForEvent(UPDATE_NAME, EVENT_MAIL_OPEN_MAILBOX, function() self:ScanMail() end)
         EVENT_MANAGER:RegisterForEvent(UPDATE_NAME, EVENT_MAIL_READABLE, function(_, mailId) self:OnMailReadable(mailId) end)
-        -- 1.6.2: also record a mail right before its gold is taken, so taking the gold always counts.
+        -- Also record a mail right before its gold is taken, so taking the gold always counts.
         ZO_PreHook("TakeMailAttachedMoney", function(mailId) self:BeforeTakeGold(mailId) end)
         ZO_PreHook("TakeMailAttachments", function(mailId) self:BeforeTakeGold(mailId) end)
-        -- 1.34.44: ticket confirmations opened in the mail window count once the server takes them.
+        -- Ticket confirmations opened in the mail window count once the server takes them.
         ZO_PreHook("SendMail", function(to) self:OnSendMail(to) end)
         EVENT_MANAGER:RegisterForEvent(UPDATE_NAME, EVENT_MAIL_SEND_SUCCESS, function(_, playerName) self:OnMailSent(playerName) end)
         self:ConfirmSoon()
     end
 end
 
--- How far back payments are still wanted: KEEP_DAYS, or the start of a raffle that began
--- earlier and is not drawn yet.
--- 2026.12.23.04 (full review B10): a drawn raffle left in the list no longer counts here. It
--- kept every gold deposit of every ticked guild for ever, and the saved file kept growing.
+-- How far back payments are still wanted: KEEP_DAYS, or the start of a raffle that began earlier and
+-- is not drawn yet. A drawn raffle left in the list no longer counts here.
 function Raffle:KeepFrom()
     local cutoff = GetTimeStamp() - KEEP_DAYS * 86400
     for _, r in ipairs(self.sv.raffles) do
@@ -213,7 +177,7 @@ function Raffle:Prune()
     end
 end
 
--- Raffles ---------------------------------------------------------------------------
+-- Raffles
 
 function Raffle:ById(id)
     for _, r in ipairs(self.sv.raffles) do
@@ -258,15 +222,15 @@ function Raffle:Show(r)
     GT.Report:RefreshIfShown()
 end
 
--- History -------------------------------------------------------------------------
+-- History
 
 function Raffle:GetHistoryCategories()
     if not self.sv.enabled then return {} end
     return { GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY }
 end
 
--- 1.34.47: history is read only in ticked guilds. A raffle that takes bank deposits needs
--- its guild's bank gold history too, ticked or not.
+-- History is read only in ticked guilds. A raffle that takes bank deposits needs its guild's bank gold
+-- history too, ticked or not.
 function Raffle:WantsHistoryGuild(guildId)
     for _, r in ipairs(self.sv.raffles) do
         if r.useBank and r.guildId == guildId then return true end
@@ -279,7 +243,7 @@ function Raffle:OnHistoryEvent(guildId, category, info, isLive)
     local key = guildId .. ":" .. tostring(info.eventId)
     if self.seen[key] then return end
     self.seen[key] = true
-    -- got (2026.12.21.08): when this addon first saw it, so a deposit that came in after a draw can be told apart.
+    -- got: when this addon first saw it, so a deposit that came in after a draw can be told apart.
     local d = { g = guildId, id = info.eventId, ts = info.timestampS, got = GetTimeStamp(), who = info.displayName, amt = info.amount }
     table.insert(self.sv.deposits, d)
     self:Dirty()
@@ -310,11 +274,8 @@ function Raffle:OnHistoryCaughtUp()
     self:StartGapCheck()
 end
 
--- 2026.12.09.01 gap check (Albert): a LibHistoire reset can leave a stretch of bank gold
--- history the raffle's reader never gets (see Modules/EventLog.lua). Once the raffle's reader
--- has caught up, the shared gap check in Core/History.lua (2026.12.10.02) reads the game's own
--- saved history (no server requests) of each guild a raffle takes bank deposits in, back to the
--- oldest deposit kept, and hands over the deposits the raffle is missing.
+-- Gap check: a LibHistoire reset can leave a stretch of bank gold history the raffle's reader never
+-- gets (see Modules/EventLog.lua).
 Raffle.gapId = "raffle"
 Raffle.gapCategories = { GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY }
 
@@ -337,9 +298,9 @@ end
 
 function Raffle:GapHandle(guildId, category, info)
     local key = guildId .. ":" .. tostring(info.eventId)
-    -- 2026.12.09.06: only a deposit a raffle that is still selling (or closed, not yet drawn)
-    -- could take. One for no raffle changes nothing; one for a raffle already drawn would change
-    -- its ticket numbers after the draw.
+    -- Only a deposit a raffle that is still selling (or closed, not yet drawn) could take. One for no
+    -- raffle changes nothing; one for a raffle already drawn would change its ticket numbers after the
+    -- draw.
     local candidates = self:Candidates({ g = guildId, ts = info.timestampS, who = info.displayName })
     local open = #candidates > 0
     for _, r in ipairs(candidates) do
@@ -363,7 +324,7 @@ function Raffle:IsCaughtUp(r)
     return GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY, r.guildId, self.historyReader)
 end
 
--- Mail ----------------------------------------------------------------------------
+-- Mail
 
 -- Records one mail with gold attached, once (by mail id): not system mail, not returned, not
 -- cash on delivery. money/cod come from the caller, because the inbox list and the opened mail
@@ -380,8 +341,8 @@ function Raffle:RecordMail(mailId, money, cod)
         who = U.NormalizeName(sender), amt = money, subj = subject }
     table.insert(self.sv.deposits, d)
     self:Dirty()
-    -- 2026.12.23.04 (full review A5): ask the game to write the saved file soon. Once the gold
-    -- is taken the mail cannot be found again, so a crash before the next reload lost the payment.
+    -- Ask the game to write the saved file soon. Once the gold is taken the mail cannot be found
+    -- again, so a crash before the next reload lost the payment.
     GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
     local r, why = self:Route(d)
     if r then
@@ -421,7 +382,7 @@ function Raffle:BeforeTakeGold(mailId)
     self:RecordMail(mailId, money, cod)
 end
 
--- Times ---------------------------------------------------------------------------
+-- Times
 
 -- "2026-11-23 20:00" (or "2026-11-23 8:00 pm") in your local time -> timestamp, or nil.
 function Raffle.ParseTime(text)
@@ -440,8 +401,8 @@ end
 
 function Raffle:EndTime(r)
     if r.endedAt then return r.endedAt end
-    -- 1.34.18: an end picked on the calendar. Raffles set up before then (and any raffle whose
-    -- end was never picked) still end r.hours after the start.
+    -- An end picked on the calendar. Raffles set up before then (and any raffle whose end was never
+    -- picked) still end r.hours after the start.
     if r.endAt then return r.endAt end
     local start = self:StartTime(r)
     return start and (start + r.hours * 3600) or nil
@@ -462,8 +423,8 @@ local function NiceDate(ts)
     return GT.Theme.OsDate("%a %b %d, %I:%M %p", ts):gsub(" 0(%d)", " %1")
 end
 
--- 2026.12.21 (Albert): texts sent to other players follow your game language. English keeps
--- the old wording; other languages get a plain number date (os.date only knows English names).
+-- Texts sent to other players follow your game language. English keeps the old wording; other
+-- languages get a plain number date (os.date only knows English names).
 local function MailDate(ts)
     if LibFury.LANG ~= "en" then return os.date("%Y-%m-%d %H:%M", ts) end
     return (os.date("%a %b %d, %I:%M %p", ts):gsub(" 0(%d)", " %1"))
@@ -488,14 +449,14 @@ end
 
 Raffle.NiceDate, Raffle.NiceLeft = NiceDate, NiceLeft
 
--- 1.34.46: you can't mail yourself, so your own tickets never wait for a confirmation.
+-- You can't mail yourself, so your own tickets never wait for a confirmation.
 local function IsMe(who) return zo_strlower(who) == zo_strlower(GetDisplayName()) end
 
 
--- "1 ticket", "1,200 tickets" (1.34.44, ticket confirmations).
+-- "1 ticket", "1,200 tickets" (ticket confirmations).
 local function TicketsWord(n) return string.format(n == 1 and GetString(SI_FURYSGUILDTOOLSET_OUT_TICKETS_1) or GetString(SI_FURYSGUILDTOOLSET_OUT_TICKETS_N), LibFury.Num(n)) end
 
--- 1.34.36: true while ticket sales run and end within the "ending soon" hours.
+-- True while ticket sales run and end within the "ending soon" hours.
 function Raffle:EndingSoon(r)
     if self:Status(r) ~= "selling" then return false end
     return self:EndTime(r) - GetTimeStamp() <= (self.sv.soonHours or 12) * 3600
@@ -541,8 +502,8 @@ function Raffle:Tick()
             changed = true
         end
         self.lastStatus[r.id] = status
-        -- 1.34.36: one warning per raffle when sales enter the last hours. Moving the end later
-        -- (out of the last hours again) lets it warn once more.
+        -- One warning per raffle when sales enter the last hours. Moving the end later (out of the
+        -- last hours again) lets it warn once more.
         if self:EndingSoon(r) then
             if self.sv.soonAlert and not r.soonTold then
                 r.soonTold = true
@@ -572,7 +533,7 @@ function Raffle:Tick()
     end
 end
 
--- Which raffle a payment is for ------------------------------------------------------
+-- Which raffle a payment is for
 
 local function Keyword(r)
     return zo_strlower(zo_strtrim(r.mailSubject or ""))
@@ -617,9 +578,9 @@ function Raffle:Route(d)
     local locked = self.sv.locked[key]
     if locked then return self:ById(locked), nil, "locked" end
     local candidates = self:Candidates(d)
-    -- 2026.12.21.08: a payment first seen after a raffle's winners were drawn (sales ended early
-    -- with End and draw now, or the history or mail came in late) is not added to that raffle,
-    -- which would hand out tickets after the draw. It goes on the Unassigned list instead.
+    -- A payment first seen after a raffle's winners were drawn (sales ended early with End and draw
+    -- now, or the history or mail came in late) is not added to that raffle, which would hand out
+    -- tickets after the draw. It goes on the Unassigned list instead.
     local late
     for i = #candidates, 1, -1 do
         local r = candidates[i]
@@ -665,12 +626,6 @@ end
 -- Every payment, routed once: { byRaffle = { [id] = { d, ... } }, unclear = { { d =, why =, candidates =, how =, r = } },
 -- passed = { [d] = gold of this deposit that buys no tickets }, owed = mailed gold you still hold }
 -- unclear holds the payments still to decide and those decided by hand (to undo).
---
--- 1.29.0 (Albert): gold mailed to you for tickets is the sender's payment. When you then put
--- that gold in the guild bank, your deposit is the same gold again, so it buys you no tickets
--- until every mailed gold piece is passed on. In time order: each counted mail adds to what
--- you hold, and each counted bank deposit of yours first pays that off (passed[d]); only the
--- rest of the deposit is yours. 100,000g mailed, then 101,000g deposited = 1,000g for you.
 function Raffle:Routing()
     if self.routing then return self.routing end
     local byRaffle, unclear, open = {}, {}, 0
@@ -786,7 +741,7 @@ function Raffle:Shares(r, mail)
     return false
 end
 
--- Tickets -------------------------------------------------------------------------
+-- Tickets
 
 -- At least one way to buy tickets is set up.
 function Raffle:HasSource(r)
@@ -822,7 +777,7 @@ function Raffle:GetTally(r)
             if d.src == "mail" then b.mails = b.mails + 1 else b.deposits = b.deposits + 1 end
             b.first = math.min(b.first, d.ts)
             b.last = math.max(b.last, d.ts)
-            b.seen = math.max(b.seen, d.src == "mail" and d.got or d.ts)   -- 1.34.45: mail: when you opened the mailbox (bank: when paid)
+            b.seen = math.max(b.seen, d.src == "mail" and d.got or d.ts)   -- mail: when you opened the mailbox (bank: when paid)
         end
     end
     self:MergeNameCase(r, byName)
@@ -858,11 +813,9 @@ function Raffle:GetTally(r)
     return tally
 end
 
--- Numbering by time (1.20.0, new raffles): every payment's tickets, and every ticket added by
--- hand, get the next numbers at the time they came in, so someone who buys again later gets
--- numbers spread through the list. Tickets over the per-person cap are dropped from the later
--- payments, tickets removed by hand come off the person's latest tickets, and someone left out
--- of the draw gets no numbers. Returns the total number of tickets.
+-- Numbering by time (new raffles): every payment's tickets, and every ticket added by hand, get the
+-- next numbers at the time they came in, so someone who buys again later gets numbers spread through
+-- the list.
 function Raffle:NumberByTime(r, byName, price)
     local real = {}
     for who in pairs(byName) do real[zo_strlower(who)] = who end
@@ -919,11 +872,7 @@ function Raffle:NumberByTime(r, byName, price)
     return total
 end
 
--- 1.20.1: ticket numbers never move. Every number handed out is saved in r.issued (blocks of
--- { who, from, to }), and only new tickets get new numbers, always after the highest number so
--- far. Tickets taken away come off the person's highest numbers and those numbers are not used
--- again. The first time a raffle is seen, the numbers it shows right then are saved as they are.
--- Returns the number of tickets in the draw.
+-- Ticket numbers never move.
 function Raffle:KeepNumbers(r, list, byName, price)
     if not r.issued then
         r.issued = {}
@@ -1026,9 +975,9 @@ local function HeldText(res)
     return string.format("%d-%d", res.from, res.to)
 end
 
--- 1.6.4: a name typed in the wrong case (@marthowolf for @MarthOWolf) made a second buyer.
--- Hand changes saved under another spelling of a buyer's name move to the buyer's real
--- spelling. If both spellings had tickets added, the wrong-case one is dropped as a repeat.
+-- A name typed in the wrong case (@marthowolf for @MarthOWolf) made a second buyer. Hand changes saved
+-- under another spelling of a buyer's name move to the buyer's real spelling. If both spellings had
+-- tickets added, the wrong-case one is dropped as a repeat.
 function Raffle:MergeNameCase(r, byName)
     local real = {}
     for who in pairs(byName) do real[zo_strlower(who)] = who end
@@ -1141,7 +1090,7 @@ function Raffle:ResetHand(r, who)
     self:Change(r, who, "hand changes undone")
 end
 
--- Sales ---------------------------------------------------------------------------
+-- Sales
 
 function Raffle:StartNow(r)
     if not self:HasSource(r) then
@@ -1183,8 +1132,8 @@ function Raffle:Archive(r)
     end
 end
 
--- Puts this raffle away and sets up a new one in its place with the same settings, then opens
--- the raffle settings (Albert, 1.8.1).
+-- Puts this raffle away and sets up a new one in its place with the same settings, then opens the
+-- raffle settings.
 function Raffle:NewRaffle(r)
     GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_NEW_RAFFLE), zo_strformat(GetString(SI_FURYSGUILDTOOLSET_PUT_AWAY_AND_SET_UP_A), self:Name(r)), function()
         self:Archive(r)
@@ -1217,7 +1166,7 @@ function Raffle:FreePrice(base)
     return price
 end
 
--- A second (third, ...) raffle that sells at the same time as the others (1.9.0).
+-- A second (third, ...) raffle that sells at the same time as the others.
 function Raffle:AddRaffle()
     local from = self:Cur()
     local r = self:MakeRaffle(from)
@@ -1245,7 +1194,7 @@ function Raffle:DeleteRaffle(r)
     end)
 end
 
--- Draw ----------------------------------------------------------------------------
+-- Draw
 
 -- now: End and draw now skips the wait for late deposits and the mailbox check.
 function Raffle:CanDraw(r, now)
@@ -1299,7 +1248,7 @@ function Raffle:DrawOne(r, tally, results)
     end
 end
 
--- Ends sales this second and draws at once (Albert, 1.6.3). Asks first.
+-- Ends sales this second and draws at once. Asks first.
 function Raffle:EndAndDraw(r)
     local why
     if not self:IsCaughtUp(r) then why = GetString(SI_FURYSGUILDTOOLSET_THE_BANK_HISTORY_IS_STILL_LOADING) end
@@ -1316,10 +1265,8 @@ end
 function Raffle:Draw(r, now)
     local ok, why = self:CanDraw(r, now)
     if not ok then U.Print(why); return end
-    -- 1.34.63 (Albert): with the draw show on, Draw winners opens the show WAITING. The winners
-    -- are drawn when you click Start in it, so the show can sit on screen (on stream) first.
-    -- The report window hides during the show, so its list doesn't give the winners away, and
-    -- comes back on the Raffle tab when the show ends.
+    -- With the draw show on, Draw winners opens the show WAITING. The winners are drawn when you click
+    -- Start in it, so the show can sit on screen (on stream) first.
     if self.sv.show then
         self:OpenShow(r, { count = r.winners, print = true, waiting = self:WaitingText(r, r.winners),
             start = function()
@@ -1351,8 +1298,7 @@ function Raffle:DrawNow(r)
         if not self.sv.assign[key] then self.sv.locked[key] = r.id end
     end
     self:Dirty()
-    -- 2026.12.23.04 (full review A5): written to disk soon, so a crash right after the draw
-    -- does not bring the raffle back undrawn.
+    -- Written to disk soon, so a crash right after the draw does not bring the raffle back undrawn.
     GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
     return draw
 end
@@ -1376,7 +1322,7 @@ end
 -- A winner who can't take the prize: their win is voided and another ticket is drawn.
 function Raffle:Redraw(r, who)
     GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_DRAW_A_REPLACEMENT), zo_strformat(self.sv.show and (GetString(SI_FURYSGUILDTOOLSET_VOID_S_WIN_AND_DRAW_A)) or GetString(SI_FURYSGUILDTOOLSET_VOID_S_WIN_AND_DRAW_A_2), who), function()
-        -- 1.34.63: with the draw show on, this happens when you click Start in the show.
+        -- With the draw show on, this happens when you click Start in the show.
         if self.sv.show then
             self:OpenShow(r, { count = 1, print = true, waiting = string.format(GetString(SI_FURYSGUILDTOOLSET_REPLACEMENT_FOR), who),
                 start = function()
@@ -1410,7 +1356,7 @@ function Raffle:VoidAndRedraw(r, who)
         else
             U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_TICKETS_ARE_LEFT_TO_DRAW))
         end
-        GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)   -- 2026.12.23.04
+        GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
         return res
     end
 end
@@ -1430,15 +1376,9 @@ function Raffle:WinsOf(r, who)
     return wins
 end
 
--- Draw show (1.34.0) ----------------------------------------------------------------
+-- Draw show
 -- One winner at a time: countdown, the buyers' names spinning and slowing down, then the
 -- winner. Next winner waits for your click.
--- 1.34.63 (Albert): the show opens WAITING, with nothing drawn, so it can sit on screen (or full
--- screen, for streaming) until you click Start. Start is the real draw (except in a rehearsal,
--- where it picks pretend winners): the winners are picked and saved that moment, and the show
--- reveals them. Closing the window before Start draws nothing. Once drawn, closing the window
--- or a reload changes nothing about who won. 2026.12.23.04: the draw also asks the game to
--- write the saved file soon; a crash in the seconds before the game does so can still lose it.
 local SHOW_NAME = "FurysGuildToolset_RaffleShow"
 local SHOW_TICK_MS = 40
 local SHOW_KEYS = { "Title", "Prize", "Tag", "Big", "Sub", "Marks", "Close", "Solid" }
@@ -1464,8 +1404,8 @@ function Raffle:ShowParts()
     return win.furyParts
 end
 
--- Once, before the first show: the worn look (LIB 27 look "E"), skinned buttons, and the scene
--- manager (1.34.16: without it ShowTopLevel did nothing and the show ran unseen).
+-- Once, before the first show: the worn look (look "E"), skinned buttons, and the scene manager
+-- (without it ShowTopLevel did nothing and the show ran unseen).
 function Raffle:ShowSetup()
     if self.showReady then return end
     self.showReady = true
@@ -1477,9 +1417,9 @@ function Raffle:ShowSetup()
     p.Solid:SetColor(r, g, b, 1)
     p.Solid:SetDrawLayer(DL_BACKGROUND)
     p.Solid:SetDrawLevel(0)
-    -- 1.34.64: the buttons were declared in the XML with no place of their own and didn't show in
-    -- game (Albert's screenshot of 1.34.63). Made here with T.Button, the way every other Fury
-    -- window makes its buttons, and anchored at once; ShowPlaceButtons lines them up.
+    -- The buttons were declared in the XML with no place of their own and didn't show in game. Made
+    -- here with T.Button, the way every other Fury window makes its buttons, and anchored at once;
+    -- ShowPlaceButtons lines them up.
     local win = p.win
     p.Full = T.Button("$(parent)Full", win, GetString(SI_FURYSGUILDTOOLSET_FULL_SCREEN), function() self:ToggleFullScreen() end, function() return self:FullTip() end)
     p.Start = T.Button("$(parent)Start", win, GetString(SI_FURYSGUILDTOOLSET_START), function() self:ShowStart() end, function() return self:StartTip() end, "main")
@@ -1554,8 +1494,7 @@ function Raffle:ShowLayout()
     p.Full:SetText(full and (GetString(SI_FURYSGUILDTOOLSET_RESTORE_WINDOW)) or GetString(SI_FURYSGUILDTOOLSET_FULL_SCREEN))
     for _, key in ipairs(SHOW_BUTTONS) do
         p[key]:SetDimensions(L.bw, L.bh)
-        -- 1.34.70 (Albert: the Start text looked blurry): Start and Next winner are light buttons,
-        -- so their text has no shadow (Theme LIB 32).
+        -- Start and Next winner are light buttons, so their text has no shadow (Theme).
         p[key]:SetFont(GT.Theme.Font(T.ButtonFont(L.button, key == "Start" or key == "Next")))
     end
     self:ShowPlaceButtons()
@@ -1566,9 +1505,9 @@ end
 -- The buttons that show sit in one row, centered at the bottom.
 function Raffle:ShowPlaceButtons()
     local p, L = self:ShowParts(), self.showL
-    -- 1.34.66: which buttons show is kept in p.wanted, not read back with IsHidden(): the layout
-    -- runs before the window opens, and while the window is hidden the game answered "hidden"
-    -- for every button, so none were placed (1.34.63 none showed, 1.34.65 two sat on one spot).
+    -- Which buttons show is kept in p.wanted, not read back with IsHidden(): the layout runs before
+    -- the window opens, and while the window is hidden the game answered "hidden" for every button, so
+    -- none were placed (none showed, two sat on one spot).
     local wanted = p.wanted or { Full = true, Start = true }
     local shown = {}
     for _, key in ipairs(SHOW_BUTTONS) do
@@ -1595,7 +1534,7 @@ end
 function Raffle:ShowSetBig(text)
     local p, L = self:ShowParts(), self.showL
     self.showBigText = text
-    p.Big:SetText(GT.Theme.Scrub(text))   -- 1.34.78: Stealth mode (LibFury)
+    p.Big:SetText(GT.Theme.Scrub(text))   -- Stealth mode (LibFury)
     local size = L.big
     p.Big:SetFont(GT.Theme.Font(ShowFont(size)))
     while p.Big:GetTextWidth() > L.width and size > 16 do
@@ -1626,10 +1565,6 @@ end
 -- opts.start(): run by Start. Returns the results to reveal (a list, maybe empty) and the ticket
 --   total, or nil to stay waiting (it printed why).
 -- opts.count: how many winners to expect (for the marks while waiting).
--- opts.print: print each winner in chat when shown; winners not shown yet are printed on close.
--- opts.after: called once a started show ends (or is closed). Default: back to the Raffle tab.
--- opts.rehearsal: a practice run (1.34.16): the title says so.
--- opts.waiting: what the prize line says while waiting.
 function Raffle:OpenShow(r, opts)
     if self.showState then self:HideShow() end
     local names = {}
@@ -1710,9 +1645,9 @@ function Raffle:CloseTip()
     return GetString(SI_FURYSGUILDTOOLSET_CLOSE_ESC_WINNERS_NOT_SHOWN_YET)
 end
 
--- 1.34.16: a practice run of the draw show, to try it before going live. At Start, pretend
--- winners are picked from the tickets sold so far (sample names when there are none yet).
--- Nothing is drawn, saved, printed as a result, posted or mailed, and the real draw is not affected.
+-- A practice run of the draw show, to try it before going live. At Start, pretend winners are picked
+-- from the tickets sold so far (sample names when there are none yet). Nothing is drawn, saved,
+-- printed as a result, posted or mailed, and the real draw is not affected.
 function Raffle:RehearseShow(r)
     local wanted = math.max(r.winners or 1, 1)
     U.Print(GetString(SI_FURYSGUILDTOOLSET_DRAW_SHOW_REHEARSAL_CLICK_START_FOR))
@@ -1871,7 +1806,7 @@ function Raffle:ShowClosed()
     if st.opts.after then st.opts.after() else self:Show(st.r) end
 end
 
--- Guild chat ----------------------------------------------------------------------
+-- Guild chat
 -- The addon can't send chat: each part goes in the guild chat box and you press Enter.
 
 local function SplitParts(header, entries, closing)
@@ -1892,8 +1827,8 @@ local function SplitParts(header, entries, closing)
     return parts
 end
 
--- Prizes: one per line or separated by ";" (1.7.0). The first goes to the winner of draw 1,
--- and so on. A single prize is everyone's prize.
+-- Prizes: one per line or separated by ";". The first goes to the winner of draw 1, and so on. A
+-- single prize is everyone's prize.
 function Raffle:Prizes(r)
     local list = {}
     for raw in string.gmatch(r.prize or "", "[^;\n]+") do
@@ -1971,15 +1906,15 @@ function Raffle:AnnounceParts(r)
         when = string.format(GetString(SI_FURYSGUILDTOOLSET_OUT_SALES_END_IN), NiceLeft(finish - now))
     end
     local head = #self:Prizes(r) > 1 and string.format(GetString(SI_FURYSGUILDTOOLSET_OUT_HEAD_PRIZES), self:PrizeListText(r)) or string.format(GetString(SI_FURYSGUILDTOOLSET_OUT_HEAD_PRIZE), self:PrizeText(r))
-    -- 1.30.1 (Albert): short wording, so the announcement with its totals fits one chat message.
-    -- Each sentence is its own entry: if long prizes push it over, it splits between sentences.
+    -- Short wording, so the announcement with its totals fits one chat message. Each sentence is its
+    -- own entry: if long prizes push it over, it splits between sentences.
     local entries = {
         head,
         string.format(GetString(SI_FURYSGUILDTOOLSET_OUT_TICKETS_ARE), U.FormatGold(r.price), self:WaysText(r), U.FormatGold(r.price)),
         when,
         self:Rules(r),
     }
-    -- 1.30.0 (Albert): the running totals go out with the announcement.
+    -- The running totals go out with the announcement.
     if self:GetTally(r).total > 0 then entries[#entries + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_OUT_SO_FAR), self:TotalsText(r)) end
     return SplitParts("", entries, GetString(SI_FURYSGUILDTOOLSET_OUT_GOOD_LUCK))
 end
@@ -1990,9 +1925,9 @@ function Raffle:Buyers(r)
     return buyers
 end
 
--- The running totals (1.30.0): "705 tickets, 14 buyers, 680,000g". Tickets are
--- those in the draw (bought or given by hand), buyers are the people holding at least one, and
--- the gold is everything paid for this raffle. After the draw, tickets is the number drawn from.
+-- The running totals: "705 tickets, 14 buyers, 680,000g". Tickets are those in the draw (bought or
+-- given by hand), buyers are the people holding at least one, and the gold is everything paid for this
+-- raffle. After the draw, tickets is the number drawn from.
 function Raffle:TotalsText(r)
     local tally = self:GetTally(r)
     local tickets = r.draw and r.draw.total or tally.total
@@ -2016,7 +1951,7 @@ function Raffle:ResultParts(r)
     return SplitParts(header, entries, GetString(SI_FURYSGUILDTOOLSET_OUT_CONGRATS))
 end
 
--- Discord ---------------------------------------------------------------------------
+-- Discord
 -- The same posts as several lines with Discord's **bold**, shown in the copy window.
 
 function Raffle:ShowCopy(text, what)
@@ -2046,7 +1981,7 @@ function Raffle:DiscordAnnounce(r)
         lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_OUT_D_END), finish, finish)
     end
     lines[#lines + 1] = self:Rules(r) .. " " .. GetString(SI_FURYSGUILDTOOLSET_OUT_GOOD_LUCK)
-    -- 1.20.0: who has tickets so far, so buyers can see theirs were counted.
+    -- Who has tickets so far, so buyers can see theirs were counted.
     local tally = self:GetTally(r)
     if tally.total > 0 then
         lines[#lines + 1] = ""
@@ -2121,7 +2056,7 @@ function Raffle:PostResults(r)
     self:Post(r, self:ResultParts(r))
 end
 
--- Report tab ----------------------------------------------------------------------
+-- Report tab
 
 local STATUS_TEXT = {
     setup = GetString(SI_FURYSGUILDTOOLSET_NOT_STARTED_SET_IT_UP_WITH),
@@ -2153,11 +2088,11 @@ function Raffle:TabSummary()
     if r.useMail then where[#where + 1] = "mail" .. (Keyword(r) ~= "" and string.format(" (\"%s\")", r.mailSubject) or "") end
     local warnings = ""
     for _, text in ipairs(self:Warnings(r)) do warnings = warnings .. "  |c" .. GT.Theme.HEX.ORANGE .. text .. "|r" end
-    -- 1.29.0: mailed ticket gold you passed on to the bank, and what you still hold.
+    -- Mailed ticket gold you passed on to the bank, and what you still hold.
     local owed = r.passMail and self:Routing().owed or 0
     if tally.passed > 0 then extra = extra .. string.format(GetString(SI_FURYSGUILDTOOLSET_MAILED_GOLD_YOU_PUT_IN_THE), U.FormatGold(tally.passed)) end
     if owed > 0 then extra = extra .. string.format(GetString(SI_FURYSGUILDTOOLSET_MAILED_GOLD_YOU_STILL_HOLD_YOUR), U.FormatGold(owed)) end
-    -- 1.30.0 (Albert): the running totals come first, right after the countdown.
+    -- The running totals come first, right after the countdown.
     local sold = ""
     if status == "selling" then sold = string.format(GetString(SI_FURYSGUILDTOOLSET_SOLD_SO_FAR), self:TotalsText(r))
     elseif status == "closed" or status == "drawn" then sold = string.format(GetString(SI_FURYSGUILDTOOLSET_SOLD_3), self:TotalsText(r)) end
@@ -2186,7 +2121,7 @@ function Raffle:ResultText(r, b)
     return ""
 end
 
--- 1.34.44: before the draw, with ticket confirmations on, the Result column shows who is confirmed.
+-- Before the draw, with ticket confirmations on, the Result column shows who is confirmed.
 function Raffle:RowResult(r, b)
     local text = self:ResultText(r, b)
     if text == "" and self:ConfirmOn() and not r.draw then return self:ConfirmState(r, b) end
@@ -2233,13 +2168,13 @@ function Raffle:RowMenu(r, b)
         end
     end
     if not r.draw then
-        -- 1.29.0 (Albert): a box to type the amount, instead of Add 1 / Add 5 / Remove 1.
+        -- A box to type the amount, instead of Add 1 / Add 5 / Remove 1.
         items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_ADD_TICKETS), fn = function() self:AskTickets(r, b.who, true) end }
         if b.tickets > 0 then items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_REMOVE_TICKETS), fn = function() self:AskTickets(r, b.who, false) end } end
         items[#items + 1] = { label = b.excluded and (GetString(SI_FURYSGUILDTOOLSET_PUT_BACK_IN_THE_DRAW)) or GetString(SI_FURYSGUILDTOOLSET_LEAVE_OUT_OF_THE_DRAW), fn = function() self:SetExcluded(r, b.who, not b.excluded) end }
         if b.adjust ~= 0 or b.excluded then items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_UNDO_HAND_CHANGES), fn = function() self:ResetHand(r, b.who) end } end
     end
-    -- 1.34.44: ticket confirmations, one at a time.
+    -- Ticket confirmations, one at a time.
     if self:ConfirmOn() and self:CanConfirm(r) and b.tickets > 0 and not IsMe(b.who) then
         items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_MAIL_TICKET_CONFIRMATION), fn = function() self:WriteConfirm(r, b.who) end }
         if self:NeedsConfirm(r, b) then
@@ -2257,25 +2192,13 @@ function Raffle:MailWinner(r, res)
     GT.Actions.Warn(res.who, GetString(SI_FURYSGUILDTOOLSET_OUT_WIN_SUBJECT), body, "mail")
 end
 
--- Ticket confirmations (1.34.44, Albert) ----------------------------------------------
+-- Ticket confirmations
 -- A mail to each ticket holder saying their tickets are in: how many, their numbers, when
 -- sales end. Off until turned on (Guild Toolset settings > Raffle > Ticket confirmations).
--- r.confirmed[who] = { n = tickets confirmed, ts = when }: someone whose tickets went up since
--- (or who never had one) is waiting for a confirmation.
--- How they go out:
---   * the Send confirmations button on the Raffle tab mails everyone waiting, after a
---     pop-up that says how many and roughly how long;
---   * when a payment arrives, depending on "When a payment arrives": nothing (button only),
---     a chat line with a [Mail confirmation] link that opens the mail for you to press Send,
---     or Send it automatically (only for payments that arrive after you picked that).
--- Background mails go through GT.Actions.SendMailNow, the queue the demotion and welcome mails
--- use: one mail at a time, each opening the mailbox quietly, waiting while you're in combat,
--- busy or at your own mailbox, and trying each mail up to 3 times. That paces them well below
--- the game's mail limits (roughly one every 15 seconds).
 
 local CONFIRM_SUBJECT = GetString(SI_FURYSGUILDTOOLSET_OUT_CONFIRM_SUBJECT)
 local CONFIRM_BODY = GetString(SI_FURYSGUILDTOOLSET_OUT_CONFIRM_BODY)
--- Before 2026.12.21 the English subject was saved as the setting; it now means "the built-in one".
+-- Older versions saved the English subject as the setting; it now means "the built-in one".
 local OLD_CONFIRM_SUBJECT = "Raffle tickets received"
 local CONFIRM_MODES = { "button", "link", "auto" }
 local CONFIRM_MODE_NAMES = { GetString(SI_FURYSGUILDTOOLSET_NOTHING_I_USE_THE_SEND_CONFIRMATIONS), GetString(SI_FURYSGUILDTOOLSET_CHAT_LINE_WITH_A_LINK_TO), GetString(SI_FURYSGUILDTOOLSET_SEND_IT_AUTOMATICALLY) }
@@ -2350,7 +2273,7 @@ end
 
 function Raffle:MarkConfirmed(r, who, n, how)
     r.confirmed[who] = { n = n, ts = GetTimeStamp(), how = how }
-    GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)   -- 2026.12.23.04
+    GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
     GT.Report:RefreshIfShown()
 end
 
@@ -2361,8 +2284,8 @@ function Raffle:QueueConfirm(r, b, onDone)
     if self.queued[key] then return nil end
     local who, tickets = b.who, b.tickets
     local subject, body = self:ConfirmText(r, b)
-    -- 1.34.45: the text is made again right before it goes out, so tickets bought while it
-    -- waited in the queue are in it (and a buyer marked by hand meanwhile is skipped).
+    -- The text is made again right before it goes out, so tickets bought while it waited in the queue
+    -- are in it (and a buyer marked by hand meanwhile is skipped).
     local function Build()
         self:Dirty()
         local now = self:GetTally(r).byName[who]
@@ -2374,7 +2297,7 @@ function Raffle:QueueConfirm(r, b, onDone)
         self.queued[key] = nil
         if ok then self:MarkConfirmed(r, who, tickets, "mail") end
         if onDone then onDone(ok, why, who) end
-        -- 1.34.45: anything that came in while this one was on its way gets its turn.
+        -- Anything that came in while this one was on its way gets its turn.
         self:ConfirmSoon()
         GT.Report:RefreshIfShown()
     end, Build)
@@ -2510,8 +2433,9 @@ function Raffle:CheckConfirms()
             for _, b in ipairs(self:Waiting(r)) do
                 local key = r.id .. ":" .. b.who
                 if mode == "auto" then
-                    -- Only payments seen after Send it automatically was picked; older ones use the button.
-                    -- 1.34.45: "seen", not "paid": a mail sent earlier but found in the mailbox now counts as new.
+                    -- Only payments seen after Send it automatically was picked; older ones use the
+                    -- button. "seen", not "paid": a mail sent earlier but found in the mailbox now
+                    -- counts as new.
                     self.autoFailed = self.autoFailed or {}
                     if b.seen >= (self.sv.confirmSince or 0) and not self.queued[key] and b.tickets > (self.autoFailed[key] or 0) then
                         local ahead = GT.Actions.MailsWaiting()
@@ -2531,7 +2455,7 @@ function Raffle:CheckConfirms()
             end
         end
     end
-    -- 1.34.45: bank history still loading: look again later instead of dropping the check.
+    -- Bank history still loading: look again later instead of dropping the check.
     if loading then self:ConfirmSoon() end
     if #links > 3 then
         U.Tell("raffle", "imp", GetString(SI_FURYSGUILDTOOLSET_RAFFLE_TICKET_HOLDERS_ARE_WAITING_FOR), #links)
@@ -2637,7 +2561,7 @@ function Raffle:TabRows()
                 b.last > 0 and U.FormatDate(b.last) or "",
                 self:RowResult(r, b),
             },
-            -- 2026.12.23.05 (full review D3): worked out when the mouse comes over the row
+            -- Worked out when the mouse comes over the row
             tooltip = function() return self:RowTooltip(r, b) end,
         }
         rows[#rows + 1] = GT.Report.AddMenu(row, self:RowMenu(r, b))
@@ -2645,7 +2569,7 @@ function Raffle:TabRows()
     return rows
 end
 
--- Unassigned payments ----------------------------------------------------------------
+-- Unassigned payments
 
 function Raffle:UnassignedSummary()
     local open = self:OpenUnclear()
@@ -2738,8 +2662,8 @@ function Raffle:TabExportLines()
     return lines
 end
 
--- Members tab (1.19.0): give a member raffle tickets as a gift from you, for example a helper.
--- Logged like any hand change ("gift from @you"), so it shows in the buyer's hover text.
+-- Members tab: give a member raffle tickets as a gift from you, for example a helper. Logged like any
+-- hand change ("gift from @you"), so it shows in the buyer's hover text.
 function Raffle:GiftRaffles()
     if not self.sv.enabled then return {} end
     local list = {}
@@ -2749,7 +2673,7 @@ function Raffle:GiftRaffles()
     return list
 end
 
--- 1.34.76: the ticket amounts as LibCustomMenu submenu entries (Members tab, "Give raffle tickets").
+-- The ticket amounts as LibCustomMenu submenu entries (Members tab, "Give raffle tickets").
 function Raffle:GiftEntries(who)
     local list = self:GiftRaffles()
     local why = "gift from " .. GetDisplayName()
@@ -2826,7 +2750,7 @@ function Raffle:TabFooter()
                 fn = function() self:ReplayShow(r) end }
         end
     end
-    -- 1.34.17: on every raffle, drawn or not (Albert looked for it after a draw).
+    -- On every raffle, drawn or not.
     do
         footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_REHEARSE_DRAW_SHOW), tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_DRAW_SHOW_WAITING_START_2),
             fn = function() self:RehearseShow(r) end }
@@ -2835,8 +2759,8 @@ function Raffle:TabFooter()
     return footer
 end
 
--- 1.34.19 (Albert): before anyone buys a ticket, the Raffle tab shows the raffle itself (when
--- sales run, prizes, price, how to buy, winners) instead of only saying what the tab is for.
+-- Before anyone buys a ticket, the Raffle tab shows the raffle itself (when sales run, prizes, price,
+-- how to buy, winners) instead of only saying what the tab is for.
 local ABOUT = {
     GetString(SI_FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_MEMBERS_BUY),
     GetString(SI_FURYSGUILDTOOLSET_SET_THE_PRIZE_THE_TICKET_PRICE),
@@ -2899,13 +2823,13 @@ function Raffle:RegisterTab()
         GetRows = function() return self:TabRows() end,
         columns = function() return self.view == "unassigned" and Raffle.unassignedColumns or Raffle.columns end,
         footer = function() return self:TabFooter() end,
-        topBar = function() return self:ConfirmBar() end,         -- 1.34.44: Send confirmations
+        topBar = function() return self:ConfirmBar() end,         -- Send confirmations
         UpdateTopBar = function() self:UpdateConfirmBar() end,
         GetExportLines = function() return self:TabExportLines() end,
     })
 end
 
--- /gt raffle add @name 3 [reason], /gt raffle remove @name 3 [reason] -----------------
+-- /gt raffle add @name 3 [reason], /gt raffle remove @name 3 [reason]
 -- They change tickets in the raffle shown on the Raffle tab.
 
 function Raffle:Slash(args)
@@ -2939,7 +2863,7 @@ function Raffle:Slash(args)
     end
 end
 
--- Settings ------------------------------------------------------------------------
+-- Settings
 
 function Raffle:GuildChoices()
     local names, ids = { GetString(SI_FURYSGUILDTOOLSET_NO_GUILD) }, { 0 }
@@ -2957,7 +2881,7 @@ end
 
 function Raffle:SetValue(r, key, value)
     r[key] = value
-    if key == "guildId" or key == "useBank" then GT.History:CheckGuilds() end   -- 1.34.47: see WantsHistoryGuild
+    if key == "guildId" or key == "useBank" then GT.History:CheckGuilds() end   -- see WantsHistoryGuild
     self:Dirty()
     GT.Report:RefreshIfShown()
 end
@@ -2979,7 +2903,7 @@ function Raffle:SetStartText(r, text)
     end
 end
 
--- 1.34.18 (Albert): the start and end are picked on a calendar (Core/DatePicker.lua).
+-- The start and end are picked on a calendar (Core/DatePicker.lua).
 local function RoundUp(ts, step)
     return math.ceil(ts / step) * step
 end
@@ -3064,8 +2988,8 @@ function Raffle:SetPrice(r, text)
     self:PrintWarnings(r)
 end
 
--- The raffle settings have a page of their own, "Fury's Guild Toolset - Raffle" (1.8.1),
--- which New raffle and Raffle settings open. Since 1.10.0 the main page only points to it.
+-- The raffle settings have a page of their own, "Fury's Guild Toolset - Raffle", which New raffle and
+-- Raffle settings open. Since 1.10.0 the main page only points to it.
 function Raffle:BuildSettings(options)
     self.panel = GT.Settings:AddPage("Raffle", GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), self:SettingsControls(), false)
     GT.Settings:AddPointer(options, GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), GetString(SI_FURYSGUILDTOOLSET_TURNING_THE_RAFFLE_ON_PRIZES_TICKET),
@@ -3076,7 +3000,7 @@ function Raffle:OpenSettings()
     LibAddonMenu2:OpenToPanel(self.panel)
 end
 
--- Every control works on the raffle shown on the Raffle tab (1.9.0).
+-- Every control works on the raffle shown on the Raffle tab.
 function Raffle:SettingsControls()
     local sv = self.sv
     local function R() return self:Cur() end

@@ -1,27 +1,26 @@
--- Event Log: keeps a searchable record of past guild events (bank items, bank gold and
--- roster changes) for every guild, shows them in a "History" tab with filters, and exports
--- them as tab-separated text for Excel, Google Sheets or Discord.
---
--- It sees everything LibHistoire has for each guild from the first-run look-back onward,
--- and keeps it for "keepDays" even after the game's own history window has moved on.
+-- Event Log: keeps a searchable record of past guild events (bank items, bank gold and roster changes)
+-- for every guild, shows them in a "History" tab with filters, and exports them as tab-separated text
+-- for Excel, Google Sheets or Discord. It sees everything LibHistoire has for each guild from the
+-- first-run look-back onward, and keeps it for "keepDays" even after the game's own history window has
+-- moved on.
 
 local GT = FurysGuildToolset
 local U = GT.Util
 
 local EventLog = GT:RegisterModule("log", {})
-GT.EventLog = EventLog   -- 2026.12.07.01: the Bank report uses EventLog.ToEntry
+GT.EventLog = EventLog   -- the Bank report uses EventLog.ToEntry
 
 EventLog.defaults = {
-    enabled = false,   -- every feature starts turned off on a new install (Albert, 1.3.0)
+    enabled = false,   -- every feature starts turned off on a new install
     keepDays = 90,
     maxEntries = 20000,
     returnHours = 72,   -- a deposit of the same item by the same member within this time counts as a return
-    -- History tab filters, saved so they stay as you left them after a reload or relog.
-    -- 1.34.21: cat (All, Roster, Bank items, ...), type, when, guild, view; see Modules/HistoryTab.lua.
+    -- History tab filters, saved so they stay as you left them after a reload or relog. Cat (All,
+    -- Roster, Bank items, ...), type, when, guild, view; see Modules/HistoryTab.lua.
     filter = { cat = "all", type = "all", when = "7", guildId = 0, view = "events", search = "" },
-    -- 1.28.0: the log, one line of text per event: "g;id;ts;t;who;target;qty;link;amount;rank".
-    -- Before 1.28.0 it was sv.entries, one table per event, which took three times the room in
-    -- the saved file. While the addon runs, self.entries holds the same events as tables.
+    -- The log, one line of text per event: "g;id;ts;t;who;target;qty;link;amount;rank". Before 1.28.0
+    -- it was sv.entries, one table per event, which took three times the room in the saved file. While
+    -- the addon runs, self.entries holds the same events as tables.
     packed = {},
 }
 
@@ -44,7 +43,7 @@ local TYPES = {
     app_no     = { label = GetString(SI_FURYSGUILDTOOLSET_DECLINED_APPLICATION), group = "roster" },
     bl_add     = { label = GetString(SI_FURYSGUILDTOOLSET_BLACKLISTED),      group = "roster" },
     bl_remove  = { label = GetString(SI_FURYSGUILDTOOLSET_REMOVED_FROM_BLACKLIST), group = "roster" },
-    -- 1.34.21: read from LibHistoire by the History tab when shown, never saved in the log.
+    -- Read from LibHistoire by the History tab when shown, never saved in the log.
     kiosk_bid    = { label = GetString(SI_FURYSGUILDTOOLSET_BID_ON_A_TRADER),   group = "gold" },
     kiosk_buy    = { label = GetString(SI_FURYSGUILDTOOLSET_HIRED_A_TRADER),    group = "gold" },
     kiosk_refund = { label = GetString(SI_FURYSGUILDTOOLSET_BID_REFUNDED),      group = "gold" },
@@ -76,7 +75,7 @@ end
 -- Settings each guild has its own copy of (see GT:GuildSettings).
 EventLog.guildKeys = { "returnHours" }
 
--- Packed lines ---------------------------------------------------------------
+-- Packed lines
 
 -- One event as one line of text. Text that could hold the separator is escaped (%3B), so any
 -- name, rank or item link comes back exactly as it went in.
@@ -147,16 +146,14 @@ function EventLog:Initialize(sv)
     self.sv = sv
     self.filter = sv.filter
     self.filter.guildIndex = nil  -- pre-0.2.7 field; guilds are now remembered by id
-    if self.filter.group == "returns" then self.filter.group = "items" end  -- 1.2.1: merged into Bank items
+    if self.filter.group == "returns" then self.filter.group = "items" end  -- merged into Bank items
     -- v0.4.2: smaller cap so the saved variables file stays a reasonable size.
     if (sv.settingsVersion or 1) < 2 then
         if sv.maxEntries == 50000 then sv.maxEntries = EventLog.defaults.maxEntries end
         sv.settingsVersion = 2
     end
-    -- 2026.12.22.13 (Albert Q243 A1, the freeze at login): the saved log (up to 20,000 lines) is
-    -- read in small pieces after the load instead of all at once during it. Until it is read the
-    -- log is empty; everything that needs it waits with EventLog:WhenReady (guild history reading,
-    -- Members' rank dates, Blacklisted by, Rescan).
+    -- The saved log (up to 20,000 lines) is read in small pieces after the load instead of all at once
+    -- during it.
     self.entries, self.seen, self.ready = {}, {}, false
     self.waiting = self.waiting or {}
     self:RegisterTab()
@@ -224,8 +221,8 @@ end
 
 -- Reads the saved lines into self.entries, the list every tab and module works from.
 function EventLog:LoadPacked()
-    -- 2026.12.22.11 (Q221): each event's saved line is remembered until the log has been pruned, so
-    -- Prune can write the kept lines back as they are instead of packing 20,000 events again.
+    -- Each event's saved line is remembered until the log has been pruned, so Prune can write the kept
+    -- lines back as they are instead of packing 20,000 events again.
     local entries, lines = {}, {}
     for _, line in ipairs(self.sv.packed) do
         local e = Unpack(line)
@@ -238,11 +235,9 @@ function EventLog:LoadPacked()
     self.loadedLines = lines
 end
 
--- 1.28.0: moves a log saved by an older version (sv.entries) into the packed log. Every event
--- is packed, read back and compared before it counts; one that doesn't come back the same stays
--- in the old log, and the old log is then never removed. The old log is left exactly as it was
--- for BACKUP_DAYS as a backup, then dropped so the saved file shrinks. Events already in the
--- packed log are skipped, so going back to an older version and forward again loses nothing.
+-- Moves a log saved by an older version (sv.entries) into the packed log. Every event is packed, read
+-- back and compared before it counts; one that doesn't come back the same stays in the old log, and
+-- the old log is then never removed.
 function EventLog:ImportOldLog()
     local sv = self.sv
     local old = sv.entries
@@ -313,7 +308,7 @@ function EventLog:Prune()
     end
     local overflow = #kept - self.sv.maxEntries
     if overflow > 0 then
-        -- 2026.12.22.11 (Q221): a log already in time order (the usual case) isn't sorted again
+        -- A log already in time order (the usual case) isn't sorted again
         local inOrder = true
         for i = 2, #kept do
             if kept[i].ts < kept[i - 1].ts then inOrder = false break end
@@ -401,7 +396,7 @@ function EventLog:OnHistoryEvent(guildId, category, info)
     self.returns = nil
 end
 
--- 2026.12.22.01 (ESO Profiler): newest first (time, then id), the order every list shows.
+-- Newest first (time, then id), the order every list shows.
 function EventLog.Newer(a, b)
     if a.ts ~= b.ts then return a.ts > b.ts end
     return a.id > b.id
@@ -419,14 +414,11 @@ function EventLog:NewestFirst()
     return list
 end
 
--- Returns ---------------------------------------------------------------------
+-- Returns
 
--- Matches each item withdrawal with later deposits of the same item (U.ItemKey: same item id
--- for stackable items, whatever the stack size or link numbers; same link for gear) by the
--- same member within returnHours, oldest withdrawal first. A deposit can cover several
--- withdrawals, and several deposits can cover one withdrawal.
--- Result: byEntry[withdrawal] = { taken, returned, lastTs }, byEntry[deposit] = { returnQty },
--- byId["guildId:eventId"] = the withdrawal's record (for Bank alerts).
+-- Matches each item withdrawal with later deposits of the same item (U.ItemKey: same item id for
+-- stackable items, whatever the stack size or link numbers; same link for gear) by the same member
+-- within returnHours, oldest withdrawal first.
 function EventLog:GetReturns()
     if self.returns then return self.returns end
     local groups = {}
@@ -439,8 +431,8 @@ function EventLog:GetReturns()
         end
     end
     local byEntry, byId = {}, {}
-    -- 2026.12.22.01 (ESO Profiler): one comparison function and one settings look-up per guild
-    -- (was a new function per group and a look-up per deposit); a group of one needs no sort.
+    -- One comparison function and one settings look-up per guild (was a new function per group and a
+    -- look-up per deposit); a group of one needs no sort.
     local function Older(a, b)
         if a.ts ~= b.ts then return a.ts < b.ts end
         if a.t ~= b.t then return a.t == "item_out" end
@@ -525,13 +517,11 @@ function EventLog:Has(guildId, category, eventId)
     return self.seen ~= nil and self.seen[SeenKey(guildId, GroupOfCategory(category), eventId)] == true
 end
 
--- Gap check (2026.12.09.01, Albert) --------------------------------------------
+-- Gap check
 
--- When LibHistoire resets a category ("Could not find managed range"), it starts again from the
--- newest piece of history and never hands over the piece before it, so those events never reach
--- the log (Dec 8: 52 minutes of bank withdrawals). The game itself still has them. The shared gap
--- check in Core/History.lua (2026.12.10.02) reads the game's own saved guild history (no server
--- requests) for the guilds that get alerts, in small steps, and hands this log what it lacks.
+-- When LibHistoire resets a category ("Could not find managed range"), it starts again from the newest
+-- piece of history and never hands over the piece before it, so those events never reach the log (Dec
+-- 8: 52 minutes of bank withdrawals). The game itself still has them.
 EventLog.gapId = "log"
 
 function EventLog:StartGapCheck()
@@ -548,11 +538,10 @@ end
 function EventLog:GapWants(guildId, category)
     if not GT:IsAlertGuild(guildId) then return nil end
     local from = GetTimeStamp() - self.sv.keepDays * 86400
-    -- 2026.12.09.06: a full log (maxEntries) drops its oldest events; reading those back from the
-    -- game would add them again and again.
+    -- A full log (maxEntries) drops its oldest events; reading those back from the game would add them
+    -- again and again.
     if #self.entries >= self.sv.maxEntries then
-        -- 2026.12.23.05 (full review C8: all 20,000 entries were walked up to 15 times per
-        -- check). The oldest time is kept for as long as the list is the same one, same length.
+        -- The oldest time is kept for as long as the list is the same one, same length.
         if self.oldestOf ~= self.entries or self.oldestN ~= #self.entries then
             local oldest
             for _, e in ipairs(self.entries) do
@@ -581,28 +570,28 @@ end
 
 function EventLog:GapDone(added)
     self.dirty = false
-    -- Bank alerts and hoppers are worked out again from the log, as Rescan does: actions you
-    -- already took are kept, and nothing automatic happens for these older events. An alert they
-    -- make for the current period pops up as usual (2026.12.09.03).
+    -- Bank alerts and hoppers are worked out again from the log, as Rescan does: actions you already
+    -- took are kept, and nothing automatic happens for these older events. An alert they make for the
+    -- current period pops up as usual.
     local bank, hoppers = GT:GetModule("bank"), GT:GetModule("hoppers")
     if bank and bank.sv then
         local oldCases = bank.sv.cases
         bank:RebuildFromLog(self.entries)
-        if bank.sv.enabled then bank:AlertUncovered(oldCases) end   -- 2026.12.09.03: today's new alerts pop up
+        if bank.sv.enabled then bank:AlertUncovered(oldCases) end   -- today's new alerts pop up
     end
     if hoppers and hoppers.sv then hoppers:RebuildFromLog(self.entries) end
     U.Tell("history", "minor", GetString(added == 1 and SI_FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_1_EVENT_ADDED or SI_FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_N_EVENTS_ADDED), added)
     GT.Report:RefreshIfShown()
 end
 
--- Report tab -----------------------------------------------------------------
+-- Report tab
 
--- 1.34.21: the History tab (categories, filters, views) lives in Modules/HistoryTab.lua.
+-- The History tab (categories, filters, views) lives in Modules/HistoryTab.lua.
 function EventLog:RegisterTab()
     GT.HistoryTab:Register(self)
 end
 
--- Settings -------------------------------------------------------------------
+-- Settings
 
 function EventLog:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults

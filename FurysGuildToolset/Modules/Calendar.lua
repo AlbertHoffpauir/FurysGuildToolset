@@ -1,16 +1,5 @@
--- Calendar tab (2026.12.22.04, Albert: "scrape my sesh calendar for guild events and have them posted
--- to the guild toolset window and integrate with the weekly guild mail and such"). A month grid
--- like the sesh calendar page, with each event's details on the right when you hover or click it.
---
--- Where the events come from:
---   1. The Calendar helper (a small Windows tool, separate download, never in the addon zip). It
---      reads each guild's sesh calendar link from this addon's saved settings (seshLinks below),
---      downloads the sesh feed every 15 minutes and writes Data/Calendar.lua. The game reads that
---      file at login and at /reloadui, so it is FurysGuildToolset.calendarFeed here.
---   2. Paste calendar: the copy from the sesh calendar web page, read the same way as the weekly
---      guild mail's paste (Events.ParseCalendar). Kept per guild until you clear it.
--- Nothing here sends anything by itself: guild chat lines wait for your Enter, the Message of the
--- day and the weekly mail ask first. Part of Events, so it is off while Events is off.
+-- Calendar tab. A month grid like the sesh calendar page, with each event's details on the right when
+-- you hover or click it.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -39,10 +28,7 @@ local MOTD_MAX_EVENTS = 4
 local TONIGHT_BEFORE_H = 2 -- "Tonight" keeps events that started up to 2 hours ago
 
 -- Kinds: a color each, found from words in the event's sesh channel and title. KINDS is the order
--- shown (legend, filter). 2026.12.22.11 (Q218): whole words only ("ava" was found in "available",
--- "raid" in "afraid"), and trial and dungeon names are looked for before the PvP words, so
--- "Moon Hunter Keep" is a dungeon. "vet training trial" still reads as a trial, not a dungeon.
--- A word ending in "*" also matches longer words ("cyro*" = Cyrodiil, "aetherian*" = Aetherian Archive).
+-- shown (legend, filter).
 local KINDS = {
     { id = "pvp", hex = "FFA45C", label = GetString(SI_FURYSGUILDTOOLSET_CAL_KIND_PVP),
       words = { "pvp", "cyro*", "imperial city", "battleground*", "bg", "bgs", "ava", "keep", "keeps" } },
@@ -111,7 +97,7 @@ local function Relative(ts, now)
     return string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_STARTED_AGO), math.max(1, math.floor(-d / 60)))
 end
 
--- Saved settings and the events ------------------------------------------------------------------
+-- Saved settings and the events
 
 function Cal:Initialize(sv)
     self.sv = sv
@@ -213,7 +199,7 @@ function Cal:GoToday()
     self:UpdatePanel()
 end
 
--- The panel (Month view) --------------------------------------------------------------------------
+-- The panel (Month view)
 
 local function Label(name, parent, font, color)
     local T = GT.Theme
@@ -539,7 +525,7 @@ function Cal:PanelShown(shown, area)
     return true
 end
 
--- The tab ------------------------------------------------------------------------------------------
+-- The tab
 
 Cal.columns = {
     { title = GetString(SI_FURYSGUILDTOOLSET_CAL_COL_DAY), width = 150, tip = GetString(SI_FURYSGUILDTOOLSET_CAL_COL_DAY_TIP) },
@@ -662,7 +648,7 @@ function Cal:Footer()
     return footer
 end
 
--- Actions ------------------------------------------------------------------------------------------
+-- Actions
 
 function Cal:Chosen()
     local guildId = self:Guild()
@@ -796,10 +782,8 @@ function Cal:CopyEventForDiscord()
     Report:ShowExportPart(0)
 end
 
--- Sign-ups live on the Events tab: it reads the sesh post you paste there.
--- Albert 2026-12-22: Open in Events fills the Events tab with the event (name, time, description)
--- instead of opening the paste box. sesh's calendar feed carries no sign-ups, so the sheet starts
--- with no roles; Paste sign-ups on the Events tab reads the sesh post and replaces it.
+-- Sign-ups live on the Events tab: it reads the sesh post you paste there. Open in Events fills the
+-- Events tab with the event (name, time, description) instead of opening the paste box.
 function Cal:OpenInEvents()
     local ev = self:Chosen()
     if not ev then return end
@@ -809,9 +793,9 @@ function Cal:OpenInEvents()
         line = Trim(line)
         if line ~= "" then desc[#desc + 1] = line end
     end
-    -- 2026-12-23 (Albert, Q213/Q214): the helper reads the sign-ups from sesh with your sesh sign-in.
-    -- They are written as a sesh-style sheet and read by the Events tab's own paste reader, so the
-    -- tab works exactly as after a paste (matching names to @accounts, Invite, Fill).
+    -- 2026-12-23: the helper reads the sign-ups from sesh with your sesh sign-in. They are written as
+    -- a sesh-style sheet and read by the Events tab's own paste reader, so the tab works exactly as
+    -- after a paste (matching names to @accounts, Invite, Fill).
     if type(ev.r) == "table" and #ev.r > 0 then
         local lines = { ev.t, "Time", "<t:" .. ev.s .. ":F>", "" }
         for _, role in ipairs(ev.r) do

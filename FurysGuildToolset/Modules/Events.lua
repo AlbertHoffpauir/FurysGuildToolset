@@ -1,22 +1,8 @@
--- Events: sign-ups from a sesh (Discord bot) event post, checked against who is in your group.
---
--- You copy the sesh post in Discord and paste it into the Events tab (Ctrl+V). The tab reads
--- the title, time, CP requirement and every sign-up section with its count and limit, such as
--- "Tank (1 / 2)", "DPS (1 / 8)", "Waitlisted (3)" (that role's waitlist), "Standby (0)" or "Attendees (4)" for a class with no limit.
--- Each sign-up is matched to an @account (by name, or the account you pick once) and shown as
--- in group, online, or offline.
---
--- Written from the ESO API and the ZOS UI source. What the game lets an addon do here:
---   Chat: an addon can't send chat. Whispers and guild ads go into the chat box with
---   StartChatInput and you press Enter.
---   Group invites: GroupInviteByName runs only when you click Invite.
---   Mail: opens filled in for you to send (GT.Actions.Warn).
---   Group Finder: the listing is filled in the same way the game's own Create window does it
---   (SetGroupFinderUserTypeGroupListing* on the draft, then RequestCreateGroupListing), only
---   after you check the text and press Create listing. Applicants are accepted in the game's
---   Group Finder window, by you.
---   Discord: the addon can't reach Discord. "Copy for Discord" shows the text to copy.
--- Off on a new install.
+-- Events: sign-ups from a sesh (Discord bot) event post, checked against who is in your group. You
+-- copy the sesh post in Discord and paste it into the Events tab (Ctrl+V). The tab reads the title,
+-- time, CP requirement and every sign-up section with its count and limit, such as "Tank (1 / 2)",
+-- "DPS (1 / 8)", "Waitlisted (3)" (that role's waitlist), "Standby (0)" or "Attendees (4)" for a class
+-- with no limit.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -49,28 +35,28 @@ local TRIAL_ALIASES = {
 }
 
 Events.defaults = {
-    enabled = false,          -- off on a new install (Albert's rule)
+    enabled = false,          -- off on a new install
     event = nil,              -- the last pasted sign-up post, parsed (see Events.Parse)
     map = {},                 -- [name key] = "@account": the account you picked for a Discord name
     adGuilds = {},            -- [guildId] = true: Advertise puts the ad in that guild's chat box
     whisperText = GetString(SI_FURYSGUILDTOOLSET_HI_NAME_EVENT_IS_FORMING_UP),
     mailSubject = GetString(SI_FURYSGUILDTOOLSET_EVENT_IS_STARTING),
     mailText = GetString(SI_FURYSGUILDTOOLSET_HI_NAME_YOU_SIGNED_UP_FOR),
-    -- Once the group forms: the ad for replacements, join now (1.12.1 wording from Albert).
+    -- Once the group forms: the ad for replacements, join now.
     adText = GetString(SI_FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP),
-    -- 1.12.0: before the group forms, ads ask people to sign up for the slots nobody has taken.
+    -- Before the group forms, ads ask people to sign up for the slots nobody has taken.
     signupAdText = GetString(SI_FURYSGUILDTOOLSET_SIGN_UP_FOR_EVENT_TIME_CP_2),
     formUpMinutes = 15,       -- the group forms this many minutes before the start time
-    -- 1.12.1: someone who types the invite code in a ticked guild's chat (or whispers it) gets
-    -- a group invite (1.34.6: before the group forms too). Off on a new install.
+    -- Someone who types the invite code in a ticked guild's chat (or whispers it) gets a group invite
+    -- (before the group forms too). Off on a new install.
     autoInvite = false,
-    inviteCode = "X",        -- 1.13.2: was "+trial"
-    -- 1.25.6 (Albert): while Invite by code is on and you lead the group, group members who
-    -- have been offline this many minutes are removed from the group. Off on a new install.
+    inviteCode = "X",        -- was "+trial"
+    -- While Invite by code is on and you lead the group, group members who have been offline this many
+    -- minutes are removed from the group. Off on a new install.
     kickOffline = false,
     kickOfflineMinutes = 10,
-    -- 2026.12.13.01: Weekly mail (EventsMail.lua): view, guild, ranks, draft, templates,
-    -- reminders and the last mail sent, per guild. Filled in by Events:MailSV.
+    -- Weekly mail (EventsMail.lua): view, guild, ranks, draft, templates, reminders and the last mail
+    -- sent, per guild. Filled in by Events:MailSV.
     mail = {},
 }
 
@@ -82,7 +68,7 @@ local OLD_DEFAULTS = {
     inviteCode = { "+trial" },
 }
 
-local Invite = LibFury.Invite   -- 2026.12.13.21: Auto invite lives in LibFury now
+local Invite = LibFury.Invite   -- Auto invite lives in LibFury now
 local CODE_HOURS_AFTER_START = 2   -- the invite code works until this long after the start time
 local MAX_GROUP = 12
 
@@ -90,14 +76,14 @@ Events.columns = {
     { title = GetString(SI_FURYSGUILDTOOLSET_SIGNED_UP_AS), width = 120, tip = GetString(SI_FURYSGUILDTOOLSET_THE_ROLE_ON_THE_SIGN_UP) },
     { title = GetString(SI_FURYSGUILDTOOLSET_NAME_ON_SHEET), width = 190, tip = GetString(SI_FURYSGUILDTOOLSET_THE_NAME_ON_THE_SIGN_UP) },
     { title = GetString(SI_LIBFURY_W_ACCOUNT), width = 190, tip = GetString(SI_FURYSGUILDTOOLSET_THEIR_ESO_ACCOUNT_MATCHED_TO_A) },
-    -- 1.34.13: their guild rank
+    -- Their guild rank
     { title = GetString(SI_FURYSGUILDTOOLSET_RANK), width = 130, tip = GetString(SI_FURYSGUILDTOOLSET_THEIR_RANK_IN_YOUR_GUILD_IN) },
     { title = GetString(SI_FURYSGUILDTOOLSET_STATUS), width = 230, tip = GetString(SI_FURYSGUILDTOOLSET_IN_GROUP_ONLINE_IN_ONE_OF) },
     { title = GetString(SI_LIBFURY_W_GROUP_ROLE), width = 90, tip = GetString(SI_FURYSGUILDTOOLSET_THE_ROLE_THEY_PICKED_IN_THE) },
     { title = "CP", width = 70, tip = GetString(SI_FURYSGUILDTOOLSET_THEIR_CHAMPION_POINTS_WHILE_THEY_ARE) },
 }
 
--- Text helpers ---------------------------------------------------------------------
+-- Text helpers
 
 local function Trim(text)
     return zo_strtrim(tostring(text or ""))
@@ -116,10 +102,9 @@ local function AsciiFor(cp)
     return nil
 end
 
--- "Marth Wolf" -> "marthwolf", "@Bmguyen18458" -> "bmguyen18458", "𝖩𝖮𝖤𝖲𝖲𝖠𝖭" -> "joessan".
--- Used to compare Discord names with account names.
--- 2026.12.11.14 (release checks: every window open normalized all ~1,700 names again, 65 ms):
--- each name's answer is remembered. A name always gives the same answer, so nothing can go stale.
+-- "Marth Wolf" -> "marthwolf", "@Bmguyen18458" -> "bmguyen18458", "𝖩𝖮𝖤𝖲𝖲𝖠𝖭" -> "joessan". Used to
+-- compare Discord names with account names. Each name's answer is remembered. A name always gives the
+-- same answer, so nothing can go stale.
 local normSeen, normCount = {}, 0
 local function Norm(text)
     local s = tostring(text or "")
@@ -186,14 +171,7 @@ function Events.FindCP(text)
     return 0
 end
 
--- The event's start time as a timestamp. Reads (1.25.0):
---   Discord's own time as it shows on your screen: "Wednesday, November 25, 2026 20:00",
---   "November 25, 2026 8:00 PM", "25 November 2026 20:00" (your own time zone);
---   a sheet's Time: tag with the time zone written out: "Sat Nov 28 1:00 PM CT",
---   "2026-11-28 13:00 CT", "Nov 28 8pm EST", "Saturday 8:00 PM UTC+1" (the next Saturday),
---   "tomorrow 8pm CET";
---   a Discord time code: "<t:1795000000:F>".
--- No time zone: your own. No year: the one that puts it closest to now. nil when it can't be read.
+-- The event's start time as a timestamp.
 local MONTHS = { jan = 1, feb = 2, mar = 3, apr = 4, may = 5, jun = 6, jul = 7, aug = 8, sep = 9, oct = 10, nov = 11, dec = 12 }
 local MONTH_FULL = {
     january = 1, february = 2, march = 3, april = 4, june = 6, july = 7, august = 8,
@@ -305,8 +283,8 @@ local function ZoneIn(lower)
     return nil
 end
 
--- 2026-12-23 (Albert): a sheet filled from the Calendar tab carries the Discord time code
--- "<t:1798311630:F>"; on screen it reads as your own date and time. Discord copies keep the code.
+-- 2026-12-23: a sheet filled from the Calendar tab carries the Discord time code "<t:1798311630:F>";
+-- on screen it reads as your own date and time. Discord copies keep the code.
 function Events.ShowTime(text)
     if not text then return nil end
     return (tostring(text):gsub("<t:(%d+)[^>]*>", function(ts)
@@ -314,8 +292,8 @@ function Events.ShowTime(text)
     end))
 end
 
--- 2026.12.22.11 (Q219): the same for text other people read (guild chat, whispers). The clock is
--- yours, so the guild's time zone word saved with a Calendar event (" Central") goes behind it.
+-- The same for text other people read (guild chat, whispers). The clock is yours, so the guild's time
+-- zone word saved with a Calendar event (" Central") goes behind it.
 function Events.ChatTime(ev)
     local text = Events.ShowTime(ev.time)
     if text and ev.zone and tostring(ev.time):find("<t:%d+") then text = text .. ev.zone end
@@ -349,7 +327,7 @@ function Events.StartTime(text, now)
 
     -- The date: "2026-11-28", "November 28, 2026", "Nov 28", "28 November 2026", "11/28/2026".
     local year, month, day
-    -- 1.25.1: "2026.11.26" and "2026/11/26" too (the game read a dotted date as today).
+    -- "2026.11.26" and "2026/11/26" too (the game read a dotted date as today).
     local y, mo, d = lower:match("(%d%d%d%d)[%-%./](%d%d?)[%-%./](%d%d?)")
     if y then
         year, month, day = tonumber(y), tonumber(mo), tonumber(d)
@@ -360,7 +338,7 @@ function Events.StartTime(text, now)
         if d2 then year, month, day = tonumber(y2), tonumber(m2), tonumber(d2) end
     end
     if not month then
-        -- 1.25.1: not the hour of "26 nov 14:00" ("nov 14").
+        -- Not the hour of "26 nov 14:00" ("nov 14").
         for name, dd, colon, rest in lower:gmatch("(%a+)%.?%s+(%d+)(:?)%a*,?%s*(%d*)") do
             if MonthOf(name) and #dd <= 2 and colon == "" then
                 month, day = MonthOf(name), tonumber(dd)
@@ -402,7 +380,7 @@ function Events.StartTime(text, now)
         return ts, zoneName
     end
 
-    -- 1.25.1: a date written some other way is an error, not today.
+    -- A date written some other way is an error, not today.
     if lower:find("%d[%-%./]%d") then return nil end
 
     -- No date: a day name ("Saturday 8pm" = the next Saturday), "tomorrow", or today.
@@ -440,17 +418,9 @@ function Events.YourZoneName(now)
     return "UTC"
 end
 
--- Reading a sign-up sheet --------------------------------------------------------------------
--- 1.25.0: any guild's sheet, not only sesh posts.
+-- Reading a sign-up sheet
+-- Any guild's sheet, not only sesh posts.
 --   Line 1 is the title (unless it's already a sign-up line).
---   Tags: "Time: Sat Nov 28 8:00 PM CT", "CP: 600", "Duration: 2 hours". Unknown lines are ignored.
---   sesh's own layout: "Time" on one line and the date on the next.
---   Role sections: "Tank (1 / 2)" (have / need) with one name per line under it. Role names
---   with Tank, Heal or DPS in them are those group roles; others are the sheet's own roles.
---   Standby, Tentative, Absent and sesh's Fills are never roles.
---   Free-form sheets, best effort: one role per line ("MT: @Briar", "DD @Rumple",
---   "R Plar: @Revan (Cantgetright86)", "DD" for an open slot). A boss-by-boss layout that
---   repeats the roles without names only counts the first set.
 
 local LABELS = { time = true, duration = true, ["repeat"] = true, ["repeats"] = true, ["when"] = true }
 
@@ -472,13 +442,13 @@ local ROLE_WORDS = {
 }
 -- With a number after it only: "H1", "T2".
 local NUMBERED_ROLE_WORDS = { h = "heal", t = "tank", d = "dps" }
--- Never roles (Albert, 1.25.0).
+-- Never roles.
 local RESERVED_WORDS = {
     standby = "standby", tentative = "standby", maybe = "standby", bench = "standby", reserve = "standby",
     reserves = "standby", backup = "standby", backups = "standby", fill = "standby", fills = "standby",
     filler = "standby", fillers = "standby", late = "standby", sub = "standby", subs = "standby",
     absent = "out", declined = "out", decline = "out",
-    -- 2026.12.09.10 (Albert): sesh's "Waitlisted (3)" under a role column is that role's waitlist.
+    -- Sesh's "Waitlisted (3)" under a role column is that role's waitlist.
     waitlist = "standby", waitlisted = "standby", waitlists = "standby", waiting = "standby",
 }
 local SIDE_WORDS = { l = true, r = true, left = true, right = true }
@@ -543,7 +513,7 @@ local BARE_HEADERS = {
     standby = true, bench = true, reserve = true, reserves = true, tentative = true, maybe = true,
     late = true, backup = true, backups = true, absent = true, declined = true, fills = true,
     waitlist = true, waitlisted = true, waiting = true,
-    -- 1.25.3 (Albert): classes and other events with no roles, just sign-ups.
+    -- Classes and other events with no roles, just sign-ups.
     attending = true, attendees = true,
 }
 
@@ -557,9 +527,9 @@ local function Header(line)
     end
     if not name then
         local plain = zo_strtrim((bare:gsub(":$", "")))
-        -- 1.16.11: sesh leaves the count off an empty section at the end ("Standby").
+        -- Sesh leaves the count off an empty section at the end ("Standby").
         if BARE_HEADERS[zo_strlower(plain)] then return plain, nil, nil end
-        -- 1.25.0: "Tanks:" alone on a line, names below.
+        -- "Tanks:" alone on a line, names below.
         if bare:find(":$") and #plain <= 20 and RoleOf(plain) then return plain, nil, nil end
         return nil
     end
@@ -590,9 +560,9 @@ local function IsPronouns(parens)
     return any and inner:find("/") ~= nil
 end
 
--- "Furyous (Albert)" -> { raw =, base = "Furyous", nick = "Albert", key = "furyous" }
--- 1.25.0: "@The Last Minute (@MinuteHook)" -> account = "@MinuteHook"; "[Lion]" group tags and
--- pronouns "(he/they)" dropped; "Staff | ewilliam" and "barzel or sabayor" try each part too.
+-- "Furyous" -> { raw =, base = "Furyous", nick = "Albert", key = "furyous" } "@The Last Minute
+-- (@MinuteHook)" -> account = "@MinuteHook"; "[Lion]" group tags and pronouns "(he/they)" dropped;
+-- "Staff | ewilliam" and "barzel or sabayor" try each part too.
 local function Person(raw)
     raw = Trim(Printable(raw))
     raw = raw:gsub("%b[]", "")
@@ -603,8 +573,8 @@ local function Person(raw)
     raw = Trim((raw:gsub("^\226\128\162%s*", "")))
     local base, nick = raw:match("^(.-)%s*%((.-)%)$")
     base = Trim(base or raw)
-    -- "sshogrin, barcabeagle, (sho)": one sign-up whose Discord name lists several names
-    -- (1.16.11). The first is the name, the others are tried for the account too.
+    -- "sshogrin, barcabeagle, (sho)": one sign-up whose Discord name lists several names.
+    --  The first is the name, the others are tried for the account too.
     local alts = {}
     if base:find(",", 1, true) then
         local parts = {}
@@ -750,9 +720,9 @@ function Events.Parse(text)
         elseif name then
             local prev = section
             section = { name = name, kind = KindOf(name), count = count, max = max, people = {}, lines = {} }
-            -- 2026.12.09.10 (Albert): sesh nests "Waitlisted (N)" under a role column, so it's the
-            -- waitlist for the role above it ("DPS waitlist"). Like Standby it isn't a slot: not
-            -- counted as missing, not invited. Standby itself is for people who can play any role.
+            -- Sesh nests "Waitlisted (N)" under a role column, so it's the waitlist for the role above
+            -- it ("DPS waitlist"). Like Standby it isn't a slot: not counted as missing, not invited.
+            -- Standby itself is for people who can play any role.
             if zo_strlower(name):find("wait") then
                 section.kind, section.max = "standby", nil
                 if prev and not prev.waitFor and prev.kind ~= "standby" and prev.kind ~= "out" then
@@ -782,9 +752,9 @@ function Events.Parse(text)
         end
     end
 
-    -- sesh-style sections: one sign-up per line. A line is split at commas into several people
-    -- only when the section's count says there are more people than lines (1.16.11: "sshogrin,
-    -- barcabeagle, (sho)" is one tank in "Tank (2 / 2)").
+    -- sesh-style sections: one sign-up per line. A line is split at commas into several people only
+    -- when the section's count says there are more people than lines ("sshogrin, barcabeagle, (sho)"
+    -- is one tank in "Tank (2 / 2)").
     for _, sec in ipairs(ev.sections) do
         local split = not sec.count or #sec.lines < sec.count
         for _, line in ipairs(sec.lines) do
@@ -886,9 +856,9 @@ function Events.Parse(text)
     ev.cpTag = tags.cp and Events.FindCP("CP " .. tags.cp) or nil
     if ev.cpTag == 0 then ev.cpTag = nil end
 
-    -- CP: the CP: tag, or "160 CP", "CP 160", "CP: 1800+" in the description.
-    -- 1.16.3: no %f patterns (the game read "600 CP" as no CP), and odd spaces or symbols
-    -- (Discord's non-breaking spaces, emoji) count as spaces.
+    -- CP: the CP: tag, or "160 CP", "CP 160", "CP: 1800+" in the description. No %f patterns (the game
+    -- read "600 CP" as no CP), and odd spaces or symbols (Discord's non-breaking spaces, emoji) count
+    -- as spaces.
     ev.minCP = ev.cpTag or Events.FindCP(table.concat(ev.desc, "\n"))
 
     -- Requirements: the short lines under a line that says "required" or "requirements".
@@ -909,12 +879,12 @@ function Events.Parse(text)
     return ev
 end
 
--- Settings and lifecycle ---------------------------------------------------------------
+-- Settings and lifecycle
 
 function Events:Initialize(sv)
     self.sv = sv
-    -- 2026.12.13.21: Auto invite moved to LibFury (it starts turned off at every login there).
-    -- These were only on for a run; the settings below are handed over once by InitInvite.
+    -- Auto invite moved to LibFury (it starts turned off at every login there). These were only on for
+    -- a run; the settings below are handed over once by InitInvite.
     sv.autoInvite, sv.codeSize, sv.codeDynamic = nil, nil, nil
     for key, olds in pairs(OLD_DEFAULTS) do
         for _, old in ipairs(olds) do
@@ -923,7 +893,7 @@ function Events:Initialize(sv)
     end
     self:RegisterTab()
     SCENE_MANAGER:RegisterTopLevel(FurysGuildToolset_EventsInput, false)
-    -- 1.34.50 (Albert): a button that opens the calendar, for windows that ask for a date and time.
+    -- A button that opens the calendar, for windows that ask for a date and time.
     self.inputPick = GT.Theme.Button("FurysGuildToolset_EventsInputPick", FurysGuildToolset_EventsInput, GetString(SI_FURYSGUILDTOOLSET_PICK_ON_A_CALENDAR),
         function() if self.input and self.input.pick then self.input.pick() end end,
         GetString(SI_FURYSGUILDTOOLSET_OPENS_A_CALENDAR_TO_CLICK_THE))
@@ -935,7 +905,7 @@ function Events:Initialize(sv)
     FurysGuildToolset_EventsInputTextBox:SetNewLineEnabled(true)
     self:RegisterWatch()
     self:InitInvite()
-    self:InitializeMail()   -- 2026.12.13.01: Weekly mail (EventsMail.lua)
+    self:InitializeMail()   -- Weekly mail (EventsMail.lua)
 end
 
 -- Group and online changes refresh the tab while it's showing. Only while the feature is on.
@@ -945,7 +915,7 @@ local WATCH_EVENTS = {
 }
 
 function Events:RegisterWatch()
-    -- 1.34.67: the Group Finder listing answer, only while Events is turned on.
+    -- The Group Finder listing answer, only while Events is turned on.
     if self.sv.enabled then
         EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_EventsListing", EVENT_GROUP_FINDER_CREATE_GROUP_LISTING_RESULT,
             function(_, result) self:OnListingResult(result) end)
@@ -978,7 +948,7 @@ function Events:SetEnabled(on)
     GT.Report:RefreshIfShown()
 end
 
--- Who is who -----------------------------------------------------------------------------
+-- Who is who
 
 -- Everyone in your guilds and on your friends list, by Norm(account): { name, status, secs }.
 -- Online beats offline when someone is in several guilds.
@@ -1005,7 +975,7 @@ function Events:BuildIndex()
         for i = 1, GetNumGuildMembers(guildId) do
             local name, note, rankIndex, status, secs = GetGuildMemberInfo(guildId, i)
             Add(name, status, secs, note ~= "" and note or nil)
-            -- 1.34.13: their rank in each of your guilds, for the Rank column
+            -- Their rank in each of your guilds, for the Rank column
             local ranks = index[Norm(name)].ranks
             ranks[#ranks + 1] = { guildId = guildId, rank = GetFinalGuildRankName(guildId, rankIndex) }
         end
@@ -1038,11 +1008,9 @@ function Events:BuildGroup()
     return group, count
 end
 
--- The @account for a sign-up: the one you picked, the one written as "Name (@Account)", a match
--- by name, a close match when only one account fits (1.25.0), or the @name as written.
--- Returns account, how ("picked", "post", "name", "guess") or nil.
--- 1.25.0: an @name on a sheet is often a Discord mention (@Rumple), not an ESO account, so it's
--- looked up like any other name first.
+-- The @account for a sign-up: the one you picked, the one written as "Name (@Account)", a match by
+-- name, a close match when only one account fits, or the @name as written. Returns account, how
+-- ("picked", "post", "name", "guess") or nil.
 local GUESS_MIN = 5
 function Events:AccountFor(person, index, group)
     local picked = self.sv.map[person.key]
@@ -1131,7 +1099,7 @@ end
 function Events:SetAccount(person, account, note)
     self.cache = nil
     account = U.NormalizeName(account)
-    -- "" too: NormalizeName leaves an empty name empty (1.21.0; Forget used to save "").
+    -- "" too: NormalizeName leaves an empty name empty (Forget used to save "").
     if account == "" or account == "@" then
         self.sv.map[person.key] = nil
         U.Print(GetString(SI_FURYSGUILDTOOLSET_FORGOT_THE_ACCOUNT_FOR), person.base)
@@ -1142,7 +1110,7 @@ function Events:SetAccount(person, account, note)
     GT.Report:RefreshIfShown()
 end
 
--- The state of the event right now ------------------------------------------------------
+-- The state of the event right now
 
 local function StatusText(info, entry)
     if info.inGroup then
@@ -1177,7 +1145,7 @@ function Events:State()
 end
 
 function Events:BuildState(ev)
-    -- 1.16.4: read the CP again every time, so a post pasted with an older version gets it too.
+    -- Read the CP again every time, so a post pasted with an older version gets it too.
     ev.minCP = ev.cpTag or Events.FindCP(table.concat(ev.desc, "\n"))
     local index = self:BuildIndex()
     local group, groupCount = self:BuildGroup()
@@ -1214,14 +1182,7 @@ function Events:BuildState(ev)
     end
     table.sort(state.walkIns, function(a, b) return a.account < b.account end)
 
-    -- Two counts of open slots (1.12.0):
-    -- openSignup: the sign-up slots nobody has taken. A role's limit minus the people signed up
-    --   for it, minus anyone in your group who didn't sign up but plays that role. Sign-ups who
-    --   aren't here yet keep their slot. For ads before the group forms ("sign up").
-    -- openNow: the slots nobody in your group fills now. A role's limit minus the people in your
-    --   group playing that role, so no-shows count as open. For ads once the group forms
-    --   ("replacements, join now").
-    -- A section with no role (Attendees) and a limit counts everyone.
+    -- Two counts of open slots: openSignup: the sign-up slots nobody has taken.
     local walkInRole = {}
     for _, info in ipairs(state.walkIns) do walkInRole[info.groupRole] = (walkInRole[info.groupRole] or 0) + 1 end
     local maxOf, signedOf = {}, {}
@@ -1270,8 +1231,8 @@ function Events:NeedText(state, open)
     return table.concat(parts, ", ")
 end
 
--- "3d 4h 30m from now", "starting now" or "started 10m ago": the same for everyone, whatever
--- their time zone (1.13.1). Counted when the text is made.
+-- "3d 4h 30m from now", "starting now" or "started 10m ago": the same for everyone, whatever their
+-- time zone. Counted when the text is made.
 local function Relative(ts)
     local diff = ts - GetTimeStamp()
     local secs = math.abs(diff)
@@ -1285,10 +1246,8 @@ local function Relative(ts)
     return string.format(GetString(diff > 0 and SI_FURYSGUILDTOOLSET_TIME_FROM_NOW or SI_FURYSGUILDTOOLSET_STARTED_TIME_AGO), text)
 end
 
--- 2026.12.19.07 (Albert: an ad for "Saturday Vet Training Trials" got "which Trial?"): the trial
--- the post names (full name like "Rockgrove", or a short name like vRG), as "vRG" (or "nRG" for
--- Normal, read the same way as the Group Finder listing). nil when the post names none, or when
--- the title already names it.
+-- The trial the post names (full name like "Rockgrove", or a short name like vRG), as "vRG" (or "nRG"
+-- for Normal, read the same way as the Group Finder listing).
 local function TrialTag(ev)
     local titleFlat = Norm(zo_strlower(ev.title or ""))
     local flat = Norm(zo_strlower((ev.title or "") .. "\n" .. table.concat(ev.desc or {}, "\n")))
@@ -1322,7 +1281,7 @@ function Events:Values(state, name, open)
     }
 end
 
--- The tab ------------------------------------------------------------------------------------
+-- The tab
 
 function Events:RegisterTab()
     GT.Report:RegisterTab({
@@ -1341,10 +1300,10 @@ function Events:RegisterTab()
         footer = function() return self:TabFooter() end,
         GetExportLines = function() return self:TabExportLines() end,
     })
-    -- 2026.12.22.04 (Albert): the Calendar tab (Modules/Calendar.lua) sits right after Events.
+    -- The Calendar tab (Modules/Calendar.lua) sits right after Events.
     GT.Calendar:RegisterTab()
-    -- 2026.12.13.10 (Albert, options A + C): Auto group has a tab of its own, right after Events,
-    -- and follows Events' on / off. The weekly guild mail is on the Communications tab (Crier.lua).
+    -- Auto group has a tab of its own, right after Events, and follows Events' on / off. The weekly
+    -- guild mail is on the Communications tab (Crier.lua).
     local function OffText() return GT:FeatureOffText(self.sv.enabled, GetString(SI_FURYSGUILDTOOLSET_EVENTS_2)) end
     GT.Report:RegisterTab({
         id = "group",
@@ -1384,7 +1343,7 @@ function Events:TabSummary()
     for _, section in ipairs(ev.sections) do
         if section.kind ~= "out" then shown[#shown + 1] = section end
     end
-    -- 1.25.0: a sheet with many roles (MT, OT, GH, KH, Plar...) is summed up per group role.
+    -- A sheet with many roles (MT, OT, GH, KH, Plar...) is summed up per group role.
     if #shown > 6 then
         local KIND_NAME = { tank = GetString(SI_FURYSGUILDTOOLSET_TANKS_2), heal = GetString(SI_FURYSGUILDTOOLSET_HEALERS_2), dps = "DPS", any = GetString(SI_FURYSGUILDTOOLSET_OTHER_ROLES), standby = GetString(SI_FURYSGUILDTOOLSET_STANDBY) }
         local sums, order = {}, {}
@@ -1507,15 +1466,14 @@ function Events:MenuItems(info, state)
         items[#items + 1] = { label = string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_NAME), account), fn = function() A.Warn(account, Fill(self.sv.mailSubject, values), Fill(self.sv.mailText, values), "mail") end }
     end
     if account then items[#items + 1] = GT.Report.CopyItem(account) end
-    -- 2026.12.19.08 (Albert): the Members tab's other items (friend, travel, raffle tickets...).
+    -- The Members tab's other items (friend, travel, raffle tickets...).
     if account and account ~= GetDisplayName() then
         items[#items + 1] = { inPlace = true, expand = function() return GT.modules.members:EventItems(account) end }
     end
     if info.person.base ~= "" and info.person.base ~= account then items[#items + 1] = GT.Report.CopyItem(info.person.base) end
     if info.how ~= "picked" and not info.person.account then
-        -- 2026.12.13.05 (release checks: searching every member for each unmatched name on every
-        -- draw cost 50-100 ms each time the Events tab drew): the suggestions are worked out only
-        -- when the right-click menu opens. The menu shows the same lines as before.
+        -- The suggestions are worked out only when the right-click menu opens. The menu shows the same
+        -- lines as before.
         items[#items + 1] = { inPlace = true, expand = function()
             local found = {}
             for _, name in ipairs(self:Suggestions(info.person, state.index)) do
@@ -1530,10 +1488,10 @@ function Events:MenuItems(info, state)
     if info.how == "picked" then
         items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_FORGET_THE_ACCOUNT_FOR) .. info.person.base, fn = function() self:SetAccount(info.person, "") end }
     end
-    -- 1.34.24 (Albert): Kick and Kick and blacklist, worked out when the menu opens.
+    -- Kick and Kick and blacklist, worked out when the menu opens.
     if account and account ~= GetDisplayName() then
-        -- 1.34.52 (Albert): Set rank, for each guild where you may change their rank.
-        -- 2026.12.19.08 (Albert): Promote, Demote, Edit note and the rest, as on the Members tab.
+        -- Set rank, for each guild where you may change their rank. Promote, Demote, Edit note and the
+        -- rest, as on the Members tab.
         items[#items + 1] = { expand = function() return GT.modules.members:EventGuildItems(account) end }
         items[#items + 1] = { expand = function() return GT.Report.RankItems(account) end }
         items[#items + 1] = { expand = function() return GT.Report.RemoveItems(account) end }
@@ -1543,25 +1501,24 @@ end
 
 function Events:TabFooter()
     if not self.sv.enabled then return {} end
-    -- 2026.12.13.10 (Albert: the buttons can be consolidated): Advertise, Copy for Discord and
-    -- Group Finder are one Find people menu.
+    -- Advertise, Copy for Discord and Group Finder are one Find people menu.
     return {
         { label = GetString(SI_FURYSGUILDTOOLSET_PASTE_SIGN_UPS), width = 150, main = true, tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_A_BOX_TO_PASTE_A), fn = function() self:AskPaste() end },
         { label = GetString(SI_FURYSGUILDTOOLSET_INVITE_ONLINE), width = 140, tip = GetString(SI_FURYSGUILDTOOLSET_SENDS_A_GROUP_INVITE_TO_EVERY), fn = function() self:InviteOnline() end },
         { label = GetString(SI_FURYSGUILDTOOLSET_FIND_PEOPLE), width = 150, menu = true,
           tip = GetString(SI_FURYSGUILDTOOLSET_ADVERTISE_IN_GUILDS_PUTS_AN_AD),
           fn = function(control) self:FindPeopleMenu(control) end },
-        -- 2026.12.19.03 (Albert): Copy for ESO Logs is its own button, not in Find people.
+        -- Copy for ESO Logs is its own button, not in Find people.
         { label = GetString(SI_FURYSGUILDTOOLSET_COPY_FOR_ESO_LOGS), width = 170,
           tip = GetString(SI_FURYSGUILDTOOLSET_THE_LINE_FOR_THE_ESO_LOGS),
           fn = function() self:CopyForEsoLogs() end },
-        -- 2026-12-17 (Albert: "clunky to move between them"): Auto invite on/off from here too,
-        -- the same switch as the Auto invite tab's Turn on / Turn off.
+        -- 2026-12-17: Auto invite on/off from here too, the same switch as the Auto invite tab's Turn
+        -- on / Turn off.
         { label = Invite:IsOn() and (GetString(SI_FURYSGUILDTOOLSET_TURN_OFF_AUTO_INVITE)) or GetString(SI_FURYSGUILDTOOLSET_TURN_ON_AUTO_INVITE), width = 190,
           tip = GetString(SI_FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL),
-          -- 2026.12.19.05 (Albert): from the Events tab it fills the event's group, so Fill to
-          -- switches to The event's group (it kept the last pick from the Auto invite tab, a Group
-          -- of 4, and stopped at 4). With no event pasted it goes as Fill to says.
+          -- From the Events tab it fills the event's group, so Fill to switches to The event's group
+          -- (it kept the last pick from the Auto invite tab, a Group of 4, and stopped at 4). With no
+          -- event pasted it goes as Fill to says.
           fn = function()
               if Invite:IsOn() then Invite:TurnOff() return end
               if Invite:Event() then Invite:SetFill("event") end
@@ -1586,7 +1543,7 @@ function Events:TabExportLines()
     return lines
 end
 
--- The text window --------------------------------------------------------------------------
+-- The text window
 -- One window for pasting the post, typing an account and checking the Group Finder listing.
 
 -- def.singleLine: a one-line box (Set account) in a short window instead of the big text box.
@@ -1620,8 +1577,8 @@ function Events:OpenInput(def)
     end
 end
 
--- 2026.12.09.07 (Albert): the account window's hint wrapped to a third line that ran into the
--- box. The box now sits above the buttons and the window grows with the hint's lines.
+-- The account window's hint wrapped to a third line that ran into the box. The box now sits above the
+-- buttons and the window grows with the hint's lines.
 function Events:FitInput()
     local def = self.input
     if not (def and def.singleLine) then
@@ -1693,9 +1650,9 @@ function Events:ReadPaste(text)
     GT.Report:Show("events")
 end
 
--- Blank sign-up sheets to post in Discord (1.25.0, Albert). Line 1 is the title, tags have a
--- colon, roles are "Name (have / need)" with names under them. 1.25.4 (Albert): several
--- examples, one per page of the copy window, to pick from.
+-- Blank sign-up sheets to post in Discord. Line 1 is the title, tags have a colon, roles are "Name
+-- (have / need)" with names under them. Several examples, one per page of the copy window, to pick
+-- from.
 local TEMPLATE_NAMES = { GetString(SI_FURYSGUILDTOOLSET_TRIAL_WITH_YOUR_OWN_ROLES), GetString(SI_FURYSGUILDTOOLSET_TRIAL), GetString(SI_FURYSGUILDTOOLSET_DUNGEON_OR_GROUP_OF_4), GetString(SI_FURYSGUILDTOOLSET_CLASS_OR_EVENT_WITH_NO_ROLES) }
 
 function Events:TemplateTexts()
@@ -1707,7 +1664,7 @@ function Events:TemplateTexts()
     return {
         table.concat({
             "Trial name", "A line or two about the run: what it is, what to bring.", when, "CP: 160",
-            -- 1.25.2 (Albert): example roles, any name before (have / need) works.
+            -- Example roles, any name before (have / need) works.
             "MT (0 / 1)", "OT (0 / 1)", "GH (0 / 1)", "KH (0 / 1)", "DPS (0 / 7)", "Portal (0 / 1)",
             "Standby", "Tentative", "Absent",
         }, "\n"),
@@ -1733,7 +1690,7 @@ function Events:TemplateText(n)
     return self:TemplateTexts()[n or 1]
 end
 
--- Page 1 of the copy window (1.25.9, Albert): how a sheet is read. The examples follow.
+-- Page 1 of the copy window: how a sheet is read. The examples follow.
 local TEMPLATE_HELP = table.concat({
     GetString(SI_FURYSGUILDTOOLSET_HOW_A_SIGN_UP_SHEET_IS),
     GetString(SI_FURYSGUILDTOOLSET_CLICK_NEXT_PART_FOR_THE_EXAMPLES),
@@ -1780,8 +1737,8 @@ function Events:CopyTemplate()
     U.Print(GetString(SI_FURYSGUILDTOOLSET_HOW_SIGN_UP_SHEETS_WORK_IS), #TEMPLATE_NAMES, table.concat(TEMPLATE_NAMES, "; "))
 end
 
--- Discord time codes (1.25.0, Albert): a date and time becomes <t:...> codes that Discord shows
--- in each reader's own time zone.
+-- Discord time codes: a date and time becomes <t:...> codes that Discord shows in each reader's own
+-- time zone.
 function Events:AskDiscordTime()
     local ev = self.sv.event
     self:OpenInput({
@@ -1797,9 +1754,9 @@ function Events:AskDiscordTime()
     })
 end
 
--- 1.34.50 (Albert): the Discord time window has a calendar. It opens on the time typed in the
--- box when that can be read, else on the next quarter hour. The pick is written into the box as
--- "2026-12-02 20:00" (no time zone: your own time), so typing still works as before.
+-- The Discord time window has a calendar. It opens on the time typed in the box when that can be read,
+-- else on the next quarter hour. The pick is written into the box as "2026-12-02 20:00" (no time zone:
+-- your own time), so typing still works as before.
 function Events:PickDiscordTime()
     local box = FurysGuildToolset_EventsInputLineBox
     local typed = Events.StartTime(box:GetText() or "")
@@ -1843,7 +1800,7 @@ function Events:ShowDiscordTime(text)
     U.Print(GetString(SI_FURYSGUILDTOOLSET_DISCORD_TIME_FOR_YOUR_TIME_IS), yours)
 end
 
--- Clears the pasted event (1.15.0). The Discord name to @account matches stay.
+-- Clears the pasted event. The Discord name to @account matches stay.
 function Events:ClearEvent()
     local ev = self.sv.event
     if not ev then U.Print(GetString(SI_FURYSGUILDTOOLSET_THERE_S_NO_EVENT_TO_CLEAR)); return end
@@ -1855,10 +1812,8 @@ function Events:ClearEvent()
     GT.Report:RefreshIfShown()
 end
 
--- Looks a typed @account up in everything the game lets an addon see: the members of all your
--- guilds, your friend list, your group and the game's recent contacts (1.21.0, recent 1.22.0).
--- There's no call that asks the server whether any account exists, so other names can't be
--- checked. Returns the entry from AccountCandidates, or nil and up to four close names.
+-- Looks a typed @account up in everything the game lets an addon see: the members of all your guilds,
+-- your friend list, your group and the game's recent contacts (recent).
 function Events:LookupAccount(account)
     local list = self.accountList or self:AccountCandidates()
     local found = list[zo_strlower(account)]
@@ -1870,11 +1825,8 @@ function Events:LookupAccount(account)
     return nil, close
 end
 
--- Suggestions as you type (1.22.0) -----------------------------------------------------------
--- The game's own autocomplete (ZO_AutoComplete, the one under the mail "To" box), fed with
--- @accounts only: members of all your guilds, your friends, your group, and the game's list
--- of people you recently mailed, whispered or met (AUTO_COMPLETE_FLAG_RECENT). Each line shows
--- where the name comes from. Up, Down and Tab or a click pick one; Enter saves.
+-- Suggestions as you type: the game's own autocomplete, fed with @accounts only (guild members,
+-- friends, group, recent contacts).
 
 local MAX_SUGGESTIONS = 8
 
@@ -2058,7 +2010,7 @@ function Events:CheckAccount(person, text, def)
     return false
 end
 
--- Actions ---------------------------------------------------------------------------------
+-- Actions
 
 local function CanInvite()
     if IsUnitSoloOrGroupLeader("player") then return true end
@@ -2076,8 +2028,7 @@ function Events:InviteOnline()
     local state = self:State()
     if not state then U.Print(GetString(SI_FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
     if not CanInvite() then return end
-    -- 2026.12.13.03 (Albert: 6 people got invites he didn't mean to send): asks first, naming
-    -- everyone, so a stray click on this button sends nothing.
+    -- Asks first, naming everyone, so a stray click on this button sends nothing.
     local sent = {}
     for _, info in ipairs(state.missing) do
         if info.account and info.status and info.status ~= PLAYER_STATUS_OFFLINE and info.account ~= GetDisplayName() then
@@ -2096,15 +2047,9 @@ function Events:InviteOnline()
     end)
 end
 
--- When the code invites (1.23.1; it used to need a pasted event, so with none it silently did
--- nothing):
+-- When the code invites (it used to need a pasted event, so with none it silently did nothing):
 --   No event pasted, or the pasted one started more than CODE_HOURS_AFTER_START ago: anyone who
 --   types the code, up to a full group. Returns "open".
---   An event pasted: the event's group size and CP. Returns "event", state.
--- 1.34.6 (Albert): this used to wait until the group formed (start time minus the forming
--- minutes) and invite nobody before that. Now turning it on invites right away, before the
--- form time too. "Forms" only switches the ads from sign-ups to replacements; nothing in the
--- game happens at that time, so nothing else changes.
 function Events:CodeWindow()
     local state = self:State()
     if not state then return "open" end
@@ -2121,11 +2066,11 @@ local function GroupLimit(ev)
     return (total > 0 and total < MAX_GROUP) and total or MAX_GROUP
 end
 
--- Auto invite ----------------------------------------------------------------------------------
+-- Auto invite
 
--- 2026.12.13.21 (Albert): Auto invite (invite by code) moved to LibFury, so Fury's Quality of Life
--- can show it too. This tab shows LibFury's panel; the Toolset adds the pasted event (its size and
--- CP), its chat lines and the settings it had before (handed over once, the first time).
+-- Auto invite (invite by code) moved to LibFury, so Fury's Quality of Life can show it too. This tab
+-- shows LibFury's panel; the Toolset adds the pasted event (its size and CP), its chat lines and the
+-- settings it had before (handed over once, the first time).
 function Events:InitInvite()
     local sv = self.sv
     Invite:Seed({ code = sv.inviteCode, fill = sv.codeFill, kick = sv.kickOffline, minutes = sv.kickOfflineMinutes, guilds = sv.adGuilds })
@@ -2171,15 +2116,12 @@ function Events:GroupFooter()
         { label = Invite:IsOn() and (GetString(SI_LIBFURY_TURN_OFF)) or GetString(SI_LIBFURY_TURN_ON), width = 130, main = true,
           tip = GetString(SI_FURYSGUILDTOOLSET_TURNS_AUTO_INVITE_ON_AS_FILL_2),
           fn = function() Invite:Toggle() end },
-        -- 2026.12.18.02: Copy code ad moved into the panel's Code ad row (as "Copy").
+        -- Copy code ad moved into the panel's Code ad row (as "Copy").
     }
 end
 
 
--- The ad without the invite code, for when Invite by code is off (1.13.2). The words from the
--- one before {code} up to "or" go: "Type {code} into guild chat or whisper {me}." becomes
--- "Whisper {me}.", "Need {need}, type {code} or whisper {me}!" becomes "Need {need}, whisper
--- {me}!". With no "or" after it, the sentence (or its part after the last comma) goes.
+-- The ad without the invite code, for when Invite by code is off.
 local function WithoutCode(template)
     if not template:find("{code}", 1, true) then return template end
     local out = {}
@@ -2220,7 +2162,7 @@ function Events:AdItems(state, missing)
         }
     end
     if state.mode == "now" then items[1], items[2] = items[2], items[1] end
-    -- 1.34.75 (Albert): Copy for Discord also offers a ping for the missing sign-ups only.
+    -- Copy for Discord also offers a ping for the missing sign-ups only.
     if missing then
         local n = #state.missing
         items[#items + 1] = { mode = "missing", label = n > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS), n) or GetString(SI_FURYSGUILDTOOLSET_PING_MISSING_SIGN_UPS_NOBODY_MISSING) }
@@ -2228,7 +2170,7 @@ function Events:AdItems(state, missing)
     return items
 end
 
--- 2026.12.13.10: Find people: Advertise in guilds and Copy for Discord as submenus, Group Finder.
+-- Find people: Advertise in guilds and Copy for Discord as submenus, Group Finder.
 function Events:FindPeopleMenu(control)
     local state = self:State()
     if not state then U.Print(GetString(SI_FURYSGUILDTOOLSET_PASTE_A_SIGN_UP_SHEET_FIRST)); return end
@@ -2307,10 +2249,8 @@ function Events:NextAd()
         queue.total - #queue.posts, queue.total, #queue.posts > 0 and (GetString(SI_FURYSGUILDTOOLSET_THE_NEXT_GUILD_S_FOLLOWS)) or "")
 end
 
--- Discord (1.20.2) ---------------------------------------------------------------------------
--- Discord takes far more than game chat: headers, bold, block quotes, :emoji: shortcodes (Discord
--- turns them into emoji when you send), <t:...> timestamps that show in each reader's own time
--- zone, and up to 2000 characters. The text stays plain ASCII so the game's text box keeps it.
+-- Discord text: Discord takes headers, bold, emoji shortcodes, timestamps and up to 2000 characters.
+-- The text stays plain ASCII so the game's text box keeps it.
 
 local DISCORD_MAX = 2000
 local DISCORD_EMOJI = { tank = ":shield:", heal = ":green_heart:", dps = ":crossed_swords:", any = ":busts_in_silhouette:", standby = ":hourglass:" }
@@ -2345,8 +2285,8 @@ local function DiscordOpenLines(state, open, now)
             -- Taken = the limit minus the open slots, so walk-ins in your group count too.
             local count = string.format("(%d/%d %s)", math.max(0, maxOf[kind] - n), maxOf[kind], now and (GetString(SI_FURYSGUILDTOOLSET_HERE_2)) or GetString(SI_FURYSGUILDTOOLSET_TAKEN_2))
             if n > 0 and kind ~= "any" then
-                -- 1.26.9 (Albert): "@Tank" pings the server's Tank role when the message is
-                -- sent. Outside the ** so Discord reads it as a mention. Only open roles ping.
+                -- "@Tank" pings the server's Tank role when the message is sent. Outside the ** so
+                -- Discord reads it as a mention. Only open roles ping.
                 lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_OPEN_2), DISCORD_EMOJI[kind], DISCORD_ROLE[kind][1], n, count)
             elseif n > 0 then
                 lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_OPEN_3), DISCORD_EMOJI[kind], label, n, count)
@@ -2358,17 +2298,17 @@ local function DiscordOpenLines(state, open, now)
     return lines
 end
 
--- A sign-up's Discord name as a mention, "@Furyous", so Discord pings them when the message
--- is sent (1.26.8, Albert). Names on Sesh sheets have no @, so one is added. Not escaped:
--- Discord usernames use "_" and "." and an escaped name would not ping.
+-- A sign-up's Discord name as a mention, "@Furyous", so Discord pings them when the message is sent.
+-- Names on Sesh sheets have no @, so one is added. Not escaped: Discord usernames use "_" and "." and
+-- an escaped name would not ping.
 local function DiscordMention(person)
     local name = Trim(person.base or ""):gsub("^@+", "")
     if name == "" then return "" end
     return "@" .. name
 end
 
--- A sheet role as a Discord role mention, "@MT" (1.26.9, Albert: anything that is a role in
--- Discord needs the @ to ping). Standby / Tentative / Absent and Attending aren't roles: nil.
+-- A sheet role as a Discord role mention, "@MT". Standby / Tentative / Absent and Attending aren't
+-- roles: nil.
 local NOT_DISCORD_ROLES = { attending = true, attendees = true, ["sign-up"] = true, ["sign-ups"] = true, signups = true }
 local function DiscordRoleTag(section)
     if section.kind == "standby" or section.kind == "out" then return nil end
@@ -2399,8 +2339,8 @@ local function DiscordRoster(state, withNames)
     return lines
 end
 
--- 1.34.75 (Albert): a message for the missing sign-ups and no one else. Signed up, not in your
--- group, not Standby / Absent (state.missing). Names as @mentions so Discord pings them.
+-- A message for the missing sign-ups and no one else. Signed up, not in your group, not Standby /
+-- Absent (state.missing). Names as @mentions so Discord pings them.
 function Events:MissingText(state)
     local names, seen = {}, {}
     for _, info in ipairs(state.missing) do
@@ -2413,8 +2353,8 @@ function Events:MissingText(state)
     return table.concat(lines, "\n")
 end
 
--- 2026.12.09.11 (Albert): once the group forms, a short role pings its waitlist, and Standby
--- (any role) is pinged when any role is short. Only people not in your group yet.
+-- Once the group forms, a short role pings its waitlist, and Standby (any role) is pinged when any
+-- role is short. Only people not in your group yet.
 local function DiscordBackupLines(state, open, withNames)
     local waitOf, flex = {}, {}
     for _, info in ipairs(state.entries) do
@@ -2463,8 +2403,8 @@ function Events:DiscordText(state, mode, withNames)
         if (ev.minCP or 0) > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_STAR_CP), ev.minCP) end
         lines[#lines + 1] = ""
         if next(open) == nil then
-            -- No section has a limit (Attendees only): there's always room (1.20.2; it used to
-            -- say every slot was taken).
+            -- No section has a limit (Attendees only): there's always room (it used to say every slot
+            -- was taken).
             local signed = 0
             for _, section in ipairs(ev.sections) do
                 if section.kind ~= "standby" and section.kind ~= "out" then signed = signed + #section.people end
@@ -2546,10 +2486,8 @@ function Events:CopyForDiscord(mode)
     U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_DISCORD_MESSAGE_IS_IN_THE))
 end
 
--- 2026.12.19.01 (Albert): Copy for ESO Logs. One line for the Archon app's "description for
--- the report" box, in the form he types by hand: "vLC Friday Fun Run with nUber".
--- 2026.12.19.02: ESO Logs did not fill in its {zone}/{progressDescription} tags for ESO logs
--- (tested by Albert), so GT writes the trial itself.
+-- Copy for ESO Logs. One line for the Archon app's "description for the report" box, in the form he
+-- types by hand: "vLC Friday Fun Run with nUber".
 
 -- "vLC" for the trial you are in now, else for the trial the sheet names; nil when neither.
 function Events:TrialShortName(ev)
@@ -2607,16 +2545,14 @@ function Events:CopyForEsoLogs()
     U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_ESO_LOGS_DESCRIPTION_IS_IN))
 end
 
--- Group Finder ---------------------------------------------------------------------------
+-- Group Finder
 
--- Picks the trial in the Group Finder that the post names (full name, or vSS / nSS style
--- short names), Veteran unless the post says normal. Sets the draft's category and options. Returns
--- "Sunspire (Normal)" or nil when no trial is named.
--- Veteran unless the post says normal (Albert, 1.16.10): "normal" anywhere, or an nSS-style
--- short name, makes it Normal. Also returns the trial short names it saw ("ss" -> "sunspire").
+-- Picks the trial in the Group Finder that the post names (full name, or vSS / nSS style short names),
+-- Veteran unless the post says normal. Sets the draft's category and options. Returns "Sunspire
+-- (Normal)" or nil when no trial is named.
 function Events.WantsVeteran(ev)
     local text = zo_strlower(ev.title .. "\n" .. table.concat(ev.desc, "\n"))
-    -- Plain ifs (1.16.9): in game "(find(...) or ...) and true or false" gave a number.
+    -- Plain ifs: in game "(find(...) or ...) and true or false" gave a number.
     local veteran = true
     if text:find("normal", 1, true) then veteran = false end
     local aliases = {}
@@ -2642,14 +2578,14 @@ function Events:PickTrial(ev)
     -- Trials list the difficulty as the first choice (Normal, Veteran) and the trial second.
     local numDifficulties = GetGroupFinderUserTypeGroupListingNumPrimaryOptions(DRAFT)
     local difficulty = (veteran and numDifficulties >= 2) and 2 or 1
-    -- 2026.12.21.08: the game's own words for Veteran and Normal, so it works in every game language.
+    -- The game's own words for Veteran and Normal, so it works in every game language.
     local wanted = zo_strlower(GetString(veteran and SI_DUNGEONDIFFICULTY2 or SI_DUNGEONDIFFICULTY1))
     for i = 1, numDifficulties do
         local name = zo_strlower(GetGroupFinderUserTypeGroupListingPrimaryOptionByIndex(DRAFT, i))
         if wanted ~= "" and name:find(wanted, 1, true) then difficulty = i end
     end
-    -- The trial list needs an options update after the difficulty (1.16.7 without it found no
-    -- trial). The difficulty is set again after the trial in case the update changed it (1.16.8).
+    -- The trial list needs an options update after the difficulty (without it found no trial). The
+    -- difficulty is set again after the trial in case the update changed it.
     SetGroupFinderUserTypeGroupListingPrimaryOption(DRAFT, difficulty)
     UpdateGroupFinderUserTypeGroupListingOptions(DRAFT)
     self.listingDifficulty = difficulty
@@ -2679,11 +2615,9 @@ function Events:PickTrial(ev)
     return string.format("%s (%s)", options[pick].name, primary ~= "" and primary or (veteran and (GetString(SI_DUNGEONDIFFICULTY2)) or GetString(SI_DUNGEONDIFFICULTY1)))
 end
 
--- Players per role for the listing (1.15.3, Albert): the whole group, not the open slots. The
--- Group Finder shows itself who is there and what's still needed. Each role is the limit of its
--- sign-up section; a trial with no limit for a role gets 2 tanks, 2 healers, 8 DPS. Never fewer
--- than already play that role in the group, never more than the listing's size (DPS trimmed
--- first). nil when nothing gives a number (a custom event with no limits).
+-- Players per role for the listing: the whole group, not the open slots. The Group Finder shows itself
+-- who is there and what's still needed. Each role is the limit of its sign-up section; a trial with no
+-- limit for a role gets 2 tanks, 2 healers, 8 DPS.
 local TRIAL_ROLES = { tank = 2, heal = 2, dps = 8 }
 function Events:ListingRoles(state, isTrial)
     local numRoles = GetGroupFinderUserTypeGroupListingNumRoles(DRAFT)
@@ -2708,9 +2642,9 @@ function Events:ListingRoles(state, isTrial)
     return desired, numRoles
 end
 
--- The trial's playstyle from the post (1.16.0, Albert): "trainer" or "training" is
--- Educational, "zerg" or "loot run" is Speed Run, anything else Standard. Picked by the game's
--- own names for the playstyles. Returns the playstyle value and its name.
+-- The trial's playstyle from the post: "trainer" or "training" is Educational, "zerg" or "loot run" is
+-- Speed Run, anything else Standard. Picked by the game's own names for the playstyles. Returns the
+-- playstyle value and its name.
 function Events:PickPlaystyle(ev)
     local text = zo_strlower(ev.title .. "\n" .. table.concat(ev.desc, "\n"))
     local want = "standard"
@@ -2736,17 +2670,16 @@ local function RolesText(desired)
     return table.concat(parts, ", ")
 end
 
--- Voice (1.16.1, Albert): a post with "learn" in it needs voice chat. The listing ticks Voice
--- Chat Required and says VOICE REQUIRED in the title and the description.
+-- Voice: a post with "learn" in it needs voice chat. The listing ticks Voice Chat Required and says
+-- VOICE REQUIRED in the title and the description.
 local VOICE = "VOICE REQUIRED"
 local function NeedsVoice(ev)
     return zo_strlower(ev.title .. "\n" .. table.concat(ev.desc, "\n")):find("learn") ~= nil
 end
 
--- The listing's description: the description from the sesh post (1.15.2, Albert). The Group
--- Finder shows the roles filled and needed itself. Paragraphs are joined; a list of short lines
--- becomes "a, b, c"; a line like "THERE ARE REQUIREMENTS" takes the list under it ("...: a, b").
--- The first line is left out when it's the title again in capitals. Cut at a word to the limit.
+-- The listing's description: the description from the sesh post. The Group Finder shows the roles
+-- filled and needed itself. Paragraphs are joined; a list of short lines becomes "a, b, c"; a line
+-- like "THERE ARE REQUIREMENTS" takes the list under it ("...: a, b").
 function Events:ListingDescription(state)
     local ev = state.ev
     local paragraphs, current = {}, {}
@@ -2792,10 +2725,9 @@ function Events:ListingDescription(state)
     return voice .. description
 end
 
--- A title the Group Finder takes (1.13.3): letters and spaces only (digits, emoji and symbols
--- become spaces), single spaces, cut at a word to the length limit, ending with a letter.
--- The game allows "four hyphens, apostrophes, or spaces at most" in a title (Albert's test,
--- 1.16.5), so five words. Too many words: day names go first, then words from the end.
+-- A title the Group Finder takes: letters and spaces only (digits, emoji and symbols become spaces), single
+-- spaces, cut at a word to the length limit, ending with a letter. The game allows "four hyphens, apostrophes,
+-- or spaces at most" in a title, so five words. Too many words: day names go first, then words from the end.
 local MAX_TITLE_WORDS = 5
 local DAY_NAMES = { monday = true, tuesday = true, wednesday = true, thursday = true, friday = true, saturday = true, sunday = true }
 local function FitWords(title, maxWords)
@@ -2833,7 +2765,7 @@ end
 
 local function TitleOK(title)
     return title ~= "" and #title <= GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH
-        and #{ IsValidGroupFinderListingTitle(title) } == 0   -- 1.15.1: count violations like ZOS does (select("#") counted a nil return as one)
+        and #{ IsValidGroupFinderListingTitle(title) } == 0   -- count violations like ZOS does (select("#") counted a nil return as one)
 end
 
 function Events:AskListing()
@@ -2870,9 +2802,9 @@ function Events:AskListing()
     })
 end
 
--- 1.16.6: the Group Finder lists a trial at your own difficulty (the game's window switches
--- it with SetVeteranDifficulty when you pick Normal or Veteran), so switch it the same way and
--- create the listing once the game says it changed (or after 3 seconds).
+-- The Group Finder lists a trial at your own difficulty (the game's window switches it with
+-- SetVeteranDifficulty when you pick Normal or Veteran), so switch it the same way and create the
+-- listing once the game says it changed (or after 3 seconds).
 function Events:SwitchDifficultyThen(veteran, fn)
     U.Print(GetString(SI_FURYSGUILDTOOLSET_SWITCHING_YOUR_DIFFICULTY_TO_FOR_THE), veteran and (GetString(SI_DUNGEONDIFFICULTY2)) or GetString(SI_DUNGEONDIFFICULTY1))
     local done = false
@@ -2911,10 +2843,8 @@ function Events:CreateListing(text, switched)
     local title, description = text:match("^([^\n]*)\n?(.*)$")
     title = Trim(title)
     description = Trim(description):sub(1, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH)
-    -- Tidy the title instead of refusing it: digits and symbols out, cut to the limit. If the
-    -- game still won't take it, fall back to the event's name, tidied the same way.
-    -- Order (1.16.3): the event's name with VOICE REQUIRED, the event's name, then the trial's
-    -- name. The first title the game refuses is kept so chat can say why.
+    -- Tidy the title instead of refusing it: digits and symbols out, cut to the limit. If the game
+    -- still won't take it, fall back to the event's name, tidied the same way.
     local typed = title
     local voice = NeedsVoice(ev)
     local names = { title, CleanTitle(title), CleanTitle(ev.title) }
@@ -3031,7 +2961,7 @@ function Events:OnListingResult(result)
     end
 end
 
--- Settings ----------------------------------------------------------------------------------
+-- Settings
 
 function Events:BuildSettings(options)
     self.panel = GT.Settings:AddPage("Events", GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), self:SettingsControls(), true)

@@ -1,22 +1,6 @@
--- Officer actions shared by every module. Nothing here runs without a click from the
--- player, and anything that changes the roster asks for confirmation first, except the
--- opt-in auto-demote and its mail (see below).
---
--- What the game allows an addon to do:
---   GuildDemote / GuildSetRank / GuildRemove / AddToGuildBlacklistByDisplayName are normal
---   (unprotected) API calls, gated only by your rank permissions. We still require a click
---   and a confirmation dialog so nothing happens by accident.
---   Chat: addons cannot send chat messages. We can only open the chat box with a whisper
---   pre-filled; you press Enter.
---   Mail: Warn and Demote open the compose window with recipient, subject and body filled
---   in; you press Send. The one exception is the opt-in "Send the demotion mail
---   automatically" setting: after an auto-demote it sends the mail in the background
---   (Actions.SendMailNow), which costs normal postage. Success is reported only when the
---   server confirms with EVENT_MAIL_SEND_SUCCESS. The kick and blacklist mails (opt-in,
---   per guild) are sent the same way, but only after you click Confirm in the kick window.
---   Raffle ticket confirmations (1.34.44, opt-in) go through the same queue: a batch only
---   after you click Send confirmations and confirm, or one by one if you chose Send automatically.
---   Auto-demote (also opt-in) is the one roster change made without a dialog.
+-- Officer actions shared by every module. Nothing here runs without a click from the player, and
+-- anything that changes the roster asks for confirmation first, except the opt-in auto-demote and its
+-- mail (see below).
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -25,14 +9,14 @@ GT.Actions = Actions
 
 local BLACKLIST_NOTE_MAX = 150
 
--- 1.31.3: the confirm pop-up is the shared one (LibFury), the same in every Fury addon.
+-- The confirm pop-up is the shared one (LibFury), the same in every Fury addon.
 function Actions.Confirm(title, body, onConfirm)
     GT.Theme.Confirm(title, body, nil, onConfirm)
 end
 
--- A small box that asks for a whole number (1 or more), then calls onNumber(n). Used for
--- adding and removing raffle tickets by hand (1.29.0). Confirm stays greyed out until
--- something is typed; Cancel changes nothing.
+-- A small box that asks for a whole number (1 or more), then calls onNumber(n). Used for adding and
+-- removing raffle tickets by hand. Confirm stays greyed out until something is typed; Cancel changes
+-- nothing.
 local NUMBER_DIALOG = "FURYSGUILDTOOLSET_NUMBER"
 local numberDialogRegistered = false
 
@@ -76,8 +60,7 @@ local function NeedMember(guildId, displayName)
     return false
 end
 
--- 2026.12.17.02 (Albert: he kicked someone whose note said they were on vacation): a member's
--- guild note, trimmed, or "" when there is none. Every kick confirm shows it.
+-- A member's guild note, trimmed, or "" when there is none. Every kick confirm shows it.
 function Actions.MemberNote(guildId, displayName)
     local index = GetGuildMemberIndexFromDisplayName(guildId, displayName)
     if not index then return "" end
@@ -160,16 +143,9 @@ function Actions.Demote(guildId, displayName, targetRankIndex, onDone, note)
         end)
 end
 
--- Background mail for the opt-in auto-demote and automatic welcome mails (Albert chose to
--- send these automatically). The game only sends mail while the mailbox is open, so we open
--- it quietly, send, and close it. Waits while you're in combat or using the mail window yourself.
---
--- 1.31.0 (Albert): other addons work the mailbox too (Writ Crafter loots hireling mails as soon
--- as a mailbox opens), and a send made while they take items can get no answer from the server.
--- So the queue waits until the mailbox is closed and no mail has moved for a few seconds,
--- waits again after the mailbox opens, closes it only when the others are done, and tries
--- each mail up to 3 times, a while apart, before it reports a failure.
--- onResult(true) on success, onResult(false, reason) on failure (after the last try).
+-- Background mail for the opt-in auto-demote and automatic welcome mails. The game only sends mail
+-- while the mailbox is open, so we open it quietly, send, and close it. Waits while you're in combat
+-- or using the mail window yourself.
 local mailQueue, mailBusy = {}, false
 local MAIL_TIMEOUT_MS = 15000
 local MAIL_TRIES = 3
@@ -178,8 +154,7 @@ local MAIL_QUIET_MS = 5000               -- no mail moved for this long = other 
 local MAIL_MAX_WAIT_MS = 120000          -- never wait longer than this for others
 local MAIL_POLL_MS = 1000
 
--- 1.34.46: failures that another try can't fix (Albert: a raffle confirmation to his own
--- account retried "You cannot send mail to yourself."). These end the job at once.
+-- Failures that another try can't fix. These end the job at once.
 local MAIL_FINAL = {}
 for _, name in ipairs({ "MAIL_SEND_RESULT_CANT_SEND_TO_SELF", "MAIL_SEND_RESULT_RECIPIENT_NOT_FOUND",
         "MAIL_SEND_RESULT_FAIL_INVALID_NAME", "MAIL_SEND_RESULT_FAIL_IGNORED", "MAIL_SEND_RESULT_FAIL_BLANK_MAIL",
@@ -205,7 +180,7 @@ local function WhenMailQuiet(fn, maxMs)
     check()
 end
 
--- 2026.12.17.18 (Baertram): the other mail events are only watched while a mailbox is open.
+-- The other mail events are only watched while a mailbox is open.
 local MAIL_MOVES = { EVENT_MAIL_INBOX_UPDATE, EVENT_MAIL_READABLE, EVENT_MAIL_REMOVED,
     EVENT_MAIL_TAKE_ATTACHED_ITEM_SUCCESS, EVENT_MAIL_TAKE_ATTACHED_MONEY_SUCCESS }
 
@@ -242,10 +217,9 @@ local function SchedulePump(ms)
     zo_callLater(function() pumpScheduled = false; MailPump() end, ms)
 end
 
--- 2026.12.23.04 (full review A2): SendMail(to, subject, body) goes out through the game's one
--- "mail being written" slot, so gold, a C.O.D. amount or items you left in a mail you started
--- would travel with our mail, and your started mail would be emptied. True while you have a
--- mail started: our mails wait until you send or clear it. The addon never clears it for you.
+-- SendMail(to, subject, body) goes out through the game's one "mail being written" slot, so gold, a
+-- C.O.D. amount or items you left in a mail you started would travel with our mail, and your started
+-- mail would be emptied.
 local function OwnDraft()
     if GetQueuedMoneyAttachment() > 0 or GetQueuedCOD() > 0 then return true end
     for slot = 1, MAIL_MAX_ATTACHED_ITEMS do
@@ -321,14 +295,14 @@ local function RunJob(job)
             if MAIL_FINAL[reason] then job.final = true end
             Finish(false, GetString("SI_SENDMAILRESULT", reason) ~= "" and GetString("SI_SENDMAILRESULT", reason) or tostring(reason))
         end)
-        -- 1.34.47: no answer from the server doesn't mean the mail wasn't sent. Sending it again
-        -- could put two copies in their mailbox, so a mail that timed out is not tried again.
+        -- No answer from the server doesn't mean the mail wasn't sent. Sending it again could put two
+        -- copies in their mailbox, so a mail that timed out is not tried again.
         zo_callLater(function()
             if job.token ~= token then return end
             job.final = true
             Finish(false, "the server didn't answer in time; the mail may still have arrived, so it was not sent again")
         end, MAIL_TIMEOUT_MS)
-        -- 2026.12.23.04: you started a mail of your own while the mailbox opened; try later.
+        -- You started a mail of your own while the mailbox opened; try later.
         if OwnDraft() then
             Finish(false, GetString(SI_FURYSGUILDTOOLSET_MAIL_YOU_STARTED_ONE))
             return
@@ -358,17 +332,16 @@ MailPump = function()
         return
     end
     local job = mailQueue[1]
-    -- 1.34.44: a job stopped before it started (Raffle confirmations: Stop sending) is dropped.
+    -- A job stopped before it started (Raffle confirmations: Stop sending) is dropped.
     if job.cancelled then
         table.remove(mailQueue, 1)
         if job.onResult then job.onResult(false, "stopped") end
         SchedulePump(100)
         return
     end
-    -- 1.34.45: a job with build() gets its subject and text made right before it goes out, so
-    -- it says what is true then (Raffle confirmations: tickets bought while it waited). build()
-    -- returning nothing means the mail isn't needed any more.
-    -- 1.34.46: the game never sends mail to your own account; don't open the mailbox for it.
+    -- A job with build() gets its subject and text made right before it goes out, so it says what is
+    -- true then (Raffle confirmations: tickets bought while it waited). build() returning nothing
+    -- means the mail isn't needed any more.
     if zo_strlower(job.to or "") == zo_strlower(GetDisplayName()) then
         table.remove(mailQueue, 1)
         if job.onResult then job.onResult(false, "self") end
@@ -401,12 +374,12 @@ MailPump = function()
     RunJob(job)
 end
 
--- How many mails are waiting or going out in the background (1.34.45).
+-- How many mails are waiting or going out in the background.
 function Actions.MailsWaiting()
     return #mailQueue
 end
 
--- Returns the job; set job.cancelled = true to drop it if it hasn't started yet (1.34.44).
+-- Returns the job; set job.cancelled = true to drop it if it hasn't started yet.
 function Actions.SendMailNow(to, subject, body, onResult, build)
     local job = { to = to, subject = subject, body = body, onResult = onResult, build = build }
     mailQueue[#mailQueue + 1] = job
@@ -434,10 +407,8 @@ function Actions.DemoteNow(guildId, displayName, targetRankIndex)
     return true, GetFinalGuildRankName(guildId, currentRank + 1), currentRank + 1, GetFinalGuildRankName(guildId, currentRank)
 end
 
--- The ranks you may give someone, as menu entries { label, callback, disabled }; picking one
--- asks for confirmation. Only ranks below your own are offered (the game won't let you set
--- others). 1.34.76: a list for a LibCustomMenu submenu; when nothing can be set, one greyed-out
--- line says why.
+-- The ranks you may give someone, as menu entries { label, callback, disabled }; picking one asks for
+-- confirmation.
 function Actions.RankEntries(guildId, displayName, onDone, demoteNote)
     if not U.IsMember(guildId, displayName) then
         return { { label = string.format(GetString(SI_FURYSGUILDTOOLSET_NAME_IS_NOT_IN_GUILD_ANY_MORE), displayName, U.GuildName(guildId)), disabled = true } }
@@ -447,8 +418,8 @@ function Actions.RankEntries(guildId, displayName, onDone, demoteNote)
     if currentRank and currentRank <= myRank then
         return { { label = string.format(GetString(SI_FURYSGUILDTOOLSET_NAME_IS_AT_OR_ABOVE_YOUR_RANK), displayName), disabled = true } }
     end
-    -- 1.34.52: only the ranks you may set are listed: higher ones need the right to promote,
-    -- lower ones the right to demote. Their current rank stays in the list, as a marker.
+    -- Only the ranks you may set are listed: higher ones need the right to promote, lower ones the
+    -- right to demote. Their current rank stays in the list, as a marker.
     local canPromote = U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
     local canDemote = U.HasPermission(guildId, GUILD_PERMISSION_DEMOTE)
     local entries = {}
@@ -513,8 +484,8 @@ function Actions.Blacklist(guildId, displayName, note, silent)
     local result = AddToGuildBlacklistByDisplayName(guildId, displayName, note)
     if result == GUILD_BLACKLIST_RESPONSE_BLACKLIST_SUCCESSFULLY_ADDED then
         if not silent then U.Print(GetString(SI_FURYSGUILDTOOLSET_BLACKLISTED_IN), displayName, U.GuildName(guildId)) end
-        GT:GetModule("blacklistby"):NoteOwn(guildId, displayName)   -- 2026.12.13.12: Bad Guys "Blacklisted by"
-        -- 2026.12.11.02: blacklisting moves someone up from Watch, so their watch entry goes.
+        GT:GetModule("blacklistby"):NoteOwn(guildId, displayName)   -- Bad Guys "Blacklisted by"
+        -- Blacklisting moves someone up from Watch, so their watch entry goes.
         local hoppers = GT:GetModule("hoppers")
         if hoppers.sv and hoppers:GetWatch(displayName) then
             hoppers:RemoveWatch(displayName)
@@ -587,14 +558,8 @@ function Actions.AppendNote(guildId, displayName, line, onDone)
     end)
 end
 
--- Kick / blacklist window ---------------------------------------------------------
--- Kick, Kick and blacklist and Blacklist all go through one confirm window. When
--- blacklisting it has a reason box (prefilled, you can change it) that becomes the
--- blacklist note and the reason in the mail. A kick from the Inactive tab can mail the
--- member why and that they're welcome back; a blacklist can mail them the reason. Both
--- mails are off until you turn them on in the guild's settings, and the Mail button in the
--- window turns the mail on or off for that one person. The mail is sent after you click
--- Confirm, in the background (normal postage).
+-- Kick / blacklist window
+-- Kick, Kick and blacklist and Blacklist all go through one confirm window.
 
 local MAIL_BODY_MAX = 700
 local removeJob

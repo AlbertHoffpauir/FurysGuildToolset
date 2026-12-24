@@ -1,14 +1,5 @@
--- Bank report (2026.12.07.01, Albert): everything one member did at one guild bank, for the
--- fallout after a guild bank robbery. Right-click a member in any tab > Bank report, or
--- /gt report @name. One window: when they joined (and who invited them), when they left or were
--- kicked, totals (items taken and put back, gold, deposits, the time span), every event or the
--- items added up, and two copies: Copy report (tabs, local time and UTC, plain numbers) for a ZOS
--- ticket, other guild leaders or a spreadsheet, and Copy for Discord (items added up, Discord
--- time codes, parts under Discord's 2,000 characters).
---
--- It reads the History log, or LibHistoire when the log is turned off. Nothing is built or
--- registered until the first report opens, and nothing runs while the window is closed. Your own
--- account name is never written into the copied text.
+-- Bank report: everything one member did at one guild bank, for the fallout after a guild bank
+-- robbery.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -89,9 +80,7 @@ local function Span(seconds)
     return string.format("%d min", m)
 end
 
-------------------------------------------------------------------------------
 -- Reading the member's events
-------------------------------------------------------------------------------
 
 local function IsTheirs(e, name)
     if BANK_TYPES[e.t] or e.t == "join" or e.t == "leave" then return Lower(e.who) == name end
@@ -367,9 +356,7 @@ local function Count(e)
     return nil
 end
 
-------------------------------------------------------------------------------
 -- Copy texts
-------------------------------------------------------------------------------
 
 local function JoinText(r, stamp)
     if not r.join then
@@ -478,9 +465,7 @@ function BR:DiscordParts(r)
     return parts
 end
 
-------------------------------------------------------------------------------
 -- The window
-------------------------------------------------------------------------------
 
 local function Label(name, parent, font, color)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
@@ -508,7 +493,7 @@ function BR:BuildWindow()
     local title = WINDOW_MANAGER:CreateControl("$(parent)Title", win, CT_LABEL)
     title:SetAnchor(TOPLEFT, win, TOPLEFT, 14, 8)
     Th.Window(win)
-    SCENE_MANAGER:RegisterTopLevel(win, false)   -- 2026.12.07.05 (Albert): Esc closes it, like the other windows
+    SCENE_MANAGER:RegisterTopLevel(win, false)   -- Esc closes it, like the other windows
     self.win, self.title = win, title
 
     local x = Th.Button("$(parent)X", win, "X", function() self:Close() end, GetString(SI_FURYSGUILDTOOLSET_CLOSES_THE_REPORT))
@@ -823,9 +808,7 @@ function BR:Draw()
     self:DrawRows()
 end
 
-------------------------------------------------------------------------------
 -- Menus
-------------------------------------------------------------------------------
 
 local function Menu(control, entries)
     ClearMenu()
@@ -901,9 +884,7 @@ function BR:RemoveMenu(control)
     Menu(control, entries)
 end
 
-------------------------------------------------------------------------------
 -- Copies
-------------------------------------------------------------------------------
 
 local function StealthStop()
     if LibFury:HidesGold() then
@@ -925,9 +906,7 @@ function BR:CopyDiscord()
         GetString(SI_FURYSGUILDTOOLSET_ONE_PART_IS_ONE_DISCORD_MESSAGE))
 end
 
-------------------------------------------------------------------------------
 -- Opening
-------------------------------------------------------------------------------
 
 -- Opens the report for displayName in guildId (nil or 0: the guild they last used the bank in).
 function BR:Open(displayName, guildId)

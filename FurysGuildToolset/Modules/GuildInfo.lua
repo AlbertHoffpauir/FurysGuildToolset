@@ -1,20 +1,5 @@
--- Guild tab (2026.12.17.05, Albert: "Track down everything the in game guild management interface
--- does ... show me how we can fill those holes", then "C3/J2 I want it ... do it"). The first tab:
--- the guild as a whole, the parts of the game's Guild home, Guild listing and Ranks screens that
--- the Toolset didn't have. One guild at a time (Guild drop-down), three views:
---   About us and MOTD       the message of the day and About us, read and edit (Save asks first);
---                           Post in guild chat; a line with members, trader, keep and applications;
---                           Release keep ownership (the game's own dialog asks).
---   Guild finder listing    every field of the game's Guild listing screen; Save listing (asks
---                           first) saves them all at once; Copy listing from another guild; Put
---                           guild link in chat.
---   Ranks and permissions   pick a rank (Rank drop-down), then every permission with a check box
---                           (2026.12.17.06, Albert). Rank editing (Albert J2): click a permission to
---                           turn it on or off; Edit rank renames, moves, adds, deletes or changes
---                           the rank's icon. Each change asks first, then saves all ranks
---                           at once, the way the game's Ranks screen saves.
--- Every call here is a public game call (ESOUI API list), gated by the same rank permissions as
--- the game's own screens. Nothing changes without a click and a confirm.
+-- Guild tab. The first tab: the guild as a whole, the parts of the game's Guild home, Guild listing
+-- and Ranks screens that the Toolset didn't have.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -40,7 +25,7 @@ local VIEWS = {
 local VIEW_BY_ID = {}
 for _, v in ipairs(VIEWS) do VIEW_BY_ID[v.id] = v end
 
--- Helpers --------------------------------------------------------------------------------------
+-- Helpers
 
 local function GuildChannel(guildId)
     for i = 1, GetNumGuilds() do
@@ -112,7 +97,7 @@ function GI:Listen()
     end)
 end
 
--- Panel building blocks --------------------------------------------------------------------------
+-- Panel building blocks
 
 local function Label(name, parent, text, font, color)
     local T = GT.Theme
@@ -153,7 +138,7 @@ local function Fill(ui, edit, text)
     ui.filling = false
 end
 
--- View: About us and MOTD ------------------------------------------------------------------------
+-- View: About us and MOTD
 
 function GI:BuildAbout(parent)
     local T = GT.Theme
@@ -161,9 +146,9 @@ function GI:BuildAbout(parent)
     local ui = { root = root }
     self.aboutUI = ui
 
-    -- 2026.12.17.05 fix (Albert's screenshot): every part is placed from the top of the page with
-    -- a TOP anchor on both sides. A RIGHT anchor also pins the vertical middle, which put both
-    -- boxes in the middle of the page on top of each other.
+    -- Fix: every part is placed from the top of the page with a TOP anchor on both sides. A RIGHT
+    -- anchor also pins the vertical middle, which put both boxes in the middle of the page on top of
+    -- each other.
     local function Box(key, title, maxChars, tip, y, bottom)
         local head = Label("$(parent)" .. key .. "Head", root, title, T.FONT_HEADER, T.BLUE)
         head:SetAnchor(TOPLEFT, root, TOPLEFT, 0, y)
@@ -290,7 +275,7 @@ function GI:AboutFooter()
     local guildId = self:Guild()
     local footer = {}
     local dirtyMotd, dirtyAbout = self:AboutDirty("motd"), self:AboutDirty("about")
-    -- A to Z (Albert: buttons with no better order go A to Z).
+    -- A to Z.
     footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_POST_MOTD_IN_GUILD_CHAT),
         tip = string.format(GetString(SI_FURYSGUILDTOOLSET_PUTS_THE_MESSAGE_OF_THE_DAY_IN_CHAT), CHAT_MAX),
         fn = function() self:PutInChat(guildId, self.aboutUI and self.aboutUI.motd.edit:GetText() or GetGuildMotD(guildId)) end }
@@ -322,7 +307,7 @@ function GI:AboutExportLines()
     return lines
 end
 
--- View: Guild finder listing ---------------------------------------------------------------------
+-- View: Guild finder listing
 
 local ROLES = { LFG_ROLE_TANK, LFG_ROLE_HEAL, LFG_ROLE_DPS }
 
@@ -672,7 +657,7 @@ function GI:FinderExportLines()
     }
 end
 
--- View: Ranks and permissions --------------------------------------------------------------------
+-- View: Ranks and permissions
 
 -- The ranks as the game has them, in order (1 = guild master).
 function GI:ReadRanks(guildId)
@@ -814,8 +799,7 @@ function GI:RankEditEntries(guildId, rankId)
             end)
         end)
     end }
-    -- 2026.12.17.09 (Albert: "change icon does nothing"): a second menu opened from a menu item's
-    -- click closed again at once. The icons are a submenu now.
+    -- A second menu opened from a menu item's click closed again at once. The icons are a submenu now.
     entries[#entries + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CHANGE_ICON), entries = self:IconEntries(guildId, rankId) }
     if not isGM and i > 2 then
         entries[#entries + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_MOVE_UP_ASKS_FIRST), callback = function() self:AskMove(guildId, rankId, -1) end }
@@ -926,9 +910,8 @@ function GI:AskDelete(guildId, rankId)
     end)
 end
 
--- 2026.12.17.06 (Albert: "pick a rank and then see all the permissions it has with check boxes"):
--- a Rank drop-down, then one row per permission with a check box. Click a row (or right-click it)
--- to turn that permission on or off for the rank; it asks first.
+-- A Rank drop-down, then one row per permission with a check box. Click a row (or right-click it) to
+-- turn that permission on or off for the rank; it asks first.
 local BOX_ON = "|t24:24:EsoUI/Art/Buttons/checkbox_checked.dds|t"
 local BOX_OFF = "|t24:24:EsoUI/Art/Buttons/checkbox_unchecked.dds|t"
 local BOX_ON_LOCKED = "|t24:24:EsoUI/Art/Buttons/checkbox_checked_disabled.dds|t"
@@ -1077,7 +1060,7 @@ function GI:RanksExportLines()
     return lines
 end
 
--- The tab ----------------------------------------------------------------------------------------
+-- The tab
 
 -- Called on every redraw while the tab is shown, and on events: reads the game into the boxes.
 function GI:Reload(force)

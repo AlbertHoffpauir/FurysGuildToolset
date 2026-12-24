@@ -1,24 +1,7 @@
--- Guild bank restack (1.34.86): puts part stacks of the same item in a guild bank back
--- together, so the bank holds 1 full stack where it held 3 small ones.
---
--- The idea comes from Roomba (ESOUI 402) by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and
--- silvereyes. Roomba's code is under CC BY-NC-SA, so none of it is used here: this is our own
--- code, built from the idea. Thank you for the idea.
---
--- The game has no call that moves items inside a guild bank, so each item goes the long way:
--- its part stacks are taken out into your bag one by one, then put back in as full stacks.
--- Every move shows in guild history as a withdrawal and a deposit by you, and Bank alerts
--- count a stack put back whole as returned.
---
--- Items you carry yourself (bag or craft bag) are fine: the toolset counts what you had
--- before it starts and only ever puts back what came out of the bank. A merged stack that
--- holds some of yours is split first.
---
--- 2026.12.12.01 (Albert): lite mode (restack each item as you put it in) is gone. It pulled
--- items back out while you were still depositing; put everything in, then press Restack.
---
--- Off means off: while the feature is off nothing is registered at all. While it is on, only
--- the guild bank open/close events are, until you open a guild bank.
+-- Guild bank restack: puts part stacks of the same item in a guild bank back together, so the bank
+-- holds 1 full stack where it held 3 small ones. The idea comes from Roomba (ESOUI 402) by
+-- Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes. Roomba's code is under CC BY-NC-SA, so
+-- none of it is used here: this is our own code, built from the idea. Thank you for the idea.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -42,9 +25,9 @@ end
 
 
 Restack.defaults = {
-    enabled = false,   -- every feature starts turned off on a new install (Albert's rule)
+    enabled = false,   -- every feature starts turned off on a new install
     ask = true,        -- confirm before a restack starts
-    last = {},         -- 2026.12.11.03: [guildId] = { ts, freed } of the last restack, for the Bank tab
+    last = {},         -- [guildId] = { ts, freed } of the last restack, for the Bank tab
 }
 
 function Restack:Initialize(sv)
@@ -64,9 +47,7 @@ function Restack:Listen()
     end
 end
 
-------------------------------------------------------------------------------
 -- Guild bank open / close
-------------------------------------------------------------------------------
 
 function Restack:OnOpen()
     self.list, self.allowed = nil, nil
@@ -112,9 +93,7 @@ function Restack:ScanSoon()
     end)
 end
 
-------------------------------------------------------------------------------
 -- Finding part stacks
-------------------------------------------------------------------------------
 
 -- Can you take out and put in at this guild's bank?
 function Restack:Allowed(guildId)
@@ -160,9 +139,7 @@ function Restack:Scan()
     self.stacks, self.after = stacks, after
 end
 
-------------------------------------------------------------------------------
 -- The button on the game's key strip at the guild bank
-------------------------------------------------------------------------------
 
 function Restack:BuildKeys()
     self.keys = {
@@ -171,11 +148,11 @@ function Restack:BuildKeys()
             name = function() return self:KeyText() end,
             keybind = "FURYGMT_RESTACK",
             callback = function() Restack.KeyPressed() end,
-            -- 1.34.87 (Albert: show it at the guild bank like Roomba does): the button is always
-            -- there while the bank is open, greyed out when there is nothing to restack.
+            -- The button is always there while the bank is open, greyed out when there is nothing to
+            -- restack.
             visible = function() return self.run ~= nil or self.allowed ~= false end,
-            -- 1.34.89 (Albert): with nothing to restack it is a Rescan button, so it is only
-            -- greyed out while the bank is being checked.
+            -- With nothing to restack it is a Rescan button, so it is only greyed out while the bank
+            -- is being checked.
             enabled = function() return self.run ~= nil or self.list ~= nil end,
         },
     }
@@ -201,7 +178,7 @@ function Restack.KeyPressed()
     if now - lastPress < 400 then return end
     lastPress = now
     if not (self.sv and self.sv.enabled) or not IsGuildBankOpen() then return end
-    if GT.BankJunk and GT.BankJunk.run then return end   -- 2026.12.18.03: one bank job at a time
+    if GT.BankJunk and GT.BankJunk.run then return end   -- one bank job at a time
     if self.run then
         self:Stop()
     elseif self.list and #self.list == 0 then
@@ -211,7 +188,7 @@ function Restack.KeyPressed()
     end
 end
 
--- Looks through the bank again (1.34.89) and says what it found.
+-- Looks through the bank again and says what it found.
 function Restack:Rescan()
     self:Scan()
     self:UpdateKeys()
@@ -242,9 +219,7 @@ function Restack:Ask()
     end)
 end
 
-------------------------------------------------------------------------------
 -- Counting an item in your bag and craft bag
-------------------------------------------------------------------------------
 
 -- Your bag's stacks of this item: { { slot =, count = }, ... }
 local function BagStacks(id)
@@ -270,7 +245,7 @@ local function ItemName(group)
     return zo_strformat("<<1>>", GetItemLinkName(group.link))
 end
 
--- Free slots in the open guild bank, and its size (1.34.88: for the summary).
+-- Free slots in the open guild bank, and its size (for the summary).
 local function BankFree()
     local size = GetBagSize(BAG_GUILDBANK)
     return size - GetNumBagUsedSlots(BAG_GUILDBANK), size
@@ -292,12 +267,8 @@ local function Move(fromBag, fromSlot, toBag, toSlot, count)
     end
 end
 
-------------------------------------------------------------------------------
--- Running a restack: one item at a time, one move at a time
-------------------------------------------------------------------------------
--- run = { list, guildId, index, group, own, phase ("take" or "put"), takeIndex,
---         expect (what Have() should read once the last move went through), since, tries,
---         taken (stacks taken out), put (stacks put back), stacksBefore, stacksAfter, done }
+-- Running a restack: one item at a time, one move at a time. The fields of `run` are listed in
+-- docs/CODE-NOTES.md.
 
 function Restack:Start(list, guildId)
     self.run = {
@@ -524,7 +495,7 @@ function Restack:Stop()
     self:UpdateWindow()
 end
 
--- 2026.12.11.03 (Albert): the Bank tab shows each guild's last restack.
+-- The Bank tab shows each guild's last restack.
 function Restack:Remember(run)
     if run.done == 0 then return end
     self.sv.last = self.sv.last or {}
@@ -586,9 +557,7 @@ function Restack:End()
     self:UpdateKeys()
 end
 
-------------------------------------------------------------------------------
 -- The progress window (made the first time a restack runs)
-------------------------------------------------------------------------------
 
 function Restack:BuildWindow()
     local T = GT.Theme
@@ -614,7 +583,7 @@ function Restack:BuildWindow()
     local track = T.Rect("$(parent)Track", win, T.EDGE, DL_CONTROLS, 1)
     track:SetAnchor(TOPLEFT, win, TOPLEFT, 18, 86)
     track:SetDimensions(444, 12)
-    local fill = T.Rect("$(parent)Fill", win, T.ESO and T.SUB or T.VIOLET, DL_CONTROLS, 2)   -- 2026.12.19.12: ESO accent is white
+    local fill = T.Rect("$(parent)Fill", win, T.ESO and T.SUB or T.VIOLET, DL_CONTROLS, 2)   -- ESO accent is white
     fill:SetAnchor(TOPLEFT, track, TOPLEFT, 0, 0)
     fill:SetDimensions(0, 12)
 
@@ -627,7 +596,7 @@ function Restack:BuildWindow()
         GetString(SI_FURYSGUILDTOOLSET_STOPS_AFTER_THE_ITEM_IN_HAND))
     stop:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
 
-    -- 1.34.88 (Albert): the summary when it ends, in two columns, with a Close button.
+    -- The summary when it ends, in two columns, with a Close button.
     local names = WINDOW_MANAGER:CreateControl("$(parent)SumNames", win, CT_LABEL)
     names:SetFont(T.FONT_BODY)
     names:SetColor(T.SUB:UnpackRGBA())
@@ -695,9 +664,7 @@ function Restack:UpdateWindow()
         run.stopping and (GetString(SI_FURYSGUILDTOOLSET_STOPPING_AFTER_THIS_ITEM)) or ""))
 end
 
-------------------------------------------------------------------------------
 -- Settings
-------------------------------------------------------------------------------
 
 function Restack:BuildSettings(options)
     local sv, d = self.sv, self.defaults

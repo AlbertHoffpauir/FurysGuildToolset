@@ -1,26 +1,16 @@
--- Removed members (2026.12.20.03, Albert: "track the guild rank of people removed from guild. We
--- remove inactive accounts and sometimes they come back and I would like to know their rank so I
--- can restore it").
---
+-- Removed members.
 -- How the old rank is known:
 --   * lastRank: the rank of every current member, saved at login and kept up to date by the
 --     roster events. When someone leaves or is kicked (seen live, or found missing at the next
 --     login), their saved rank is kept in `removed`.
---   * Roster history (LibHistoire and the History tab log): joins, promotions and demotions carry
---     the rank, so people who left before this existed still get their last rank when the history
---     we have shows it.
--- The game gives rank ids that stay the same when a rank is renamed or moved; the name at the
--- time is kept too, for a rank that was deleted since.
--- Nothing changes on its own: "Give back old rank" asks first (Albert's report-only rule).
 
 local GT = FurysGuildToolset
 local U = GT.Util
 local A = GT.Actions
 local Members = GT:GetModule("members")
 
--- 2026.12.20.04 (Albert: "something to draw attention that the person who just joined is a
--- returning member"): for this many days after they rejoin, their name is gold with the game's
--- returning player icon on the Members tab, and on the Recruiting tab's Applications view.
+-- For this many days after they rejoin, their name is gold with the game's returning player icon on
+-- the Members tab, and on the Recruiting tab's Applications view.
 local RETURN_DAYS = 14
 local RETURN_ICON = "|t18:18:EsoUI/Art/DailyLoginRewards/Keyboard/returningplayerrewards_up.dds|t"
 local RETURN_COLOR = "D4AF37"
@@ -64,9 +54,9 @@ function Members:GetRemoved(guildId, name)
     return nil
 end
 
--- 2026.12.21.08: Forget old rank (or a rank set after they came back) keeps a small note of the
--- departure that was forgotten. The History tab log is read again at every load, and without the
--- note that departure came back after /reloadui. A later departure is remembered as usual.
+-- Forget old rank (or a rank set after they came back) keeps a small note of the departure that was
+-- forgotten. The History tab log is read again at every load, and without the note that departure came
+-- back after /reloadui. A later departure is remembered as usual.
 function Members:ForgetRemoved(guildId, name)
     local list = self.sv.removed[guildId]
     local rec = list and list[name]
@@ -202,9 +192,6 @@ function Members:CheckRemovedAtLogin()
 end
 
 -- "@name is back in Guild. Their rank before they left: Officer (left 2026-11-03)."
--- 2026.12.20.04: on screen (and in the chat and Command Center's inbox), for every returning
--- member; the "give it back" hint only when the old rank is above the one they have now and
--- you may promote in that guild.
 function Members:TellReturning(guildId, names)
     if not self.sv.returnAlert or #names == 0 then return end
     for _, name in ipairs(names) do

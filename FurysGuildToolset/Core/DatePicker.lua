@@ -1,17 +1,7 @@
--- 1.34.18 (Albert): a calendar date and time picker. ESO has no calendar control, so this is a
--- small window of our own: a month grid to click a day on, hour and minute buttons, AM / PM,
--- and a line saying exactly what you picked. All times are your local time, like the rest of
--- the raffle. The raffle uses it for when ticket sales start and end.
---
--- GT.DatePicker:Open(opts)
---   opts.title   window title
---   opts.what    "Sales end": the start of the line under the calendar
---   opts.value   the time shown when it opens (a timestamp; default now)
---   opts.min     days that end before this timestamp are greyed out (optional)
---   opts.check   function(ts) returning a reason text when ts can't be used (optional)
---   opts.okText  the button text (default "Set")
---   opts.okTip   the button's hover tip
---   opts.onPick  function(ts), called with the picked time
+-- A calendar date and time picker. ESO has no calendar control, so this is a small window of our own:
+-- a month grid to click a day on, hour and minute buttons, AM / PM, and a line saying exactly what you
+-- picked. All times are your local time, like the rest of the raffle. The raffle uses it for when
+-- ticket sales start and end.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -40,7 +30,7 @@ local function Weekday(y, m, d)
     return os.date("*t", os.time({ year = y, month = m, day = d, hour = 12 })).wday
 end
 
--- "Monday, December 1, 8:00 PM" (1.34.50: or 20:00, with the 24-hour clock picked in Fury's Command Center)
+-- "Monday, December 1, 8:00 PM" (with the 24-hour clock picked in Fury's Command Center)
 local function LongDate(ts)
     local text = GT.Theme.OsDate("%A, %B %d, ", ts):gsub(" 0(%d)", " %1")
     return text .. GT.Theme.Time(ts)
@@ -50,7 +40,7 @@ end
 local function Span(seconds)
     seconds = math.max(0, seconds)
     local d, h, m = math.floor(seconds / 86400), math.floor(seconds % 86400 / 3600), math.floor(seconds % 3600 / 60)
-    -- 2026.12.19.11: the plural is its own text in each language (no English "s" added).
+    -- The plural is its own text in each language (no English "s" added).
     local function Part(n, one, many) return n == 1 and string.format("%d %s", n, GetString(one)) or string.format(GetString(many), n) end
     local function Day(n) return Part(n, SI_FURYSGUILDTOOLSET_DAY, SI_FURYSGUILDTOOLSET_SPAN_DAYS) end
     local function Hour(n) return Part(n, SI_FURYSGUILDTOOLSET_HOUR, SI_FURYSGUILDTOOLSET_SPAN_HOURS) end
@@ -243,7 +233,7 @@ function DP:Refresh()
         self:PaintCell(cell)
     end
 
-    -- 1.34.50: with the 24-hour clock the hour runs 0 to 23 and the AM / PM button is put away.
+    -- With the 24-hour clock the hour runs 0 to 23 and the AM / PM button is put away.
     local clock24 = T.Clock24()
     local h12 = self.hour % 12
     if h12 == 0 then h12 = 12 end

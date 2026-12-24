@@ -1,10 +1,6 @@
--- Automatic actions: a record of everything the addon does by itself (auto-demote, the
--- automatic demotion mail, adding hoppers to the watchlist), with the reason behind each
--- one. Each action also shows a notice on screen and a breakdown in chat as it happens.
---
--- Nothing is assumed: a demotion is marked confirmed only when the server reports the new
--- rank (EVENT_GUILD_MEMBER_RANK_CHANGED, or the roster shows it), and a mail only when the
--- server answers EVENT_MAIL_SEND_SUCCESS (see Actions.SendMailNow).
+-- Automatic actions: a record of everything the addon does by itself (auto-demote, the automatic
+-- demotion mail, adding hoppers to the watchlist), with the reason behind each one. Each action also
+-- shows a notice on screen and a breakdown in chat as it happens.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -35,12 +31,12 @@ function AutoLog:Initialize(sv)
             e.mail, e.mailReason = "failed", "interrupted by a reload or logout"
         end
     end
-    -- 2026.12.13.26 (Albert, B1): a hopper put on the watchlist is already counted as new on the
-    -- Bad Guys tab, so it never counts as new here too (older entries lose the mark once).
+    -- A hopper put on the watchlist is already counted as new on the Bad Guys tab, so it never counts
+    -- as new here too (older entries lose the mark once).
     for _, e in ipairs(sv.entries) do
         if e.kind == "watchlist" then e.new = nil end
     end
-    self:Prune()   -- 2026.12.11.05: no tab of its own; History shows it as the Auto category
+    self:Prune()   -- no tab of its own; History shows it as the Auto category
     self.alertEntries = {}
     -- Registering with the scene manager makes Esc close the alert and shows the mouse cursor.
     SCENE_MANAGER:RegisterTopLevel(FurysGuildToolset_AutoAlert, false)
@@ -93,7 +89,7 @@ function AutoLog:CountNew()
     return n
 end
 
--- Notices -------------------------------------------------------------------
+-- Notices
 
 -- Large center-screen notice plus a note in the shared alert stack.
 function AutoLog:Notice(title, subtitle, sound)
@@ -109,10 +105,10 @@ function AutoLog:Notice(title, subtitle, sound)
 end
 
 local function Time(ts)
-    return GT.Theme.Time(ts)   -- 1.34.48: 12 or 24 hour clock, as set in Fury's Command Center
+    return GT.Theme.Time(ts)   -- 12 or 24 hour clock, as set in Fury's Command Center
 end
 
--- Alert window ----------------------------------------------------------------
+-- Alert window
 
 -- Shows the alert window for an auto-demote, or adds it to the one already showing.
 function AutoLog:ShowAlert(entry)
@@ -132,8 +128,8 @@ function AutoLog:ShowAlert(entry)
     FurysGuildToolset_AutoAlertBody:SetText(table.concat(lines, "\n"))
     FurysGuildToolset_AutoAlert:SetHeight(20 + FurysGuildToolset_AutoAlertTitle:GetTextHeight() + 14 + FurysGuildToolset_AutoAlertBody:GetTextHeight() + 18 + 30 + 20)
     PlaySound(SOUNDS.GENERAL_ALERT_ERROR)
-    -- 2026.12.23.05 (full review C9): the window does not open (and take the mouse) in the middle
-    -- of a fight. The sound plays now; the window opens when the fight is over.
+    -- The window does not open (and take the mouse) in the middle of a fight. The sound plays now; the
+    -- window opens when the fight is over.
     if not IsUnitInCombat("player") then
         U.ShowOnTop(FurysGuildToolset_AutoAlert)
         return
@@ -157,7 +153,7 @@ function AutoLog:OpenLogFromAlert()
     GT.Report:Show("auto")
 end
 
--- Auto-demote ---------------------------------------------------------------
+-- Auto-demote
 
 -- info: guildId, name, fromRank, toRank, toRankIndex, kind, amount ("52 stacks"),
 -- rule ("demote at 50 stacks in 24h"), windowHours, firstTs, lastTs,
@@ -259,16 +255,16 @@ function AutoLog:RecordCapReached(limit)
     U.Inbox(string.format(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED_THIS_SESSION), limit), "warn", "bank")
 end
 
--- Hopper added to the watchlist. 2026.12.13.26 (Albert, B1 + C5): kept here for the record only.
--- It doesn't count as new (Bad Guys counts the hopper), and the hopper's own alert says it was
--- added to the watchlist, so there is no second chat line or inbox notice.
+-- Hopper added to the watchlist. Kept here for the record only. It doesn't count as new (Bad Guys
+-- counts the hopper), and the hopper's own alert says it was added to the watchlist, so there is no
+-- second chat line or inbox notice.
 function AutoLog:RecordWatchlist(guildId, name, reason)
     local entry = self:Add({ kind = "watchlist", g = guildId, guild = U.GuildName(guildId), who = name, reason = reason })
     entry.new = nil
 end
 
--- 2026.12.13.26 (Albert, C1): words for the newest entry not reviewed yet, for the History line
--- and the Command Center: "Auto-demoted @Name in Guild". nil when nothing is new.
+-- Words for the newest entry not reviewed yet, for the History line and the Command Center:
+-- "Auto-demoted @Name in Guild". nil when nothing is new.
 local KIND_WORD = { demote = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_2), skipped = GetString(SI_FURYSGUILDTOOLSET_NOT_DEMOTED), cap = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED), watchlist = GetString(SI_FURYSGUILDTOOLSET_WATCHLISTED) }
 function AutoLog:NewestNewText()
     local entries = self.sv.entries
@@ -290,7 +286,7 @@ function AutoLog:ShowNew()
     GT.Report:Show("auto")
 end
 
--- Report tab ------------------------------------------------------------------
+-- Report tab
 
 local KIND_LABEL = {
     demote = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_3),
@@ -359,7 +355,7 @@ local function FindBankCase(e)
 end
 
 function AutoLog:GetRow(e)
-    -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
+    -- One row of columns.
     local details
     if e.kind == "demote" then
         details = zo_strformat(GetString(SI_FURYSGUILDTOOLSET_TO_TOOK), e.fromRank or "?", e.toRank, e.amount)
@@ -395,7 +391,7 @@ function AutoLog:GetRow(e)
     return GT.Report.AddMenu({ cells = cells, sortKeys = { [2] = -(e.ts or 0) }, tooltip = self:GetTooltip(e) }, actions)
 end
 
--- 2026.12.11.07 (Albert): Show, Guild and History's search box narrow the list.
+-- Show, Guild and History's search box narrow the list.
 local SHOW_CHOICES = {
     { id = "all", label = GetString(SI_FURYSGUILDTOOLSET_EVERYTHING) },
     { id = "new", label = GetString(SI_FURYSGUILDTOOLSET_NEW_2) },
@@ -419,7 +415,7 @@ function AutoLog:Matches(e)
     if f.show == "demote" and e.kind ~= "demote" then return false end
     if f.show == "skipped" and e.kind ~= "skipped" and e.kind ~= "cap" then return false end
     if f.show == "watchlist" and e.kind ~= "watchlist" then return false end
-    if not GT.Report.GuildShown(f.guildId, e.g) then return false end   -- 2026.12.11.09: several guilds
+    if not GT.Report.GuildShown(f.guildId, e.g) then return false end   -- several guilds
     local search = zo_strlower(zo_strtrim(GT.HistoryTab.filter.search or ""))
     if search ~= "" then
         local text = zo_strlower(table.concat({ e.who or "", e.guild or "", e.reason or "", e.rule or "", e.toRank or "" }, " "))
@@ -437,7 +433,7 @@ function AutoLog:GetVisible()
     return list
 end
 
--- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
+-- The columns, the same look as the Members tab (click a heading to sort).
 function AutoLog:TabColumns()
     local columns = {
         { title = GetString(SI_FURYSGUILDTOOLSET_NEW_2), width = 44, tip = GetString(SI_FURYSGUILDTOOLSET_NEW_NOT_REVIEWED_YET_RIGHT_CLICK) },
@@ -481,7 +477,7 @@ function AutoLog:TabSummary()
     return string.format(GetString(SI_FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_NEWEST_FIRST_KEPT_DAYS), self.sv.keepDays)
 end
 
--- The buttons under History > Auto (2026.12.11.05: the Auto tab's own footer before).
+-- The buttons under History > Auto (the Auto tab's own footer before).
 function AutoLog:Footer()
     local f = self:Filter()
     return {
@@ -502,7 +498,7 @@ function AutoLog:Footer()
     }
 end
 
--- Settings ------------------------------------------------------------------
+-- Settings
 
 function AutoLog:TestAlert()
     self:ShowAlert({ ts = GetTimeStamp(), who = "@Example", fromRank = GetString(SI_FURYSGUILDTOOLSET_MEMBER), toRank = GetString(SI_FURYSGUILDTOOLSET_RECRUIT),
@@ -512,7 +508,7 @@ end
 function AutoLog:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
     options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS),
-      -- 1.34.84: "on" while at least one guild you get alerts from auto-demotes.
+      -- "on" while at least one guild you get alerts from auto-demotes.
       state = function()
           local bank = GT:GetModule("bank")
           for _, guildId in ipairs(GT.Util.GetGuildIds()) do

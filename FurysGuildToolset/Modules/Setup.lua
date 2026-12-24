@@ -1,13 +1,8 @@
--- Start here (1.34.82): a first-time walkthrough, one step at a time, in LibFury's walkthrough
--- window. It opens once on a new install (when the report window first opens) and again with
--- the Start here button in the report window's title bar, /gt start, or the Start here button
--- in Guild Toolset settings. Until 1.34.81 Start here was a page inside the report window with
--- the same switches; Albert: one place for settings, and a guide that walks you through it.
---
--- Every switch here reads and writes the same saved setting as Guild Toolset settings; nothing
--- here is a second copy. Everything still starts turned off on a new install. When you close
--- Guild Toolset settings, or the walkthrough, with a change that needs a reload, a pop-up asks
--- to reload (with Cancel).
+-- Start here: a first-time walkthrough, one step at a time, in LibFury's walkthrough window. It opens
+-- once on a new install (when the report window first opens) and again with the Start here button in
+-- the report window's title bar, /gt start, or the Start here button in Guild Toolset settings. Until
+-- 1.34.81 Start here was a page inside the report window with the same switches; one place for
+-- settings, and a guide that walks you through it.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -60,11 +55,6 @@ local function OpenCrierSettings()
 end
 
 -- Every feature on the page, in the order a new officer is likely to want them.
---   get / set   read and change the same saved setting the settings page does
---   reload      true when the change only takes effect after a reload
---   perGuild    true when it only works in guilds ticked in step 2 of the walkthrough
---   tab         the report tab it belongs to
---   settings    opens its settings
 local FEATURES = {
     {
         id = "members", name = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_5), always = true, tab = "members",
@@ -129,7 +119,7 @@ local FEATURES = {
         settings = function() OpenPanel(Module("recruit").panel) end,
     },
     {
-        -- 2026.12.21.09: the Applications log has its own switch on the Recruiting page; the guide shows it too.
+        -- The Applications log has its own switch on the Recruiting page; the guide shows it too.
         id = "applog", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS), reload = true,
         text = GetString(SI_FURYSGUILDTOOLSET_KEEPS_EVERY_GUILD_APPLICATION_IN_A),
         get = function() return Module("recruit").sv.appLog end,
@@ -184,8 +174,8 @@ local FEATURES = {
     },
 }
 
--- 1.31.0 (Albert): the report window's settings gear opens the settings of the tab you're on.
--- Tabs that share a feature's settings; any other tab opens the main settings page.
+-- The report window's settings gear opens the settings of the tab you're on. Tabs that share a
+-- feature's settings; any other tab opens the main settings page.
 local TAB_SETTINGS_ALIAS = { sales = "trader", auto = "bank", group = "events" }
 
 local function FeatureForTab(tabId)
@@ -284,8 +274,8 @@ function Setup:Reload()
         function() ReloadUI("ingame") end)
 end
 
--- 1.34.82: closing Guild Toolset settings (or the walkthrough) with a change that only starts
--- after a reload asks once to reload. Cancel waits; it asks again only when something else changes.
+-- Closing Guild Toolset settings (or the walkthrough) with a change that only starts after a reload
+-- asks once to reload. Cancel waits; it asks again only when something else changes.
 function Setup:AskReload()
     if not self:NeedsReload() then return end
     local key = self:WaitingKey()
@@ -315,14 +305,8 @@ function Setup:WatchSettings()
     end)
 end
 
-------------------------------------------------------------------------------
 -- The walkthrough
--- 2026.12.18.01: rewritten in plain words, one subject per step.
--- 2026.12.21.09 (Albert: "like teaching a 12 year old"): one job per step, short numbered lines,
--- and a try-it button where there is something to open. The bank is two steps (catch theft,
--- keep it tidy), a guild's days and limits sit next to the switch they belong to, recruiting
--- has its own step, and LibHistoire and the keys are one line each on the last step.
-------------------------------------------------------------------------------
+-- Rewritten in plain words, one subject per step.
 local NOTE_FIRST = GetString(SI_FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART)
 local NOTE_MIDDLE = GetString(SI_FURYSGUILDTOOLSET_REST_YOUR_MOUSE_ON_A_SWITCH)
 local NOTE_GUILD = GetString(SI_FURYSGUILDTOOLSET_THESE_ARE_THE_BASICS_FOR_ONE)
