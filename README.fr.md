@@ -631,3 +631,7 @@ Code source : [GitHub](https://github.com/AlbertHoffpauir/FurysGuildToolset)
 ## Licence
 
 Libre d'utilisation et de partage à des fins non commerciales sous la **PolyForm Noncommercial License 1.0.0** (le fichier LICENSE sur GitHub). Le vendre, ou tout autre usage commercial, nécessite une licence séparée de ma part : envoyez-moi un message privé sur ESOUI.
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

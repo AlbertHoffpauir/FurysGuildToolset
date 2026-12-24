@@ -631,3 +631,7 @@ ESO 把公会的记录锁在游戏里。在这里，每个标签页都有 **导�
 ## 许可证
 
 在 **PolyForm Noncommercial License 1.0.0** 下，可免费用于非商业目的并分享（见 GitHub 上的 LICENSE 文件）。出售或任何其他商业用途需要另外取得我的授权：请在 ESOUI 上给我发私信。
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

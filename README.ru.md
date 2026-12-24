@@ -631,3 +631,7 @@ ESO держит записи вашей гильдии запертыми вн�
 ## Лицензия
 
 Можно бесплатно использовать и распространять в некоммерческих целях по лицензии **PolyForm Noncommercial License 1.0.0** (файл LICENSE на GitHub). Продажа или любое другое коммерческое использование требуют отдельной лицензии от меня: напишите мне личное сообщение на ESOUI.
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

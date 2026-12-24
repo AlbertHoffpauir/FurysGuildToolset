@@ -138,7 +138,7 @@ local function PrevMonth(y, m) if m == 1 then return y - 1, 12 end return y, m -
 
 -- Reading the sesh calendar copy
 
-local function Trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
+local function Trim(s) return zo_strtrim(tostring(s or "")) end
 
 -- "8pm", "8 PM", "8:30pm", "8:30 p.m.", "20:00" -> "8 PM", "8:30 PM", "8 PM"; anything else -> nil.
 local function TimeOf(text)

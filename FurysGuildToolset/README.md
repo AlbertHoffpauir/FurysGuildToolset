@@ -647,3 +647,7 @@ All free here on ESOUI and in Minion.
 
 Bug reports and ideas are welcome in the comments.  
 Source code: [GitHub](https://github.com/AlbertHoffpauir/FurysGuildToolset)
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

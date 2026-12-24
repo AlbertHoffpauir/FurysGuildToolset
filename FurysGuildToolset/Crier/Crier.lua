@@ -592,7 +592,7 @@ local function ShowList()
             or ""
         local preview = (m.text or ""):sub(1, 50)
         if len > 50 then preview = preview .. "..." end
-        d(string.format("  %d. [%s] %s%s  %s", i, m.cat or "Messages", share, flag, preview))
+        CHAT_ROUTER:AddSystemMessage(string.format("  %d. [%s] %s%s  %s", i, m.cat or "Messages", share, flag, preview))
     end
 end
 
@@ -622,7 +622,9 @@ local function Slash(args)
                 or string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_N_YOU_RE_NOT_IN_ONE_THERE), n)))
             GC.RefreshHeader()
         else
-            for i = 1, GetNumGuilds() do d(string.format("  %d. %s", i, GuildLabel(i) or "?")) end
+            for i = 1, GetNumGuilds() do
+                CHAT_ROUTER:AddSystemMessage(string.format("  %d. %s", i, GuildLabel(i) or "?"))
+            end
             Say(string.format(GetString(SI_FURYSGUILDTOOLSET_CURRENTLY_GUILD_N_USE_FCRIER_GUILD), GC.sv.guild))
         end
     elseif cmd == "list" then

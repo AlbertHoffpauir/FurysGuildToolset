@@ -47,7 +47,7 @@ local KINDS = {
 local KIND_CHECK = { KINDS[2], KINDS[3], KINDS[1], KINDS[4] }
 local OTHER = { id = "other", hex = "B4B0D8", label = GetString(SI_FURYSGUILDTOOLSET_CAL_KIND_OTHER) }
 
-local function Trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
+local function Trim(s) return zo_strtrim(tostring(s or "")) end
 
 local function KindOf(ev)
     -- sesh feeds carry no channel, so the first line of the description counts too ("FRIDAY FUN RUN TRIAL").

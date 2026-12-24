@@ -26,3 +26,7 @@ The sign-in stays on your PC, scrambled with Windows' own protection so only you
 - Log: `%LOCALAPPDATA%\Fury's Guild Toolset Calendar\helper.log`.
 - Stop it: double-click **Calendar helper.cmd** and pick 2.
 - Other game folder (PTS, OneDrive Documents): run `FurysGuildToolsetCalendar.ps1 -Live "<folder>\Elder Scrolls Online\live"` (add `-Install` to keep it).
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

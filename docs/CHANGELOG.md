@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.14
+- Code tidy: /fcrier list lines print through the chat system instead of the debug print, two text trims use the game's own, one unneeded check removed. README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
 ## 2026.12.23.13
 - Code tidy only: code this addon shared word for word with another Fury addon now lives once in LibFury. Needs LibFury 2026.12.23.11. Nothing changes in game.
 

@@ -529,7 +529,7 @@ local function BuildOptions()
         choices = gNames,
         choicesValues = gValues,
         getFunc = function() return GC.sv.guild end,
-        setFunc = function(v) GC.sv.guild = v; if GC.RefreshHeader then GC.RefreshHeader() end end,
+        setFunc = function(v) GC.sv.guild = v; GC.RefreshHeader() end,
     }
     o[#o + 1] = {
         type = "checkbox",

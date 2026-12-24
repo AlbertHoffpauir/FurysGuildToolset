@@ -631,3 +631,7 @@ Guild Toolset の設定 (または ここから開始 ガイド) の 通知を�
 ## ライセンス
 
 **PolyForm Noncommercial License 1.0.0** (GitHub の LICENSE ファイル) のもと、非営利目的であれば自由に使用・共有できます。販売やその他の商用利用には、別途私からのライセンスが必要です: ESOUI で私にプライベートメッセージを送ってください。
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
