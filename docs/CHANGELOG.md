@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.24.02
+- Events: posting a trial to the Group Finder no longer says "The game listed it as Veteran ..., not Veteran" when the listing is right. It still warns when the difficulty really differs.
+
 ## 2026.12.24.01
 - The Export window can be resized and the Crier window made taller by dragging an edge; the size is remembered.
 

@@ -3133,9 +3133,9 @@ function Events:OnListingResult(result)
             U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_DROPPED_THE_CP_REQUIREMENT), self.listingCP)
         end
         if self.listingTrial then
-            local _, isSet = GetGroupFinderUserTypeGroupListingPrimaryOptionByIndex(created, self.listingDifficulty)
-            if not isSet then
-                local primaryText, secondaryText = GetGroupFinderUserTypeGroupListingOptionsSelectionText(created)
+            -- Compare the names: the isSet flag said no for a listing that was Veteran as asked.
+            local primaryText, secondaryText = GetGroupFinderUserTypeGroupListingOptionsSelectionText(created)
+            if primaryText ~= self.listingDifficultyName then
                 U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_LISTED_IT_AS_NOT), primaryText, secondaryText, self.listingDifficultyName
                     or GetString(SI_FURYSGUILDTOOLSET_THE_POST_S), Events.YourDifficulty())
             end
