@@ -57,7 +57,10 @@ function AutoLog:OnPlayerActivated()
     end
     local n = self:CountNew()
     if n > 0 then
-        U.Tell("auto", "imp", GetString(n == 1 and SI_FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_YOU_HAVEN_T_REVIEWED or SI_FURYSGUILDTOOLSET_N_AUTOMATIC_ACTIONS_YOU_HAVEN_T_REVIEWED), n)
+        U.Tell("auto", "imp",
+            GetString(n == 1 and SI_FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_YOU_HAVEN_T_REVIEWED
+                or SI_FURYSGUILDTOOLSET_N_AUTOMATIC_ACTIONS_YOU_HAVEN_T_REVIEWED),
+            n)
     end
 end
 
@@ -161,7 +164,11 @@ end
 function AutoLog:RecordDemotion(info)
     local list, more = {}, 0
     for i, w in ipairs(info.withdrawals) do
-        if i <= MAX_WITHDRAWALS_KEPT then list[#list + 1] = { ts = w.ts, text = w.text } else more = more + 1 end
+        if i <= MAX_WITHDRAWALS_KEPT then
+            list[#list + 1] = { ts = w.ts, text = w.text }
+        else
+            more = more + 1
+        end
     end
     local entry = self:Add({
         kind = "demote", g = info.guildId, guild = U.GuildName(info.guildId), who = info.name,
@@ -176,18 +183,23 @@ function AutoLog:RecordDemotion(info)
         self:ShowAlert(entry)
     else
         self:Notice(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED), entry.who),
-            zo_strformat(GetString(SI_FURYSGUILDTOOLSET_TO_IN_TOOK_FGT_AUTO), entry.fromRank or "?", entry.toRank, entry.guild, entry.amount),
+            zo_strformat(GetString(SI_FURYSGUILDTOOLSET_TO_IN_TOOK_FGT_AUTO), entry.fromRank or "?", entry.toRank, entry.guild,
+                entry.amount),
             SOUNDS.GENERAL_ALERT_ERROR)
     end
     U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO), entry.who, entry.guild, entry.fromRank or "?", entry.toRank)
-    U.Inbox(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO_TOOK), entry.who, entry.guild, entry.fromRank or "?", entry.toRank, entry.amount), "bad", "auto")
+    U.Inbox(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO_TOOK), entry.who, entry.guild, entry.fromRank or "?",
+            entry.toRank, entry.amount),
+        "bad", "auto")
     U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_WHY_TOOK_FROM_THE_GUILD_BANK),
         entry.amount, U.ShownDate(entry.firstTs), U.ShownDate(entry.lastTs), entry.rule)
     for i = 1, math.min(CHAT_WITHDRAWALS, #list) do
         U.Tell("auto", "imp", "    %s  %s", Time(list[i].ts), list[i].text)
     end
     local hidden = #list + more - CHAT_WITHDRAWALS
-    if hidden > 0 then U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_AND_MORE_FULL_LIST_FGT_AUTO), hidden) end
+    if hidden > 0 then
+        U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_AND_MORE_FULL_LIST_FGT_AUTO), hidden)
+    end
     if entry.mail == "queued" then
         U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_MAIL_THE_DEMOTION_MAIL_WILL_BE))
     else
@@ -223,7 +235,8 @@ function AutoLog:MailResult(entry, ok, reason)
     entry.mailTs = GetTimeStamp()
     if ok then
         entry.mail, entry.mailReason = "sent", nil
-        self:Notice(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO), entry.who), GetString(SI_FURYSGUILDTOOLSET_CONFIRMED_BY_THE_SERVER), nil)
+        self:Notice(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO), entry.who),
+            GetString(SI_FURYSGUILDTOOLSET_CONFIRMED_BY_THE_SERVER), nil)
         U.Tell("auto", "minor", GetString(SI_FURYSGUILDTOOLSET_MAIL_SENT_THE_DEMOTION_MAIL_TO), entry.who, Time(entry.mailTs))
         U.Inbox(string.format(GetString(SI_FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO_2), entry.who), "good", "auto")
     else
@@ -246,12 +259,14 @@ end
 -- An auto-demote that was due but didn't happen. Logged once per reason per alert.
 function AutoLog:RecordSkipped(guildId, name, reason, amount, rule)
     self:Add({ kind = "skipped", g = guildId, guild = U.GuildName(guildId), who = name, reason = reason, amount = amount, rule = rule })
-    U.Alert(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_DIDN_T_AUTO_DEMOTE_IN_THEY), name, U.GuildName(guildId), reason, amount, rule), { tab = "auto", level = "warn" })
+    U.Alert(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_DIDN_T_AUTO_DEMOTE_IN_THEY), name, U.GuildName(guildId), reason, amount, rule),
+        { tab = "auto", level = "warn" })
 end
 
 function AutoLog:RecordCapReached(limit)
     self:Add({ kind = "cap", reason = string.format("auto-demote limit of %d per session reached", limit) })
-    self:Notice(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED), string.format(GetString(SI_FURYSGUILDTOOLSET_THIS_SESSION_THE_REST_WAIT_IN), limit), SOUNDS.GENERAL_ALERT_ERROR)
+    self:Notice(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_THIS_SESSION_THE_REST_WAIT_IN), limit), SOUNDS.GENERAL_ALERT_ERROR)
     U.Inbox(string.format(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED_THIS_SESSION), limit), "warn", "bank")
 end
 
@@ -265,7 +280,8 @@ end
 
 -- Words for the newest entry not reviewed yet, for the History line and the Command Center:
 -- "Auto-demoted @Name in Guild". nil when nothing is new.
-local KIND_WORD = { demote = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_2), skipped = GetString(SI_FURYSGUILDTOOLSET_NOT_DEMOTED), cap = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED), watchlist = GetString(SI_FURYSGUILDTOOLSET_WATCHLISTED) }
+local KIND_WORD = { demote = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_2), skipped = GetString(SI_FURYSGUILDTOOLSET_NOT_DEMOTED),
+    cap = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED), watchlist = GetString(SI_FURYSGUILDTOOLSET_WATCHLISTED) }
 function AutoLog:NewestNewText()
     local entries = self.sv.entries
     for i = #entries, 1, -1 do
@@ -273,7 +289,9 @@ function AutoLog:NewestNewText()
         if e.new then
             local text = KIND_WORD[e.kind] or e.kind or GetString(SI_FURYSGUILDTOOLSET_ACTION_2)
             if e.who then text = text .. " " .. e.who end
-            if e.guild then text = string.format(GetString(SI_FURYSGUILDTOOLSET_TEXT_IN_GUILD), text, e.guild) end
+            if e.guild then
+                text = string.format(GetString(SI_FURYSGUILDTOOLSET_TEXT_IN_GUILD), text, e.guild)
+            end
             return text
         end
     end
@@ -302,10 +320,16 @@ local function RankStateText(e)
 end
 
 local function MailText(e)
-    if e.mail == "sent" then return string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_SENT_TIME), Time(e.mailTs)) end
-    if e.mail == "failed" then return string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_FAILED_REASON), e.mailReason or "?") end
+    if e.mail == "sent" then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_SENT_TIME), Time(e.mailTs))
+    end
+    if e.mail == "failed" then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_FAILED_REASON), e.mailReason or "?")
+    end
     if e.mail == "queued" then return GetString(SI_FURYSGUILDTOOLSET_MAIL_SENDING) end
-    if e.mail == "manual" then return string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_OPENED_BY_YOU_TIME), Time(e.mailTs)) end
+    if e.mail == "manual" then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_OPENED_BY_YOU_TIME), Time(e.mailTs))
+    end
     return GetString(SI_FURYSGUILDTOOLSET_AUTO_MAIL_OFF)
 end
 
@@ -322,13 +346,16 @@ function AutoLog:GetTooltip(e)
     if e.kind == "demote" then
         lines[#lines + 1] = zo_strformat(GetString(SI_FURYSGUILDTOOLSET_IN_TO), e.who, e.guild, e.fromRank or "?", e.toRank)
         lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_RULE_TEXT), e.rule)
-        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TOOK_BETWEEN_AND), e.amount, U.ShownDate(e.firstTs), U.ShownDate(e.lastTs))
+        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TOOK_BETWEEN_AND), e.amount, U.ShownDate(e.firstTs),
+            U.ShownDate(e.lastTs))
         for i = 1, math.min(25, #e.withdrawals) do
             local w = e.withdrawals[i]
             lines[#lines + 1] = string.format("  %s  %s", os.date("%m-%d %H:%M", w.ts), w.text)
         end
         local hidden = #e.withdrawals + (e.moreWithdrawals or 0) - 25
-        if hidden > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_EXPORT_COPY_SHOWS_ALL), hidden) end
+        if hidden > 0 then
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_EXPORT_COPY_SHOWS_ALL), hidden)
+        end
         lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_RANK_CHANGE_TEXT), PlainRank(e))
         lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_DEMOTION_MAIL_TEXT), PlainMail(e))
         if e.note == "added" then
@@ -337,9 +364,13 @@ function AutoLog:GetTooltip(e)
             lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_REASON), e.note)
         end
     elseif e.reason then
-        if e.who then lines[#lines + 1] = zo_strformat(GetString(SI_FURYSGUILDTOOLSET_IN_3), e.who, e.guild) end
+        if e.who then
+            lines[#lines + 1] = zo_strformat(GetString(SI_FURYSGUILDTOOLSET_IN_3), e.who, e.guild)
+        end
         lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_WHY_REASON), e.reason)
-        if e.amount then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TOOK_RULE), e.amount, e.rule) end
+        if e.amount then
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TOOK_RULE), e.amount, e.rule)
+        end
     end
     return table.concat(lines, "\n")
 end
@@ -368,7 +399,8 @@ function AutoLog:GetRow(e)
     if e.kind == "demote" and e.mail ~= "sent" and e.mail ~= "queued" and U.IsMember(e.g, e.who) then
         local bank, case = FindBankCase(e)
         if case then
-            actions[#actions + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL), tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_DEMOTION_MAIL_FOR_YOU), fn = function()
+            actions[#actions + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL),
+                tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_DEMOTION_MAIL_FOR_YOU), fn = function()
                 case.mailPending = nil
                 bank:MailDemotion(case)
                 self:MailOpenedByHand(e)
@@ -376,12 +408,14 @@ function AutoLog:GetRow(e)
         end
     end
     if e.new then
-        actions[#actions + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_MARK_REVIEWED), tip = GetString(SI_FURYSGUILDTOOLSET_MARKS_THIS_AS_REVIEWED_SO_IT), fn = function()
+        actions[#actions + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_MARK_REVIEWED),
+            tip = GetString(SI_FURYSGUILDTOOLSET_MARKS_THIS_AS_REVIEWED_SO_IT), fn = function()
             e.new = nil
             GT.Report:RefreshIfShown()
         end }
     end
-    actions[#actions + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_REMOVE_FROM_LOG), tip = GetString(SI_FURYSGUILDTOOLSET_DELETES_THIS_ENTRY_FROM_THE_LOG), fn = function()
+    actions[#actions + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_REMOVE_FROM_LOG),
+        tip = GetString(SI_FURYSGUILDTOOLSET_DELETES_THIS_ENTRY_FROM_THE_LOG), fn = function()
         for i, x in ipairs(self.sv.entries) do
             if x == e then table.remove(self.sv.entries, i) break end
         end
@@ -436,17 +470,21 @@ end
 -- The columns, the same look as the Members tab (click a heading to sort).
 function AutoLog:TabColumns()
     local columns = {
-        { title = GetString(SI_FURYSGUILDTOOLSET_NEW_2), width = 44, tip = GetString(SI_FURYSGUILDTOOLSET_NEW_NOT_REVIEWED_YET_RIGHT_CLICK) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_NEW_2), width = 44,
+            tip = GetString(SI_FURYSGUILDTOOLSET_NEW_NOT_REVIEWED_YET_RIGHT_CLICK) },
         { title = GetString(SI_FURYSGUILDTOOLSET_WHEN), width = 140 },
-        { title = GetString(SI_FURYSGUILDTOOLSET_WHAT), width = 120, tip = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_NOT_DEMOTED_AND_WHY) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_WHAT), width = 120,
+            tip = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_NOT_DEMOTED_AND_WHY) },
         { title = GetString(SI_FURYSGUILDTOOLSET_MEMBER), width = 140 },
         { title = GetString(SI_FURYSGUILDTOOLSET_GUILD_2), width = 120 },
         { title = GetString(SI_FURYSGUILDTOOLSET_DETAILS), width = 200, tip = GetString(SI_FURYSGUILDTOOLSET_FROM_WHICH_RANK_TO_WHICH_AND) },
-        { title = GetString(SI_FURYSGUILDTOOLSET_RANK), width = 130, tip = GetString(SI_FURYSGUILDTOOLSET_WHETHER_THE_SERVER_CONFIRMED_THE_NEW) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_RANK), width = 130,
+            tip = GetString(SI_FURYSGUILDTOOLSET_WHETHER_THE_SERVER_CONFIRMED_THE_NEW) },
     }
     local used = 0
     for _, c in ipairs(columns) do used = used + c.width + 8 end
-    columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_MAIL), width = math.max(120, 1140 - used), tip = GetString(SI_FURYSGUILDTOOLSET_WHETHER_THE_DEMOTION_MAIL_WENT_OUT) }
+    columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_MAIL), width = math.max(120, 1140 - used),
+        tip = GetString(SI_FURYSGUILDTOOLSET_WHETHER_THE_DEMOTION_MAIL_WENT_OUT) }
     return columns
 end
 
@@ -463,7 +501,9 @@ function AutoLog:TabExportLines()
         if e.kind == "demote" then
             local w = {}
             for _, x in ipairs(e.withdrawals) do w[#w + 1] = os.date("%Y-%m-%d %H:%M", x.ts) .. " " .. x.text end
-            if (e.moreWithdrawals or 0) > 0 then w[#w + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_2), e.moreWithdrawals) end
+            if (e.moreWithdrawals or 0) > 0 then
+                w[#w + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_2), e.moreWithdrawals)
+            end
             detail = table.concat(w, "; ")
         end
         lines[#lines + 1] = (table.concat({ U.FormatDate(e.ts), e.kind, e.guild or "", e.who or "", e.fromRank or "", e.toRank or "",
@@ -484,13 +524,17 @@ function AutoLog:Footer()
         GT.Report.ChoiceButton(GetString(SI_LIBFURY_W_SHOW), SHOW_CHOICES, f.show,
             GetString(SI_FURYSGUILDTOOLSET_SHOW_EVERYTHING_OR_ONLY_NEW_NOT),
             function(id) f.show = id end),
-        GT.Report.GuildChoiceButton(f.guildId, GetString(SI_FURYSGUILDTOOLSET_SHOW_EVERY_GUILD_OR_ONLY_SOME), function(value) f.guildId = value end, true),
-        { label = GetString(SI_FURYSGUILDTOOLSET_MARK_ALL_REVIEWED), tip = GetString(SI_FURYSGUILDTOOLSET_MARKS_EVERY_ENTRY_AS_REVIEWED_SO), fn = function()
+        GT.Report.GuildChoiceButton(f.guildId, GetString(SI_FURYSGUILDTOOLSET_SHOW_EVERY_GUILD_OR_ONLY_SOME),
+            function(value) f.guildId = value end, true),
+        { label = GetString(SI_FURYSGUILDTOOLSET_MARK_ALL_REVIEWED), tip = GetString(SI_FURYSGUILDTOOLSET_MARKS_EVERY_ENTRY_AS_REVIEWED_SO),
+            fn = function()
             for _, e in ipairs(self.sv.entries) do e.new = nil end
             GT.Report:RefreshIfShown()
         end },
-        { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_LOG), tip = GetString(SI_FURYSGUILDTOOLSET_DELETES_EVERY_ENTRY_IN_THIS_LOG), fn = function()
-            GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_CLEAR_LOG), GetString(SI_FURYSGUILDTOOLSET_DELETE_EVERY_ENTRY_IN_THE_AUTOMATIC), function()
+        { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_LOG), tip = GetString(SI_FURYSGUILDTOOLSET_DELETES_EVERY_ENTRY_IN_THIS_LOG),
+            fn = function()
+            GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_CLEAR_LOG),
+                GetString(SI_FURYSGUILDTOOLSET_DELETE_EVERY_ENTRY_IN_THE_AUTOMATIC), function()
                 self.sv.entries = {}
                 GT.Report:RefreshIfShown()
             end)
@@ -501,8 +545,10 @@ end
 -- Settings
 
 function AutoLog:TestAlert()
-    self:ShowAlert({ ts = GetTimeStamp(), who = "@Example", fromRank = GetString(SI_FURYSGUILDTOOLSET_MEMBER), toRank = GetString(SI_FURYSGUILDTOOLSET_RECRUIT),
-        guild = GetString(SI_FURYSGUILDTOOLSET_TEST_NOTHING_CHANGED), amount = GetString(SI_FURYSGUILDTOOLSET_N16_STACKS), rule = GetString(SI_FURYSGUILDTOOLSET_DEMOTE_AT_15_STACKS_PER_DAY) })
+    self:ShowAlert({ ts = GetTimeStamp(), who = "@Example", fromRank = GetString(SI_FURYSGUILDTOOLSET_MEMBER),
+        toRank = GetString(SI_FURYSGUILDTOOLSET_RECRUIT),
+        guild = GetString(SI_FURYSGUILDTOOLSET_TEST_NOTHING_CHANGED), amount = GetString(SI_FURYSGUILDTOOLSET_N16_STACKS),
+            rule = GetString(SI_FURYSGUILDTOOLSET_DEMOTE_AT_15_STACKS_PER_DAY) })
 end
 
 function AutoLog:BuildSettings(options)
@@ -521,7 +567,8 @@ function AutoLog:BuildSettings(options)
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_ALERT_WINDOW_FOR_AUTO_DEMOTES),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_A_BIG_ALERT_WINDOW_WHEN),
           getFunc = LibFury.SvGet(sv, "alertWindow"), setFunc = LibFury.SvSet(sv, "alertWindow"), default = defaults.alertWindow },
-        { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_TEST_THE_ALERT_WINDOW), tooltip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_THE_ALERT_WINDOW_WITH_A),
+        { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_TEST_THE_ALERT_WINDOW),
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_THE_ALERT_WINDOW_WITH_A),
           func = function() self:TestAlert() end },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_LARGE_ON_SCREEN_NOTICE),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_A_LARGE_NOTICE_IN_THE),

@@ -66,7 +66,9 @@ CC:RegisterTile({
     line = function()
         local total, counts = Applications()
         if total == 0 then return GetString(SI_FURYSGUILDTOOLSET_NO_PENDING_APPLICATIONS) end
-        return string.format(GetString(Plural(total, SI_FURYSGUILDTOOLSET_PENDING_1_APPLICATION, SI_FURYSGUILDTOOLSET_PENDING_N_APPLICATIONS)), total, PerGuild(counts))
+        return string.format(GetString(Plural(total, SI_FURYSGUILDTOOLSET_PENDING_1_APPLICATION,
+                SI_FURYSGUILDTOOLSET_PENDING_N_APPLICATIONS)),
+            total, PerGuild(counts))
     end,
     tip = GetString(SI_FURYSGUILDTOOLSET_PLAYERS_WAITING_FOR_AN_ANSWER_TO),
     open = function()
@@ -84,7 +86,8 @@ CC:RegisterTile({
         for _, guildId in ipairs(U.GetGuildIds()) do
             if DoesPlayerHaveGuildPermission(guildId, GUILD_PERMISSION_MANAGE_APPLICATIONS) then
                 local n = GetGuildFinderNumGuildApplications(guildId)
-                items[#items + 1] = { string.format(GetString(SI_FURYSGUILDTOOLSET_APPLICATIONS_4), U.GuildName(guildId), n), function() OpenApplications(guildId) end }
+                items[#items + 1] = { string.format(GetString(SI_FURYSGUILDTOOLSET_APPLICATIONS_4), U.GuildName(guildId), n),
+                    function() OpenApplications(guildId) end }
             end
         end
         return items
@@ -127,7 +130,9 @@ CC:RegisterTile({
     count = function() return NewAlerts(), "bad" end,
     line = function()
         local bank = Bank()
-        if not (bank.sv and bank.sv.enabled) then return GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS_ARE_TURNED_OFF) end
+        if not (bank.sv and bank.sv.enabled) then
+            return GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS_ARE_TURNED_OFF)
+        end
         local n = NewAlerts()
         if n == 0 then return GetString(SI_FURYSGUILDTOOLSET_NO_NEW_BANK_ALERTS) end
         return string.format(GetString(Plural(n, SI_FURYSGUILDTOOLSET_NEW_BANK_1_ALERT, SI_FURYSGUILDTOOLSET_NEW_BANK_N_ALERTS)), n)
@@ -148,15 +153,21 @@ CC:RegisterTile({
     line = function()
         local list, counts = OpenCases()
         if #list == 0 then return GetString(SI_FURYSGUILDTOOLSET_NO_WARN_OR_DEMOTE_WAITING) end
-        return string.format(GetString(Plural(#list, SI_FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_1_MEMBER, SI_FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_N_MEMBERS)), #list, PerGuild(counts))
+        return string.format(GetString(Plural(#list, SI_FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_1_MEMBER,
+                SI_FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_N_MEMBERS)),
+            #list, PerGuild(counts))
     end,
     tip = function()
         local list = OpenCases()
         if #list == 0 then return GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_WARNED) end
         local lines = { GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_DEALT) }
         for i, case in ipairs(list) do
-            if i > 8 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_2), #list - 8); break end
-            lines[#lines + 1] = string.format("%s (%s): %s", case.name, case.guildName or U.GuildName(case.guildId), SEVERITY_WORD[case.severity] or "warn")
+            if i > 8 then
+                lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_2), #list - 8)
+                break
+            end
+            lines[#lines + 1] = string.format("%s (%s): %s", case.name, case.guildName or U.GuildName(case.guildId),
+                SEVERITY_WORD[case.severity] or "warn")
         end
         lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB)
         return table.concat(lines, "\n")
@@ -191,7 +202,8 @@ CC:RegisterTile({
         if #list == 0 then return GetString(SI_FURYSGUILDTOOLSET_NO_NEW_BANK_HOPPERS) end
         if #list == 1 then
             local r = list[1]
-            return string.format(GetString(SI_FURYSGUILDTOOLSET_N1_NEW_BANK_HOPPER_LEFT_AFTER), r.name, r.guildName or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
+            return string.format(GetString(SI_FURYSGUILDTOOLSET_N1_NEW_BANK_HOPPER_LEFT_AFTER), r.name, r.guildName
+                or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
         end
         local counts = {}
         for _, r in ipairs(list) do counts[r.guildId] = (counts[r.guildId] or 0) + 1 end
@@ -203,8 +215,12 @@ CC:RegisterTile({
         if #list == 0 then return GetString(SI_FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR_2) end
         local lines = { GetString(SI_FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_SOON_AFTER) }
         for i, r in ipairs(list) do
-            if i > 8 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_2), #list - 8); break end
-            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_LEFT_AFTER), r.name, r.guildName or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
+            if i > 8 then
+                lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_2), #list - 8)
+                break
+            end
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_LEFT_AFTER), r.name, r.guildName or U.GuildName(r.guildId),
+                U.FormatDuration(r.leaveTs - r.joinTs))
         end
         lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS)
         return table.concat(lines, "\n")
@@ -225,7 +241,9 @@ CC:RegisterTile({
         local n = GT.AutoLog:CountNew()
         if n == 0 then return GetString(SI_FURYSGUILDTOOLSET_NO_AUTOMATIC_ACTIONS_TO_REVIEW) end
         local newest = GT.AutoLog:NewestNewText() or ""
-        if n == 1 then return string.format(GetString(SI_FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW_NEWEST), newest) end
+        if n == 1 then
+            return string.format(GetString(SI_FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW_NEWEST), newest)
+        end
         return string.format(GetString(SI_FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST_2), n, newest)
     end,
     tip = GetString(SI_FURYSGUILDTOOLSET_THINGS_GUILD_TOOLSET_DID_ON_ITS),
@@ -264,7 +282,9 @@ CC:RegisterTile({
         if #full == 0 then return GetString(SI_FURYSGUILDTOOLSET_NO_GUILD_BANK_IS_NEARLY_FULL) end
         local names = {}
         for _, guildId in ipairs(full) do names[#names + 1] = U.GuildName(guildId) end
-        return string.format(GetString(Plural(#full, SI_FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_1_BANK, SI_FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_N_BANKS)), #full, table.concat(names, ", "))
+        return string.format(GetString(Plural(#full, SI_FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_1_BANK,
+                SI_FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_N_BANKS)),
+            #full, table.concat(names, ", "))
     end,
     tip = function()
         local bank = Bank()
@@ -299,7 +319,10 @@ local function Reset(key) kept[key] = nil end
 -- Up to `most` lines of a list, then "...and N more".
 local function Lines(lines, list, most, fn)
     for i, item in ipairs(list) do
-        if i > most then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_2), #list - most); break end
+        if i > most then
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_2), #list - most)
+            break
+        end
         lines[#lines + 1] = fn(item)
     end
 end
@@ -332,15 +355,19 @@ CC:RegisterTile({
         if not found then return GetString(SI_FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ARE_TURNED_OFF) end
         local n = #found.list
         if n == 0 then return GetString(SI_FURYSGUILDTOOLSET_NOBODY_IS_PAST_YOUR_INACTIVE_LIMITS) end
-        return string.format(GetString(Plural(n, SI_FURYSGUILDTOOLSET_INACTIVE_1_MEMBER, SI_FURYSGUILDTOOLSET_INACTIVE_N_MEMBERS)), n, PerGuild(found.counts))
+        return string.format(GetString(Plural(n, SI_FURYSGUILDTOOLSET_INACTIVE_1_MEMBER, SI_FURYSGUILDTOOLSET_INACTIVE_N_MEMBERS)), n,
+            PerGuild(found.counts))
     end,
     tip = function()
         local found = Inactive()
         if not found then return GetString(SI_FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT) end
-        if #found.list == 0 then return GetString(SI_FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT_2) end
+        if #found.list == 0 then
+            return GetString(SI_FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT_2)
+        end
         local lines = { GetString(SI_FURYSGUILDTOOLSET_OFFLINE_LONGER_THAN_THE_LIMIT_FOR) }
         Lines(lines, found.list, 8, function(m)
-            return string.format(GetString(SI_FURYSGUILDTOOLSET_DAYS_LIMIT), m.name, U.GuildName(m.guildId), math.floor(m.offlineSecs / 86400), m.limitDays or 0)
+            return string.format(GetString(SI_FURYSGUILDTOOLSET_DAYS_LIMIT), m.name, U.GuildName(m.guildId),
+                math.floor(m.offlineSecs / 86400), m.limitDays or 0)
         end)
         lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_INACTIVE_TAB)
         return table.concat(lines, "\n")
@@ -415,7 +442,9 @@ CC:RegisterTile({
         local list = WatchedJoins()
         if not list then return GetString(SI_FURYSGUILDTOOLSET_BANK_HOPPER_REPORT_IS_TURNED_OFF) end
         if #list == 0 then return GetString(SI_FURYSGUILDTOOLSET_NO_WATCHED_PLAYER_JOINED) end
-        return string.format(GetString(Plural(#list, SI_FURYSGUILDTOOLSET_WATCHED_JOINED_1_PLAYER, SI_FURYSGUILDTOOLSET_WATCHED_JOINED_N_PLAYERS)), #list)
+        return string.format(GetString(Plural(#list, SI_FURYSGUILDTOOLSET_WATCHED_JOINED_1_PLAYER,
+                SI_FURYSGUILDTOOLSET_WATCHED_JOINED_N_PLAYERS)),
+            #list)
     end,
     tip = function()
         local list = WatchedJoins()
@@ -423,7 +452,8 @@ CC:RegisterTile({
         if #list == 0 then return GetString(SI_FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON_2) end
         local lines = { GetString(SI_FURYSGUILDTOOLSET_JOINED_RECENTLY_AND_STILL_IN_THE) }
         Lines(lines, list, 8, function(w)
-            return string.format(GetString(SI_FURYSGUILDTOOLSET_JOINED_AGO), w.name, U.GuildName(w.guildId), ZO_FormatTimeLargestTwo(GetTimeStamp() - w.at, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL), w.why)
+            return string.format(GetString(SI_FURYSGUILDTOOLSET_JOINED_AGO), w.name, U.GuildName(w.guildId),
+                ZO_FormatTimeLargestTwo(GetTimeStamp() - w.at, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL), w.why)
         end)
         lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS_2)
         return table.concat(lines, "\n")
@@ -559,9 +589,13 @@ CC:RegisterTile({
         local list = Waiting()
         if not list then return GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF) end
         if #list == 0 then return GetString(SI_FURYSGUILDTOOLSET_NO_ANNIVERSARY_WAITING) end
-        local text = string.format(GetString(Plural(#list, SI_FURYSGUILDTOOLSET_TO_CONGRATULATE_1_ANNIVERSARY, SI_FURYSGUILDTOOLSET_TO_CONGRATULATE_N_ANNIVERSARIES)), #list)
+        local text = string.format(GetString(Plural(#list, SI_FURYSGUILDTOOLSET_TO_CONGRATULATE_1_ANNIVERSARY,
+                SI_FURYSGUILDTOOLSET_TO_CONGRATULATE_N_ANNIVERSARIES)),
+            #list)
         local online = Milestones:OnlineCount(list)
-        if online > 0 then text = string.format(GetString(SI_FURYSGUILDTOOLSET_ONLINE_NOW_3), text, online) end
+        if online > 0 then
+            text = string.format(GetString(SI_FURYSGUILDTOOLSET_ONLINE_NOW_3), text, online)
+        end
         return text
     end,
     tip = function()
@@ -638,13 +672,19 @@ CC:RegisterTile({
     tip = function()
         local list, start = SalesList()
         if not list then return GetString(SI_FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS) end
-        if not GT:AnyAlertGuild() then return GetString(SI_FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS_2) end
-        local lines = { string.format(GetString(SI_FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE), GT.Theme.OsDate("%a %b %d %H:%M", start)) }
+        if not GT:AnyAlertGuild() then
+            return GetString(SI_FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS_2)
+        end
+        local lines = { string.format(GetString(SI_FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE),
+            GT.Theme.OsDate("%a %b %d %H:%M", start)) }
         if #list == 0 then lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_NO_SALES_READ_YET_THIS_WEEK) end
         Lines(lines, list, 8, function(e)
-            return string.format(GetString(Plural(e.sales, SI_FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_1_SALE, SI_FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_N_SALES)), U.GuildName(e.guildId),
+            return string.format(GetString(Plural(e.sales, SI_FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_1_SALE,
+                    SI_FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_N_SALES)),
+                U.GuildName(e.guildId),
                 e.sales, U.FormatGold(e.tax), U.FormatGold(e.value), e.today, U.FormatGold(e.todayTax),
-                e.read == true and "" or e.read == "failed" and (GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_TODAY_S_HISTORY)) or GetString(SI_FURYSGUILDTOOLSET_STILL_READING))
+                e.read == true and "" or e.read == "failed" and (GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_TODAY_S_HISTORY))
+                    or GetString(SI_FURYSGUILDTOOLSET_STILL_READING))
         end)
         if not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_TRADER, nil, "weekly") then
             lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_SO)
@@ -724,7 +764,8 @@ if CC.RegisterTimeline then
                 local ev = sv.event
                 local start = Events.StartTime(ev.time, now)
                 if start then
-                    items[#items + 1] = { at = start, text = string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_EVENT_TITLE), ev.title), sub = GT.Events.ShowTime(ev.time),
+                    items[#items + 1] = { at = start, text = string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_EVENT_TITLE), ev.title),
+                        sub = GT.Events.ShowTime(ev.time),
                                           open = function() GT.Report:Show("events") end }
                 end
             end
@@ -738,7 +779,8 @@ if CC.RegisterTimeline then
                         at, words = Raffle:StartTime(r), SI_FURYSGUILDTOOLSET_RAFFLE_STARTS_NAME
                     end
                     if at then
-                        items[#items + 1] = { at = at, text = string.format(GetString(words), Raffle:Name(r)), open = function() Raffle:Show(r) end }
+                        items[#items + 1] = { at = at, text = string.format(GetString(words), Raffle:Name(r)),
+                            open = function() Raffle:Show(r) end }
                     end
                 end
             end
@@ -776,7 +818,8 @@ if LibFury.Ready and LibFury.Ready.Add then
             seen.role, seen.title = SignedAs()
         end
         if not seen.role or GetGroupMemberSelectedRole("player") == seen.role then return nil end
-        return zo_strformat(GetString(SI_FURYSGUILDTOOLSET_READY_SIGNED_AS), zo_strformat("<<1>>", GetString("SI_LFGROLE", seen.role)), tostring(seen.title))
+        return zo_strformat(GetString(SI_FURYSGUILDTOOLSET_READY_SIGNED_AS), zo_strformat("<<1>>", GetString("SI_LFGROLE", seen.role)),
+            tostring(seen.title))
     end)
 end
 

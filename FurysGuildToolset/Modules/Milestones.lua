@@ -54,7 +54,8 @@ function Milestones:Initialize(sv)
     if not sv.enabled then return end
     self:UpdateListener()
     EVENT_MANAGER:RegisterForUpdate("FurysGuildToolset_Milestones", CHECK_MS, function() self:Check() end)
-    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Milestones", EVENT_GUILD_MEMBER_PLAYER_STATUS_CHANGED, function(_, guildId, name, oldStatus, newStatus)
+    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_Milestones", EVENT_GUILD_MEMBER_PLAYER_STATUS_CHANGED,
+        function(_, guildId, name, oldStatus, newStatus)
         -- Only for a member whose congratulations are waiting. Status changes come in all day in a big
         -- guild, and each one used to start a 5 second timer of its own.
         local waiting = false
@@ -260,16 +261,19 @@ function Milestones:FlushNotice()
     Ding(self)
     if #list == 1 then
         local w = list[1]
-        U.Tell("anniv", "imp", GetString(SI_FURYSGUILDTOOLSET_HAS_BEEN_IN_FOR), w.name, U.GuildName(w.guildId), TimeText(w.days), Link(GetString(SI_FURYSGUILDTOOLSET_SAY_CONGRATS), w.guildId, w.name, w.days))
+        U.Tell("anniv", "imp", GetString(SI_FURYSGUILDTOOLSET_HAS_BEEN_IN_FOR), w.name, U.GuildName(w.guildId), TimeText(w.days),
+            Link(GetString(SI_FURYSGUILDTOOLSET_SAY_CONGRATS), w.guildId, w.name, w.days))
         return
     end
     local links = {}
     for i = 1, math.min(#list, MAX_LINKS) do
         local w = list[i]
-        links[i] = Link(string.format(GetString(SI_FURYSGUILDTOOLSET_IN_6), w.name, TimeText(w.days), U.GuildName(w.guildId)), w.guildId, w.name, w.days)
+        links[i] = Link(string.format(GetString(SI_FURYSGUILDTOOLSET_IN_6), w.name, TimeText(w.days), U.GuildName(w.guildId)), w.guildId,
+            w.name, w.days)
     end
     local more = #list > MAX_LINKS and string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_ON_THE_GUILD_TOOLSET), #list - MAX_LINKS) or ""
-    U.Tell("anniv", "imp", GetString(SI_FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING_CLICK_TO_SAY_CONGRATS), #list, table.concat(links, " "), more)
+    U.Tell("anniv", "imp", GetString(SI_FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING_CLICK_TO_SAY_CONGRATS), #list, table.concat(links, " "),
+        more)
 end
 
 -- Offers this member's waiting milestone (the biggest, when several are waiting): in the chat
@@ -279,7 +283,9 @@ function Milestones:Offer(guildId, name)
     if not self.sv.enabled then return end
     local w
     for _, entry in pairs(self.sv.waiting) do
-        if entry.guildId == guildId and entry.name == name and (not w or entry.days > w.days) then w = entry end
+        if entry.guildId == guildId and entry.name == name and (not w or entry.days > w.days) then
+            w = entry
+        end
     end
     if not w then return end
     local online = IsOnline(guildId, name)
@@ -291,7 +297,8 @@ function Milestones:Offer(guildId, name)
     local told = self.toldNow[key]
     -- Put in the chat box by itself once per login. If you pressed Esc, they stay on the list and the
     -- Members tab; it doesn't come back every 10 minutes.
-    if self.sv.autoChat and not self.filled[key] and online and not CHAT_SYSTEM:IsTextEntryOpen() and not IsUnitInCombat("player") and now - self.lastChat >= CHAT_GAP_S then
+    if self.sv.autoChat and not self.filled[key] and online and not CHAT_SYSTEM:IsTextEntryOpen() and not IsUnitInCombat("player")
+            and now - self.lastChat >= CHAT_GAP_S then
         Ding(self)
         self.toldNow[key] = "online"
         self:Say(w)
@@ -419,10 +426,12 @@ function Milestones:ShowMenu(button)
         list[#list + 1] = w
     end
     for _, w in ipairs(online) do
-        AddCustomMenuItem(string.format(GetString(SI_FURYSGUILDTOOLSET_ONLINE_IN), w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
+        AddCustomMenuItem(string.format(GetString(SI_FURYSGUILDTOOLSET_ONLINE_IN), w.name, TimeText(w.days), U.GuildName(w.guildId)),
+            function() self:Say(w) end)
     end
     for _, w in ipairs(offline) do
-        AddCustomMenuItem(string.format(GetString(SI_FURYSGUILDTOOLSET_IN_OFFLINE), w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
+        AddCustomMenuItem(string.format(GetString(SI_FURYSGUILDTOOLSET_IN_OFFLINE), w.name, TimeText(w.days), U.GuildName(w.guildId)),
+            function() self:Say(w) end)
     end
     AddCustomMenuItem(GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALL), function()
         for _, w in ipairs(self:WaitingList()) do self:Dismiss(w) end
@@ -453,7 +462,8 @@ function Milestones:BuildSettings(options)
           disabled = function() return not sv.enabled end },
         GT.Settings:RulesButton(GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6)),
     }
-    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), state = function() return sv.enabled end, controls = controls }
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES),
+        state = function() return sv.enabled end, controls = controls }
 end
 
 -- One guild's days, yearly and message, inside that guild's box on the Guild rules page ("Copy rules

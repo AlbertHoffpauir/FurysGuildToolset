@@ -87,7 +87,8 @@ local FEATURES = {
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "hoppers", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_BANK_HOPPERS), reload = true, perGuild = true, tab = "watchlist",
+        id = "hoppers", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_BANK_HOPPERS), reload = true, perGuild = true,
+            tab = "watchlist",
         text = GetString(SI_FURYSGUILDTOOLSET_LISTS_PEOPLE_WHO_JOIN_A_GUILD),
         tip = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_A_HOPPER_TO_BLACKLIST),
         get = function() return Module("hoppers").sv.enabled end,
@@ -143,7 +144,8 @@ local FEATURES = {
         settings = function() OpenPanel(Module("raffle").panel) end,
     },
     {
-        id = "milestones", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), reload = true, perGuild = true, tab = "members",
+        id = "milestones", suggested = true, name = GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), reload = true, perGuild = true,
+            tab = "members",
         text = GetString(SI_FURYSGUILDTOOLSET_WHEN_A_MEMBER_REACHES_30_90),
         tip = GetString(SI_FURYSGUILDTOOLSET_USES_THE_JOIN_DATES_FROM_ROSTER),
         get = function() return Module("milestones").sv.enabled end,
@@ -191,7 +193,8 @@ function Setup:OpenSettingsForTab(tabId)
 end
 
 -- Name of the settings page the gear opens for a tab, for its hover tip.
-local PAGE_NAMES = { rules = GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES), recruit = GetString(SI_FURYSGUILDTOOLSET_RECRUITING), events = GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), raffle = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), crier = "Guild Crier" }
+local PAGE_NAMES = { rules = GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES), recruit = GetString(SI_FURYSGUILDTOOLSET_RECRUITING),
+    events = GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), raffle = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), crier = "Guild Crier" }
 local RULES_TABS = { members = true, inactive = true, bank = true, watchlist = true, capacity = true }
 
 function Setup:SettingsPageForTab(tabId)
@@ -439,7 +442,8 @@ function Setup:StepTheft()
         tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE),
         getFunc = function() return Off() and bank.defaults.warnAt or B().warnAt end,
         setFunc = function(v) B().warnAt = v end, disabled = Off }
-    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER), min = 0, max = 200, step = 1,
+    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER), min = 0, max = 200,
+        step = 1,
         tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE),
         getFunc = function() return Off() and bank.defaults.demoteAt or B().demoteAt end,
         setFunc = function(v) B().demoteAt = v end, disabled = Off }
@@ -579,7 +583,11 @@ function Setup:StepDone()
             for _, feature in ipairs(FEATURES) do
                 if not feature.always then
                     total = total + 1
-                    if feature.get() == true then names[#names + 1] = feature.name else offNames[#offNames + 1] = feature.name end
+                    if feature.get() == true then
+                        names[#names + 1] = feature.name
+                    else
+                        offNames[#offNames + 1] = feature.name
+                    end
                 end
             end
             local on = #names
@@ -587,11 +595,19 @@ function Setup:StepDone()
             if guilds == 0 and on == 0 then
                 text = GetString(SI_FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE)
             elseif on == 0 then
-                text = string.format(GetString(guilds == 1 and SI_FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE or SI_FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE), guilds)
+                text = string.format(GetString(guilds == 1 and SI_FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE
+                        or SI_FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE),
+                    guilds)
             else
-                text = string.format(GetString(guilds == 1 and SI_FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_FEATURES_ON or SI_FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_FEATURES_ON), guilds, on, total, table.concat(names, ", "))
-                if #offNames > 0 then text = text .. string.format(GetString(SI_FURYSGUILDTOOLSET_OFF_NAMES), table.concat(offNames, ", ")) end
-                if guilds == 0 then text = text .. GetString(SI_FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE) end
+                text = string.format(GetString(guilds == 1 and SI_FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_FEATURES_ON
+                        or SI_FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_FEATURES_ON),
+                    guilds, on, total, table.concat(names, ", "))
+                if #offNames > 0 then
+                    text = text .. string.format(GetString(SI_FURYSGUILDTOOLSET_OFF_NAMES), table.concat(offNames, ", "))
+                end
+                if guilds == 0 then
+                    text = text .. GetString(SI_FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE)
+                end
             end
             if self:NeedsReload() then
                 return text .. string.format(GetString(SI_FURYSGUILDTOOLSET_WAITING_FOR_A_RELOAD_NAMES), self:WaitingNames())

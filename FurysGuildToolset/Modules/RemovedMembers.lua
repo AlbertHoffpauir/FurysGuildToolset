@@ -131,7 +131,9 @@ end
 -- invited), or who rejoined in the last RETURN_DAYS days.
 function Members:FormerName(guildId, name, text)
     local rec = self:GetRemoved(guildId, name)
-    if not rec or (U.IsMember(guildId, name) and not self:Returning(guildId, name)) then return text or name end
+    if not rec or (U.IsMember(guildId, name) and not self:Returning(guildId, name)) then
+        return text or name
+    end
     return RETURN_ICON .. " |c" .. RETURN_COLOR .. (text or name) .. "|r"
 end
 
@@ -139,7 +141,8 @@ end
 function Members:ReturningLine(guildId, name)
     local rec = self:GetRemoved(guildId, name)
     if not rec then return nil end
-    return string.format(GetString(SI_FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT), self:OldRankName(guildId, rec), FormatDay(rec.left))
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT), self:OldRankName(guildId, rec),
+        FormatDay(rec.left))
 end
 
 -- Members tab rows and the at-login check read the roster; this keeps the saved ranks current.
@@ -190,7 +193,9 @@ function Members:CheckRemovedAtLogin()
     end
     -- Guilds you are no longer in: their saved ranks go (the removed list stays, in case you rejoin).
     for guildId in pairs(self.sv.lastRank) do
-        if not U.IsPlayerInGuild(guildId) then self.sv.lastRank[guildId], self.sv.lastRankAt[guildId] = nil, nil end
+        if not U.IsPlayerInGuild(guildId) then
+            self.sv.lastRank[guildId], self.sv.lastRankAt[guildId] = nil, nil
+        end
     end
 end
 
@@ -203,8 +208,10 @@ function Members:TellReturning(guildId, names)
         local now = U.GetMemberRank(guildId, name)
         local mine = U.GetMemberRank(guildId, GetDisplayName())
         local canRestore = old and now and mine and old < now and old > mine and U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
-        U.Alert(string.format(GetString(canRestore and SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT or SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2),
-            name, U.GuildName(guildId), self:OldRankName(guildId, rec), FormatDay(rec.left)), { tab = "members", level = "warn" }, "returned")
+        U.Alert(string.format(GetString(canRestore and SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT
+            or SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2),
+            name, U.GuildName(guildId), self:OldRankName(guildId, rec), FormatDay(rec.left)), { tab = "members", level = "warn" },
+                "returned")
     end
 end
 
@@ -253,7 +260,8 @@ function Members:GetRemovedList(searchText, allGuilds)
     for _, guildId in ipairs(U.GetGuildIds()) do
         for name, rec in pairs((allGuilds or self:GuildShown(guildId)) and self.sv.removed[guildId] or {}) do
             local m = not rec.forgot and not U.IsMember(guildId, name)
-                and { guildId = guildId, name = name, rec = rec, rankIndex = self:OldRankIndex(guildId, rec) or 99, rankName = self:OldRankName(guildId, rec) }
+                and { guildId = guildId, name = name, rec = rec, rankIndex = self:OldRankIndex(guildId, rec) or 99,
+                    rankName = self:OldRankName(guildId, rec) }
             if m and (allGuilds or self:RankMatches(self.sv.filter, m)) and (search == "" or zo_strlower(name):find(search, 1, true)
                 or zo_strlower(m.rankName):find(search, 1, true) or zo_strlower(rec.by or ""):find(search, 1, true)) then
                 list[#list + 1] = m
@@ -268,7 +276,9 @@ function Members:GetRemovedList(searchText, allGuilds)
 end
 
 local function HowTheyLeft(rec)
-    if rec.by and rec.by ~= "" then return string.format(GetString(SI_FURYSGUILDTOOLSET_KICKED_BY), rec.by) end
+    if rec.by and rec.by ~= "" then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_KICKED_BY), rec.by)
+    end
     if rec.histLeft then return GetString(SI_FURYSGUILDTOOLSET_LEFT_ON_THEIR_OWN) end
     return ""
 end
@@ -282,7 +292,9 @@ function Members:RemovedColumns(showGuild)
         { title = GetString(SI_FURYSGUILDTOOLSET_LEFT_2), width = 110 },
         { title = GetString(SI_FURYSGUILDTOOLSET_HOW_THEY_LEFT), width = 220 },
     }
-    if showGuild then columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_GUILD_2), width = 160 } end
+    if showGuild then
+        columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_GUILD_2), width = 160 }
+    end
     local used = 0
     for _, c in ipairs(columns) do used = used + c.width + 8 end
     columns[#columns + 1] = { title = "", width = math.max(40, 1140 - used) }

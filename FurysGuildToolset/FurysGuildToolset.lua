@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.23.11"
+GT.version = "2026.12.23.12"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -56,7 +56,9 @@ function GT:FeatureOffText(on, what, perGuild)
     if perGuild and not self:AnyAlertGuild() then
         return GetString(SI_FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_TO_GET)
     end
-    if not on then return string.format(GetString(SI_FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP), what) end
+    if not on then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP), what)
+    end
     return nil
 end
 
@@ -73,7 +75,8 @@ end
 -- on. An install from before 1.3.0 that never saved one of them gets the old value (on) written in
 -- once, so nothing changes for people who already use the addon.
 local OLD_ON_DEFAULTS = {
-    bank = { "enabled", "goldEnabled", "openWindowOnLogin", "autoDemoteNote", "blacklistOnKick" },   -- goldEnabled: read once by BankWatch 1.32.3
+    bank = { "enabled", "goldEnabled", "openWindowOnLogin", "autoDemoteNote",
+        "blacklistOnKick" },   -- goldEnabled: read once by BankWatch 1.32.3
     auto = { "bigNotice", "alertWindow" },
     capacity = { "enabled" },
     log = { "enabled" },
@@ -233,10 +236,17 @@ function GT:Rescan()
     local bank, hoppers = self:GetModule("bank"), self:GetModule("hoppers")
     local bankCount = bank and bank.sv and bank:RebuildFromLog(entries) or 0
     local hopperCount = hoppers and hoppers.sv and hoppers:RebuildFromLog(entries) or 0
-    local rescanned = bankCount == 1 and (hopperCount == 1 and SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER or SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS)
-        or (hopperCount == 1 and SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER or SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS)
+    local rescanned = bankCount == 1
+        and (hopperCount == 1 and SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER
+            or SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS)
+        or (hopperCount == 1 and SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER
+            or SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS)
     GT.Util.Print(GetString(rescanned), #entries, bankCount, hopperCount)
-    if bankCount > 0 then GT.Report:Show("bank") elseif hopperCount > 0 then GT.Report:Show("watchlist") end
+    if bankCount > 0 then
+        GT.Report:Show("bank")
+    elseif hopperCount > 0 then
+        GT.Report:Show("watchlist")
+    end
     GT.Report:RefreshIfShown()
 end
 
@@ -286,7 +296,11 @@ function GT.RegisterSlashCommands()
         elseif arg == "start" or arg == "setup" then
             GT:GetModule("setup"):ShowWalkthrough()
         elseif arg == "crier" then
-            if GT.Crier and GT.Crier.active then GT.Crier.ToggleMenu() else GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE)) end
+            if GT.Crier and GT.Crier.active then
+                GT.Crier.ToggleMenu()
+            else
+                GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE))
+            end
         elseif arg == "blacklist" or arg == "hoppers" or arg == "badguys" or arg == "bad" then
             GT.Report:Show("watchlist")   -- hoppers, watchlist and blacklists are the Bad Guys tab
         elseif arg == "space" then
@@ -323,7 +337,8 @@ function GT.RegisterSlashCommands()
             GT:FullReset()
         elseif arg == "guilds" then
             for _, guildId in ipairs(GT.Util.GetGuildIds()) do
-                GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_ALERTS_2), GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId) and (GetString(SI_FURYSGUILDTOOLSET_ON)) or GetString(SI_FURYSGUILDTOOLSET_OFF))
+                GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_ALERTS_2), GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId)
+                    and (GetString(SI_FURYSGUILDTOOLSET_ON)) or GetString(SI_FURYSGUILDTOOLSET_OFF))
             end
             GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_CHANGE_THIS_IN_GUILD_TOOLSET_SETTINGS))
         elseif arg == "settings" then

@@ -63,7 +63,8 @@ BankWatch.defaults = {
 -- Settings each guild has its own copy of (see GT:GuildSettings). The rest are for all guilds.
 BankWatch.guildKeys = { "countMode", "windowMode", "windowHours", "warnAt", "demoteAt", "kickAt", "goldEnabled",
     "goldWarnAt", "goldDemoteAt", "goldKickAt", "excludeNames", "excludeRanks", "excludeTopRanks", "warnMethod",
-    "warnText", "demoteText", "rulesText", "autoDemote", "autoDemoteSince", "autoDemoteMail", "autoDemoteNote", "demoteToRank", "blacklistOnKick" }
+    "warnText", "demoteText", "rulesText", "autoDemote", "autoDemoteSince", "autoDemoteMail", "autoDemoteNote", "demoteToRank",
+        "blacklistOnKick" }
 
 -- This guild's bank alert settings.
 function BankWatch:G(guildId)
@@ -118,12 +119,16 @@ function BankWatch:Initialize(sv)
     end
     -- v0.3.5: warning names the date of the withdrawals and adds the bank rules.
     if sv.settingsVersion < 3 then
-        if sv.warnText == "Hi <<1>>, the <<3>> bank shows you withdrew <<2>> in the last <<4>> hours. Please return what you don't need or talk to an officer." then sv.warnText = BankWatch.defaults.warnText end
+        if sv.warnText == "Hi <<1>>, the <<3>> bank shows you withdrew <<2>> in the last <<4>> hours. Please return what you don't need or talk to an officer." then
+            sv.warnText = BankWatch.defaults.warnText
+        end
         sv.settingsVersion = 3
     end
     -- v0.3.6: blank lines between the offense and the bank rules.
     if sv.settingsVersion < 4 then
-        if sv.warnText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour period. <<6>>" then sv.warnText = BankWatch.defaults.warnText end
+        if sv.warnText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour period. <<6>>" then
+            sv.warnText = BankWatch.defaults.warnText
+        end
         sv.settingsVersion = 4
     end
     if sv.cases then
@@ -137,8 +142,12 @@ function BankWatch:Initialize(sv)
     -- Limits count per calendar day, and the mails name the day instead of the hours.
     if sv.settingsVersion < 6 then
         sv.windowMode = "day"
-        if sv.warnText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour period.\n\n<<6>>" then sv.warnText = BankWatch.defaults.warnText end
-        if sv.demoteText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour period.\n\n<<6>>\n\nYou have been demoted until you contact the Guild Leader or one of the officers to discuss this." then sv.demoteText = BankWatch.defaults.demoteText end
+        if sv.warnText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour period.\n\n<<6>>" then
+            sv.warnText = BankWatch.defaults.warnText
+        end
+        if sv.demoteText == "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank in less than a <<4>> hour period.\n\n<<6>>\n\nYou have been demoted until you contact the Guild Leader or one of the officers to discuss this." then
+            sv.demoteText = BankWatch.defaults.demoteText
+        end
         sv.settingsVersion = 6
     end
     -- Gold has three sliders like the items, 0 = off, and the "Watch gold withdrawals too" box is
@@ -155,7 +164,9 @@ function BankWatch:Initialize(sv)
     end
     self.autoDemotedThisSession = 0
     -- v0.2.3: the old auto settings had different names; clear them.
-    for _, key in ipairs({ "autoEnabled", "autoSince", "autoRankName", "autoMail", "autoMailSubject", "autoMailText", "autoMaxPerSession" }) do
+    for _,
+            key in ipairs({ "autoEnabled", "autoSince", "autoRankName", "autoMail", "autoMailSubject", "autoMailText",
+                "autoMaxPerSession" }) do
         sv[key] = nil
     end
     self.sessionStart = GetTimeStamp()
@@ -524,7 +535,8 @@ function BankWatch:RestoreActions(oldCases)
         -- Keep "seen" for an alert you already looked at, unless it is now worse than when you saw it.
         for _, old in ipairs(oldCases or {}) do
             if old.seen and old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
-                and old.severity >= case.severity and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
+                and old.severity >= case.severity and (old.firstTs or old.lastTs) <= case.lastTs
+                    and old.lastTs >= (case.firstTs or case.lastTs) then
                 case.seen = true
                 break
             end
@@ -538,7 +550,8 @@ function BankWatch:RestoreActions(oldCases)
         end
         for _, old in ipairs(oldCases or {}) do
             -- "put back" is worked out again from the deposits, so it isn't carried over.
-            if old.status ~= "open" and old.status ~= "returned" and old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
+            if old.status ~= "open" and old.status ~= "returned" and old.guildId == case.guildId and old.name == case.name
+                    and old.kind == case.kind
                 and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
                 case.status, case.closedAt, case.rankSetTo = old.status, old.closedAt, old.rankSetTo
                 case.autoDemoted, case.mailPending, case.mailSentAt = old.autoDemoted, old.mailPending, old.mailSentAt
@@ -566,7 +579,8 @@ end
 
 function BankWatch:AlertCase(case, escalated)
     U.Alert(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_WITHDREW_FROM_FGT_BANK_TO_REVIEW),
-        escalated and (GetString(SI_FURYSGUILDTOOLSET_ESCALATED)) or GetString(SI_FURYSGUILDTOOLSET_BANK_ALERT), case.name, FormatAmount(case.kind, case.total, case.unit),
+        escalated and (GetString(SI_FURYSGUILDTOOLSET_ESCALATED)) or GetString(SI_FURYSGUILDTOOLSET_BANK_ALERT), case.name,
+            FormatAmount(case.kind, case.total, case.unit),
         case.guildName, self:PeriodText(case)), { tab = "bank", level = "bad" })
 end
 
@@ -581,7 +595,8 @@ end
 -- Opt-in automatic demotion when an alert reaches the demote threshold.
 function BankWatch:DemoteRule(case)
     local _, demoteAt = self:GetThresholds(case.kind, case.guildId)
-    return zo_strformat(GetString(SI_FURYSGUILDTOOLSET_DEMOTE_AT_RULE), FormatAmount(case.kind, demoteAt, case.unit), self:PeriodLabel(case.guildId))
+    return zo_strformat(GetString(SI_FURYSGUILDTOOLSET_DEMOTE_AT_RULE), FormatAmount(case.kind, demoteAt, case.unit),
+        self:PeriodLabel(case.guildId))
 end
 
 -- The withdrawals counted in the case total (same window as OnHistoryEvent), oldest first.
@@ -621,10 +636,12 @@ function BankWatch:GetCaseReturns(case)
             local taken, name = entry.qty or 1, entry.link and ItemName(entry.link) or "item"
             if entry.ret >= taken then
                 out.whole = out.whole + 1
-                out.lines[#out.lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_X_PUT_BACK_WHOLE_AFTER), taken, name, U.FormatDuration(entry.retTs - entry.ts))
+                out.lines[#out.lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_X_PUT_BACK_WHOLE_AFTER), taken, name,
+                    U.FormatDuration(entry.retTs - entry.ts))
             else
                 out.partial = out.partial + 1
-                out.lines[#out.lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_OF_X_PUT_BACK_USED_OR), entry.ret, taken, name, taken - entry.ret)
+                out.lines[#out.lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_OF_X_PUT_BACK_USED_OR), entry.ret, taken, name,
+                    taken - entry.ret)
             end
         end
     end
@@ -698,7 +715,8 @@ end
 -- from the server's answer. If it fails, the alert keeps its Send mail button.
 function BankWatch:AutoSendDemotionMail(case, entry)
     case.mailSending = true
-    A.SendMailNow(case.name, GetString(SI_FURYSGUILDTOOLSET_OUT_BANK_DEMOTED), self:BuildMessage(case, self:G(case.guildId).demoteText), function(ok, reason)
+    A.SendMailNow(case.name, GetString(SI_FURYSGUILDTOOLSET_OUT_BANK_DEMOTED), self:BuildMessage(case, self:G(case.guildId).demoteText),
+        function(ok, reason)
         case.mailSending = nil
         if ok then
             case.mailPending = nil
@@ -733,10 +751,14 @@ function BankWatch:ShowLoginSummary()
             U.Print(GetString(SI_FURYSGUILDTOOLSET_TOOK_FROM), SEVERITY_LABEL[case.severity], case.name,
                 FormatAmount(case.kind, case.total, case.unit), case.guildName)
         end
-        if #newCases > 5 then U.Print(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_TYPE_FGT_BANK_TO), #newCases - 5) end
+        if #newCases > 5 then
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_TYPE_FGT_BANK_TO), #newCases - 5)
+        end
         if self.sv.openWindowOnLogin then GT.Report:Show("bank") end
     else
-        U.Print(GetString(openCases == 1 and SI_FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_1_ALERT or SI_FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_N_ALERTS), openCases)
+        U.Print(GetString(openCases == 1 and SI_FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_1_ALERT
+                or SI_FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_N_ALERTS),
+            openCases)
     end
 end
 
@@ -818,7 +840,9 @@ function BankWatch:GetBankRules(guildId)
         if m.text:find("Bank 101", 1, true) then return m.text end
     end
     for _, m in ipairs(msgs) do
-        if m.text:lower():find("bank", 1, true) and m.text:lower():find("take", 1, true) then return m.text end
+        if m.text:lower():find("bank", 1, true) and m.text:lower():find("take", 1, true) then
+            return m.text
+        end
     end
     return ""
 end
@@ -837,7 +861,9 @@ end
 -- "on November 15" per day, or "in 24h" for a rolling window.
 function BankWatch:PeriodText(case)
     local g = self:G(case.guildId)
-    if g.windowMode == "day" then return string.format(GetString(SI_FURYSGUILDTOOLSET_ON_DATE), OffenseDate(case)) end
+    if g.windowMode == "day" then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_ON_DATE), OffenseDate(case))
+    end
     return string.format(GetString(SI_FURYSGUILDTOOLSET_IN_HOURS), g.windowHours)
 end
 
@@ -892,7 +918,8 @@ function BankWatch:GetNoteLine(case)
     local status = NOTE_STATUS[case.status]
     if case.status == "demoted" and case.autoDemoted then
         local _, demoteAt = self:GetThresholds(case.kind, case.guildId)
-        status = string.format("Auto-demoted (limit %s %s)", case.kind == "gold" and ZO_CommaDelimitNumber(demoteAt) .. " gold" or tostring(demoteAt),
+        status = string.format("Auto-demoted (limit %s %s)", case.kind == "gold" and ZO_CommaDelimitNumber(demoteAt) .. " gold"
+            or tostring(demoteAt),
             self:PeriodLabel(case.guildId, true))
     end
     return text .. (status and (". " .. status .. ".") or ".")
@@ -942,12 +969,18 @@ function BankWatch:GetCaseRow(case)
         for i = 1, math.min(12, #items) do
             lines[#lines + 1] = string.format("%dx %s", items[i].count, ItemName(items[i].link))
         end
-        if #items > 12 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_KINDS), #items - 12) end
-        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_COUNTED_TOWARD_YOUR_LIMITS), FormatAmount(case.kind, case.total, case.unit))
+        if #items > 12 then
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_KINDS), #items - 12)
+        end
+        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_COUNTED_TOWARD_YOUR_LIMITS),
+            FormatAmount(case.kind, case.total, case.unit))
         if returns.whole + returns.partial > 0 then
-            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_BACK_WHOLE_NOT_COUNTED_PARTLY), returns.whole, returns.partial)
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_BACK_WHOLE_NOT_COUNTED_PARTLY), returns.whole,
+                returns.partial)
             for i = 1, math.min(10, #returns.lines) do lines[#lines + 1] = returns.lines[i] end
-            if #returns.lines > 10 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_2), #returns.lines - 10) end
+            if #returns.lines > 10 then
+                lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE_2), #returns.lines - 10)
+            end
         end
     end
 
@@ -982,7 +1015,8 @@ function BankWatch:CaseItems(case)
         end
         -- Both ways to warn; the one picked under "Warn by" in settings comes first.
         for _, method in ipairs(g.warnMethod == "mail" and { "mail", "whisper" } or { "whisper", "mail" }) do
-            Add({ label = GetString(method == "mail" and SI_FURYSGUILDTOOLSET_WARN_BY_MAIL or SI_FURYSGUILDTOOLSET_WARN_BY_WHISPER), fn = function() self:WarnCase(case, method) end })
+            Add({ label = GetString(method == "mail" and SI_FURYSGUILDTOOLSET_WARN_BY_MAIL or SI_FURYSGUILDTOOLSET_WARN_BY_WHISPER),
+                fn = function() self:WarnCase(case, method) end })
         end
         Add({ label = GetString(SI_FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST), fn = function()
             A.Demote(case.guildId, case.name, g.demoteToRank, function()
@@ -997,7 +1031,9 @@ function BankWatch:CaseItems(case)
                 if lowered then self:MailDemotion(case) end
             end, DEMOTE_MAIL_NOTE)
         end })
-        Add({ label = GetString(case.notedAt and SI_FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN_ASKS_FIRST or SI_FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_ASKS_FIRST), fn = function()
+        Add({ label = GetString(case.notedAt and SI_FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN_ASKS_FIRST
+                or SI_FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_ASKS_FIRST),
+            fn = function()
             A.AppendNote(case.guildId, case.name, self:GetNoteLine(case), function()
                 case.notedAt = GetTimeStamp()
                 GT.Report:RefreshIfShown()
@@ -1006,7 +1042,8 @@ function BankWatch:CaseItems(case)
         Add({ label = GetString(SI_FURYSGUILDTOOLSET_KICK_ASKS_FIRST), fn = function() self:KickCase(case, false) end })
         Add({ label = GetString(SI_FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST), fn = function() self:KickCase(case, true) end })
     elseif not handled then
-        Add({ label = GetString(SI_FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST), tip = GetString(SI_FURYSGUILDTOOLSET_THEY_ARE_NOT_IN_THE_GUILD), fn = function() self:BlacklistCase(case) end })
+        Add({ label = GetString(SI_FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST),
+            tip = GetString(SI_FURYSGUILDTOOLSET_THEY_ARE_NOT_IN_THE_GUILD), fn = function() self:BlacklistCase(case) end })
     end
     if self:IsNew(case) then
         Add({ label = GetString(SI_FURYSGUILDTOOLSET_MARK_SEEN), fn = function() case.seen = true; GT.Report:RefreshIfShown() end })
@@ -1028,7 +1065,8 @@ end
 function BankWatch:DescribeLimits(guildId)
     local g = self:G(guildId)
     local function At(n) return n > 0 and tostring(n) or GetString(SI_FURYSGUILDTOOLSET_OFF_2) end
-    return string.format(GetString(g.countMode == "withdrawals" and SI_FURYSGUILDTOOLSET_STACKS_PERIOD_WARN_DEMOTE_KICK or SI_FURYSGUILDTOOLSET_ITEMS_PERIOD_WARN_DEMOTE_KICK),
+    return string.format(GetString(g.countMode == "withdrawals" and SI_FURYSGUILDTOOLSET_STACKS_PERIOD_WARN_DEMOTE_KICK
+        or SI_FURYSGUILDTOOLSET_ITEMS_PERIOD_WARN_DEMOTE_KICK),
         self:PeriodLabel(guildId), At(g.warnAt), At(g.demoteAt), At(g.kickAt))
 end
 
@@ -1037,7 +1075,9 @@ function BankWatch:GetVisibleCases()
     for _, case in ipairs(self.sv.cases) do
         -- Alerts that cleared themselves (everything put back whole, e.g. a restack) aren't shown;
         -- they come back if the member takes more and goes over a limit again.
-        if case.status ~= "dismissed" and case.status ~= "returned" and GT:IsAlertGuild(case.guildId) then list[#list + 1] = case end
+        if case.status ~= "dismissed" and case.status ~= "returned" and GT:IsAlertGuild(case.guildId) then
+            list[#list + 1] = case
+        end
     end
     -- Newest first, and a row keeps its place when you warn/demote it
     -- (it used to jump to the bottom, which looked like it disappeared).
@@ -1078,18 +1118,21 @@ end
 function BankWatch:TabColumns()
     local columns = {
         { title = GetString(SI_FURYSGUILDTOOLSET_NEW_2), width = 44, tip = GetString(SI_FURYSGUILDTOOLSET_NEW_YOU_HAVEN_T_SEEN_THIS) },
-        { title = GetString(SI_FURYSGUILDTOOLSET_ALERT_LEVEL), width = 90, tip = GetString(SI_FURYSGUILDTOOLSET_WHICH_OF_YOUR_LIMITS_THEY_WENT) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_ALERT_LEVEL), width = 90,
+            tip = GetString(SI_FURYSGUILDTOOLSET_WHICH_OF_YOUR_LIMITS_THEY_WENT) },
         { title = GetString(SI_FURYSGUILDTOOLSET_MEMBER), width = 160 },
         { title = GetString(SI_FURYSGUILDTOOLSET_GUILD_2), width = 140 },
         { title = GetString(SI_FURYSGUILDTOOLSET_TOOK_2), width = 100, tip = GetString(SI_FURYSGUILDTOOLSET_GOLD_TAKEN_OR_HOW_MANY_ITEMS) },
         { title = GetString(SI_FURYSGUILDTOOLSET_STACKS_2), width = 64, tip = GetString(SI_FURYSGUILDTOOLSET_HOW_MANY_STACKS_WERE_TAKEN) },
         { title = GetString(SI_FURYSGUILDTOOLSET_BACK), width = 56, tip = GetString(SI_FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_THEY_DON) },
-        { title = GetString(SI_FURYSGUILDTOOLSET_PARTLY), width = 60, tip = GetString(SI_FURYSGUILDTOOLSET_STACKS_PUT_BACK_PARTLY_USED_THEY) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_PARTLY), width = 60,
+            tip = GetString(SI_FURYSGUILDTOOLSET_STACKS_PUT_BACK_PARTLY_USED_THEY) },
         { title = GetString(SI_FURYSGUILDTOOLSET_LAST), width = 96, tip = GetString(SI_FURYSGUILDTOOLSET_HOW_LONG_AGO_THEY_LAST_TOOK) },
     }
     local used = 0
     for _, c in ipairs(columns) do used = used + c.width + 8 end
-    columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_STATE), width = math.max(120, 1140 - used), tip = GetString(SI_FURYSGUILDTOOLSET_WHAT_HAS_BEEN_DONE_ABOUT_IT) }
+    columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_STATE), width = math.max(120, 1140 - used),
+        tip = GetString(SI_FURYSGUILDTOOLSET_WHAT_HAS_BEEN_DONE_ABOUT_IT) }
     return columns
 end
 
@@ -1125,7 +1168,9 @@ function BankWatch:TodayText(guildId)
             if today and (entry.ret or 0) >= (entry.qty or 1) then back = back + 1 end
         end
     end
-    return string.format(GetString(taken == 1 and SI_FURYSGUILDTOOLSET_TODAY_1_STACK_TAKEN_PUT_BACK or SI_FURYSGUILDTOOLSET_TODAY_N_STACKS_TAKEN_PUT_BACK), taken, back)
+    return string.format(GetString(taken == 1 and SI_FURYSGUILDTOOLSET_TODAY_1_STACK_TAKEN_PUT_BACK
+            or SI_FURYSGUILDTOOLSET_TODAY_N_STACKS_TAKEN_PUT_BACK),
+        taken, back)
 end
 
 -- One line per ticked guild: space, today's withdrawals, last restack. Each part only while its
@@ -1139,7 +1184,9 @@ function BankWatch:GuildLines()
         for i = 1, 3 do
             if bits[i] then line[#line + 1] = bits[i] end
         end
-        if #line > 0 then lines[#lines + 1] = U.GuildName(guildId) .. ": " .. table.concat(line, ".  ") .. "." end
+        if #line > 0 then
+            lines[#lines + 1] = U.GuildName(guildId) .. ": " .. table.concat(line, ".  ") .. "."
+        end
     end
     return lines
 end
@@ -1147,7 +1194,9 @@ end
 function BankWatch:TabSummary()
     local parts = {}
     for _, guildId in ipairs(U.GetGuildIds()) do
-        if GT:IsAlertGuild(guildId) then parts[#parts + 1] = U.GuildName(guildId) .. ": " .. self:DescribeLimits(guildId) end
+        if GT:IsAlertGuild(guildId) then
+            parts[#parts + 1] = U.GuildName(guildId) .. ": " .. self:DescribeLimits(guildId)
+        end
     end
     if #parts == 0 then return "" end   -- the tab says so itself (GT:FeatureOffText)
     local lines = self:GuildLines()
@@ -1175,8 +1224,10 @@ function BankWatch:RegisterTab()
         GetRows = function() return self:TabRows() end,
         GetExportLines = function() return self:TabExportLines() end,
         footer = {
-            { label = GetString(SI_FURYSGUILDTOOLSET_RESCAN_WITH_SETTINGS), tip = GetString(SI_FURYSGUILDTOOLSET_CHECKS_THE_BANK_HISTORY_AGAIN_WITH), fn = function() GT:Rescan() end },
-            { label = GetString(SI_FURYSGUILDTOOLSET_MARK_ALL_SEEN), tip = GetString(SI_FURYSGUILDTOOLSET_TAKES_THE_NEW_TAG_OFF_EVERY), fn = function()
+            { label = GetString(SI_FURYSGUILDTOOLSET_RESCAN_WITH_SETTINGS),
+                tip = GetString(SI_FURYSGUILDTOOLSET_CHECKS_THE_BANK_HISTORY_AGAIN_WITH), fn = function() GT:Rescan() end },
+            { label = GetString(SI_FURYSGUILDTOOLSET_MARK_ALL_SEEN), tip = GetString(SI_FURYSGUILDTOOLSET_TAKES_THE_NEW_TAG_OFF_EVERY),
+                fn = function()
                 self:MarkShownSeen()
                 -- The button also takes the open alerts off Fury's Command Center ("waiting for a warn
                 -- or demote") until one gets worse. Leaving the tab does not.
@@ -1186,14 +1237,17 @@ function BankWatch:RegisterTab()
                 if GT.BankTileChanged then GT.BankTileChanged() end
                 GT.Report:RefreshIfShown()
             end },
-            { label = GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALL_OPEN), tip = GetString(SI_FURYSGUILDTOOLSET_HIDES_EVERY_ALERT_YOU_HAVEN_T), fn = function()
-                A.Confirm(GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALERTS), GetString(SI_FURYSGUILDTOOLSET_DISMISS_EVERY_BANK_ALERT_YOU_HAVEN), function()
+            { label = GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALL_OPEN), tip = GetString(SI_FURYSGUILDTOOLSET_HIDES_EVERY_ALERT_YOU_HAVEN_T),
+                fn = function()
+                A.Confirm(GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALERTS), GetString(SI_FURYSGUILDTOOLSET_DISMISS_EVERY_BANK_ALERT_YOU_HAVEN),
+                    function()
                     for _, case in ipairs(self.sv.cases) do
                         if case.status == "open" then self:CloseCase(case, "dismissed") end
                     end
                 end)
             end },
-            { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_HANDLED), tip = GetString(SI_FURYSGUILDTOOLSET_DELETES_ALERTS_THAT_ARE_NO_LONGER), fn = function()
+            { label = GetString(SI_FURYSGUILDTOOLSET_CLEAR_HANDLED), tip = GetString(SI_FURYSGUILDTOOLSET_DELETES_ALERTS_THAT_ARE_NO_LONGER),
+                fn = function()
                 for i = #self.sv.cases, 1, -1 do
                     if self.sv.cases[i].status ~= "open" then table.remove(self.sv.cases, i) end
                 end
@@ -1221,7 +1275,8 @@ function BankWatch:BuildSettings(options)
           getFunc = LibFury.SvGet(sv, "openWindowOnLogin"), setFunc = LibFury.SvSet(sv, "openWindowOnLogin"),
           default = defaults.openWindowOnLogin },
     }
-    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS), state = function() return sv.enabled end, controls = controls }
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS), state = function() return sv.enabled end,
+        controls = controls }
 end
 
 -- One guild's bank alert settings, inside that guild's Rules submenu.
@@ -1237,28 +1292,36 @@ function BankWatch:BuildGuildSettings(controls, guildId)
         { type = "header", name = "Bank limits" },
         { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_COUNT_BY),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_TAKING_A_STACK_OF_200),
-          choices = { GetString(SI_FURYSGUILDTOOLSET_ITEM_QUANTITY), GetString(SI_FURYSGUILDTOOLSET_STACKS_EACH_WITHDRAWAL_1) }, choicesValues = { "quantity", "withdrawals" },
+          choices = { GetString(SI_FURYSGUILDTOOLSET_ITEM_QUANTITY), GetString(SI_FURYSGUILDTOOLSET_STACKS_EACH_WITHDRAWAL_1) },
+              choicesValues = { "quantity", "withdrawals" },
           getFunc = function() return g.countMode end, setFunc = function(v) g.countMode = v end, default = defaults.countMode },
         { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_COUNT_PER),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_CALENDAR_DAY_EVERYTHING_TAKEN_FROM_MIDNIGHT),
-          choices = { GetString(SI_FURYSGUILDTOOLSET_CALENDAR_DAY), GetString(SI_FURYSGUILDTOOLSET_ROLLING_WINDOW_HOURS) }, choicesValues = { "day", "rolling" },
+          choices = { GetString(SI_FURYSGUILDTOOLSET_CALENDAR_DAY), GetString(SI_FURYSGUILDTOOLSET_ROLLING_WINDOW_HOURS) },
+              choicesValues = { "day", "rolling" },
           getFunc = function() return g.windowMode end, setFunc = function(v) g.windowMode = v end, default = defaults.windowMode },
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ROLLING_WINDOW_HOURS), min = 1, max = 168, step = 1,
           getFunc = function() return g.windowHours end, setFunc = function(v) g.windowHours = v end, default = defaults.windowHours,
           disabled = function() return g.windowMode == "day" end },
-        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ITEMS_WARN_AT_0_NEVER), tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY), min = 0, max = 1000, step = 1,
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ITEMS_WARN_AT_0_NEVER),
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY), min = 0, max = 1000, step = 1,
           getFunc = function() return g.warnAt end, setFunc = function(v) g.warnAt = v end, default = defaults.warnAt },
-        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER), tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_2), min = 0, max = 2000, step = 1,
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER),
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_2), min = 0, max = 2000, step = 1,
           getFunc = function() return g.demoteAt end, setFunc = function(v) g.demoteAt = v end, default = defaults.demoteAt },
-        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ITEMS_KICK_AT_0_NEVER), tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_3), min = 0, max = 5000, step = 1,
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ITEMS_KICK_AT_0_NEVER),
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_3), min = 0, max = 5000, step = 1,
           getFunc = function() return g.kickAt end, setFunc = function(v) g.kickAt = v end, default = defaults.kickAt },
-        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_GOLD_WARN_AT_0_NEVER), min = 0, max = 1000000, step = 1000, clampInput = false,
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_GOLD_WARN_AT_0_NEVER), min = 0, max = 1000000, step = 1000,
+            clampInput = false,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_GOLD_A_MEMBER_TAKES_FROM_THE),
           getFunc = function() return g.goldWarnAt end, setFunc = function(v) g.goldWarnAt = v end, default = defaults.goldWarnAt },
-        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_GOLD_DEMOTE_AT_0_NEVER), min = 0, max = 5000000, step = 1000, clampInput = false,
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_GOLD_DEMOTE_AT_0_NEVER), min = 0, max = 5000000, step = 1000,
+            clampInput = false,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK),
           getFunc = function() return g.goldDemoteAt end, setFunc = function(v) g.goldDemoteAt = v end, default = defaults.goldDemoteAt },
-        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_GOLD_KICK_AT_0_NEVER), min = 0, max = 10000000, step = 1000, clampInput = false,
+        { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_GOLD_KICK_AT_0_NEVER), min = 0, max = 10000000, step = 1000,
+            clampInput = false,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK_2),
           getFunc = function() return g.goldKickAt end, setFunc = function(v) g.goldKickAt = v end, default = defaults.goldKickAt },
         { type = "header", name = "Bank: who to ignore" },
@@ -1277,10 +1340,13 @@ function BankWatch:BuildGuildSettings(controls, guildId)
           default = rankIndex <= defaults.excludeTopRanks }
     end
     local rest = {
-        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_IGNORE_THESE_NAMES), tooltip = GetString(SI_FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE),
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_IGNORE_THESE_NAMES),
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE),
           isMultiline = true, getFunc = function() return g.excludeNames end, setFunc = function(v) g.excludeNames = v end },
         { type = "header", name = "Bank: actions and mail" },
-        { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_WARN_BY_2), tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_RIGHT_CLICK_MENU_ON_A), choices = { GetString(SI_FURYSGUILDTOOLSET_WHISPER_YOU_PRESS_ENTER), GetString(SI_FURYSGUILDTOOLSET_MAIL_YOU_PRESS_SEND) },
+        { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_WARN_BY_2),
+            tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_RIGHT_CLICK_MENU_ON_A),
+            choices = { GetString(SI_FURYSGUILDTOOLSET_WHISPER_YOU_PRESS_ENTER), GetString(SI_FURYSGUILDTOOLSET_MAIL_YOU_PRESS_SEND) },
           choicesValues = { "whisper", "mail" }, getFunc = function() return g.warnMethod end,
           setFunc = function(v) g.warnMethod = v end, default = defaults.warnMethod },
         { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_WARNING_TEXT), isMultiline = true,

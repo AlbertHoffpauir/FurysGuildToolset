@@ -35,10 +35,14 @@ local STATUS = {
     c = { word = GetString(SI_FURYSGUILDTOOLSET_INVITE_CANCELED), color = "8A86B0" },   -- you took the invite back
 }
 local SHOW = {
-    { id = "pending", label = GetString(SI_FURYSGUILDTOOLSET_PENDING_FIRST) }, { id = "all", label = GetString(SI_FURYSGUILDTOOLSET_ALL_NEWEST_FIRST) },
-    { id = "p", label = GetString(SI_FURYSGUILDTOOLSET_PENDING) }, { id = "a", label = GetString(SI_FURYSGUILDTOOLSET_ACCEPTED) }, { id = "d", label = GetString(SI_FURYSGUILDTOOLSET_DECLINED) },
-    { id = "w", label = GetString(SI_FURYSGUILDTOOLSET_WITHDRAWN) }, { id = "x", label = GetString(SI_FURYSGUILDTOOLSET_EXPIRED) }, { id = "j", label = GetString(SI_FURYSGUILDTOOLSET_JOINED_INVITE) },
-    { id = "i", label = GetString(SI_FURYSGUILDTOOLSET_INVITED) }, { id = "n", label = GetString(SI_FURYSGUILDTOOLSET_NO_ANSWER) }, { id = "c", label = GetString(SI_FURYSGUILDTOOLSET_INVITE_CANCELED) },
+    { id = "pending", label = GetString(SI_FURYSGUILDTOOLSET_PENDING_FIRST) },
+        { id = "all", label = GetString(SI_FURYSGUILDTOOLSET_ALL_NEWEST_FIRST) },
+    { id = "p", label = GetString(SI_FURYSGUILDTOOLSET_PENDING) }, { id = "a", label = GetString(SI_FURYSGUILDTOOLSET_ACCEPTED) },
+        { id = "d", label = GetString(SI_FURYSGUILDTOOLSET_DECLINED) },
+    { id = "w", label = GetString(SI_FURYSGUILDTOOLSET_WITHDRAWN) }, { id = "x", label = GetString(SI_FURYSGUILDTOOLSET_EXPIRED) },
+        { id = "j", label = GetString(SI_FURYSGUILDTOOLSET_JOINED_INVITE) },
+    { id = "i", label = GetString(SI_FURYSGUILDTOOLSET_INVITED) }, { id = "n", label = GetString(SI_FURYSGUILDTOOLSET_NO_ANSWER) },
+        { id = "c", label = GetString(SI_FURYSGUILDTOOLSET_INVITE_CANCELED) },
 }
 
 local function Key(guildId, name) return guildId .. ":" .. zo_strlower(name) end
@@ -58,7 +62,9 @@ end
 local function StatusText(r, plain)
     local s = STATUS[r.st] or STATUS.p
     local text = s.word
-    if r.st == "p" and r.exp then text = string.format(GetString(SI_FURYSGUILDTOOLSET_STATUS_TIME_LEFT), text, U.FormatDuration(r.exp - GetTimeStamp())) end
+    if r.st == "p" and r.exp then
+        text = string.format(GetString(SI_FURYSGUILDTOOLSET_STATUS_TIME_LEFT), text, U.FormatDuration(r.exp - GetTimeStamp()))
+    end
     if plain then return text end
     return "|c" .. s.color .. text .. "|r"
 end
@@ -94,7 +100,8 @@ function Recruit:ListenApps()
     elseif self.appsListening then
         self.appsListening = false
         for _, event in ipairs({ EVENT_GUILD_FINDER_GUILD_NEW_APPLICATIONS, EVENT_GUILD_FINDER_APPLICATION_RESULTS_GUILD,
-                EVENT_GUILD_FINDER_PROCESS_APPLICATION_RESPONSE, EVENT_GUILD_MEMBER_ADDED, EVENT_GUILD_INVITE_REMOVED, EVENT_PLAYER_ACTIVATED }) do
+                EVENT_GUILD_FINDER_PROCESS_APPLICATION_RESPONSE, EVENT_GUILD_MEMBER_ADDED, EVENT_GUILD_INVITE_REMOVED,
+                    EVENT_PLAYER_ACTIVATED }) do
             EVENT_MANAGER:UnregisterForEvent(EVENTS, event)
         end
         self.acceptQueue = nil
@@ -151,7 +158,9 @@ function Recruit:AppScan(guildId)
     end
     -- Past its end time is expired whatever the list says.
     for key, r in pairs(apps) do
-        if r.g == guildId and r.st == "p" and not here[key] and r.exp and r.exp + EXPIRED_SLACK < now then self:AppClose(r, now) end
+        if r.g == guildId and r.st == "p" and not here[key] and r.exp and r.exp + EXPIRED_SLACK < now then
+            self:AppClose(r, now)
+        end
     end
     if #new > 0 and self.sv.appChat and not self.appsQuiet then self:AppTell(guildId, new) end
     self:AppInvites(guildId, now)
@@ -223,10 +232,15 @@ end
 function Recruit:AppTell(guildId, list)
     local names = {}
     for i, r in ipairs(list) do
-        if i > 3 then names[#names + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE), #list - 3) break end
+        if i > 3 then
+            names[#names + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_AND_MORE), #list - 3)
+            break
+        end
         names[#names + 1] = string.format("%s (%s)", r.n, LevelText(r))
     end
-    U.Tell("recruit", "imp", GetString(#list == 1 and SI_FURYSGUILDTOOLSET_NEW_TO_1_APPLICATION or SI_FURYSGUILDTOOLSET_NEW_TO_N_APPLICATIONS), U.GuildName(guildId),
+    U.Tell("recruit", "imp",
+        GetString(#list == 1 and SI_FURYSGUILDTOOLSET_NEW_TO_1_APPLICATION or SI_FURYSGUILDTOOLSET_NEW_TO_N_APPLICATIONS),
+        U.GuildName(guildId),
         table.concat(names, ", "), Recruit.Link(GetString(SI_FURYSGUILDTOOLSET_SEE_APPLICATIONS), "apps", guildId, ""))
 end
 
@@ -333,10 +347,19 @@ end
 
 -- Accept is one click. Returns true when the game took it.
 function Recruit:AppAccept(guildId, name, quiet)
-    if not CanManage(guildId) then U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_ACCEPT), U.GuildName(guildId)) return false end
-    if GuildFull(guildId) then U.Print(GetString(SI_FURYSGUILDTOOLSET_IS_FULL), U.GuildName(guildId)) return false end
+    if not CanManage(guildId) then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_ACCEPT), U.GuildName(guildId))
+        return false
+    end
+    if GuildFull(guildId) then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_IS_FULL), U.GuildName(guildId))
+        return false
+    end
     local index = IndexOf(guildId, name)
-    if not index then U.Print(GetString(SI_FURYSGUILDTOOLSET_S_APPLICATION_TO_IS_NO_LONGER), name, U.GuildName(guildId)) self:AppScan(guildId) return false end
+    if not index then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_S_APPLICATION_TO_IS_NO_LONGER), name, U.GuildName(guildId)) self:AppScan(guildId)
+        return false
+    end
     local result = AcceptGuildApplication(guildId, index)
     if ZO_GuildFinder_Manager.IsFailedApplicationResult(result) then
         if result == GUILD_PROCESS_APP_RESPONSE_APPLICANT_IN_MAX_GUILDS then
@@ -353,9 +376,15 @@ end
 -- Decline opens the game's own decline window: your saved decline message (you can change
 -- it there) and a box to blacklist them too. Nothing happens until you click Confirm.
 function Recruit:AppDecline(guildId, name)
-    if not CanManage(guildId) then U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DECLINE), U.GuildName(guildId)) return end
+    if not CanManage(guildId) then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DECLINE), U.GuildName(guildId))
+        return
+    end
     local index = IndexOf(guildId, name)
-    if not index then U.Print(GetString(SI_FURYSGUILDTOOLSET_S_APPLICATION_TO_IS_NO_LONGER), name, U.GuildName(guildId)) self:AppScan(guildId) return end
+    if not index then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_S_APPLICATION_TO_IS_NO_LONGER), name, U.GuildName(guildId)) self:AppScan(guildId)
+        return
+    end
     ZO_Dialogs_ShowPlatformDialog("GUILD_DECLINE_APPLICATION_KEYBOARD", { guildId = guildId, index = index, name = name },
         { mainTextParams = { name } })
 end
@@ -369,9 +398,15 @@ function Recruit:AcceptAll()
     for _, r in pairs(self.sv.apps) do
         if r.g == guildId and r.st == "p" then names[#names + 1] = r.n end
     end
-    if #names == 0 then U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_APPLICATIONS_ARE_WAITING_IN), U.GuildName(guildId)) return end
+    if #names == 0 then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_APPLICATIONS_ARE_WAITING_IN), U.GuildName(guildId))
+        return
+    end
     table.sort(names)
-    A.Confirm(GetString(SI_FURYSGUILDTOOLSET_ACCEPT_ALL_PENDING), string.format(GetString(#names == 1 and SI_FURYSGUILDTOOLSET_ACCEPT_INTO_1_APPLICATION or SI_FURYSGUILDTOOLSET_ACCEPT_INTO_N_APPLICATIONS), #names,
+    A.Confirm(GetString(SI_FURYSGUILDTOOLSET_ACCEPT_ALL_PENDING),
+        string.format(GetString(#names == 1 and SI_FURYSGUILDTOOLSET_ACCEPT_INTO_1_APPLICATION
+                or SI_FURYSGUILDTOOLSET_ACCEPT_INTO_N_APPLICATIONS),
+            #names,
         U.GuildName(guildId), table.concat(names, ", ")), function()
         self.acceptQueue = { guildId = guildId, names = names, i = 0, done = 0 }
         self:AcceptNext()
@@ -447,7 +482,9 @@ end
 
 local function Matches(r, show, guildId, search)
     if not GT.Report.GuildShown(guildId, r.g) then return false end   -- several guilds
-    if show ~= "pending" and show ~= "all" and r.st ~= show and not (show == "d" and r.st == "b") then return false end
+    if show ~= "pending" and show ~= "all" and r.st ~= show and not (show == "d" and r.st == "b") then
+        return false
+    end
     if search ~= "" then
         local hay = zo_strlower(table.concat({ r.n or "", r.c or "", r.m or "", r.by or "" }, " "))
         if not hay:find(search, 1, true) then return false end
@@ -482,7 +519,9 @@ function Recruit:AppSummary()
     end
     local parts = {}
     for _, st in ipairs({ "i", "a", "d", "b", "w", "x", "j", "n", "c" }) do
-        if counts[st] then parts[#parts + 1] = string.format("%d %s", counts[st], U.Lower(STATUS[st].word)) end
+        if counts[st] then
+            parts[#parts + 1] = string.format("%d %s", counts[st], U.Lower(STATUS[st].word))
+        end
     end
     local where = GT.Report.GuildsText(self.sv.appGuild, GetString(SI_FURYSGUILDTOOLSET_ALL_YOUR_GUILDS))
     return string.format(GetString(SI_FURYSGUILDTOOLSET_APPLICATIONS_PENDING_IN_THE_LOG_LAST),
@@ -499,33 +538,51 @@ function Recruit:AppColumns()
     local columns = {
         { title = GetString(SI_FURYSGUILDTOOLSET_GUILD_2), width = 130 },
         { title = GetString(SI_LIBFURY_W_ACCOUNT), width = 170, tip = GetString(SI_FURYSGUILDTOOLSET_THE_ACCOUNT_THAT_APPLIED) },
-        { title = GetString(SI_FURYSGUILDTOOLSET_CHARACTER), width = 160, tip = GetString(SI_FURYSGUILDTOOLSET_THE_CHARACTER_THEY_APPLIED_WITH) },
-        { title = GetString(SI_FURYSGUILDTOOLSET_LEVEL), width = 80, tip = GetString(SI_FURYSGUILDTOOLSET_CHAMPION_POINTS_OR_LEVEL_BELOW_50) },
-        { title = GetString(SI_FURYSGUILDTOOLSET_APPLIED), width = 150, tip = GetString(SI_FURYSGUILDTOOLSET_WHEN_THEY_APPLIED_THE_GAME_GIVES) },
-        { title = GetString(SI_FURYSGUILDTOOLSET_STATUS), width = 150, tip = GetString(SI_FURYSGUILDTOOLSET_PENDING_WITH_TIME_LEFT_ACCEPTED_DECLINED) },
-        { title = GetString(SI_FURYSGUILDTOOLSET_BY), width = 130, tip = GetString(SI_FURYSGUILDTOOLSET_WHO_ACCEPTED_DECLINED_OR_BLACKLISTED_THEM) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_CHARACTER), width = 160,
+            tip = GetString(SI_FURYSGUILDTOOLSET_THE_CHARACTER_THEY_APPLIED_WITH) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_LEVEL), width = 80,
+            tip = GetString(SI_FURYSGUILDTOOLSET_CHAMPION_POINTS_OR_LEVEL_BELOW_50) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_APPLIED), width = 150,
+            tip = GetString(SI_FURYSGUILDTOOLSET_WHEN_THEY_APPLIED_THE_GAME_GIVES) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_STATUS), width = 150,
+            tip = GetString(SI_FURYSGUILDTOOLSET_PENDING_WITH_TIME_LEFT_ACCEPTED_DECLINED) },
+        { title = GetString(SI_FURYSGUILDTOOLSET_BY), width = 130,
+            tip = GetString(SI_FURYSGUILDTOOLSET_WHO_ACCEPTED_DECLINED_OR_BLACKLISTED_THEM) },
     }
-    columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_APPLICATION_2), width = Fill(columns), tip = GetString(SI_FURYSGUILDTOOLSET_WHAT_THEY_WROTE_FOR_A_WHISPER) }
+    columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_APPLICATION_2), width = Fill(columns),
+        tip = GetString(SI_FURYSGUILDTOOLSET_WHAT_THEY_WROTE_FOR_A_WHISPER) }
     return columns
 end
 
 function Recruit:AppTip(r)
     if r.src == "w" or r.src == "i" then
-        local lines = { r.n, string.format(GetString(r.src == "w" and SI_FURYSGUILDTOOLSET_WHISPERED_A_KEYWORD_YOU_INVITED_THEM_TIME or SI_FURYSGUILDTOOLSET_YOU_INVITED_THEM_TIME), When(r.seen)) }
-        if r.st ~= "i" then lines[#lines + 1] = StatusText(r, true) .. (r.done and (", " .. When(r.done)) or "") end
+        local lines = { r.n,
+            string.format(GetString(r.src == "w" and SI_FURYSGUILDTOOLSET_WHISPERED_A_KEYWORD_YOU_INVITED_THEM_TIME
+                    or SI_FURYSGUILDTOOLSET_YOU_INVITED_THEM_TIME),
+                When(r.seen)) }
+        if r.st ~= "i" then
+            lines[#lines + 1] = StatusText(r, true) .. (r.done and (", " .. When(r.done)) or "")
+        end
         lines[#lines + 1] = ""
         lines[#lines + 1] = "\"" .. (r.m or "") .. "\""
         return table.concat(lines, "\n")
     end
     local lines = { string.format("%s, %s, %s", r.n, r.c or "?", LevelText(r)) }
-    if r.cl and r.cl ~= 0 then lines[#lines + 1] = zo_strformat("<<1>>, <<2>>", GetClassName(GENDER_MALE, r.cl), GetAllianceName(r.al)) end
-    if r.ap then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ACHIEVEMENT_POINTS), LibFury.Num(r.ap)) end
-    lines[#lines + 1] = (r.times or 1) > 1 and string.format(GetString(SI_FURYSGUILDTOOLSET_APPLIED_TIME_APPLIED_N_TIMES), When(r.at or r.seen), r.times)
+    if r.cl and r.cl ~= 0 then
+        lines[#lines + 1] = zo_strformat("<<1>>, <<2>>", GetClassName(GENDER_MALE, r.cl), GetAllianceName(r.al))
+    end
+    if r.ap then
+        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ACHIEVEMENT_POINTS), LibFury.Num(r.ap))
+    end
+    lines[#lines + 1] = (r.times or 1) > 1
+        and string.format(GetString(SI_FURYSGUILDTOOLSET_APPLIED_TIME_APPLIED_N_TIMES), When(r.at or r.seen), r.times)
         or string.format(GetString(SI_FURYSGUILDTOOLSET_APPLIED_TIME), When(r.at or r.seen))
     if r.st == "p" then
         lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_EXPIRES_IN_TIME), U.FormatDuration((r.exp or 0) - GetTimeStamp()))
     else
-        lines[#lines + 1] = (r.by and string.format(GetString(SI_FURYSGUILDTOOLSET_STATUS_BY_NAME), StatusText(r, true), r.by) or StatusText(r, true)) .. (r.done and (", " .. When(r.done)) or "")
+        lines[#lines + 1] = (r.by and string.format(GetString(SI_FURYSGUILDTOOLSET_STATUS_BY_NAME), StatusText(r, true), r.by)
+                or StatusText(r, true))
+            .. (r.done and (", " .. When(r.done)) or "")
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = (r.m and r.m ~= "") and ("\"" .. r.m .. "\"") or GetString(SI_FURYSGUILDTOOLSET_NO_MESSAGE)
@@ -536,10 +593,15 @@ function Recruit:AppRows()
     self:AppScanAll()
     local rows = {}
     for _, r in ipairs(self:AppList()) do
-        local text = (r.m and r.m ~= "") and Recruit.Short(r.m, 90) or (r.src == "i" and (r.by == GetDisplayName() and (GetString(SI_FURYSGUILDTOOLSET_YOU_INVITED_THEM_2)) or GetString(SI_FURYSGUILDTOOLSET_INVITED_2)) or GetString(SI_FURYSGUILDTOOLSET_NO_MESSAGE_2))
+        local text = (r.m and r.m ~= "") and Recruit.Short(r.m, 90)
+            or (r.src == "i"
+                and (r.by == GetDisplayName() and (GetString(SI_FURYSGUILDTOOLSET_YOU_INVITED_THEM_2))
+                    or GetString(SI_FURYSGUILDTOOLSET_INVITED_2))
+                or GetString(SI_FURYSGUILDTOOLSET_NO_MESSAGE_2))
         -- A former member (gold, returning player icon; tooltip has their old rank).
         local members = GT:GetModule("members")
-        local row = { cells = { U.GuildName(r.g), members:FormerName(r.g, r.n), r.c or "", LevelText(r), When(r.at or r.seen), StatusText(r), r.by or "", text },
+        local row = { cells = { U.GuildName(r.g), members:FormerName(r.g, r.n), r.c or "", LevelText(r), When(r.at or r.seen), StatusText(r),
+            r.by or "", text },
             sortKeys = { [4] = (r.cp or 0) + (r.lv or 0), [5] = -(r.at or r.seen) },
             faded = r.st ~= "p" and r.st ~= "i",
             key = r.n .. "|" .. r.g, sel = { name = r.n, guildId = r.g },   -- Ctrl-click / Shift-click
@@ -577,7 +639,10 @@ function Recruit:AppBulkItems(list)
     end
     if #pending > 0 then
         items[#items + 1] = { label = string.format(GetString(SI_FURYSGUILDTOOLSET_ACCEPT_PENDING_ASKS_FIRST), #pending), fn = function()
-            A.Confirm(GetString(SI_FURYSGUILDTOOLSET_ACCEPT_APPLICATIONS), string.format(GetString(#pending == 1 and SI_FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_1_APPLICATION or SI_FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_N_APPLICATIONS), #pending,
+            A.Confirm(GetString(SI_FURYSGUILDTOOLSET_ACCEPT_APPLICATIONS),
+                string.format(GetString(#pending == 1 and SI_FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_1_APPLICATION
+                        or SI_FURYSGUILDTOOLSET_ACCEPT_THEY_ARE_ACCEPTED_ONE_AT_N_APPLICATIONS),
+                    #pending,
                 GT.Report.NameList(pending)), function()
                 GT.Report:RunBulk(self.tabDef, GetString(SI_FURYSGUILDTOOLSET_ACCEPT_APPLICATIONS), pending, function(entry)
                     return self:AppAccept(entry.guildId, entry.name, true)
@@ -602,7 +667,9 @@ end
 -- The picked rows in r's guild, when r is one of them; otherwise just r. Read at click time.
 function Recruit:AppPicked(r)
     local tab = self.tabDef
-    if not (tab and tab.selection and tab.selInfo and tab.selection:Has(r.n .. "|" .. r.g)) then return { r.n } end
+    if not (tab and tab.selection and tab.selInfo and tab.selection:Has(r.n .. "|" .. r.g)) then
+        return { r.n }
+    end
     local names = {}
     for _, key in ipairs(tab.selection:List()) do
         local entry = tab.selInfo[key]
@@ -624,33 +691,40 @@ function Recruit:AppMenu(r)
     local items = {}
     if r.st == "p" then
         if CanManage(g) then
-            items[#items + 1] = { label = string.format(GetString(SI_FURYSGUILDTOOLSET_ACCEPT_NAME), name), tip = GetString(SI_FURYSGUILDTOOLSET_ACCEPTS_THE_APPLICATION_RIGHT_AWAY_ONE),
+            items[#items + 1] = { label = string.format(GetString(SI_FURYSGUILDTOOLSET_ACCEPT_NAME), name),
+                tip = GetString(SI_FURYSGUILDTOOLSET_ACCEPTS_THE_APPLICATION_RIGHT_AWAY_ONE),
                 fn = function() self:AppAccept(g, name) end }
-            items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_DECLINE_ASKS_FIRST), tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GAME_S_DECLINE_WINDOW),
+            items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_DECLINE_ASKS_FIRST),
+                tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GAME_S_DECLINE_WINDOW),
                 fn = function() self:AppDecline(g, name) end }
         else
-            items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_ACCEPT_OR_DECLINE_YOUR_RANK_CAN), tip = GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_THIS_GUILD_DOESN),
+            items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_ACCEPT_OR_DECLINE_YOUR_RANK_CAN),
+                tip = GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_THIS_GUILD_DOESN),
                 fn = function() U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE), U.GuildName(g)) end }
         end
     end
     -- Take back an invite they haven't answered yet, like the game roster's "Uninvite from Guild".
     -- Needs the Remove permission, as in the game.
     if r.st == "i" and U.HasPermission(g, GUILD_PERMISSION_REMOVE) then
-        items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CANCEL_INVITE_ASKS_FIRST), tip = string.format(GetString(SI_FURYSGUILDTOOLSET_TAKES_BACK_THE_INVITE_TO_GUILD), U.GuildName(g)),
+        items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CANCEL_INVITE_ASKS_FIRST),
+            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_TAKES_BACK_THE_INVITE_TO_GUILD), U.GuildName(g)),
             fn = function() self:AppUninvite(g, name) end }
     end
-    items[#items + 1] = { label = r.src == "w" and (GetString(SI_FURYSGUILDTOOLSET_SHOW_WHAT_THEY_WHISPERED)) or GetString(SI_FURYSGUILDTOOLSET_SHOW_THE_WHOLE_APPLICATION), tip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_WROTE_IN_A),
+    items[#items + 1] = { label = r.src == "w" and (GetString(SI_FURYSGUILDTOOLSET_SHOW_WHAT_THEY_WHISPERED))
+        or GetString(SI_FURYSGUILDTOOLSET_SHOW_THE_WHOLE_APPLICATION), tip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_WHAT_THEY_WROTE_IN_A),
         fn = function() GT.Report:ShowCopy((r.m and r.m ~= "") and r.m or GetString(SI_FURYSGUILDTOOLSET_NO_MESSAGE)) end }
     -- The join welcome from here too, for a missed Enter. Same as the Members tab item: only fills the
     -- chat box, never sends. Not for declined, withdrawn or expired. With several rows picked
     -- (Ctrl-click / Shift-click), one welcome names them all.
     if WelcomeOK(r) and self:HasWelcome(g) then
-        items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT), tip = string.format(GetString(SI_FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN), name, U.GuildName(g)),
+        items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_SAY_WELCOME_IN_GUILD_CHAT),
+            tip = string.format(GetString(SI_FURYSGUILDTOOLSET_PUTS_THIS_GUILD_S_WELCOME_FOR_IN), name, U.GuildName(g)),
             fn = function() self:AppWelcome(g, self:AppPicked(r)) end }
     end
     for _, item in ipairs(GT.Report.ContactItems(name, { guildId = g })) do items[#items + 1] = item end
     if r.st ~= "p" then
-        items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_REMOVE_FROM_THE_LOG), tip = GetString(SI_FURYSGUILDTOOLSET_FORGETS_THIS_APPLICATION_NOTHING_CHANGES_IN),
+        items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_REMOVE_FROM_THE_LOG),
+            tip = GetString(SI_FURYSGUILDTOOLSET_FORGETS_THIS_APPLICATION_NOTHING_CHANGES_IN),
             fn = function() self.sv.apps[Key(g, name)] = nil; GT.Report:RefreshIfShown() end }
     end
     return items
@@ -664,9 +738,17 @@ function Recruit:AppUninvite(guildId, name)
         end
         return false
     end
-    if not StillInvited() then U.Print(GetString(SI_FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_THEY), name, U.GuildName(guildId)) return end
-    GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_CANCEL_INVITE), string.format(GetString(SI_FURYSGUILDTOOLSET_TAKE_BACK_THE_INVITE_TO_FOR), U.GuildName(guildId), name), GetString(SI_FURYSGUILDTOOLSET_TAKE_BACK), function()
-        if not StillInvited() then U.Print(GetString(SI_FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_ANYMORE), name, U.GuildName(guildId)) return end
+    if not StillInvited() then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_THEY), name, U.GuildName(guildId))
+        return
+    end
+    GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_CANCEL_INVITE),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_TAKE_BACK_THE_INVITE_TO_FOR), U.GuildName(guildId), name),
+        GetString(SI_FURYSGUILDTOOLSET_TAKE_BACK), function()
+        if not StillInvited() then
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_HAS_NO_OPEN_INVITE_TO_ANYMORE), name, U.GuildName(guildId))
+            return
+        end
         GuildUninvite(guildId, name)
         local r = self.sv.apps[Key(guildId, U.NormalizeName(name))]
         if r and r.st == "i" then r.st, r.done = "c", GetTimeStamp() end
@@ -714,9 +796,11 @@ function Recruit:AppFooter()
             GetString(SI_FURYSGUILDTOOLSET_WHICH_GUILDS_APPLICATIONS_TO_SHOW_GUILDS), function(value) sv.appGuild = value end, true)
     end
     footer[#footer + 1] = self:InviteButton(GT.Report.OneGuild(sv.appGuild))
-    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_ACCEPT_ALL_PENDING), tip = GetString(SI_FURYSGUILDTOOLSET_ACCEPTS_EVERY_PENDING_APPLICATION_IN_THE),
+    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_ACCEPT_ALL_PENDING),
+        tip = GetString(SI_FURYSGUILDTOOLSET_ACCEPTS_EVERY_PENDING_APPLICATION_IN_THE),
         fn = function() self:AcceptAll() end }
-    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_OPEN_GAME_PAGE), tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GAME_S_OWN_GUILD),
+    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_OPEN_GAME_PAGE),
+        tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GAME_S_OWN_GUILD),
         fn = function() self:OpenGamePage(GT.Report.OneGuild(sv.appGuild) or self:GuildId()) end }
     return footer
 end
@@ -746,10 +830,13 @@ end
 function Recruit:AppSettings(controls)
     local sv, dflt = self.sv, self.defaults
     controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_APPLICATIONS_LOG) }
-    controls[#controls + 1] = { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS), requiresReload = true,
+    controls[#controls + 1] = { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS),
+        requiresReload = true,
         tooltip = GetString(SI_FURYSGUILDTOOLSET_SAVES_EVERY_APPLICATION_TO_YOUR_GUILDS),
-        getFunc = function() return sv.appLog end, setFunc = function(v) sv.appLog = v; self:ListenApps(); GT.Report:RefreshIfShown() end, default = dflt.appLog }
-    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_CLOSED_APPLICATIONS_FOR_DAYS), min = 7, max = 365, step = 1,
+        getFunc = function() return sv.appLog end, setFunc = function(v) sv.appLog = v; self:ListenApps(); GT.Report:RefreshIfShown() end,
+            default = dflt.appLog }
+    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_CLOSED_APPLICATIONS_FOR_DAYS), min = 7,
+        max = 365, step = 1,
         tooltip = GetString(SI_FURYSGUILDTOOLSET_ACCEPTED_DECLINED_WITHDRAWN_AND_EXPIRED_APPLICAT),
         getFunc = LibFury.SvGet(sv, "appKeepDays"), setFunc = LibFury.SvSet(sv, "appKeepDays"), default = dflt.appKeepDays,
         disabled = function() return not sv.appLog end }

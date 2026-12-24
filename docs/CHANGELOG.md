@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.12
+- Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
+
 ## 2026.12.23.11
 - Code tidy only: 81 deeply nested functions and 7 look-up loops made flat in 24 files. Nothing changes in game.
 

@@ -96,7 +96,8 @@ function BankCapacity:SpaceText(guildId)
     local percent = math.floor(used * 100 / size)
     local full = percent >= self:AlertAt(guildId)
     return string.format(GetString(SI_FURYSGUILDTOOLSET_OF_COUNTED),
-        full and string.format(GetString(SI_FURYSGUILDTOOLSET_FULL_NEARLY_FULL), percent) or string.format(GetString(SI_FURYSGUILDTOOLSET_PERCENT_FULL), percent), used, size, U.FormatAgo(ts))
+        full and string.format(GetString(SI_FURYSGUILDTOOLSET_FULL_NEARLY_FULL), percent)
+            or string.format(GetString(SI_FURYSGUILDTOOLSET_PERCENT_FULL), percent), used, size, U.FormatAgo(ts))
 end
 
 function BankCapacity:PrintStatus()
@@ -112,7 +113,8 @@ end
 
 function BankCapacity:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_BANK_SPACE), state = function() return sv.enabled end, controls = {
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_BANK_SPACE), state = function() return sv.enabled end,
+        controls = {
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_ALERT_WHEN_A_GUILD_BANK_IS), getFunc = function() return sv.enabled end,
           setFunc = function(v) sv.enabled = v; self:Listen() end, default = defaults.enabled },
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_THE_GAME_ONLY_SHOWS_GUILD_BANK) },
@@ -125,7 +127,8 @@ function BankCapacity:BuildGuildSettings(controls, guildId)
     local sv, defaults = self.sv, self.defaults
     local g = GT:GuildSettings(self, guildId)
     controls[#controls + 1] = { type = "header", name = "Bank space" }
-    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ALERT_WHEN_THE_BANK_IS_THIS), min = 50, max = 100, step = 1,
+    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ALERT_WHEN_THE_BANK_IS_THIS), min = 50, max = 100,
+        step = 1,
         getFunc = function() return g.alertAtPercent end,
         setFunc = function(v) g.alertAtPercent = v; sv.alerted[guildId] = nil end, default = defaults.alertAtPercent,
         disabled = function() return not sv.enabled end }

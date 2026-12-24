@@ -10,21 +10,29 @@ GT.CrierMessages = {
     -- Recruiting (zone chat)
     -- Tip: put your guild's link at the start and end of a recruiting ad so
     -- people can click it to apply.
-    { cat = "Recruiting", chan = "zone", text = "{guild} is recruiting! A friendly, active guild for new and veteran players alike. We run dungeons, trials, PvP and crafting nights, and we're happy to teach. Guild hall, trader and a helpful crowd. Whisper me or apply through the Guild Finder!" },
-    { cat = "Recruiting", chan = "zone", text = "Like to teach? {guild} is looking for players who want to lead runs, share builds or host events. Lead what you love, your way. Whisper me to find out more!" },
+    { cat = "Recruiting", chan = "zone",
+        text = "{guild} is recruiting! A friendly, active guild for new and veteran players alike. We run dungeons, trials, PvP and crafting nights, and we're happy to teach. Guild hall, trader and a helpful crowd. Whisper me or apply through the Guild Finder!" },
+    { cat = "Recruiting", chan = "zone",
+        text = "Like to teach? {guild} is looking for players who want to lead runs, share builds or host events. Lead what you love, your way. Whisper me to find out more!" },
 
     -- Applications (whisper)
-    { cat = "Applications", chan = "whisper", text = "Hi! Thanks for applying to {guild}! Your application came through, but you're already in 5 guilds, which is the game's maximum, so I can't accept you yet. If you leave one and apply again, I'll get you in. Hope to see you soon!" },
+    { cat = "Applications", chan = "whisper",
+        text = "Hi! Thanks for applying to {guild}! Your application came through, but you're already in 5 guilds, which is the game's maximum, so I can't accept you yet. If you leave one and apply again, I'll get you in. Hope to see you soon!" },
 
     -- Welcome
-    { cat = "Welcome", text = "Welcome to {guild}, {new}! Check the guild MOTD for our rules and links, say hi in guild chat, and ask if you need anything. Glad you're here!" },
+    { cat = "Welcome",
+        text = "Welcome to {guild}, {new}! Check the guild MOTD for our rules and links, say hi in guild chat, and ask if you need anything. Glad you're here!" },
 
     -- Tips (in the rotation)
     { cat = "Tips", weight = 2, text = "Need help? Just ask in guild chat! No question is too basic, we were all new once." },
-    { cat = "Tips", weight = 2, text = "Guild Bank 101: take what you need for your character, not to sell. Take up to 5 items a day, and put back what you don't use. Deposits should be useful to others. Please don't use the bank to get rid of junk." },
-    { cat = "Tips", weight = 1, text = "Our guild trader is open to the whole server, and every sale helps pay for next week's spot. To sell, visit any banker, choose Guild Store, pick {guild} and list your items." },
-    { cat = "Tips", weight = 1, text = "Wear your colors! Press C, find the guild nameplate drop-down and pick {guild}, so guildies can spot you and group up." },
-    { cat = "Tips", weight = 1, text = "Know something well? Lead a run, a crafting night or a housing tour. You don't need to know everything, just enough to have fun and pass it on." },
+    { cat = "Tips", weight = 2,
+        text = "Guild Bank 101: take what you need for your character, not to sell. Take up to 5 items a day, and put back what you don't use. Deposits should be useful to others. Please don't use the bank to get rid of junk." },
+    { cat = "Tips", weight = 1,
+        text = "Our guild trader is open to the whole server, and every sale helps pay for next week's spot. To sell, visit any banker, choose Guild Store, pick {guild} and list your items." },
+    { cat = "Tips", weight = 1,
+        text = "Wear your colors! Press C, find the guild nameplate drop-down and pick {guild}, so guildies can spot you and group up." },
+    { cat = "Tips", weight = 1,
+        text = "Know something well? Lead a run, a crafting night or a housing tour. You don't need to know everything, just enough to have fun and pass it on." },
     { cat = "Tips", weight = 1, text = [[Combat 101: block big hits, dodge roll out of red circles, bash to interrupt enemies winding up a big attack, and break free when you're stunned. Defense first, damage second. Dead players do zero DPS, and the floor is not a tanking strategy. Want to practice? Ask for a guild class!]] },
     { cat = "Tips", weight = 1, text = [[DPS secret #1: light attack weaving. Tap a light attack, then cast a skill, and repeat. It's a big chunk of free damage once it clicks. It feels weird at first, so practice on a target dummy. Ask in guild chat and someone will happily show you how it's done.]] },
     { cat = "Tips", weight = 1, text = [[Once weapon swap unlocks, you get a second skill bar: more skills and a second ultimate! Keep your buffs up on both bars and your main damage on the bar with your best weapon. Not sure what goes where? Post a screenshot of your bars and let us help.]] },
@@ -44,5 +52,6 @@ GT.CrierMessages = {
     { cat = "Group Calls", text = "Anyone up for a Random Normal Dungeon? Any level, any role. Type x in guild chat to join!" },
 
     -- Admin
-    { cat = "Admin", text = "Heads up: roster cleanup soon! Members who haven't logged in for a while may be removed. Going to be away? Tell an officer and we'll hold your spot." },
+    { cat = "Admin",
+        text = "Heads up: roster cleanup soon! Members who haven't logged in for a while may be removed. Going to be away? Tell an officer and we'll hold your spot." },
 }

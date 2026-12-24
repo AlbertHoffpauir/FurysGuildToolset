@@ -87,8 +87,12 @@ end
 local function Relative(ts, now)
     local d = ts - now
     if d >= 0 then
-        if d < 3600 then return string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_IN_MIN), math.max(1, math.floor(d / 60))) end
-        if d < 48 * 3600 then return string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_IN_HOURS), math.floor(d / 3600 + 0.5)) end
+        if d < 3600 then
+            return string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_IN_MIN), math.max(1, math.floor(d / 60)))
+        end
+        if d < 48 * 3600 then
+            return string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_IN_HOURS), math.floor(d / 3600 + 0.5))
+        end
         return string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_IN_DAYS), math.floor(d / 86400 + 0.5))
     end
     return string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_STARTED_AGO), math.max(1, math.floor(-d / 60)))
@@ -132,7 +136,8 @@ function Cal:EventsFor(guildId)
         local key = ev.s .. "|" .. zo_strlower(ev.t)
         if seen[key] then return end
         seen[key] = true
-        list[#list + 1] = { s = ev.s, e = ev.e, t = ev.t, d = ev.d, w = ev.w, u = ev.u, allDay = ev.allDay, pasted = pasted, id = ev.id, r = ev.r,
+        list[#list + 1] = { s = ev.s, e = ev.e, t = ev.t, d = ev.d, w = ev.w, u = ev.u, allDay = ev.allDay, pasted = pasted, id = ev.id,
+            r = ev.r,
             key = key, kind = KindOf(ev) }
     end
     local g = self:Feed(guildId)
@@ -236,7 +241,8 @@ function Cal:BuildPanel(parent)
     ui.next = T.Button("$(parent)Next", root, ">", function() self:StepMonth(1) end, GetString(SI_FURYSGUILDTOOLSET_CAL_NEXT_TIP))
     ui.next:SetDimensions(36, 28)
     ui.next:SetAnchor(LEFT, ui.title, RIGHT, 6, 0)
-    ui.today = T.Button("$(parent)Today", root, GetString(SI_FURYSGUILDTOOLSET_CAL_TODAY), function() self:GoToday() end, GetString(SI_FURYSGUILDTOOLSET_CAL_TODAY_TIP))
+    ui.today = T.Button("$(parent)Today", root, GetString(SI_FURYSGUILDTOOLSET_CAL_TODAY), function() self:GoToday() end,
+        GetString(SI_FURYSGUILDTOOLSET_CAL_TODAY_TIP))
     ui.today:SetDimensions(90, 28)
     ui.today:SetAnchor(LEFT, ui.next, RIGHT, 10, 0)
     -- Legend, right to left so it ends at the grid's right edge.
@@ -248,8 +254,10 @@ function Cal:BuildPanel(parent)
 
     -- Weekday names, starting on Sunday like sesh. (The game's own weekday names exist only at
     -- character select, so they come from GT's language files.)
-    local dowNames = { GetString(SI_FURYSGUILDTOOLSET_SUNDAY), GetString(SI_FURYSGUILDTOOLSET_MONDAY), GetString(SI_FURYSGUILDTOOLSET_TUESDAY),
-        GetString(SI_FURYSGUILDTOOLSET_WEDNESDAY), GetString(SI_FURYSGUILDTOOLSET_THURSDAY), GetString(SI_FURYSGUILDTOOLSET_FRIDAY), GetString(SI_FURYSGUILDTOOLSET_SATURDAY) }
+    local dowNames = { GetString(SI_FURYSGUILDTOOLSET_SUNDAY), GetString(SI_FURYSGUILDTOOLSET_MONDAY),
+        GetString(SI_FURYSGUILDTOOLSET_TUESDAY),
+        GetString(SI_FURYSGUILDTOOLSET_WEDNESDAY), GetString(SI_FURYSGUILDTOOLSET_THURSDAY), GetString(SI_FURYSGUILDTOOLSET_FRIDAY),
+            GetString(SI_FURYSGUILDTOOLSET_SATURDAY) }
     for i = 1, 7 do
         local d = Label("$(parent)Dow" .. i, root, T.FONT_SMALL, T.BLUE)
         d:SetText(dowNames[i])
@@ -316,17 +324,23 @@ function Cal:BuildPanel(parent)
         b:SetDimensions((DETAIL_W - 30) / 2, 30)
         return b
     end
-    ui.bOpen = Btn("Open", GetString(SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS), GetString(SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS_TIP), function() self:OpenInEvents() end, "main")
-    ui.bChat = Btn("Chat", GetString(SI_FURYSGUILDTOOLSET_CAL_POST_IN_GUILD_CHAT), GetString(SI_FURYSGUILDTOOLSET_CAL_POST_IN_GUILD_CHAT_TIP), function() self:PostEvent() end)
-    ui.bDiscord = Btn("Discord", GetString(SI_LIBFURY_W_COPY_FOR_DISCORD), GetString(SI_FURYSGUILDTOOLSET_CAL_COPY_FOR_DISCORD_TIP), function() self:CopyEventForDiscord() end)
-    ui.bInvite = Btn("Invite", GetString(SI_FURYSGUILDTOOLSET_CAL_INVITE_SIGNED_UP), GetString(SI_FURYSGUILDTOOLSET_CAL_INVITE_SIGNED_UP_TIP), function() self:InviteSignedUp() end)
+    ui.bOpen = Btn("Open", GetString(SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS), GetString(SI_FURYSGUILDTOOLSET_CAL_OPEN_IN_EVENTS_TIP),
+        function() self:OpenInEvents() end, "main")
+    ui.bChat = Btn("Chat", GetString(SI_FURYSGUILDTOOLSET_CAL_POST_IN_GUILD_CHAT),
+        GetString(SI_FURYSGUILDTOOLSET_CAL_POST_IN_GUILD_CHAT_TIP), function() self:PostEvent() end)
+    ui.bDiscord = Btn("Discord", GetString(SI_LIBFURY_W_COPY_FOR_DISCORD), GetString(SI_FURYSGUILDTOOLSET_CAL_COPY_FOR_DISCORD_TIP),
+        function() self:CopyEventForDiscord() end)
+    ui.bInvite = Btn("Invite", GetString(SI_FURYSGUILDTOOLSET_CAL_INVITE_SIGNED_UP),
+        GetString(SI_FURYSGUILDTOOLSET_CAL_INVITE_SIGNED_UP_TIP), function() self:InviteSignedUp() end)
     ui.bDiscord:SetAnchor(BOTTOMLEFT, d, BOTTOMLEFT, 10, -10)
     ui.bInvite:SetAnchor(LEFT, ui.bDiscord, RIGHT, 10, 0)
     ui.bOpen:SetAnchor(BOTTOMLEFT, ui.bDiscord, TOPLEFT, 0, -8)
     ui.bChat:SetAnchor(LEFT, ui.bOpen, RIGHT, 10, 0)
     -- With no events yet: how to set it up.
-    ui.bLink = Btn("Link", GetString(SI_FURYSGUILDTOOLSET_CAL_SESH_LINK), GetString(SI_FURYSGUILDTOOLSET_CAL_SESH_LINK_TIP), function() self:AskLink() end, "main")
-    ui.bHelper = Btn("Helper", GetString(SI_FURYSGUILDTOOLSET_CAL_GET_HELPER), GetString(SI_FURYSGUILDTOOLSET_CAL_GET_HELPER_TIP), function() RequestOpenUnsafeURL(HELPER_URL) end)
+    ui.bLink = Btn("Link", GetString(SI_FURYSGUILDTOOLSET_CAL_SESH_LINK), GetString(SI_FURYSGUILDTOOLSET_CAL_SESH_LINK_TIP),
+        function() self:AskLink() end, "main")
+    ui.bHelper = Btn("Helper", GetString(SI_FURYSGUILDTOOLSET_CAL_GET_HELPER), GetString(SI_FURYSGUILDTOOLSET_CAL_GET_HELPER_TIP),
+        function() RequestOpenUnsafeURL(HELPER_URL) end)
     ui.bLink:SetAnchor(BOTTOMLEFT, d, BOTTOMLEFT, 10, -10)
     ui.bHelper:SetAnchor(LEFT, ui.bLink, RIGHT, 10, 0)
 
@@ -564,10 +578,16 @@ function Cal:Summary()
     else
         local read = feed.read or 0
         local text = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_READ_AT), DayText(read) .. " " .. ClockText(read))
-        if GetTimeStamp() - read > STALE_HOURS * 3600 then text = "|c" .. T.HEX.WARN .. text .. "  " .. GetString(SI_FURYSGUILDTOOLSET_CAL_HELPER_STALE) .. "|r" end
+        if GetTimeStamp() - read > STALE_HOURS * 3600 then
+            text = "|c" .. T.HEX.WARN .. text .. "  " .. GetString(SI_FURYSGUILDTOOLSET_CAL_HELPER_STALE) .. "|r"
+        end
         parts[#parts + 1] = text
-        if g.err and g.err ~= "" then parts[#parts + 1] = "|c" .. T.HEX.BAD .. string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_LAST_ERROR), g.err) .. "|r" end
-        if feed.signin == "expired" then parts[#parts + 1] = "|c" .. T.HEX.WARN .. GetString(SI_FURYSGUILDTOOLSET_CAL_SIGNIN_EXPIRED) .. "|r" end
+        if g.err and g.err ~= "" then
+            parts[#parts + 1] = "|c" .. T.HEX.BAD .. string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_LAST_ERROR), g.err) .. "|r"
+        end
+        if feed.signin == "expired" then
+            parts[#parts + 1] = "|c" .. T.HEX.WARN .. GetString(SI_FURYSGUILDTOOLSET_CAL_SIGNIN_EXPIRED) .. "|r"
+        end
     end
     local nextEv = self:NextEvent(guildId)
     if nextEv then
@@ -604,7 +624,9 @@ function Cal:ExportLines()
     local lines = { "Day\tTime\tEvent\tKind\tWhere" }
     for _, ev in ipairs(self:EventsFor(self:Guild())) do
         if self:Shown(ev) then
-            lines[#lines + 1] = table.concat({ os.date("%Y-%m-%d", ev.s), ev.allDay and "" or os.date("%H:%M", ev.s), ev.t, ev.kind.label, ev.w or "" }, "\t")
+            lines[#lines + 1] = table.concat({ os.date("%Y-%m-%d", ev.s), ev.allDay and "" or os.date("%H:%M", ev.s), ev.t, ev.kind.label,
+                    ev.w or "" },
+                "\t")
         end
     end
     return lines
@@ -637,11 +659,16 @@ function Cal:Footer()
             GetString(SI_FURYSGUILDTOOLSET_CAL_GUILD_TIP), function(id) self.sv.guild = id; self.selected = nil; self.hover = nil end)
     end
     -- A to Z.
-    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CAL_PASTE), tip = GetString(SI_FURYSGUILDTOOLSET_CAL_PASTE_TIP), fn = function() self:AskPaste() end }
-    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CAL_SESH_LINK), tip = GetString(SI_FURYSGUILDTOOLSET_CAL_SESH_LINK_TIP), fn = function() self:AskLink() end }
-    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT), tip = GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT_TIP), fn = function() self:PostTonight() end }
-    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CAL_MOTD), tip = GetString(SI_FURYSGUILDTOOLSET_CAL_MOTD_TIP), fn = function() self:AskMotd() end }
-    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CAL_WEEKLY_MAIL), tip = GetString(SI_FURYSGUILDTOOLSET_CAL_WEEKLY_MAIL_TIP), fn = function() self:WeeklyMail() end }
+    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CAL_PASTE), tip = GetString(SI_FURYSGUILDTOOLSET_CAL_PASTE_TIP),
+        fn = function() self:AskPaste() end }
+    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CAL_SESH_LINK), tip = GetString(SI_FURYSGUILDTOOLSET_CAL_SESH_LINK_TIP),
+        fn = function() self:AskLink() end }
+    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT), tip = GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT_TIP),
+        fn = function() self:PostTonight() end }
+    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CAL_MOTD), tip = GetString(SI_FURYSGUILDTOOLSET_CAL_MOTD_TIP),
+        fn = function() self:AskMotd() end }
+    footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CAL_WEEKLY_MAIL),
+        tip = GetString(SI_FURYSGUILDTOOLSET_CAL_WEEKLY_MAIL_TIP), fn = function() self:WeeklyMail() end }
     return footer
 end
 
@@ -678,7 +705,8 @@ function Cal:AskLink()
                 return false
             end
             self.sv.seshLinks[guildId] = text ~= "" and text or nil
-            U.Print(GetString(text ~= "" and SI_FURYSGUILDTOOLSET_CAL_LINK_SAVED or SI_FURYSGUILDTOOLSET_CAL_LINK_REMOVED), U.GuildName(guildId))
+            U.Print(GetString(text ~= "" and SI_FURYSGUILDTOOLSET_CAL_LINK_SAVED or SI_FURYSGUILDTOOLSET_CAL_LINK_REMOVED),
+                U.GuildName(guildId))
             self:Changed()
             if text ~= "" then
                 zo_callLater(function()
@@ -708,7 +736,11 @@ local function ClockOf(time)
     local h, mi, ap = time:match("^(%d+):?(%d*) ([AP])M$")
     h = tonumber(h)
     if not h then return nil end
-    if ap == "P" and h < 12 then h = h + 12 elseif ap == "A" and h == 12 then h = 0 end
+    if ap == "P" and h < 12 then
+        h = h + 12
+    elseif ap == "A" and h == 12 then
+        h = 0
+    end
     return h, tonumber(mi) or 0
 end
 
@@ -733,7 +765,8 @@ function Cal:ReadPaste(guildId, text)
         if h then
             hour, minute, allDay = h, mi, nil
         end
-        out[#out + 1] = { s = os.time({ year = ev.y, month = ev.m, day = ev.d, hour = hour, min = minute, sec = 0 }), t = ev.title, allDay = allDay }
+        out[#out + 1] = { s = os.time({ year = ev.y, month = ev.m, day = ev.d, hour = hour, min = minute, sec = 0 }), t = ev.title,
+            allDay = allDay }
     end
     if #out == 0 then U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_EVENTS_FOUND_IN_THE_PASTE)) return false end
     self.sv.pasted[key] = out
@@ -745,7 +778,8 @@ end
 function Cal:PostEvent()
     local ev, guildId = self:Chosen()
     if not ev then return end
-    local text = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_CHAT_EVENT), ev.t, self:WhenText(ev, guildId, true), Relative(ev.s, GetTimeStamp()))
+    local text = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_CHAT_EVENT), ev.t, self:WhenText(ev, guildId, true),
+        Relative(ev.s, GetTimeStamp()))
     GT.GuildInfo:PutInChat(guildId, text)
 end
 
@@ -758,11 +792,16 @@ function Cal:PostTonight()
     local parts = {}
     for _, ev in ipairs(self:EventsFor(guildId)) do
         if DayKey(ev.s) == todayKey and ev.s >= now - TONIGHT_BEFORE_H * 3600 then
-            parts[#parts + 1] = ev.allDay and ev.t or string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT_ITEM), ev.t, ClockText(ev.s) .. self:ZoneWord(guildId))
+            parts[#parts + 1] = ev.allDay and ev.t
+                or string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT_ITEM), ev.t, ClockText(ev.s) .. self:ZoneWord(guildId))
         end
     end
-    if #parts == 0 then U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_NOTHING_TONIGHT), U.GuildName(guildId)) return end
-    GT.GuildInfo:PutInChat(guildId, string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT_LINE), U.GuildName(guildId), table.concat(parts, "; ")))
+    if #parts == 0 then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_NOTHING_TONIGHT), U.GuildName(guildId))
+        return
+    end
+    GT.GuildInfo:PutInChat(guildId,
+        string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT_LINE), U.GuildName(guildId), table.concat(parts, "; ")))
 end
 
 -- Discord shows <t:...> codes in each reader's own time zone.
@@ -805,7 +844,8 @@ function Cal:OpenInEvents()
         local lines = { ev.t, "Time", "<t:" .. ev.s .. ":F>", "" }
         for _, role in ipairs(ev.r) do
             local count = #(role.p or {})
-            lines[#lines + 1] = (role.l or 0) > 0 and string.format("%s (%d/%d)", role.n or "", count, role.l) or string.format("%s (%d)", role.n or "", count)
+            lines[#lines + 1] = (role.l or 0) > 0 and string.format("%s (%d/%d)", role.n or "", count, role.l)
+                or string.format("%s (%d)", role.n or "", count)
             for _, name in ipairs(role.p or {}) do lines[#lines + 1] = name end
         end
         E:ReadPaste(table.concat(lines, "\n"))
@@ -855,11 +895,16 @@ function Cal:WeeklyMail()
                 lastDay = k
             end
             lines[#lines + 1] = ev.t
-            if not ev.allDay then lines[#lines + 1] = (os.date("%I:%M %p", ev.s):gsub("^0", ""):gsub(":00 ", " ")) end
+            if not ev.allDay then
+                lines[#lines + 1] = (os.date("%I:%M %p", ev.s):gsub("^0", ""):gsub(":00 ", " "))
+            end
             count = count + 1
         end
     end
-    if count == 0 then U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_NOTHING_THIS_WEEK), U.GuildName(guildId)) return end
+    if count == 0 then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_NOTHING_THIS_WEEK), U.GuildName(guildId))
+        return
+    end
     local E = GT.Events
     local m = E:MailSV()
     m.guild = guildId
@@ -890,11 +935,15 @@ function Cal:AskMotd()
     local guildId = self:Guild()
     if not guildId then return end
     if not DoesPlayerHaveGuildPermission(guildId, GUILD_PERMISSION_SET_MOTD) then
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE), U.GuildName(guildId), GetString("SI_GUILDPERMISSION", GUILD_PERMISSION_SET_MOTD))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_CHANGE), U.GuildName(guildId),
+            GetString("SI_GUILDPERMISSION", GUILD_PERMISSION_SET_MOTD))
         return
     end
     local block = self:MotdBlock(guildId)
-    if not block then U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_NOTHING_THIS_WEEK), U.GuildName(guildId)) return end
+    if not block then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_NOTHING_THIS_WEEK), U.GuildName(guildId))
+        return
+    end
     local key = tostring(guildId)
     local old = GetGuildMotD(guildId)
     local last = self.sv.motdBlock[key]

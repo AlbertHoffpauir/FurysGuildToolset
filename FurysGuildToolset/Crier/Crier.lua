@@ -426,7 +426,8 @@ local function BuildWindow()
     GC.DockHome()
 
     -- Guild picker
-    local glabel = MakeLabel("FurysGuildToolset_CrierGuildLabel", content, LibFury.FONT_18, DIM, GetString(SI_FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO))
+    local glabel = MakeLabel("FurysGuildToolset_CrierGuildLabel", content, LibFury.FONT_18, DIM,
+        GetString(SI_FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO))
     glabel:SetAnchor(TOPLEFT, content, TOPLEFT, 0, 0)
     local cbCtrl = WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_CrierGuildCombo", content, "ZO_ComboBox")
     cbCtrl:SetDimensions(260, 28)
@@ -584,9 +585,11 @@ local function ShowList()
         GuildLabel(GC.sv.guild) or string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_N), GC.sv.guild)))
     for i, m in ipairs(msgs) do
         local w = Weight(m)
-        local share = (total > 0 and w > 0) and string.format(GetString(SI_FURYSGUILDTOOLSET_ROTATION), math.floor(w / total * 100 + 0.5)) or GetString(SI_FURYSGUILDTOOLSET_MENU_ONLY)
+        local share = (total > 0 and w > 0) and string.format(GetString(SI_FURYSGUILDTOOLSET_ROTATION), math.floor(w / total * 100 + 0.5))
+            or GetString(SI_FURYSGUILDTOOLSET_MENU_ONLY)
         local len = #(m.text or "")
-        local flag = len > MAX_CHAT and (" |c" .. GT.Theme.HEX.BAD .. string.format(GetString(SI_FURYSGUILDTOOLSET_N_CHARS_TOO_LONG), len)) or ""
+        local flag = len > MAX_CHAT and (" |c" .. GT.Theme.HEX.BAD .. string.format(GetString(SI_FURYSGUILDTOOLSET_N_CHARS_TOO_LONG), len))
+            or ""
         local preview = (m.text or ""):sub(1, 50)
         if len > 50 then preview = preview .. "..." end
         d(string.format("  %d. [%s] %s%s  %s", i, m.cat or "Messages", share, flag, preview))
@@ -615,7 +618,8 @@ local function Slash(args)
         local n = tonumber(rest)
         if n and n >= 1 and n <= 5 then
             GC.sv.guild = n
-            Say(string.format(GetString(SI_FURYSGUILDTOOLSET_NOW_POSTING_TO_GUILD), GuildLabel(n) or string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_N_YOU_RE_NOT_IN_ONE_THERE), n)))
+            Say(string.format(GetString(SI_FURYSGUILDTOOLSET_NOW_POSTING_TO_GUILD), GuildLabel(n)
+                or string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_N_YOU_RE_NOT_IN_ONE_THERE), n)))
             GC.RefreshHeader()
         else
             for i = 1, GetNumGuilds() do d(string.format("  %d. %s", i, GuildLabel(i) or "?")) end
@@ -689,7 +693,9 @@ function module:TabRows()
             local msg = m
             local tag = (m.cat or "Messages")
             if (m.chan or "") ~= "" then tag = tag .. ", " .. m.chan end
-            if Weight(m) > 0 then tag = string.format(GetString(SI_FURYSGUILDTOOLSET_TAG_ROTATION_X), tag, Weight(m)) end
+            if Weight(m) > 0 then
+                tag = string.format(GetString(SI_FURYSGUILDTOOLSET_TAG_ROTATION_X), tag, Weight(m))
+            end
             rows[#rows + 1] = {
                 text = "|c" .. GT.Theme.HEX.VIOLET .. "[" .. tag .. "]|r " .. m.text,
                 tooltip = m.text,
@@ -712,7 +718,9 @@ end
 
 function module:TabSummary()
     if not GC.active then return "|c" .. GT.Theme.HEX.WARN .. PAUSED_TEXT .. "|r" end
-    if (GC.sv.timerMinutes or 0) > 0 then return string.format(GetString(SI_FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_EVERY), GC.sv.timerMinutes) end
+    if (GC.sv.timerMinutes or 0) > 0 then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_EVERY), GC.sv.timerMinutes)
+    end
     return GetString(SI_FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_OFF)
 end
 
@@ -731,8 +739,10 @@ end
 -- Communications, with two sections picked by buttons under the tabs: Saved messages (the Crier
 -- menu) and Guild mail (the weekly guild mail, GT.Events in EventsMail.lua).
 local SECTIONS = {
-    { id = "messages", label = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES), width = 170, tip = GetString(SI_FURYSGUILDTOOLSET_YOUR_GUILD_ZONE_AND_WHISPER_MESSAGES) },
-    { id = "mail", label = GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL), width = 150, tip = GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL_EVERY_MAIL_STILL_OUT) },
+    { id = "messages", label = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES), width = 170,
+        tip = GetString(SI_FURYSGUILDTOOLSET_YOUR_GUILD_ZONE_AND_WHISPER_MESSAGES) },
+    { id = "mail", label = GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL), width = 150,
+        tip = GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL_EVERY_MAIL_STILL_OUT) },
 }
 
 local function Section() return GT.sv.commSection == "mail" and "mail" or "messages" end
@@ -751,7 +761,11 @@ function module:SectionBar()
         -- Drawn like the tabs above (words with a violet line under the one you're on).
         local button = GT.Theme.Tab("FurysGuildToolset_CommSection_" .. id, bar)
         button:SetDimensions(section.width, 28)
-        if previous then button:SetAnchor(LEFT, previous, RIGHT, 4, 0) else button:SetAnchor(LEFT, bar, LEFT, 0, 0) end
+        if previous then
+            button:SetAnchor(LEFT, previous, RIGHT, 4, 0)
+        else
+            button:SetAnchor(LEFT, bar, LEFT, 0, 0)
+        end
         button:SetText(section.label)
         button:SetHandler("OnClicked", function()
             GT.sv.commSection = id
@@ -834,9 +848,11 @@ function module:RegisterTab()
             return {
                 { label = GetString(SI_FURYSGUILDTOOLSET_POP_OUT_MENU), tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_CRIER_MENU_IN_ITS),
                   fn = function() GC.ToggleMenu() end },
-                { label = GetString(SI_FURYSGUILDTOOLSET_POST_NEXT_ROTATION), tip = GetString(SI_FURYSGUILDTOOLSET_LOADS_THE_NEXT_MESSAGE_IN_THE),
+                { label = GetString(SI_FURYSGUILDTOOLSET_POST_NEXT_ROTATION),
+                    tip = GetString(SI_FURYSGUILDTOOLSET_LOADS_THE_NEXT_MESSAGE_IN_THE),
                   fn = function() GC.Post() end },
-                { label = GetString(SI_FURYSGUILDTOOLSET_CRIER_SETTINGS), tip = GetString(SI_FURYSGUILDTOOLSET_EDIT_THE_MESSAGES_ROTATION_AND_REMINDER),
+                { label = GetString(SI_FURYSGUILDTOOLSET_CRIER_SETTINGS),
+                    tip = GetString(SI_FURYSGUILDTOOLSET_EDIT_THE_MESSAGES_ROTATION_AND_REMINDER),
                   fn = function() GC.OpenSettings() end },
             }
         end,

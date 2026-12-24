@@ -69,7 +69,10 @@ local function TryReminder()
         GC.Say(GetString(SI_FURYSGUILDTOOLSET_REMINDER_NEXT_ROTATION_MESSAGE_LOADED_INTO), "crier", "imp")
         GC.Post(true)
     else
-        if GT.Util.OnScreen("crier") then PlaySound(SOUNDS.NEW_NOTIFICATION); GT.Theme.Note(GetString(SI_FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD), "info") end
+        if GT.Util.OnScreen("crier") then
+            PlaySound(SOUNDS.NEW_NOTIFICATION)
+            GT.Theme.Note(GetString(SI_FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD), "info")
+        end
         GC.Say(GetString(SI_FURYSGUILDTOOLSET_TIME_FOR_A_GUILD_MESSAGE_USE), "crier", "alert")
     end
 end
@@ -462,7 +465,8 @@ local function AddSubmenu(cats)
                         return
                     end
                     if #addForm.text > GC.MAX_CHAT then
-                        GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES), #addForm.text, GC.MAX_CHAT))
+                        GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES), #addForm.text,
+                            GC.MAX_CHAT))
                         return
                     end
                     local cat = addForm.newCat
@@ -516,7 +520,8 @@ local function BuildOptions()
 
     -- General
     local gNames, gValues = GuildChoices()
-    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GENERAL), tip = GetString(SI_FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO) }
+    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GENERAL),
+        tip = GetString(SI_FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO) }
     o[#o + 1] = {
         type = "dropdown",
         name = GetString(SI_FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO_2),
@@ -548,7 +553,8 @@ local function BuildOptions()
     }
 
     -- Rotation
-    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_ROTATION_REMINDER), tip = GetString(SI_FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO) }
+    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_ROTATION_REMINDER),
+        tip = GetString(SI_FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO) }
     o[#o + 1] = {
         type = "slider",
         name = GetString(SI_FURYSGUILDTOOLSET_REMIND_ME_EVERY_MINUTES),

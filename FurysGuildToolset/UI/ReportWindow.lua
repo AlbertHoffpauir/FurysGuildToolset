@@ -204,7 +204,9 @@ end
 function Report.GuildsText(value, all)
     local names = {}
     for _, id in ipairs(GT.Util.GetGuildIds()) do
-        if (type(value) == "table" and value[id]) or value == id then names[#names + 1] = GT.Util.GuildName(id) end
+        if (type(value) == "table" and value[id]) or value == id then
+            names[#names + 1] = GT.Util.GuildName(id)
+        end
     end
     if #names == 0 then return all or GetString(SI_FURYSGUILDTOOLSET_ALL_GUILDS) end
     return table.concat(names, ", ")
@@ -312,8 +314,12 @@ function Report.ContactItems(displayName, opts)
         return { Report.CopyItem(displayName), GT.BankReport.MenuItem(displayName, opts and opts.guildId) }
     end
     local items = {
-        { label = string.format(GetString(SI_FURYSGUILDTOOLSET_WHISPER_NAME), displayName), tip = GetString(SI_FURYSGUILDTOOLSET_STARTS_A_WHISPER_TO_THEM_IN), fn = function() GT.Actions.Warn(displayName, "", "", "whisper") end },
-        { label = string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_NAME), displayName), tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_AN_EMPTY_MAIL_TO_THEM), fn = function() GT.Actions.Warn(displayName, "", "", "mail") end },
+        { label = string.format(GetString(SI_FURYSGUILDTOOLSET_WHISPER_NAME), displayName),
+            tip = GetString(SI_FURYSGUILDTOOLSET_STARTS_A_WHISPER_TO_THEM_IN),
+            fn = function() GT.Actions.Warn(displayName, "", "", "whisper") end },
+        { label = string.format(GetString(SI_FURYSGUILDTOOLSET_MAIL_NAME), displayName),
+            tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_AN_EMPTY_MAIL_TO_THEM),
+            fn = function() GT.Actions.Warn(displayName, "", "", "mail") end },
         Report.CopyItem(displayName),
         Report.TravelItem(displayName),
         Report.HouseItem(displayName),
@@ -367,12 +373,15 @@ function Report.RemoveItems(displayName, opts)
         local several = #found > 1
         local function Note() return opts.note or GT:GetModule("members"):G(gid).removeNote end
         if f.member then
-            items[#items + 1] = { label = several and string.format(GetString(SI_FURYSGUILDTOOLSET_KICK_FROM_GUILD_ASKS_FIRST), guild) or GetString(SI_FURYSGUILDTOOLSET_KICK_ASKS_FIRST),
+            items[#items + 1] = { label = several and string.format(GetString(SI_FURYSGUILDTOOLSET_KICK_FROM_GUILD_ASKS_FIRST), guild)
+                or GetString(SI_FURYSGUILDTOOLSET_KICK_ASKS_FIRST),
                 tip = string.format(GetString(SI_FURYSGUILDTOOLSET_REMOVES_FROM_A_WINDOW_ASKS_FIRST), displayName, guild),
                 fn = function() GT.Actions.Kick(gid, displayName, false, nil, onDone) end }
         end
         if f.blacklist and f.member then
-            items[#items + 1] = { label = several and string.format(GetString(SI_FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_FROM_GUILD_ASKS_FIRST), guild) or GetString(SI_FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST),
+            items[#items + 1] = { label = several
+                and string.format(GetString(SI_FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_FROM_GUILD_ASKS_FIRST), guild)
+                or GetString(SI_FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST),
                 tip = string.format(GetString(SI_FURYSGUILDTOOLSET_REMOVES_FROM_AND_ADDS_THEM_TO), displayName, guild),
                 fn = function() GT.Actions.Kick(gid, displayName, true, Note(), onDone) end }
         elseif f.blacklist then
@@ -409,7 +418,8 @@ function Report.RankItems(displayName, opts)
     for _, guildId in ipairs(found) do
         local gid = guildId
         local guild = U.GuildName(gid)
-        items[#items + 1] = { label = (#found > 1) and string.format(GetString(SI_FURYSGUILDTOOLSET_SET_RANK_IN_GUILD), guild) or GetString(SI_FURYSGUILDTOOLSET_SET_RANK),
+        items[#items + 1] = { label = (#found > 1) and string.format(GetString(SI_FURYSGUILDTOOLSET_SET_RANK_IN_GUILD), guild)
+            or GetString(SI_FURYSGUILDTOOLSET_SET_RANK),
             tip = string.format(GetString(SI_FURYSGUILDTOOLSET_PICK_A_NEW_RANK_FOR_IN), displayName, guild,
                 GetFinalGuildRankName(gid, U.GetMemberRank(gid, displayName))),
             submenu = function() return GT.Actions.RankEntries(gid, displayName, onDone) end }
@@ -454,7 +464,8 @@ end
 
 -- "Copy @name" for a right-click menu.
 function Report.CopyItem(text)
-    return { label = string.format(GetString(SI_FURYSGUILDTOOLSET_COPY_TEXT), text), tip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_THE_NAME_SELECTED_IN_A), fn = function() Report:ShowCopy(text) end }
+    return { label = string.format(GetString(SI_FURYSGUILDTOOLSET_COPY_TEXT), text),
+        tip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_THE_NAME_SELECTED_IN_A), fn = function() Report:ShowCopy(text) end }
 end
 
 -- Addons can't write to the clipboard: the text goes in the export window, selected, and the
@@ -677,7 +688,9 @@ function Report:Initialize()
             Report.SetTip(button, function()
                 local tip = Resolve(tab.tip)
                 local offText = tab.GetOffText and tab.GetOffText()
-                if offText then tip = (tip and (tip .. "\n") or "") .. "|c" .. GT.Theme.HEX.ORANGE .. offText .. "|r" end
+                if offText then
+                    tip = (tip and (tip .. "\n") or "") .. "|c" .. GT.Theme.HEX.ORANGE .. offText .. "|r"
+                end
                 return tip
             end)
             self.tabButtons[i] = button
@@ -689,7 +702,8 @@ function Report:Initialize()
     -- width. Above the title glow, like the search box. It opens the first-time walkthrough
     -- (Modules/Setup.lua) instead of a page in this window.
     do
-        local start = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_ReportStart", FurysGuildToolset_Report, "ZO_DefaultButton"))
+        local start = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_ReportStart", FurysGuildToolset_Report,
+            "ZO_DefaultButton"))
         start:SetDimensions(124, 28)
         start:SetAnchor(LEFT, FurysGuildToolset_ReportTitle, RIGHT, GT.Theme.StartOffset(FurysGuildToolset_Report), 0)
         start:SetText(GetString(SI_LIBFURY_START_HERE))
@@ -703,7 +717,8 @@ function Report:Initialize()
 
     previous = nil
     for i = 1, MAX_FOOTER_BUTTONS do
-        local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_ReportFooter" .. i, FurysGuildToolset_ReportFooter, "ZO_DefaultButton"))
+        local button = GT.Theme.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_ReportFooter" .. i,
+            FurysGuildToolset_ReportFooter, "ZO_DefaultButton"))
         button:SetDimensions(180, 28)   -- wider, for labels like "Winners for Discord"
         if previous then
             button:SetAnchor(LEFT, previous, RIGHT, FOOTER_GAP, 0)
@@ -1242,7 +1257,8 @@ end
 local function SetUpButton(tabId)
     local setup = GT:GetModule("setup")
     return { label = GetString(SI_FURYSGUILDTOOLSET_SET_UP), width = 110,
-        tip = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_WHERE_YOU_TURN), setup:SettingsPageForTab(tabId)) end,
+        tip = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_WHERE_YOU_TURN),
+            setup:SettingsPageForTab(tabId)) end,
         fn = function() setup:OpenSettingsForTab(tabId) end }
 end
 
@@ -1325,7 +1341,8 @@ function Report:Refresh()
     if offText then
         summary = "|c" .. GT.Theme.HEX.ORANGE .. offText .. "|r" .. (summary ~= "" and ("  " .. summary) or "")
     elseif isEmpty then
-        summary = (summary ~= "" and (summary .. "  ") or "") .. (Resolve(tab.emptyText) or GetString(SI_FURYSGUILDTOOLSET_NOTHING_TO_REVIEW))
+        summary = (summary ~= "" and (summary .. "  ") or "")
+            .. (Resolve(tab.emptyText) or GetString(SI_FURYSGUILDTOOLSET_NOTHING_TO_REVIEW))
     end
     self.summary:SetText(GT.Theme.Scrub(summary))
     -- The top line can be several lines (Bank tab: one per guild, then limits).
@@ -1336,7 +1353,8 @@ function Report:Refresh()
     if isEmpty and tab.about then
         columns = nil
         -- A tab can put its own title and lines here (the Raffle tab shows the raffle).
-        rows = { { text = "|c" .. GT.Theme.HEX.BLUE .. (Resolve(tab.aboutTitle) or GetString(SI_FURYSGUILDTOOLSET_WHAT_THIS_TAB_IS_FOR)) .. "|r" } }
+        rows = { { text = "|c" .. GT.Theme.HEX.BLUE .. (Resolve(tab.aboutTitle) or GetString(SI_FURYSGUILDTOOLSET_WHAT_THIS_TAB_IS_FOR))
+            .. "|r" } }
         for _, line in ipairs(Resolve(tab.about)) do rows[#rows + 1] = { text = "|c" .. GT.Theme.HEX.SUB .. line .. "|r" } end
         if offText then
             rows[#rows + 1] = { text = GetString(SI_FURYSGUILDTOOLSET_IT_ISN_T_RUNNING_YET_CLICK) }
@@ -1357,7 +1375,8 @@ function Report:Refresh()
     if columns then self:LayoutHeader(tab, columns, right, canSort) end
     -- An empty tab with nothing to explain shows the glyph and a line, not a blank page.
     if not self.empty then self.empty = GT.Theme.EmptyState("FurysGuildToolset_ReportEmpty", self.list) end
-    GT.Theme.ShowEmpty(self.empty, (isEmpty and not tab.about) and (offText or Resolve(tab.emptyText) or GetString(SI_FURYSGUILDTOOLSET_NOTHING_TO_REVIEW)) or nil)
+    GT.Theme.ShowEmpty(self.empty, (isEmpty and not tab.about)
+        and (offText or Resolve(tab.emptyText) or GetString(SI_FURYSGUILDTOOLSET_NOTHING_TO_REVIEW)) or nil)
     ZO_ScrollList_Clear(self.list)
     local dataList = ZO_ScrollList_GetDataList(self.list)
     -- Rows picked with Ctrl-click / Shift-click (tab.selectable, row.key, row.sel).
@@ -1440,7 +1459,8 @@ function Report:Refresh()
         if not action.filter and #footer < MAX_FOOTER_BUTTONS - 1 then footer[#footer + 1] = action end
     end
     if not tab.noExport then
-        footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_EXPORT_COPY), tip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_THIS_TAB_AS_COMMA_SEPARATED),
+        footer[#footer + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_EXPORT_COPY),
+            tip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_THIS_TAB_AS_COMMA_SEPARATED),
             fn = function() self:ShowExport(self:GetExportLines(tab)) end }
     end
     -- The row always fits the window. When the buttons' widths add up to more than the window has room
@@ -1547,7 +1567,9 @@ function Report:RunBulk(tab, what, list, each)
     local job
     job = GT.Theme.Paced(list, function(entry, index, count)
         if each(entry) then done = done + 1 end
-        if count > 3 and index < count and index % 5 == 0 then GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_OF), what, index, count) end
+        if count > 3 and index < count and index % 5 == 0 then
+            GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_OF), what, index, count)
+        end
     end, Report.BULK_GAP_MS, function(count)
         job.finished = true
         GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_OF_DONE_2), what, done, count)
@@ -1565,7 +1587,9 @@ function Report.NameList(list, most)
         names[#names + 1] = entry.name
     end
     local text = table.concat(names, ", ")
-    if #list > most then text = string.format(GetString(SI_FURYSGUILDTOOLSET_NAMES_AND_N_MORE), text, #list - most) end
+    if #list > most then
+        text = string.format(GetString(SI_FURYSGUILDTOOLSET_NAMES_AND_N_MORE), text, #list - most)
+    end
     return text
 end
 
@@ -1574,7 +1598,8 @@ function Report.CopyNamesItem(list)
     return { label = string.format(GetString(SI_FURYSGUILDTOOLSET_COPY_NAMES), #list), fn = function()
         local names = {}
         for _, entry in ipairs(list) do names[#names + 1] = entry.name end
-        Report:ShowTextParts({ table.concat(names, "\n") }, GetString(SI_FURYSGUILDTOOLSET_NAMES), GetString(SI_FURYSGUILDTOOLSET_ONE_NAME_PER_LINE_PRESS_SELECT))
+        Report:ShowTextParts({ table.concat(names, "\n") }, GetString(SI_FURYSGUILDTOOLSET_NAMES),
+            GetString(SI_FURYSGUILDTOOLSET_ONE_NAME_PER_LINE_PRESS_SELECT))
     end }
 end
 
@@ -1667,7 +1692,9 @@ function Report.OpenSettings()
 end
 
 function Report.SettingsTip(control)
-    Report.ShowTip(control, string.format(GetString(SI_FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_FOR_THIS_TAB), GT:GetModule("setup"):SettingsPageForTab(Report.currentTab)))
+    Report.ShowTip(control,
+        string.format(GetString(SI_FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_FOR_THIS_TAB),
+            GT:GetModule("setup"):SettingsPageForTab(Report.currentTab)))
 end
 
 function Report.OnSearchChanged(editBox)
@@ -1827,7 +1854,8 @@ function Report:ShowExportPart(delta)
     self.exportIndex = zo_clamp((self.exportIndex or 1) + delta, 1, #parts)
     FurysGuildToolset_ExportTextBox:SetText(GT.Theme.Scrub(parts[self.exportIndex]))
     -- A title per part when exportTitles is set (the Events sheet examples).
-    FurysGuildToolset_ExportTitle:SetText(self.exportTitles and self.exportTitles[self.exportIndex] or self.exportTitle or GetString(SI_FURYSGUILDTOOLSET_EXPORT))
+    FurysGuildToolset_ExportTitle:SetText(self.exportTitles and self.exportTitles[self.exportIndex] or self.exportTitle
+        or GetString(SI_FURYSGUILDTOOLSET_EXPORT))
     FurysGuildToolset_ExportHint:SetText(self.exportHint or EXPORT_HINT)
     FurysGuildToolset_ExportPart:SetText(string.format(GetString(SI_FURYSGUILDTOOLSET_PART_OF), self.exportIndex, #parts))
     FurysGuildToolset_ExportPrev:SetHidden(#parts <= 1)

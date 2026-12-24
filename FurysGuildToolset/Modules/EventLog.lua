@@ -275,7 +275,9 @@ function EventLog:ImportOldLog()
     if failed > 0 then
         self.importNote = string.format(GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD), failed, #old)
     elseif added > 0 then
-        self.importNote = string.format(GetString(added == 1 and SI_FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED or SI_FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED), LibFury.Num(added), BACKUP_DAYS)
+        self.importNote = string.format(GetString(added == 1 and SI_FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED
+                or SI_FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED),
+            LibFury.Num(added), BACKUP_DAYS)
     elseif now - sv.oldLogSince >= BACKUP_DAYS * 86400 then
         sv.entries, sv.oldLogSince = nil, nil
     end
@@ -583,7 +585,10 @@ function EventLog:GapDone(added)
         if bank.sv.enabled then bank:AlertUncovered(oldCases) end   -- today's new alerts pop up
     end
     if hoppers and hoppers.sv then hoppers:RebuildFromLog(self.entries) end
-    U.Tell("history", "minor", GetString(added == 1 and SI_FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_1_EVENT_ADDED or SI_FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_N_EVENTS_ADDED), added)
+    U.Tell("history", "minor",
+        GetString(added == 1 and SI_FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_1_EVENT_ADDED
+            or SI_FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_N_EVENTS_ADDED),
+        added)
     GT.Report:RefreshIfShown()
 end
 
@@ -598,7 +603,8 @@ end
 
 function EventLog:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT), state = function() return sv.enabled end, controls = {
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT),
+        state = function() return sv.enabled end, controls = {
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG), getFunc = LibFury.SvGet(sv, "enabled"),
           setFunc = LibFury.SvSet(sv, "enabled"), default = defaults.enabled, requiresReload = true },
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS), min = 7, max = 365, step = 1,
@@ -607,7 +613,8 @@ function EventLog:BuildSettings(options)
         { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP),
           tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE_HISTORY_LOG), BACKUP_DAYS),
           func = function()
-              GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_REMOVE_THE_OLD_LOG_BACKUP), GetString(SI_FURYSGUILDTOOLSET_REMOVE_THE_OLD_COPY_OF_THE),
+              GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_REMOVE_THE_OLD_LOG_BACKUP),
+                  GetString(SI_FURYSGUILDTOOLSET_REMOVE_THE_OLD_COPY_OF_THE),
                   function() self:RemoveOldLog() end)
           end,
           disabled = function() return self:OldLogCount() == 0 end,
@@ -619,7 +626,8 @@ end
 function EventLog:BuildGuildSettings(controls, guildId)
     local g = GT:GuildSettings(self, guildId)
     controls[#controls + 1] = { type = "header", name = "Bank: put back" }
-    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_COUNT_A_DEPOSIT_AS_PUT_BACK), min = 1, max = 336, step = 1,
+    controls[#controls + 1] = { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_COUNT_A_DEPOSIT_AS_PUT_BACK), min = 1, max = 336,
+        step = 1,
         tooltip = GetString(SI_FURYSGUILDTOOLSET_WHEN_A_MEMBER_DEPOSITS_THE_SAME),
         getFunc = function() return g.returnHours end,
         setFunc = function(v) g.returnHours = v; self.returns = nil; GT.Report:RefreshIfShown() end,
