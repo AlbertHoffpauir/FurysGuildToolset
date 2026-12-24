@@ -57,11 +57,8 @@ local function KindOf(ev)
     for _, kind in ipairs(KIND_CHECK) do
         for _, word in ipairs(kind.words) do
             local stem = word:match("^(.-)%*$")
-            if stem then
-                if text:find(" " .. stem, 1, true) then return kind end
-            elseif text:find(" " .. word .. " ", 1, true) then
-                return kind
-            end
+            local hit = stem and text:find(" " .. stem, 1, true) or not stem and text:find(" " .. word .. " ", 1, true)
+            if hit then return kind end
         end
     end
     return OTHER
@@ -430,13 +427,13 @@ function Cal:FillGrid()
                 local time = ev.allDay and "" or (ClockText(ev.s) .. " ")
                 slot.label:SetText(time .. ev.t)
                 T.Paint(slot.label, past and T.MUTED or T.TEXT)
-                if ev.key == chosen then
-                    ui.mark:ClearAnchors()
-                    ui.mark:SetAnchor(TOPLEFT, slot.label, TOPLEFT, -8, 0)
-                    ui.mark:SetAnchor(BOTTOMRIGHT, slot.label, BOTTOMRIGHT, 2, 0)
-                    ui.mark:SetParent(cell.back)
-                    ui.mark:SetHidden(false)
-                end
+            end
+            if ev and ev.key == chosen then
+                ui.mark:ClearAnchors()
+                ui.mark:SetAnchor(TOPLEFT, slot.label, TOPLEFT, -8, 0)
+                ui.mark:SetAnchor(BOTTOMRIGHT, slot.label, BOTTOMRIGHT, 2, 0)
+                ui.mark:SetParent(cell.back)
+                ui.mark:SetHidden(false)
             end
         end
         local more = #list - (slotsShown > 0 and (#list > slotsShown and slotsShown - 1 or #list) or 0)
@@ -706,6 +703,15 @@ function Cal:AskPaste()
     })
 end
 
+-- "7:30 PM" as hour and minute on the 24 hour clock, or nil.
+local function ClockOf(time)
+    local h, mi, ap = time:match("^(%d+):?(%d*) ([AP])M$")
+    h = tonumber(h)
+    if not h then return nil end
+    if ap == "P" and h < 12 then h = h + 12 elseif ap == "A" and h == 12 then h = 0 end
+    return h, tonumber(mi) or 0
+end
+
 function Cal:ReadPaste(guildId, text)
     local key = tostring(guildId)
     if Trim(text) == "" then
@@ -720,13 +726,12 @@ function Cal:ReadPaste(guildId, text)
     for _, ev in ipairs(list) do
         local hour, minute, allDay = 12, 0, true
         local time = ev.time and GT.Events.MailTimeOf(ev.time)
+        local h, mi
         if time then
-            local h, mi, ap = time:match("^(%d+):?(%d*) ([AP])M$")
-            h = tonumber(h)
-            if h then
-                if ap == "P" and h < 12 then h = h + 12 elseif ap == "A" and h == 12 then h = 0 end
-                hour, minute, allDay = h, tonumber(mi) or 0, nil
-            end
+            h, mi = ClockOf(time)
+        end
+        if h then
+            hour, minute, allDay = h, mi, nil
         end
         out[#out + 1] = { s = os.time({ year = ev.y, month = ev.m, day = ev.d, hour = hour, min = minute, sec = 0 }), t = ev.title, allDay = allDay }
     end

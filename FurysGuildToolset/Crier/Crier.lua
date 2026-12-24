@@ -506,50 +506,51 @@ function GC.RefreshRows()
         end
     end
 
-    for gi, cat in ipairs(GC.Categories()) do
-        if groups[cat] then
-            nh = nh + 1
-            local head = GC.headPool[nh]
-            if not head then
-                head = MakeLabel("FurysGuildToolset_CrierHead" .. nh, child, LibFury.FONT_18_THICK, GOLD)
-                MakeClickable(head, GOLD, GOLD_HI, function(self)
-                    GC.sv.collapsed[self.cat] = not GC.sv.collapsed[self.cat]
-                    GC.RefreshRows()
-                end, GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_OPEN_OR_CLOSE_THIS))
-                GC.headPool[nh] = head
-            end
-            local closed = GC.sv.collapsed[cat]
-            head.cat = cat
-            head:SetText((closed and ICON_CLOSED or ICON_OPEN) .. cat .. string.format(" |c" .. GT.Theme.HEX.MUTED .. "(%d)|r", #groups[cat]))
-            Place(head, gi == 1 and 0 or 12)
-
-            local hasWhisper = false
-            for _, m in ipairs(groups[cat]) do
-                if (m.chan or ""):lower() == "whisper" then hasWhisper = true break end
-            end
-            if not closed and hasWhisper and not whisperPlaced then
-                Place(GC.whisperRow, 6)
-                whisperPlaced = true
-            end
-
-            for _, m in ipairs(closed and {} or groups[cat]) do
-                nr = nr + 1
-                local row = GC.rowPool[nr]
-                if not row then
-                    row = MakeLabel("FurysGuildToolset_CrierRow" .. nr, child, LibFury.FONT_18, TEXT)
-                    MakeClickable(row, TEXT, GOLD_HI, function(self)
-                        SendToChat(self.msg)
-                        if GC.sv.closeOnClick then SCENE_MANAGER:HideTopLevel(GC.window) end
-                    end, GetString(SI_FURYSGUILDTOOLSET_LOADS_THIS_MESSAGE_INTO_CHAT_PRESS))
-                    GC.rowPool[nr] = row
-                end
-                local c = (m.chan or ""):lower()
-                local tag = (c == "zone" and GetString(SI_FURYSGUILDTOOLSET_ZONE)) or ""
-                row.msg = m
-                row:SetText("- " .. tag .. m.text)
-                Place(row, 6)
-            end
+    local function DrawGroup(gi, cat)
+        nh = nh + 1
+        local head = GC.headPool[nh]
+        if not head then
+            head = MakeLabel("FurysGuildToolset_CrierHead" .. nh, child, LibFury.FONT_18_THICK, GOLD)
+            MakeClickable(head, GOLD, GOLD_HI, function(self)
+                GC.sv.collapsed[self.cat] = not GC.sv.collapsed[self.cat]
+                GC.RefreshRows()
+            end, GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_OPEN_OR_CLOSE_THIS))
+            GC.headPool[nh] = head
         end
+        local closed = GC.sv.collapsed[cat]
+        head.cat = cat
+        head:SetText((closed and ICON_CLOSED or ICON_OPEN) .. cat .. string.format(" |c" .. GT.Theme.HEX.MUTED .. "(%d)|r", #groups[cat]))
+        Place(head, gi == 1 and 0 or 12)
+
+        local hasWhisper = false
+        for _, m in ipairs(groups[cat]) do
+            if (m.chan or ""):lower() == "whisper" then hasWhisper = true break end
+        end
+        if not closed and hasWhisper and not whisperPlaced then
+            Place(GC.whisperRow, 6)
+            whisperPlaced = true
+        end
+
+        for _, m in ipairs(closed and {} or groups[cat]) do
+            nr = nr + 1
+            local row = GC.rowPool[nr]
+            if not row then
+                row = MakeLabel("FurysGuildToolset_CrierRow" .. nr, child, LibFury.FONT_18, TEXT)
+                MakeClickable(row, TEXT, GOLD_HI, function(self)
+                    SendToChat(self.msg)
+                    if GC.sv.closeOnClick then SCENE_MANAGER:HideTopLevel(GC.window) end
+                end, GetString(SI_FURYSGUILDTOOLSET_LOADS_THIS_MESSAGE_INTO_CHAT_PRESS))
+                GC.rowPool[nr] = row
+            end
+            local c = (m.chan or ""):lower()
+            local tag = (c == "zone" and GetString(SI_FURYSGUILDTOOLSET_ZONE)) or ""
+            row.msg = m
+            row:SetText("- " .. tag .. m.text)
+            Place(row, 6)
+        end
+    end
+    for gi, cat in ipairs(GC.Categories()) do
+        if groups[cat] then DrawGroup(gi, cat) end
     end
 end
 
@@ -857,17 +858,20 @@ function module:BuildSettings(options)
     } }
 end
 
+local function ImportStandalone(sv)
+    if sv.importedFromStandalone then return end
+    local old = FurysGuildCrier.sv
+    for _, key in ipairs(IMPORT_KEYS) do
+        if old[key] ~= nil then sv[key] = DeepCopy(old[key]) end
+    end
+    sv.importedFromStandalone = GetTimeStamp()
+    Say(GetString(SI_FURYSGUILDTOOLSET_COPIED_YOUR_MESSAGES_AND_SETTINGS_FROM))
+end
+
 function module:OnPlayerActivated()
     local sv = GC.sv
     if StandaloneActive() then
-        if not sv.importedFromStandalone then
-            local old = FurysGuildCrier.sv
-            for _, key in ipairs(IMPORT_KEYS) do
-                if old[key] ~= nil then sv[key] = DeepCopy(old[key]) end
-            end
-            sv.importedFromStandalone = GetTimeStamp()
-            Say(GetString(SI_FURYSGUILDTOOLSET_COPIED_YOUR_MESSAGES_AND_SETTINGS_FROM))
-        end
+        ImportStandalone(sv)
         Say(GetString(SI_FURYSGUILDTOOLSET_THE_STANDALONE_FURY_S_GUILD_CRIER))
         return
     end

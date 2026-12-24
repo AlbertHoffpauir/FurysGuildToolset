@@ -153,6 +153,30 @@ function Members:SnapshotRanks(guildId)
     self.sv.lastRankAt[guildId] = GetTimeStamp()
 end
 
+-- Who left and who came back since the saved roster. Returns false when the roster looks half-loaded.
+local function CompareSnap(self, guildId, snap, count)
+    local gone, saved = {}, 0
+    for name in pairs(snap) do
+        saved = saved + 1
+        if not U.IsMember(guildId, name) then gone[#gone + 1] = name end
+    end
+    -- A half-loaded roster must not look like a mass kick.
+    local ok = not (#gone > 10 and #gone > saved / 2)
+    if ok then
+        for _, name in ipairs(gone) do self:RememberLive(guildId, name, self.sv.lastRankAt[guildId]) end
+        local back = {}
+        for i = 1, count do
+            local name = GetGuildMemberInfo(guildId, i)
+            if snap[name] == nil and self:GetRemoved(guildId, name) then
+                self:NoteRejoin(guildId, name, GetTimeStamp())
+                back[#back + 1] = name
+            end
+        end
+        self:TellReturning(guildId, back)
+    end
+    return ok
+end
+
 -- At login: who left while you were away (in the saved ranks, not in the roster now) and who came
 -- back (in the roster now, not in the saved ranks, with an old rank kept).
 function Members:CheckRemovedAtLogin()
@@ -160,28 +184,7 @@ function Members:CheckRemovedAtLogin()
         local count = GetNumGuildMembers(guildId)
         local snap = self.sv.lastRank[guildId]
         if count > 0 then
-            local ok = true
-            if snap then
-                local gone, saved = {}, 0
-                for name in pairs(snap) do
-                    saved = saved + 1
-                    if not U.IsMember(guildId, name) then gone[#gone + 1] = name end
-                end
-                -- A half-loaded roster must not look like a mass kick.
-                ok = not (#gone > 10 and #gone > saved / 2)
-                if ok then
-                    for _, name in ipairs(gone) do self:RememberLive(guildId, name, self.sv.lastRankAt[guildId]) end
-                    local back = {}
-                    for i = 1, count do
-                        local name = GetGuildMemberInfo(guildId, i)
-                        if snap[name] == nil and self:GetRemoved(guildId, name) then
-                            self:NoteRejoin(guildId, name, GetTimeStamp())
-                            back[#back + 1] = name
-                        end
-                    end
-                    self:TellReturning(guildId, back)
-                end
-            end
+            local ok = not snap or CompareSnap(self, guildId, snap, count)
             if ok then self:SnapshotRanks(guildId) end
         end
     end
@@ -248,16 +251,12 @@ function Members:GetRemovedList(searchText, allGuilds)
     local list = {}
     local search = zo_strlower(searchText or "")
     for _, guildId in ipairs(U.GetGuildIds()) do
-        if allGuilds or self:GuildShown(guildId) then
-            for name, rec in pairs(self.sv.removed[guildId] or {}) do
-                if not rec.forgot and not U.IsMember(guildId, name) then
-                    local m = { guildId = guildId, name = name, rec = rec, rankIndex = self:OldRankIndex(guildId, rec) or 99,
-                        rankName = self:OldRankName(guildId, rec) }
-                    if (allGuilds or self:RankMatches(self.sv.filter, m)) and (search == "" or zo_strlower(name):find(search, 1, true)
-                        or zo_strlower(m.rankName):find(search, 1, true) or zo_strlower(rec.by or ""):find(search, 1, true)) then
-                        list[#list + 1] = m
-                    end
-                end
+        for name, rec in pairs((allGuilds or self:GuildShown(guildId)) and self.sv.removed[guildId] or {}) do
+            local m = not rec.forgot and not U.IsMember(guildId, name)
+                and { guildId = guildId, name = name, rec = rec, rankIndex = self:OldRankIndex(guildId, rec) or 99, rankName = self:OldRankName(guildId, rec) }
+            if m and (allGuilds or self:RankMatches(self.sv.filter, m)) and (search == "" or zo_strlower(name):find(search, 1, true)
+                or zo_strlower(m.rankName):find(search, 1, true) or zo_strlower(rec.by or ""):find(search, 1, true)) then
+                list[#list + 1] = m
             end
         end
     end

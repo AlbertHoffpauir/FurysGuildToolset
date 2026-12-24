@@ -356,21 +356,19 @@ function Recruit:BuildZoneList()
     for i = 1, GetNumMaps() do
         local _, mapType, mapContentType, zoneIndex = GetMapInfoByIndex(i)
         local isZoneMap = mapType == MAPTYPE_ZONE or mapType == MAPTYPE_SUBZONE
-        if isZoneMap and zoneIndex and zoneIndex > 0 then
-            local zoneId = GetZoneId(zoneIndex)
-            if zoneId ~= 0 and not seen[zoneId] then
-                seen[zoneId] = true
-                local name = zo_strformat("<<C:1>>", GetZoneNameById(zoneId))
-                if mapContentType == MAP_CONTENT_AVA then
-                    leftOut[#leftOut + 1] = { name = name, why = GetString(SI_FURYSGUILDTOOLSET_AN_ALLIANCE_WAR_ZONE_THE_GAME) }
-                elseif mapContentType ~= MAP_CONTENT_NONE then
-                    leftOut[#leftOut + 1] = { name = name, why = GetString(SI_FURYSGUILDTOOLSET_A_DUNGEON_OR_BATTLEGROUND_MAP_NOT) }
-                elseif not CanJumpToPlayerInZone(zoneId) then
-                    leftOut[#leftOut + 1] = { name = name, why = GetString(SI_FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_YOU) }
-                else
-                    ids[zoneId] = true
-                    zones[#zones + 1] = { id = zoneId, name = name }
-                end
+        local zoneId = isZoneMap and zoneIndex and zoneIndex > 0 and GetZoneId(zoneIndex) or 0
+        if zoneId ~= 0 and not seen[zoneId] then
+            seen[zoneId] = true
+            local name = zo_strformat("<<C:1>>", GetZoneNameById(zoneId))
+            if mapContentType == MAP_CONTENT_AVA then
+                leftOut[#leftOut + 1] = { name = name, why = GetString(SI_FURYSGUILDTOOLSET_AN_ALLIANCE_WAR_ZONE_THE_GAME) }
+            elseif mapContentType ~= MAP_CONTENT_NONE then
+                leftOut[#leftOut + 1] = { name = name, why = GetString(SI_FURYSGUILDTOOLSET_A_DUNGEON_OR_BATTLEGROUND_MAP_NOT) }
+            elseif not CanJumpToPlayerInZone(zoneId) then
+                leftOut[#leftOut + 1] = { name = name, why = GetString(SI_FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_YOU) }
+            else
+                ids[zoneId] = true
+                zones[#zones + 1] = { id = zoneId, name = name }
             end
         end
     end
@@ -433,29 +431,33 @@ end
 
 -- Everyone you could travel to in a zone's open world: guildmates, then friends, then a house you own
 -- there. Only people standing in the zone itself count.
+local function MemberZone(guildId, i)
+    local _, _, _, _, _, _, _, zoneId = GetGuildMemberCharacterInfo(guildId, i)
+    return zoneId
+end
+
+local function FriendZone(i)
+    local _, _, _, _, _, _, _, zoneId = GetFriendCharacterInfo(i)
+    return zoneId
+end
+
 function Recruit:FindWaysInto(zoneId, houses)
     local me, bad = GetDisplayName(), self.badTargets
     local ways, seen = {}, {}
     for _, guildId in ipairs(U.GetGuildIds()) do
         for i = 1, GetNumGuildMembers(guildId) do
             local name, _, _, status = GetGuildMemberInfo(guildId, i)
-            if status ~= PLAYER_STATUS_OFFLINE and name ~= me and not bad[name] and not seen[name] then
-                local _, _, _, _, _, _, _, memberZoneId = GetGuildMemberCharacterInfo(guildId, i)
-                if memberZoneId == zoneId then
-                    seen[name] = true
-                    ways[#ways + 1] = { kind = "guild", name = name }
-                end
+            local free = status ~= PLAYER_STATUS_OFFLINE and name ~= me and not bad[name] and not seen[name]
+            if free and MemberZone(guildId, i) == zoneId then
+                seen[name] = true
+                ways[#ways + 1] = { kind = "guild", name = name }
             end
         end
     end
-    if self.sv.useFriends then
-        for i = 1, GetNumFriends() do
-            local name, _, status = GetFriendInfo(i)
-            if status ~= PLAYER_STATUS_OFFLINE and not bad[name] and not seen[name] then
-                local _, _, _, _, _, _, _, friendZoneId = GetFriendCharacterInfo(i)
-                if friendZoneId == zoneId then ways[#ways + 1] = { kind = "friend", name = name } end
-            end
-        end
+    for i = 1, self.sv.useFriends and GetNumFriends() or 0 do
+        local name, _, status = GetFriendInfo(i)
+        local free = status ~= PLAYER_STATUS_OFFLINE and not bad[name] and not seen[name]
+        if free and FriendZone(i) == zoneId then ways[#ways + 1] = { kind = "friend", name = name } end
     end
     if self.sv.useHouses and houses[zoneId] and not bad["house:" .. zoneId] then
         ways[#ways + 1] = { kind = "house", name = houses[zoneId].name, houseId = houses[zoneId].houseId }
@@ -767,10 +769,8 @@ function Recruit:StartTrip(trip, zoneId)
     if not zone then
         local soonest
         for _, z in ipairs(self:Zones()) do
-            if not self.sv.skipZones[z.id] then
-                local left = self:CooldownLeft(z.id)
-                if left > 0 and (not soonest or left < soonest) then soonest = left end
-            end
+            local left = not self.sv.skipZones[z.id] and self:CooldownLeft(z.id) or 0
+            if left > 0 and (not soonest or left < soonest) then soonest = left end
         end
         local msg = soonest and string.format(GetString(SI_FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_NEXT_COOLDOWN), U.FormatDuration(soonest))
             or GetString(SI_FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_WITH)
@@ -1336,21 +1336,18 @@ function Recruit:Score()
         end
         for _, line in ipairs(self.sv.adJoins) do
             local ts, zoneId, key, how, name = SplitJoin(line)
-            if ts and ts >= since then
-                if how == "other" then
-                    total.other = total.other + 1
-                else
-                    -- How each join was credited ("invite" in older lines = by time).
-                    local kind = how == "zone" and "zone" or "time"
-                    local join = { ts = ts, name = name, kind = kind }
-                    for _, s in ipairs({ Zone(zoneId), Ad(key) }) do
-                        s.joins = s.joins + 1
-                        s[kind] = s[kind] + 1
-                        s.list[#s.list + 1] = join
-                    end
-                    total.joins = total.joins + 1
-                end
+            local counted = ts and ts >= since
+            local credited = counted and how ~= "other"
+            if counted and how == "other" then total.other = total.other + 1 end
+            -- How each join was credited ("invite" in older lines = by time).
+            local kind = how == "zone" and "zone" or "time"
+            local join = { ts = ts, name = name, kind = kind }
+            for _, s in ipairs(credited and { Zone(zoneId), Ad(key) } or {}) do
+                s.joins = s.joins + 1
+                s[kind] = s[kind] + 1
+                s.list[#s.list + 1] = join
             end
+            if credited then total.joins = total.joins + 1 end
         end
         return { zones = zones, ads = ads, total = total }
     end)
@@ -1523,10 +1520,9 @@ function Recruit:TabSummary()
     if self.sv.enabled then
         local ready, total = 0, 0
         for _, zone in ipairs(self:Zones()) do
-            if not self.sv.skipZones[zone.id] then
-                total = total + 1
-                if self:CooldownLeft(zone.id) == 0 then ready = ready + 1 end
-            end
+            local used = not self.sv.skipZones[zone.id]
+            if used then total = total + 1 end
+            if used and self:CooldownLeft(zone.id) == 0 then ready = ready + 1 end
         end
         line = line .. string.format(GetString(SI_FURYSGUILDTOOLSET_ZONES_READY_OF), ready, total, self.touring and (GetString(SI_FURYSGUILDTOOLSET_TOUR_ON_2)) or "")
     end

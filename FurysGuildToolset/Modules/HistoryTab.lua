@@ -653,9 +653,7 @@ function HT:BuildFiltered()
     for _, category in ipairs(categories) do
         for _, g in ipairs(guildIds) do
             local rec = self.live[g .. ":" .. category]
-            if rec then
-                for _, e in ipairs(rec.list) do Consider(e, live) end
-            end
+            for _, e in ipairs(rec and rec.list or {}) do Consider(e, live) end
         end
     end
     if #live == 0 then return list end
@@ -939,7 +937,7 @@ function HT:TakenList()
                 if e.t == "item_out" then
                     m.taken = m.taken + (e.qty or 1)
                     m.stacks = m.stacks + 1
-                    if r then m.back = m.back + r.returned end
+                    m.back = m.back + (r and r.returned or 0)
                 else
                     m.gave = m.gave + (e.qty or 1) - (r and r.returnQty or 0)
                 end
@@ -1006,15 +1004,15 @@ function HT:MemberList()
                     byKey[key] = m
                     out[#out + 1] = m
                 end
+                local state = e.t == "item_out" and EventLog.ReturnState(returns.byEntry[e])
                 if e.t == "item_out" then
                     m.stacks = m.stacks + 1
                     m.itemsOut = m.itemsOut + (e.qty or 1)
-                    local state = EventLog.ReturnState(returns.byEntry[e])
-                    if state == "whole" then m.whole = m.whole + 1 elseif state == "partial" then m.part = m.part + 1 end
                 elseif e.t == "item_in" then m.itemsIn = m.itemsIn + (e.qty or 1)
                 elseif e.t == "gold_out" then m.goldOut = m.goldOut + (e.amount or 0)
                 elseif e.t == "gold_in" then m.goldIn = m.goldIn + (e.amount or 0)
                 end
+                if state == "whole" then m.whole = m.whole + 1 elseif state == "partial" then m.part = m.part + 1 end
                 m.count = m.count + 1
                 m.last = math.max(m.last, e.ts)
             end
@@ -1182,6 +1180,17 @@ function HT:OldestLogged()
     end)
 end
 
+-- Of the stacks taken in a list: how many, how many came back whole, how many partly.
+local function ReturnCounts(list, returns)
+    local taken, whole, part = 0, 0, 0
+    for _, e in ipairs(list) do
+        local state = e.t == "item_out" and EventLog.ReturnState(returns.byEntry[e])
+        if e.t == "item_out" then taken = taken + 1 end
+        if state == "whole" then whole = whole + 1 elseif state == "partial" then part = part + 1 end
+    end
+    return taken, whole, part
+end
+
 function HT:Summary()
     local f = self.filter
     local view = self:View()
@@ -1205,14 +1214,7 @@ function HT:Summary()
         local list = self:Filtered()
         count = string.format(GetString(#list == 1 and SI_FURYSGUILDTOOLSET_N_EVENT_ONE_NUM or SI_FURYSGUILDTOOLSET_N_EVENTS_NUM), Number(#list))
         if f.cat == "items" and f.type ~= "notback" and f.type ~= "back" then
-            local returns, taken, whole, part = self.log:GetReturns(), 0, 0, 0
-            for _, e in ipairs(list) do
-                if e.t == "item_out" then
-                    taken = taken + 1
-                    local state = EventLog.ReturnState(returns.byEntry[e])
-                    if state == "whole" then whole = whole + 1 elseif state == "partial" then part = part + 1 end
-                end
-            end
+            local taken, whole, part = ReturnCounts(list, self.log:GetReturns())
             if taken > 0 then
                 count = string.format(GetString(SI_FURYSGUILDTOOLSET_STACKS_TAKEN_PUT_BACK_WHOLE_PARTLY), count, taken, whole, part, taken - whole - part)
             end
@@ -1427,7 +1429,7 @@ function HT:ExportLines()
             local r, returned, returnedBy = returns.byEntry[e], "", ""
             if e.t == "item_out" then
                 returned = r and r.returned or 0
-                if r and r.lastTs then returnedBy = U.FormatDate(r.lastTs) end
+                returnedBy = r and r.lastTs and U.FormatDate(r.lastTs) or ""
             elseif e.t == "item_in" and r then
                 returned = "put back " .. r.returnQty
             end

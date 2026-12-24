@@ -63,6 +63,20 @@ local function Newest(cursors, guildId)
     return newest
 end
 
+-- The per-account copy of one guild's weeks replaces the shared one, with its history cursors.
+local function AdoptGuild(sv, data, cursors, guildId)
+    data.weeks[guildId] = sv.weeks and sv.weeks[guildId]
+    data.days[guildId] = sv.days and sv.days[guildId]
+    data.detailsDone[guildId] = sv.detailsDone and sv.detailsDone[guildId]
+    data.detailsFrom[guildId] = nil
+    for key in pairs(data.cursors) do
+        if CursorGuild(key) == guildId then data.cursors[key] = nil end
+    end
+    for key, eventId in pairs(cursors) do
+        if CursorGuild(key) == guildId then data.cursors[key] = eventId end
+    end
+end
+
 -- Moves this account's old copy into the shared store. A guild's totals travel with the places reading
 -- got to, so nothing is counted twice: the reader goes on from the place saved with the totals that
 -- were kept.
@@ -79,18 +93,7 @@ local function MoveOldCopy(sv, data)
     for guildId in pairs(guilds) do
         local mine, theirs = Newest(cursors, guildId), Newest(data.cursors, guildId)
         local stored = theirs > 0 or data.weeks[guildId] ~= nil
-        if not stored or mine > theirs then
-            data.weeks[guildId] = sv.weeks and sv.weeks[guildId]
-            data.days[guildId] = sv.days and sv.days[guildId]
-            data.detailsDone[guildId] = sv.detailsDone and sv.detailsDone[guildId]
-            data.detailsFrom[guildId] = nil
-            for key in pairs(data.cursors) do
-                if CursorGuild(key) == guildId then data.cursors[key] = nil end
-            end
-            for key, eventId in pairs(cursors) do
-                if CursorGuild(key) == guildId then data.cursors[key] = eventId end
-            end
-        end
+        if not stored or mine > theirs then AdoptGuild(sv, data, cursors, guildId) end
     end
     for key in pairs(cursors) do
         if key:sub(1, 7) == "weekly:" then cursors[key] = nil end
@@ -208,12 +211,10 @@ function TraderWeek:ReadDetails(lib, guildId)
         end
         for start, found in pairs(weeks) do
             local w = self:GetWeek(guildId, start)
-            if w then
-                for _, field in ipairs({ "hours", "items", "buyers" }) do
-                    if found[field] then
-                        w[field] = w[field] or {}
-                        Merge(w[field], found[field])
-                    end
+            for _, field in ipairs(w and { "hours", "items", "buyers" } or {}) do
+                if found[field] then
+                    w[field] = w[field] or {}
+                    Merge(w[field], found[field])
                 end
             end
         end
@@ -662,6 +663,12 @@ function TraderWeek:WeekTooltip(guildId, start, w, o, prev)
     return table.concat(lines, "\n")
 end
 
+local function CostCells(o, w)
+    if o.pending then return GetString(SI_FURYSGUILDTOOLSET_BIDDING), "" end
+    if not o.costKnown then return "|c" .. GT.Theme.HEX.SUB .. "?|r", "" end
+    return GoldCell(o.cost), BalanceCell(Revenue(w), o.cost)
+end
+
 function TraderWeek:GetWeekRows()
     local rows = {}
     local guilds = self:GetGuildsShown()
@@ -671,16 +678,8 @@ function TraderWeek:GetWeekRows()
             local w = self:GetWeek(guildId, start)
             if w then
                 local o = self:GetTraderOutcome(start, w)
-                local label = self:WeekLabel(start)
-                if showGuild then label = U.GuildName(guildId) .. ": " .. label end
-                local costCell, balanceCell
-                if o.pending then
-                    costCell, balanceCell = GetString(SI_FURYSGUILDTOOLSET_BIDDING), ""
-                elseif not o.costKnown then
-                    costCell, balanceCell = "|c" .. GT.Theme.HEX.SUB .. "?|r", ""
-                else
-                    costCell, balanceCell = GoldCell(o.cost), BalanceCell(Revenue(w), o.cost)
-                end
+                local label = (showGuild and (U.GuildName(guildId) .. ": ") or "") .. self:WeekLabel(start)
+                local costCell, balanceCell = CostCells(o, w)
                 rows[#rows + 1] = {
                     cells = { label, o.won or "|c" .. GT.Theme.HEX.SUB .. "-|r", tostring(w.sales), GoldCell(w.tax), GoldCell(w.goldIn), costCell,
                               balanceCell, GoldCell(GoldOut(w, o)) },
@@ -717,34 +716,38 @@ local SORT_VALUE = {
 
 local MEMBER_FIELDS = { "s", "v", "x", "gi", "go", "si", "qi", "so", "qo" }
 
+local function ZeroTotals()
+    local total = {}
+    for _, field in ipairs(MEMBER_FIELDS) do total[field] = 0 end
+    return total
+end
+
+-- All weeks: each member's totals over every stored week of a guild, added to the list.
+local function AddAllWeeks(list, guildId, weeks)
+    local byName = {}
+    for _, w in pairs(weeks) do
+        for name, m in pairs(w.members) do
+            local total = byName[name]
+            if not total then
+                total = ZeroTotals()
+                byName[name] = total
+                list[#list + 1] = { g = guildId, name = name, m = total }
+            end
+            for _, field in ipairs(MEMBER_FIELDS) do total[field] = total[field] + m[field] end
+        end
+    end
+end
+
 function TraderWeek:GetMemberList()
     local start = self:SelectedWeekStart()
     local list = {}
     local guilds = self:GetGuildsShown(self.sv.memberFilter)
     for _, guildId in ipairs(guilds) do
-        if start then
-            local w = self:GetWeek(guildId, start)
-            if w then
-                for name, m in pairs(w.members) do
-                    list[#list + 1] = { g = guildId, name = name, m = m }
-                end
-            end
-        else
-            -- All weeks: add up each member's totals over every stored week.
-            local byName = {}
-            for _, w in pairs(self.data.weeks[guildId] or {}) do
-                for name, m in pairs(w.members) do
-                    local total = byName[name]
-                    if not total then
-                        total = {}
-                        for _, field in ipairs(MEMBER_FIELDS) do total[field] = 0 end
-                        byName[name] = total
-                        list[#list + 1] = { g = guildId, name = name, m = total }
-                    end
-                    for _, field in ipairs(MEMBER_FIELDS) do total[field] = total[field] + m[field] end
-                end
-            end
+        local w = start and self:GetWeek(guildId, start)
+        for name, m in pairs(w and w.members or {}) do
+            list[#list + 1] = { g = guildId, name = name, m = m }
         end
+        if not start then AddAllWeeks(list, guildId, self.data.weeks[guildId] or {}) end
     end
     local f = self.sv.memberFilter
     local get = SORT_VALUE[f.sort]
@@ -1128,6 +1131,31 @@ function TraderWeek:GetMemberExportLines()
     end
 end
 
+-- One week of one guild as a line of the export.
+local function ExportLine(self, guildId, start, w)
+    local sellers = {}
+    for name, m in pairs(w.members) do
+        if m.s > 0 then sellers[#sellers + 1] = { name = name, v = m.v } end
+    end
+    table.sort(sellers, function(a, b) return a.v > b.v end)
+    local top = {}
+    for i = 1, math.min(5, #sellers) do top[i] = sellers[i].name .. " " .. sellers[i].v end
+    local o = self:GetTraderOutcome(start, w)
+    local bidDetails = {}
+    for _, b in ipairs(o.bids) do
+        bidDetails[#bidDetails + 1] = string.format("%s %d %s", KioskName(b.k) or "?", b.a, RESULT_LABEL[b.result])
+    end
+    if #w.hireList > 0 then bidDetails[#bidDetails + 1] = "hired: " .. KioskList(w.hireList) end
+    local known = o.costKnown and not o.pending
+    return table.concat({ Clean(U.GuildName(guildId)), U.FormatDate(start), U.FormatDate(start + WEEK),
+        Clean(o.won), w.sales, w.qty, Sellers(w), w.value, w.tax, w.bids, w.refunds, w.hires, o.pending and "" or o.cost,
+        o.pending and "bidding open" or (o.costKnown and "yes" or "no"), Revenue(w), known and (Revenue(w) - o.cost) or "",
+        known and (Percent(Revenue(w), o.cost) or "") or "",
+        Clean(table.concat(bidDetails, "; ")), w.heraldry, w.goldIn, w.goldInN, w.goldOut, w.goldOutN, GoldOut(w, o), NetGold(w, o),
+        w.bankGold or "", w.stacksIn, w.qtyIn, w.stacksOut, w.qtyOut, w.joined, w.left, w.kicked,
+        Clean(table.concat(top, ", ")) }, "\t")
+end
+
 function TraderWeek:GetExportLines()
     local lines = {}
     if self.views[self.sv.filter.view] then return self:ViewExportLines(self.sv.filter.view) end
@@ -1151,29 +1179,7 @@ function TraderWeek:GetExportLines()
     for _, guildId in ipairs(self:GetGuildsShown()) do
         for _, start in ipairs(self:GetWeekStarts(true)) do
             local w = self:GetWeek(guildId, start)
-            if w then
-                local sellers = {}
-                for name, m in pairs(w.members) do
-                    if m.s > 0 then sellers[#sellers + 1] = { name = name, v = m.v } end
-                end
-                table.sort(sellers, function(a, b) return a.v > b.v end)
-                local top = {}
-                for i = 1, math.min(5, #sellers) do top[i] = sellers[i].name .. " " .. sellers[i].v end
-                local o = self:GetTraderOutcome(start, w)
-                local bidDetails = {}
-                for _, b in ipairs(o.bids) do
-                    bidDetails[#bidDetails + 1] = string.format("%s %d %s", KioskName(b.k) or "?", b.a, RESULT_LABEL[b.result])
-                end
-                if #w.hireList > 0 then bidDetails[#bidDetails + 1] = "hired: " .. KioskList(w.hireList) end
-                local known = o.costKnown and not o.pending
-                lines[#lines + 1] = table.concat({ Clean(U.GuildName(guildId)), U.FormatDate(start), U.FormatDate(start + WEEK),
-                    Clean(o.won), w.sales, w.qty, Sellers(w), w.value, w.tax, w.bids, w.refunds, w.hires, o.pending and "" or o.cost,
-                    o.pending and "bidding open" or (o.costKnown and "yes" or "no"), Revenue(w), known and (Revenue(w) - o.cost) or "",
-                    known and (Percent(Revenue(w), o.cost) or "") or "",
-                    Clean(table.concat(bidDetails, "; ")), w.heraldry, w.goldIn, w.goldInN, w.goldOut, w.goldOutN, GoldOut(w, o), NetGold(w, o),
-                    w.bankGold or "", w.stacksIn, w.qtyIn, w.stacksOut, w.qtyOut, w.joined, w.left, w.kicked,
-                    Clean(table.concat(top, ", ")) }, "\t")
-            end
+            if w then lines[#lines + 1] = ExportLine(self, guildId, start, w) end
         end
     end
     return lines
@@ -1253,6 +1259,14 @@ end
 
 -- Adds the { n, q, v, x } tables under field of every week in the period, per key.
 -- Returns { key = { key, g, n, q, v, x, weeks, l } }.
+local function AddSeller(out, guildId, name, m)
+    if not (m.s > 0) then return end
+    local id = guildId .. "\t" .. name
+    local t = out[id] or { name = name, g = guildId, n = 0, v = 0, x = 0, weeks = 0 }
+    t.n, t.v, t.x, t.weeks = t.n + m.s, t.v + m.v, t.x + m.x, t.weeks + 1
+    out[id] = t
+end
+
 function TraderWeek:SumDetails(field)
     local out = {}
     local showGuild = #self:GetGuildsShown() > 1
@@ -1261,11 +1275,8 @@ function TraderWeek:SumDetails(field)
             local w = self:GetWeek(guildId, start)
             for key, e in pairs(w and w[field] or {}) do
                 local id = showGuild and (guildId .. "\t" .. key) or key
+                out[id] = out[id] or { key = key, g = guildId, n = 0, q = 0, v = 0, x = 0, weeks = 0 }
                 local t = out[id]
-                if not t then
-                    t = { key = key, g = guildId, n = 0, q = 0, v = 0, x = 0, weeks = 0 }
-                    out[id] = t
-                end
                 t.n, t.q, t.v, t.x, t.weeks = t.n + e.n, t.q + (e.q or 0), t.v + e.v, t.x + e.x, t.weeks + 1
                 t.l = t.l or e.l
             end
@@ -1489,14 +1500,7 @@ V.sellers = {
         for _, guildId in ipairs(self:GetGuildsShown()) do
             for _, start in ipairs(self:PeriodStarts()) do
                 local w = self:GetWeek(guildId, start)
-                for name, m in pairs(w and w.members or {}) do
-                    if m.s > 0 then
-                        local id = guildId .. "\t" .. name
-                        local t = out[id] or { name = name, g = guildId, n = 0, v = 0, x = 0, weeks = 0 }
-                        t.n, t.v, t.x, t.weeks = t.n + m.s, t.v + m.v, t.x + m.x, t.weeks + 1
-                        out[id] = t
-                    end
-                end
+                for name, m in pairs(w and w.members or {}) do AddSeller(out, guildId, name, m) end
             end
         end
         local list = ToList(out)
@@ -1700,13 +1704,11 @@ V.bids = {
         for _, guildId in ipairs(guilds) do
             if TB.CanBid(guildId) then
                 TB:AskBids(guildId)
-                if not TB:IsAsking(guildId) then
-                    for _, row in ipairs((TB:Compare(guildId))) do
-                        row.g = guildId
-                        row.label = WithGuild(row.name, row, showGuild)
-                        row.key = TB:Place(row.name)
-                        list[#list + 1] = row
-                    end
+                for _, row in ipairs(not TB:IsAsking(guildId) and (TB:Compare(guildId)) or {}) do
+                    row.g = guildId
+                    row.label = WithGuild(row.name, row, showGuild)
+                    row.key = TB:Place(row.name)
+                    list[#list + 1] = row
                 end
             elseif #TB:Plan(guildId) > 0 then
                 for i, p in ipairs(TB:Plan(guildId)) do
@@ -1757,6 +1759,32 @@ local RESULT_WORD_SHORT = { unknown = GetString(SI_FURYSGUILDTOOLSET_UNKNOWN) }
 local RESULT_WORD = { won = GetString(SI_FURYSGUILDTOOLSET_WON_2), lost = GetString(SI_FURYSGUILDTOOLSET_LOST_IT_WENT_FOR_MORE), notopened = GetString(SI_FURYSGUILDTOOLSET_NOT_OPENED_A_HIGHER_BID_OF), pending = GetString(SI_FURYSGUILDTOOLSET_BIDDING_OPEN),
     unknown = GetString(SI_FURYSGUILDTOOLSET_UNKNOWN) }
 
+-- One week's bids added to each trader's history in a guild.
+local function AddWeekBids(self, out, guildId, start, w)
+    local o = self:GetTraderOutcome(start, w)
+    local top = 0
+    for _, b in ipairs(o.bids) do
+        if b.result == "won" and b.a > top then top = b.a end
+    end
+    for _, b in ipairs(o.bids) do
+        local result = b.result
+        if result == "lost" and top > 0 and b.a < top then result = "notopened" end
+        local name = GT.TraderBids.Name(b.k) or "?"
+        local key = zo_strlower(name)
+        local h = out[key]
+        if not h then
+            h = { name = name, g = guildId, bids = 0, won = 0, lost = 0, notopened = 0, pending = 0, unknown = 0, weeks = {} }
+            out[key] = h
+        end
+        h.bids = h.bids + 1
+        h[result] = h[result] + 1
+        if result == "won" and not h.wonAt then h.wonAt, h.wonWhen = b.a, start end
+        if result == "lost" and (not h.lostAt or b.a > h.lostAt) then h.lostAt, h.lostWhen = b.a, start end
+        h.last = h.last or { start = start, result = result }
+        h.weeks[#h.weeks + 1] = string.format("%s: %s, %s.", ShortDate(start), U.FormatGold(b.a), RESULT_WORD[result])
+    end
+end
+
 -- { [trader key] = { name, g, bids, won, lost, notopened, wonAt, wonWhen, lostAt, last = { start, result }, weeks = { lines } } }
 function TraderWeek:BidHistory(guildId)
     local out = {}
@@ -1765,30 +1793,7 @@ function TraderWeek:BidHistory(guildId)
     table.sort(starts, function(a, b) return a > b end)
     for _, start in ipairs(starts) do
         local w = self.data.weeks[guildId][start]
-        if w.bidList and #w.bidList > 0 then
-            local o = self:GetTraderOutcome(start, w)
-            local top = 0
-            for _, b in ipairs(o.bids) do
-                if b.result == "won" and b.a > top then top = b.a end
-            end
-            for _, b in ipairs(o.bids) do
-                local result = b.result
-                if result == "lost" and top > 0 and b.a < top then result = "notopened" end
-                local name = GT.TraderBids.Name(b.k) or "?"
-                local key = zo_strlower(name)
-                local h = out[key]
-                if not h then
-                    h = { name = name, g = guildId, bids = 0, won = 0, lost = 0, notopened = 0, pending = 0, unknown = 0, weeks = {} }
-                    out[key] = h
-                end
-                h.bids = h.bids + 1
-                h[result] = h[result] + 1
-                if result == "won" and not h.wonAt then h.wonAt, h.wonWhen = b.a, start end
-                if result == "lost" and (not h.lostAt or b.a > h.lostAt) then h.lostAt, h.lostWhen = b.a, start end
-                h.last = h.last or { start = start, result = result }
-                h.weeks[#h.weeks + 1] = string.format("%s: %s, %s.", ShortDate(start), U.FormatGold(b.a), RESULT_WORD[result])
-            end
-        end
+        if w.bidList and #w.bidList > 0 then AddWeekBids(self, out, guildId, start, w) end
     end
     return out
 end

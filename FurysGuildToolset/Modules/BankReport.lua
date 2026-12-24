@@ -176,6 +176,20 @@ function BR:Entries(guildId)
     return cache and cache.list or {}
 end
 
+-- Items put back count against the oldest open takes of that item inside the time limit.
+local function GiveBack(open, e, hours)
+    local left = e.qty or 1
+    for _, o in ipairs(open) do
+        if left == 0 then break end
+        local need = o.r.taken - o.r.returned
+        if need > 0 and e.ts - o.ts <= hours * 3600 then
+            local give = math.min(need, left)
+            o.r.returned = o.r.returned + give
+            left = left - give
+        end
+    end
+end
+
 -- Put back: each withdrawal matched with later deposits of the same item by the same member
 -- within the guild's put back time (History log setting), oldest withdrawal first. The same
 -- rule as the History tab and Bank alerts.
@@ -204,16 +218,7 @@ local function Returns(list, guildId)
                 byEntry[e] = r
                 open[#open + 1] = { ts = e.ts, r = r }
             else
-                local left = e.qty or 1
-                for _, o in ipairs(open) do
-                    if left == 0 then break end
-                    local need = o.r.taken - o.r.returned
-                    if need > 0 and e.ts - o.ts <= hours * 3600 then
-                        local give = math.min(need, left)
-                        o.r.returned = o.r.returned + give
-                        left = left - give
-                    end
-                end
+                GiveBack(open, e, hours)
             end
         end
     end
@@ -221,6 +226,14 @@ local function Returns(list, guildId)
 end
 
 -- Works out everything the window and the copies show.
+-- One withdrawal added to the sums, with what came back of it.
+local function AddTaken(s, e, b)
+    s.stacks, s.items = s.stacks + 1, s.items + (e.qty or 1)
+    if not (b and b.returned > 0) then return end
+    s.itemsBack = s.itemsBack + b.returned
+    if b.returned >= b.taken then s.wholeBack = s.wholeBack + 1 else s.partBack = s.partBack + 1 end
+end
+
 function BR:Build()
     local name, guildId = self.name, self.guildId
     local key = Lower(name)
@@ -283,12 +296,7 @@ function BR:Build()
         if e.ts >= from and e.ts < to then
             rows[#rows + 1] = e
             if e.t == "item_out" then
-                local b = back[e]
-                s.stacks, s.items = s.stacks + 1, s.items + (e.qty or 1)
-                if b and b.returned > 0 then
-                    s.itemsBack = s.itemsBack + b.returned
-                    if b.returned >= b.taken then s.wholeBack = s.wholeBack + 1 else s.partBack = s.partBack + 1 end
-                end
+                AddTaken(s, e, back[e])
             elseif e.t == "item_in" then
                 s.inStacks, s.inItems = s.inStacks + 1, s.inItems + (e.qty or 1)
             elseif e.t == "gold_out" then
@@ -674,6 +682,40 @@ function BR:DrawHeads()
     end
 end
 
+local function DrawItemRow(row, item, Th)
+    local c = row.cells
+    c[1]:SetText(item.name)
+    c[2]:SetText(Num(item.stacks))
+    c[3]:SetText(Num(item.taken))
+    c[4]:SetText(Num(item.back))
+    c[5]:SetText(Num(item.taken - item.back))
+    for k = 1, 5 do c[k]:SetColor(Th.TEXT:UnpackRGBA()) end
+    c[1]:SetColor(Th.ORANGE:UnpackRGBA())
+    row.tip = string.format(GetString(SI_FURYSGUILDTOOLSET_TAKEN_IN_STACKS_PUT_BACK_KEPT), item.name, Num(item.taken), item.stacks,
+        Num(item.back), Num(item.taken - item.back))
+end
+
+local function DrawEventRow(row, e, r, Th)
+    local c = row.cells
+    local what = WHAT[e.t] or e.t
+    local count = Count(e)
+    c[1]:SetText(Th.DateTime(e.ts))
+    c[2]:SetText(what)
+    c[3]:SetText(Detail(e))
+    c[4]:SetText(count and ((e.t == "gold_out" or e.t == "gold_in") and (Num(count) .. "g") or Num(count)) or "")
+    c[5]:SetText(e.t == "item_out" and (BackText(r, e)) or "")
+    local color = Th.SUB
+    if e.t == "item_out" or e.t == "gold_out" then color = Th.ORANGE
+    elseif e.t == "item_in" or e.t == "gold_in" then color = Th.GOOD end
+    c[1]:SetColor(Th.SUB:UnpackRGBA())
+    c[2]:SetColor(color:UnpackRGBA())
+    c[3]:SetColor(Th.TEXT:UnpackRGBA())
+    c[4]:SetColor(Th.TEXT:UnpackRGBA())
+    c[5]:SetColor(Th.SUB:UnpackRGBA())
+    row.tip = string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_TIME_UTC), what, Detail(e),
+        count and string.format(GetString(SI_FURYSGUILDTOOLSET_COUNT_N), Num(count)) or "", LocalStamp(e.ts), UtcStamp(e.ts))
+end
+
 function BR:DrawRows()
     local Th = T()
     local r = self.data
@@ -685,36 +727,10 @@ function BR:DrawRows()
         row:SetHidden(item == nil)
         row.tip = nil
         if item then
-            local c = row.cells
             if self.view == "items" then
-                c[1]:SetText(item.name)
-                c[2]:SetText(Num(item.stacks))
-                c[3]:SetText(Num(item.taken))
-                c[4]:SetText(Num(item.back))
-                c[5]:SetText(Num(item.taken - item.back))
-                for k = 1, 5 do c[k]:SetColor(Th.TEXT:UnpackRGBA()) end
-                c[1]:SetColor(Th.ORANGE:UnpackRGBA())
-                row.tip = string.format(GetString(SI_FURYSGUILDTOOLSET_TAKEN_IN_STACKS_PUT_BACK_KEPT), item.name, Num(item.taken), item.stacks,
-                    Num(item.back), Num(item.taken - item.back))
+                DrawItemRow(row, item, Th)
             else
-                local e = item
-                local what = WHAT[e.t] or e.t
-                local count = Count(e)
-                c[1]:SetText(Th.DateTime(e.ts))
-                c[2]:SetText(what)
-                c[3]:SetText(Detail(e))
-                c[4]:SetText(count and ((e.t == "gold_out" or e.t == "gold_in") and (Num(count) .. "g") or Num(count)) or "")
-                c[5]:SetText(e.t == "item_out" and (BackText(r, e)) or "")
-                local color = Th.SUB
-                if e.t == "item_out" or e.t == "gold_out" then color = Th.ORANGE
-                elseif e.t == "item_in" or e.t == "gold_in" then color = Th.GOOD end
-                c[1]:SetColor(Th.SUB:UnpackRGBA())
-                c[2]:SetColor(color:UnpackRGBA())
-                c[3]:SetColor(Th.TEXT:UnpackRGBA())
-                c[4]:SetColor(Th.TEXT:UnpackRGBA())
-                c[5]:SetColor(Th.SUB:UnpackRGBA())
-                row.tip = string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_TIME_UTC), what, Detail(e),
-                    count and string.format(GetString(SI_FURYSGUILDTOOLSET_COUNT_N), Num(count)) or "", LocalStamp(e.ts), UtcStamp(e.ts))
+                DrawEventRow(row, item, r, Th)
             end
         end
     end

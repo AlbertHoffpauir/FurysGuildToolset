@@ -188,12 +188,10 @@ end
 function Members:OnPlayerActivated()
     -- Forget people who are no longer in the guild, so the saved data stays small.
     for guildId, members in pairs(self.sv.rankInfo) do
-        if not U.IsPlayerInGuild(guildId) then
-            self.sv.rankInfo[guildId] = nil
-        else
-            for name in pairs(members) do
-                if not U.IsMember(guildId, name) then members[name] = nil end
-            end
+        local inGuild = U.IsPlayerInGuild(guildId)
+        if not inGuild then self.sv.rankInfo[guildId] = nil end
+        for name in pairs(inGuild and members or {}) do
+            if not U.IsMember(guildId, name) then members[name] = nil end
         end
     end
     -- Who left or came back while you were away (Modules/RemovedMembers.lua).
@@ -368,12 +366,10 @@ function Members:GetRankNames(guildId)
     for _, id in ipairs(ids) do maxRanks = math.max(maxRanks, GetNumGuildRanks(id)) end
     for rankIndex = 1, maxRanks do
         for _, id in ipairs(ids) do
-            if rankIndex <= GetNumGuildRanks(id) then
-                local name = GetFinalGuildRankName(id, rankIndex)
-                if not seen[zo_strlower(name)] then
-                    seen[zo_strlower(name)] = true
-                    names[#names + 1] = name
-                end
+            local name = rankIndex <= GetNumGuildRanks(id) and GetFinalGuildRankName(id, rankIndex)
+            if name and not seen[zo_strlower(name)] then
+                seen[zo_strlower(name)] = true
+                names[#names + 1] = name
             end
         end
     end
@@ -443,14 +439,12 @@ function Members:BuildVisibleMembers(searchText)
     local list, total = {}, 0
     local search = zo_strlower(searchText or "")
     for _, id in ipairs(U.GetGuildIds()) do
-        if self:GuildShown(id) then
-            for _, m in ipairs(self:GetRoster(id)) do
-                total = total + 1
-                if self:MemberMatches(m, search) then
-                    local rec = self:GetRankInfo(id, m.name)
-                    m.changed = rec and rec.changed
-                    list[#list + 1] = m
-                end
+        for _, m in ipairs(self:GuildShown(id) and self:GetRoster(id) or {}) do
+            total = total + 1
+            if self:MemberMatches(m, search) then
+                local rec = self:GetRankInfo(id, m.name)
+                m.changed = rec and rec.changed
+                list[#list + 1] = m
             end
         end
     end
@@ -463,11 +457,9 @@ function Members:GetMembersTitle(searchText)
     local shown, total = 0, 0
     local search = zo_strlower(searchText or "")
     for _, id in ipairs(U.GetGuildIds()) do
-        if self:GuildShown(id) then
-            for _, m in ipairs(self:GetRoster(id)) do
-                total = total + 1
-                if self:MemberMatches(m, search) then shown = shown + 1 end
-            end
+        for _, m in ipairs(self:GuildShown(id) and self:GetRoster(id) or {}) do
+            total = total + 1
+            if self:MemberMatches(m, search) then shown = shown + 1 end
         end
     end
     if shown == total then return string.format(GetString(SI_FURYSGUILDTOOLSET_MEMBERS_3), total) end
@@ -686,31 +678,35 @@ function Members:GetInactive()
     return GT.Report:Cached("members:inactive", function() return self:BuildInactive() end)
 end
 
+-- The day limit is worked out once per rank, not once per member, and the full row is only
+-- read for members over their limit. That cut about 100,000 game calls to under 8,000.
+local function InactiveIn(self, guildId, list, me, now)
+    local limit = {}   -- [rankIndex] = days, or false for a rank that is not checked
+    for i = 1, GetNumGuildMembers(guildId) do
+        local name, note, rankIndex, status, secsSinceLogoff = GetGuildMemberInfo(guildId, i)
+        local days = limit[rankIndex]
+        if days == nil then
+            days = self:GetLimitDays(self:GetRule(guildId, rankIndex), guildId) or false
+            limit[rankIndex] = days
+        end
+        if days and name ~= me and status == PLAYER_STATUS_OFFLINE and secsSinceLogoff > days * DAY then
+            local dismissedAt = self.sv.dismissed[DismissKey(guildId, name)]
+            if not dismissedAt or now - secsSinceLogoff > dismissedAt + 3600 then
+                local m = RosterRow(guildId, i, now, name, note, rankIndex, status, secsSinceLogoff)
+                m.limitDays = days
+                list[#list + 1] = m
+            end
+        end
+    end
+end
+
 function Members:BuildInactive()
     local list = {}
     local me = GetDisplayName()
     local now = GetTimeStamp()
     for _, guildId in ipairs(U.GetGuildIds()) do
         if GT:IsAlertGuild(guildId) and self:G(guildId).inactiveEnabled then
-            -- The day limit is worked out once per rank, not once per member, and the full row is only
-            -- read for members over their limit. That cut about 100,000 game calls to under 8,000.
-            local limit = {}   -- [rankIndex] = days, or false for a rank that is not checked
-            for i = 1, GetNumGuildMembers(guildId) do
-                local name, note, rankIndex, status, secsSinceLogoff = GetGuildMemberInfo(guildId, i)
-                local days = limit[rankIndex]
-                if days == nil then
-                    days = self:GetLimitDays(self:GetRule(guildId, rankIndex), guildId) or false
-                    limit[rankIndex] = days
-                end
-                if days and name ~= me and status == PLAYER_STATUS_OFFLINE and secsSinceLogoff > days * DAY then
-                    local dismissedAt = self.sv.dismissed[DismissKey(guildId, name)]
-                    if not dismissedAt or now - secsSinceLogoff > dismissedAt + 3600 then
-                        local m = RosterRow(guildId, i, now, name, note, rankIndex, status, secsSinceLogoff)
-                        m.limitDays = days
-                        list[#list + 1] = m
-                    end
-                end
-            end
+            InactiveIn(self, guildId, list, me, now)
         end
     end
     table.sort(list, function(a, b)
@@ -1011,14 +1007,12 @@ function Members:GetInvitees(searchText)
     if self:ShowFilter() == "online" or self:ShowFilter() == "removed" then return list end
     local search = zo_strlower(searchText or "")
     for _, guildId in ipairs(U.GetGuildIds()) do
-        if self:GuildShown(guildId) then
-            for i = 1, GetNumGuildInvitees(guildId) do
-                local name, rankIndex = GetGuildInviteeInfo(guildId, i)
-                local m = { guildId = guildId, name = name, rankIndex = rankIndex, rankName = GetFinalGuildRankName(guildId, rankIndex) }
-                if self:RankMatches(self.sv.filter, m) and (search == "" or zo_strlower(name):find(search, 1, true)
-                    or (GetString(SI_FURYSGUILDTOOLSET_PENDING_INVITE)):find(search, 1, true)) then
-                    list[#list + 1] = m
-                end
+        for i = 1, self:GuildShown(guildId) and GetNumGuildInvitees(guildId) or 0 do
+            local name, rankIndex = GetGuildInviteeInfo(guildId, i)
+            local m = { guildId = guildId, name = name, rankIndex = rankIndex, rankName = GetFinalGuildRankName(guildId, rankIndex) }
+            if self:RankMatches(self.sv.filter, m) and (search == "" or zo_strlower(name):find(search, 1, true)
+                or (GetString(SI_FURYSGUILDTOOLSET_PENDING_INVITE)):find(search, 1, true)) then
+                list[#list + 1] = m
             end
         end
     end

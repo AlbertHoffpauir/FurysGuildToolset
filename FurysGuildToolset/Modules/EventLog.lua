@@ -249,28 +249,26 @@ function EventLog:ImportOldLog()
     local known = {}
     for _, e in ipairs(self.entries) do known[SeenKey(e.g, GroupOfType(e.t), e.id)] = true end
     local added, failed = 0, 0
+    -- One old entry: 1 when added, 0 when the log has it already, nil when it can't be kept whole.
+    local function Take(o)
+        if not (o.g and o.id and o.ts and o.t) then return nil end
+        local key = SeenKey(o.g, GroupOfType(o.t), o.id)
+        if known[key] then return 0 end
+        local e = { g = o.g, id = o.id, ts = o.ts, t = o.t, who = WithAt(o.who) or "", target = WithAt(o.target),
+            qty = o.qty, link = o.link, amount = o.amount, rank = o.rank }
+        if e.target == "" then e.target = nil end
+        local line = Pack(e)
+        local back = (#line <= MAX_LINE) and Unpack(line) or nil
+        if not (back and SameEvent(e, back)) then return nil end
+        known[key] = true
+        self.entries[#self.entries + 1] = back
+        if self.loadedLines then self.loadedLines[back] = line end
+        sv.packed[#sv.packed + 1] = line
+        return 1
+    end
     for _, o in ipairs(old) do
-        if o.g and o.id and o.ts and o.t then
-            local key = SeenKey(o.g, GroupOfType(o.t), o.id)
-            if not known[key] then
-                local e = { g = o.g, id = o.id, ts = o.ts, t = o.t, who = WithAt(o.who) or "", target = WithAt(o.target),
-                    qty = o.qty, link = o.link, amount = o.amount, rank = o.rank }
-                if e.target == "" then e.target = nil end
-                local line = Pack(e)
-                local back = (#line <= MAX_LINE) and Unpack(line) or nil
-                if back and SameEvent(e, back) then
-                    known[key] = true
-                    self.entries[#self.entries + 1] = back
-                    if self.loadedLines then self.loadedLines[back] = line end
-                    sv.packed[#sv.packed + 1] = line
-                    added = added + 1
-                else
-                    failed = failed + 1
-                end
-            end
-        else
-            failed = failed + 1
-        end
+        local took = Take(o)
+        added, failed = added + (took or 0), failed + (took and 0 or 1)
     end
     local now = GetTimeStamp()
     if added > 0 or not sv.oldLogSince then sv.oldLogSince = now end
@@ -416,6 +414,22 @@ end
 
 -- Returns
 
+-- A deposit counts against the oldest open withdrawals inside the window. Returns how many it covered.
+local function PutBack(open, e, window)
+    local left = e.qty or 1
+    for _, o in ipairs(open) do
+        if left == 0 then break end
+        local need = o.r.taken - o.r.returned
+        if need > 0 and e.ts - o.ts <= window then
+            local give = math.min(need, left)
+            o.r.returned = o.r.returned + give
+            o.r.lastTs = e.ts
+            left = left - give
+        end
+    end
+    return (e.qty or 1) - left
+end
+
 -- Matches each item withdrawal with later deposits of the same item (U.ItemKey: same item id for
 -- stackable items, whatever the stack size or link numbers; same link for gear) by the same member
 -- within returnHours, oldest withdrawal first.
@@ -450,24 +464,9 @@ function EventLog:GetReturns()
                 byId[tostring(e.g) .. ":" .. tostring(e.id)] = r
                 open[#open + 1] = { ts = e.ts, r = r }
             else
-                local left = e.qty or 1
-                local window = windowOf[e.g]
-                if not window then
-                    window = GT:GuildSettings(self, e.g).returnHours * 3600
-                    windowOf[e.g] = window
-                end
-                for _, o in ipairs(open) do
-                    if left == 0 then break end
-                    local need = o.r.taken - o.r.returned
-                    if need > 0 and e.ts - o.ts <= window then
-                        local give = math.min(need, left)
-                        o.r.returned = o.r.returned + give
-                        o.r.lastTs = e.ts
-                        left = left - give
-                    end
-                end
-                local used = (e.qty or 1) - left
-                if used > 0 then byEntry[e] = { returnQty = used } end
+                windowOf[e.g] = windowOf[e.g] or GT:GuildSettings(self, e.g).returnHours * 3600
+                local used = PutBack(open, e, windowOf[e.g])
+                byEntry[e] = used > 0 and { returnQty = used } or byEntry[e]
             end
         end
     end
@@ -535,6 +534,14 @@ function EventLog:StartGapCheck()
     GT.History:GapStart(self)
 end
 
+local function OldestTs(entries)
+    local oldest
+    for _, e in ipairs(entries) do
+        if not oldest or e.ts < oldest then oldest = e.ts end
+    end
+    return oldest
+end
+
 function EventLog:GapWants(guildId, category)
     if not GT:IsAlertGuild(guildId) then return nil end
     local from = GetTimeStamp() - self.sv.keepDays * 86400
@@ -543,11 +550,7 @@ function EventLog:GapWants(guildId, category)
     if #self.entries >= self.sv.maxEntries then
         -- The oldest time is kept for as long as the list is the same one, same length.
         if self.oldestOf ~= self.entries or self.oldestN ~= #self.entries then
-            local oldest
-            for _, e in ipairs(self.entries) do
-                if not oldest or e.ts < oldest then oldest = e.ts end
-            end
-            self.oldestOf, self.oldestN, self.oldestTs = self.entries, #self.entries, oldest
+            self.oldestOf, self.oldestN, self.oldestTs = self.entries, #self.entries, OldestTs(self.entries)
         end
         local oldest = self.oldestTs
         if oldest then from = math.max(from, oldest) end

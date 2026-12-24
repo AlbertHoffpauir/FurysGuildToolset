@@ -485,18 +485,21 @@ end
 
 -- Adds messages from Messages.lua that aren't in the list yet (matched by text).
 -- With onlyCat, adds only that section, placed after the last message already in it.
+-- Where a new default goes: after the last message of its category, else at the end.
+local function InsertPos(list, onlyCat)
+    local pos = #list + 1
+    for i, x in ipairs(onlyCat and list or {}) do
+        if (x.cat or "Messages") == onlyCat then pos = i + 1 end
+    end
+    return pos
+end
+
 local function ImportDefaults(onlyCat)
     local have, list, added = {}, GC.Messages(), 0
     for _, m in ipairs(list) do have[m.text or ""] = true end
     for _, m in ipairs(GC.CopyDefaults()) do
         if not have[m.text or ""] and (not onlyCat or m.cat == onlyCat) then
-            local pos = #list + 1
-            if onlyCat then
-                for i, x in ipairs(list) do
-                    if (x.cat or "Messages") == onlyCat then pos = i + 1 end
-                end
-            end
-            table.insert(list, pos, m)
+            table.insert(list, InsertPos(list, onlyCat), m)
             have[m.text or ""] = true
             added = added + 1
         end

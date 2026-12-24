@@ -351,10 +351,10 @@ function Report.RemoveItems(displayName, opts)
             local mine = U.GetMemberRank(guildId, me)
             local canRemove = theirs and mine and theirs > mine and U.HasPermission(guildId, GUILD_PERMISSION_REMOVE)
             local canBlacklist = U.HasPermission(guildId, GUILD_PERMISSION_MANAGE_BLACKLIST) and not OnBlacklist(guildId, displayName)
-            if theirs then
-                -- A member: both need the right to remove them.
-                if canRemove then found[#found + 1] = { id = guildId, member = true, blacklist = canBlacklist } end
-            elseif canBlacklist then
+            -- A member: both need the right to remove them.
+            if theirs and canRemove then
+                found[#found + 1] = { id = guildId, member = true, blacklist = canBlacklist }
+            elseif not theirs and canBlacklist then
                 found[#found + 1] = { id = guildId, member = false, blacklist = true }
             end
         end
@@ -855,20 +855,21 @@ local function IsNumberCell(text)
 end
 
 -- Which columns hold only numbers: those are drawn right-aligned, so the digits line up.
+-- Whether a column holds numbers only, and at least one.
+local function NumbersOnly(rows, i)
+    local seen = false
+    for _, row in ipairs(rows) do
+        local cell = row.cells and row.cells[i]
+        local filled = cell and cell ~= "" and cell ~= "-"
+        if filled and not IsNumberCell(cell) then return false end
+        if filled then seen = true end
+    end
+    return seen
+end
+
 local function NumberColumns(rows, columns)
     local right = {}
-    for i = 1, #columns do
-        local seen = false
-        right[i] = true
-        for _, row in ipairs(rows) do
-            local cell = row.cells and row.cells[i]
-            if cell and cell ~= "" and cell ~= "-" then
-                seen = true
-                if not IsNumberCell(cell) then right[i] = false; break end
-            end
-        end
-        if not seen then right[i] = false end
-    end
+    for i = 1, #columns do right[i] = NumbersOnly(rows, i) end
     return right
 end
 
@@ -948,31 +949,28 @@ function Report:FitColumns(rows, columns, right)
     end
     -- A text seen before in this list is not measured again
     local widthOf, numeric = {}, {}
+    local function Measure(i, cell)
+        local width = widthOf[cell]
+        if not width then
+            width = PlainWidth(self.measure, PrettyCell(cell)) + 8
+            widthOf[cell], numeric[cell] = width, LooksNumeric(cell)
+        end
+        if not numeric[cell] then grows[i] = false end
+        if width > need[i] then need[i] = width end
+    end
     for r, row in ipairs(rows) do
         if r > FIT_ROWS then break end
-        if row.cells then
-            for i in ipairs(columns) do
-                local cell = row.cells[i]
-                if cell and cell ~= "" and cell ~= "-" then
-                    local width = widthOf[cell]
-                    if not width then
-                        width = PlainWidth(self.measure, PrettyCell(cell)) + 8
-                        widthOf[cell], numeric[cell] = width, LooksNumeric(cell)
-                    end
-                    if not numeric[cell] then grows[i] = false end
-                    if width > need[i] then need[i] = width end
-                end
-            end
+        for i in ipairs(row.cells and columns or {}) do
+            local cell = row.cells[i]
+            if cell and cell ~= "" and cell ~= "-" then Measure(i, cell) end
         end
     end
     local short, spare = 0, 0
     for i, column in ipairs(columns) do
-        if not fixed[i] then
-            local room = column.width - ((right and right[i]) and 10 or 0)
-            if need[i] > room then
-                if grows[i] then short = short + (need[i] - room) end
-            else spare = spare + (room - need[i]) end
-        end
+        local room = column.width - ((right and right[i]) and 10 or 0)
+        local over = not fixed[i] and need[i] > room
+        if over and grows[i] then short = short + (need[i] - room) end
+        if not fixed[i] and not over then spare = spare + (room - need[i]) end
     end
     if short == 0 or spare == 0 then return columns end
     local give = zo_min(short, spare)
@@ -980,13 +978,11 @@ function Report:FitColumns(rows, columns, right)
     for i, column in ipairs(columns) do
         local copy = {}
         for k, v in pairs(column) do copy[k] = v end
-        if not fixed[i] then
-            local room = column.width - ((right and right[i]) and 10 or 0)
-            if need[i] > room then
-                if grows[i] then copy.width = column.width + math.floor((need[i] - room) * give / short) end
-            else
-                copy.width = column.width - math.floor((room - need[i]) * give / spare)
-            end
+        local room = column.width - ((right and right[i]) and 10 or 0)
+        local over = not fixed[i] and need[i] > room
+        if over and grows[i] then copy.width = column.width + math.floor((need[i] - room) * give / short) end
+        if not fixed[i] and not over then
+            copy.width = column.width - math.floor((room - need[i]) * give / spare)
         end
         fitted[i] = copy
     end
@@ -1379,8 +1375,8 @@ function Report:Refresh()
                 self.selOrder[#self.selOrder + 1] = row.key
                 row.furySelected = tab.selection:Has(row.key)
                 row.furyTickColumn = tick
-                if row.furySelected then tab.selInfo[row.key] = row.sel or true end
             end
+            if row.key and row.furySelected then tab.selInfo[row.key] = row.sel or true end
         end
         for key in pairs(tab.selInfo) do
             if not tab.selection:Has(key) then tab.selInfo[key] = nil end

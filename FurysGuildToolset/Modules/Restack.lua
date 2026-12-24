@@ -307,31 +307,43 @@ local function StillThere(slot, group)
     return count > 0 and count < max
 end
 
+-- Takes the next part stack still in the bank (someone may have taken one meanwhile). Returns true
+-- when a move started. Stops the run when the bag is too full.
+local function TakeNext(self, run, group)
+    while run.takeIndex < #group.slots do
+        run.takeIndex = run.takeIndex + 1
+        local slot = group.slots[run.takeIndex]
+        local there = StillThere(slot, group)
+        if there and GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOTS then
+            run.stopping = true
+            run.reason = string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_BAG_NEEDS_FREE_SLOTS), FREE_SLOTS)
+            return false
+        end
+        if there then
+            local count = GetSlotStackSize(BAG_GUILDBANK, slot)
+            run.move = function() TransferFromGuildBank(slot) end
+            run.takeSlot, run.takeCount = slot, count
+            self:DoMove(Have(group) + count, "taken")
+            return true
+        end
+    end
+    return false
+end
+
+local function FirstNotFull(stacks, max)
+    for _, st in ipairs(stacks) do
+        if st.count < max then return st end
+    end
+    return nil
+end
+
 function Restack:NextMove()
     local run = self.run
     if not run then return end
     run.waiting = nil
     local group = run.group
     if run.phase == "take" then
-        if not run.stopping then
-            -- The next part stack still in the bank (someone may have taken one meanwhile).
-            while run.takeIndex < #group.slots do
-                run.takeIndex = run.takeIndex + 1
-                local slot = group.slots[run.takeIndex]
-                if StillThere(slot, group) then
-                    if GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOTS then
-                        run.stopping = true
-                        run.reason = string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_BAG_NEEDS_FREE_SLOTS), FREE_SLOTS)
-                        break
-                    end
-                    local count = GetSlotStackSize(BAG_GUILDBANK, slot)
-                    run.move = function() TransferFromGuildBank(slot) end
-                    run.takeSlot, run.takeCount = slot, count
-                    self:DoMove(Have(group) + count, "taken")
-                    return
-                end
-            end
-        end
+        if not run.stopping and TakeNext(self, run, group) then return end
         run.phase = "put"
     end
     -- Put back exactly what came out of the bank, in full stacks. Never more: the rest is yours.
@@ -347,8 +359,7 @@ function Restack:NextMove()
         for _, st in ipairs(stacks) do sum = sum + st.count end
         if #stacks > math.ceil(sum / group.max) then
             table.sort(stacks, function(a, b) return a.count > b.count end)
-            local big
-            for _, st in ipairs(stacks) do if st.count < group.max then big = st; break end end
+            local big = FirstNotFull(stacks, group.max)
             local small = stacks[#stacks]
             if big and small ~= big then
                 local n = math.min(small.count, group.max - big.count)

@@ -289,6 +289,13 @@ end
 -- Your list next to the game's bids
 -- Rows: { name, key, rank (nil = not on your list), planned, placed, who, at, note, warn }.
 -- Returns rows and totals { planned, placedPlanned, inHold, missing, notes }.
+local function OtherIndex(same, i)
+    for _, j in ipairs(same) do
+        if j ~= i then return j end
+    end
+    return nil
+end
+
 function TB:Compare(guildId)
     local plan = self:Plan(guildId)
     local bids = self:GetBids(guildId) or {}
@@ -326,14 +333,10 @@ function TB:Compare(guildId)
         end
         -- Two planned bids at the same amount: the game decides which one it opens first.
         local same = p.a > 0 and amounts[p.a]
-        if same and #same > 1 then
-            for _, j in ipairs(same) do
-                if j ~= i then
-                    row.note = row.note .. string.format(GetString(SI_FURYSGUILDTOOLSET_SAME_AMOUNT_AS), j)
-                    row.state, row.sameNoted = "warn", true
-                    break
-                end
-            end
+        local other = same and #same > 1 and OtherIndex(same, i)
+        if other then
+            row.note = row.note .. string.format(GetString(SI_FURYSGUILDTOOLSET_SAME_AMOUNT_AS), other)
+            row.state, row.sameNoted = "warn", true
         end
         rows[#rows + 1] = row
     end

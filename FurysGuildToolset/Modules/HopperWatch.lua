@@ -59,12 +59,11 @@ function HopperWatch:OnPlayerActivated()
     if self.sv.hopperFix ~= 1 then
         self.sv.hopperFix = 1
         for _, record in ipairs(self.sv.records) do
-            if record.status == "open" and record.createdAt and record.leaveTs then
-                if U.IsPlayerInGuild(record.guildId) and self:IsOnGuildBlacklist(record.guildId, record.name) then
-                    record.status = "blacklisted"
-                elseif record.createdAt - record.leaveTs > OLD_FIND_S then
-                    record.status = "dismissed"
-                end
+            local open = record.status == "open" and record.createdAt and record.leaveTs
+            if open and U.IsPlayerInGuild(record.guildId) and self:IsOnGuildBlacklist(record.guildId, record.name) then
+                record.status = "blacklisted"
+            elseif open and record.createdAt - record.leaveTs > OLD_FIND_S then
+                record.status = "dismissed"
             end
         end
     end
@@ -145,11 +144,8 @@ function HopperWatch:GetBlacklists()
                 local accountName, note = GetGuildBlacklistInfoAt(guildId, i)
                 if accountName and accountName ~= "" then
                     local key = zo_strlower(accountName)
+                    people[key] = people[key] or { name = accountName, bans = {} }
                     local person = people[key]
-                    if not person then
-                        person = { name = accountName, bans = {} }
-                        people[key] = person
-                    end
                     -- Who blacklisted them and when, from the guild history (Modules/BlacklistBy.lua)
                     local by = GT:GetModule("blacklistby"):Get(guildId, accountName)
                     person.bans[#person.bans + 1] = { guildId = guildId, note = note or "", who = by and by.who, ts = by and by.ts }
@@ -713,14 +709,18 @@ function HopperWatch:BulkItems(list)
             end, nil, "danger")
         end }
     end
+    local function NotYetIn(gid)
+        local targets = {}
+        for _, entry in ipairs(list) do
+            if not self:IsOnGuildBlacklist(gid, entry.name) and entry.name ~= GetDisplayName() then targets[#targets + 1] = entry end
+        end
+        return targets
+    end
     local first = true
     for _, guildId in ipairs(U.GetGuildIds()) do
         if U.HasPermission(guildId, GUILD_PERMISSION_MANAGE_BLACKLIST) then
             local gid = guildId
-            local targets = {}
-            for _, entry in ipairs(list) do
-                if not self:IsOnGuildBlacklist(gid, entry.name) and entry.name ~= GetDisplayName() then targets[#targets + 1] = entry end
-            end
+            local targets = NotYetIn(gid)
             if #targets > 0 then
                 items[#items + 1] = { divider = first, label = string.format(GetString(SI_FURYSGUILDTOOLSET_BLACKLIST_IN_ASKS_FIRST), #targets, U.GuildName(gid)), fn = function()
                     GT.Theme.Confirm(string.format(GetString(SI_FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD), U.GuildName(gid)),

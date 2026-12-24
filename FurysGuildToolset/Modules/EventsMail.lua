@@ -204,35 +204,33 @@ end
 function Events.ParseCalendar(text, today)
     local list, first, last = {}, nil, nil
     local y, m, prevDay, day = nil, nil, nil, nil
+    local function DayStarts(n)
+        if not y then
+            y, m = FirstMonth(text, today)
+        elseif n < prevDay then
+            y, m = NextMonth(y, m)
+        end
+        prevDay = n
+        day = n <= DaysIn(y, m) and { y = y, m = m, d = n } or nil
+        first = first or day
+        last = day or last
+    end
+    local function EventLine(line)
+        local time = TimeOf(line)
+        -- A time on its own belongs to the event above it that has none yet.
+        local ev = list[#list]
+        if time and ev and ev.day == day and not ev.time then ev.time = time end
+        if time then return end
+        local leadTime, rest = SplitLeadingTime(line)
+        list[#list + 1] = { day = day, y = day.y, m = day.m, d = day.d, title = rest or line, time = leadTime }
+    end
     for raw in (tostring(text or "") .. "\n"):gmatch("([^\r\n]*)\r?\n") do
         local line = Trim(raw:gsub("\194\160", " "))
-        if line ~= "" then
-            local n = DayLine(raw)
-            if n then
-                if not y then
-                    y, m = FirstMonth(text, today)
-                elseif n < prevDay then
-                    y, m = NextMonth(y, m)
-                end
-                prevDay = n
-                if n <= DaysIn(y, m) then
-                    day = { y = y, m = m, d = n }
-                    first = first or day
-                    last = day
-                else
-                    day = nil
-                end
-            elseif day then
-                local time = TimeOf(line)
-                if time then
-                    -- A time on its own belongs to the event above it that has none yet.
-                    local ev = list[#list]
-                    if ev and ev.day == day and not ev.time then ev.time = time end
-                else
-                    local leadTime, rest = SplitLeadingTime(line)
-                    list[#list + 1] = { day = day, y = day.y, m = day.m, d = day.d, title = rest or line, time = leadTime }
-                end
-            end
+        local n = line ~= "" and DayLine(raw)
+        if n then
+            DayStarts(n)
+        elseif line ~= "" and day then
+            EventLine(line)
         end
     end
     return list, first, last
@@ -345,8 +343,7 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
         local lines = {}
         for _, day in ipairs(days) do
             for _, ev in ipairs(day.events) do
-                local when = DayName(day)
-                if ev.time then when = when .. ", " .. ev.time .. (zone ~= "" and (" " .. zone) or "") end
+                local when = DayName(day) .. (ev.time and (", " .. ev.time .. (zone ~= "" and (" " .. zone) or "")) or "")
                 lines[#lines + 1] = Color(headHex, when) .. " - " .. ev.title
             end
             if #day.events == 0 then lines[#lines + 1] = Color(headHex, DayName(day)) .. " - " .. NO_EVENTS end

@@ -958,28 +958,29 @@ function GI:RankRows()
     local area = self.sv.area or "all"
     local search = zo_strlower(zo_strtrim(self.sv.search or ""))
     local rows = {}
+    local function Row(permission, category)
+        local on = r.perms[permission] == true
+        local ok, why = self:CanToggle(guildId, r, permission)
+        local note = why or ""
+        if ok and not on and GetNumGuildPermissionDependencies(permission) > 0 then
+            local needs = {}
+            for i = 1, GetNumGuildPermissionDependencies(permission) do needs[#needs + 1] = PermName(GetGuildPermissionDependency(permission, i)) end
+            note = string.format(GetString(SI_FURYSGUILDTOOLSET_TURNS_ON_PERMISSIONS_TOO), table.concat(needs, ", "))
+        end
+        local box = ok and (on and BOX_ON or BOX_OFF) or (on and BOX_ON_LOCKED or BOX_OFF_LOCKED)
+        local row = { cells = { box, on and PermName(permission) or (DIM .. PermName(permission) .. "|r"), category.header, DIM .. note .. "|r" },
+            tooltip = PermissionTip(permission) .. (ok and string.format(GetString(on and SI_FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_OFF_FOR_RANK or SI_FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_ON_FOR_RANK), r.name) or "") }
+        if ok then
+            row.OnClick = function() self:AskToggle(guildId, r.id, permission, not on) end
+            GT.Report.AddMenu(row, { { label = string.format(GetString(on and SI_FURYSGUILDTOOLSET_TURN_OFF_FOR_RANK_ASKS_FIRST or SI_FURYSGUILDTOOLSET_TURN_ON_FOR_RANK_ASKS_FIRST), r.name),
+                fn = function() self:AskToggle(guildId, r.id, permission, not on) end } })
+        end
+        return row
+    end
     for c, category in ipairs(GUILD_RANKS_MANAGER:GetPermissionsLayout()) do
-        if area == "all" or area == c then
-            for _, permission in ipairs(category.permissions) do
-                if search == "" or zo_strlower(PermName(permission)):find(search, 1, true) then
-                    local on = r.perms[permission] == true
-                    local ok, why = self:CanToggle(guildId, r, permission)
-                    local note = why or ""
-                    if ok and not on and GetNumGuildPermissionDependencies(permission) > 0 then
-                        local needs = {}
-                        for i = 1, GetNumGuildPermissionDependencies(permission) do needs[#needs + 1] = PermName(GetGuildPermissionDependency(permission, i)) end
-                        note = string.format(GetString(SI_FURYSGUILDTOOLSET_TURNS_ON_PERMISSIONS_TOO), table.concat(needs, ", "))
-                    end
-                    local box = ok and (on and BOX_ON or BOX_OFF) or (on and BOX_ON_LOCKED or BOX_OFF_LOCKED)
-                    local row = { cells = { box, on and PermName(permission) or (DIM .. PermName(permission) .. "|r"), category.header, DIM .. note .. "|r" },
-                        tooltip = PermissionTip(permission) .. (ok and string.format(GetString(on and SI_FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_OFF_FOR_RANK or SI_FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_ON_FOR_RANK), r.name) or "") }
-                    if ok then
-                        row.OnClick = function() self:AskToggle(guildId, r.id, permission, not on) end
-                        GT.Report.AddMenu(row, { { label = string.format(GetString(on and SI_FURYSGUILDTOOLSET_TURN_OFF_FOR_RANK_ASKS_FIRST or SI_FURYSGUILDTOOLSET_TURN_ON_FOR_RANK_ASKS_FIRST), r.name),
-                            fn = function() self:AskToggle(guildId, r.id, permission, not on) end } })
-                    end
-                    rows[#rows + 1] = row
-                end
+        for _, permission in ipairs((area == "all" or area == c) and category.permissions or {}) do
+            if search == "" or zo_strlower(PermName(permission)):find(search, 1, true) then
+                rows[#rows + 1] = Row(permission, category)
             end
         end
     end

@@ -210,9 +210,9 @@ function Settings:Group(top, boxed)
         out[#out + 1] = { type = "header", name = group.name }
         for index, name in ipairs(group.boxes) do
             local box = byName[name]
+            if box and group.numbered then box.name = index .. ". " .. name end
             if box then
                 used[box] = true
-                if group.numbered then box.name = index .. ". " .. name end
                 out[#out + 1] = box
             end
         end

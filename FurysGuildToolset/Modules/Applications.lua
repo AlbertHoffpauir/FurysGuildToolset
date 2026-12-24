@@ -173,21 +173,23 @@ function Recruit:AppInvited(guildId, name, text)
 end
 
 -- Whisper invites still waiting: joined, or no longer in the game's invite list (no answer).
+local function OpenInvites(guildId)
+    local open = {}
+    for i = 1, GetNumGuildInvitees(guildId) do
+        open[zo_strlower(U.NormalizeName(GetGuildInviteeInfo(guildId, i)))] = true
+    end
+    return open
+end
+
 function Recruit:AppInvites(guildId, now)
     local open
     for _, r in pairs(self.sv.apps) do
-        if r.g == guildId and r.st == "i" then
-            if U.IsMember(guildId, r.n) then
-                r.st, r.done = "j", now
-            elseif now - r.seen > INVITE_SETTLE then
-                if not open then
-                    open = {}
-                    for i = 1, GetNumGuildInvitees(guildId) do
-                        open[zo_strlower(U.NormalizeName(GetGuildInviteeInfo(guildId, i)))] = true
-                    end
-                end
-                if not open[zo_strlower(r.n)] then r.st, r.done = "n", now end
-            end
+        local mine = r.g == guildId and r.st == "i"
+        if mine and U.IsMember(guildId, r.n) then
+            r.st, r.done = "j", now
+        elseif mine and now - r.seen > INVITE_SETTLE then
+            open = open or OpenInvites(guildId)
+            if not open[zo_strlower(r.n)] then r.st, r.done = "n", now end
         end
     end
     -- Every invite the game lists shows as Invited, also ones sent by other officers or before the log
@@ -703,10 +705,10 @@ function Recruit:AppFooter()
     local guilds = self:AppGuilds()
     if #guilds > 1 or GT.Report.GuildsText(sv.appGuild, "") ~= "" then
         local choices = { { id = 0, label = GetString(SI_FURYSGUILDTOOLSET_ALL_GUILDS) } }
+        local mine = {}
+        for _, guildId in ipairs(guilds) do mine[guildId] = true end
         for _, c in ipairs(GT.Report.GuildChoices()) do
-            for _, guildId in ipairs(guilds) do
-                if c.id == guildId then choices[#choices + 1] = c end
-            end
+            if mine[c.id] then choices[#choices + 1] = c end
         end
         footer[#footer + 1] = GT.Report.ChoiceButton(GetString(SI_FURYSGUILDTOOLSET_GUILD_3), choices, sv.appGuild,
             GetString(SI_FURYSGUILDTOOLSET_WHICH_GUILDS_APPLICATIONS_TO_SHOW_GUILDS), function(value) sv.appGuild = value end, true)

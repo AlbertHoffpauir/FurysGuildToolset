@@ -355,6 +355,17 @@ CC:RegisterTile({
 -- who joined one of your guilds recently and is still in it (the joins Hopper Watch keeps)
 local function Hoppers() return GT.modules.hoppers end
 
+-- "On the blacklist of <guild>" for someone blacklisted in another of your guilds, or nil.
+local function OtherBlacklist(blacklists, name, guildId)
+    local person = blacklists[zo_strlower(name)]
+    for _, ban in ipairs(person and person.bans or {}) do
+        if ban.guildId ~= guildId then
+            return string.format(GetString(SI_FURYSGUILDTOOLSET_ON_THE_BLACKLIST), U.GuildName(ban.guildId))
+        end
+    end
+    return nil
+end
+
 local function WatchedJoins()
     local hoppers = Hoppers()
     if not (hoppers.sv and hoppers.sv.enabled) then return nil end
@@ -362,23 +373,12 @@ local function WatchedJoins()
         local list = {}
         local blacklists = hoppers:GetBlacklists()   -- read once for every join below
         for guildId, joins in pairs(hoppers.sv.joins) do
-            if U.IsPlayerInGuild(guildId) and GT:IsAlertGuild(guildId) and hoppers:G(guildId).alertOnWatchlistJoin then
-                for name, ts in pairs(joins) do
-                    if U.IsMember(guildId, name) then
-                        local watch = hoppers:GetWatch(name)
-                        local why = watch and watch.reason
-                        if not watch then
-                            local person = blacklists[zo_strlower(name)]
-                            for _, ban in ipairs(person and person.bans or {}) do
-                                if ban.guildId ~= guildId then
-                                    why = string.format(GetString(SI_FURYSGUILDTOOLSET_ON_THE_BLACKLIST), U.GuildName(ban.guildId))
-                                    break
-                                end
-                            end
-                        end
-                        if why then list[#list + 1] = { guildId = guildId, name = name, at = ts, why = why } end
-                    end
-                end
+            local on = U.IsPlayerInGuild(guildId) and GT:IsAlertGuild(guildId) and hoppers:G(guildId).alertOnWatchlistJoin
+            for name, ts in pairs(on and joins or {}) do
+                local member = U.IsMember(guildId, name)
+                local watch = member and hoppers:GetWatch(name)
+                local why = watch and watch.reason or member and not watch and OtherBlacklist(blacklists, name, guildId)
+                if why then list[#list + 1] = { guildId = guildId, name = name, at = ts, why = why } end
             end
         end
         table.sort(list, function(a, b) return a.at > b.at end)
@@ -668,14 +668,16 @@ local function MissingBids()
     if left <= 0 or left > BID_WINDOW then return nil end
     local list = {}
     for _, guildId in ipairs(U.GetGuildIds()) do
-        if TB.CanBid(guildId) and #TB:Plan(guildId) > 0 then
-            if TB:GetBids(guildId) then
-                local _, totals = TB:Compare(guildId)
-                if totals.missing > 0 then list[#list + 1] = { guildId = guildId, missing = totals.missing, planned = totals.planned } end
-            elseif not TB:IsAsking(guildId) then
-                TB:AskBids(guildId)
-            end
+        local planned = TB.CanBid(guildId) and #TB:Plan(guildId) > 0
+        local has = planned and TB:GetBids(guildId)
+        local _, totals
+        if has then
+            _, totals = TB:Compare(guildId)
         end
+        if totals and totals.missing > 0 then
+            list[#list + 1] = { guildId = guildId, missing = totals.missing, planned = totals.planned }
+        end
+        if planned and not has and not TB:IsAsking(guildId) then TB:AskBids(guildId) end
     end
     return list, left
 end

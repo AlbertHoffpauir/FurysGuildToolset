@@ -550,13 +550,9 @@ function Raffle:Candidates(d)
     if not d.who or d.who == "" then return list end
     for _, r in ipairs(self.sv.raffles) do
         local start, finish = self:StartTime(r), self:EndTime(r)
-        if start and d.ts >= start and d.ts < finish then
-            if d.src == "mail" then
-                if r.useMail then list[#list + 1] = r end
-            elseif r.useBank and r.guildId ~= 0 and d.g == r.guildId then
-                list[#list + 1] = r
-            end
-        end
+        local live = start and d.ts >= start and d.ts < finish
+        local fits = d.src == "mail" and r.useMail or d.src ~= "mail" and r.useBank and r.guildId ~= 0 and d.g == r.guildId
+        if live and fits then list[#list + 1] = r end
     end
     return list
 end
@@ -636,10 +632,12 @@ function Raffle:Routing()
         if r then
             byRaffle[r.id] = byRaffle[r.id] or {}
             table.insert(byRaffle[r.id], d)
-            if r.passMail then
-                if d.src == "mail" then flow[#flow + 1] = { d = d, at = d.got or d.ts, mail = true, i = i }
-                elseif zo_strlower(d.who) == me then flow[#flow + 1] = { d = d, at = d.ts, mail = false, i = i } end
-            end
+        end
+        local pass = r and r.passMail
+        if pass and d.src == "mail" then
+            flow[#flow + 1] = { d = d, at = d.got or d.ts, mail = true, i = i }
+        elseif pass and zo_strlower(d.who) == me then
+            flow[#flow + 1] = { d = d, at = d.ts, mail = false, i = i }
         end
         if why then open = open + 1 end
         if why or how == "hand" or how == "ignored" then
@@ -668,15 +666,17 @@ function Raffle:Counted(d)
 end
 
 -- Payments still on the Unassigned list that this raffle (or any raffle, without r) could take.
+local function Holds(list, item)
+    for _, x in ipairs(list) do
+        if x == item then return true end
+    end
+    return false
+end
+
 function Raffle:OpenUnclear(r)
     local count = 0
     for _, u in ipairs(self:Routing().unclear) do
-        if u.why then
-            if not r then count = count + 1
-            else
-                for _, c in ipairs(u.candidates) do if c == r then count = count + 1; break end end
-            end
-        end
+        if u.why and (not r or Holds(u.candidates, r)) then count = count + 1 end
     end
     return count
 end
@@ -699,28 +699,34 @@ local function Gcd(a, b)
     return a
 end
 
+-- Two bank raffles of one guild at the same time: the warning when one deposit can fit both, or nil.
+local function PriceWarning(self, r, o)
+    if not (r.useBank and o.useBank and r.guildId ~= 0 and r.guildId == o.guildId) then return nil end
+    if r.price == o.price then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_HAS_THE_SAME_TICKET_PRICE_SO), self:Name(o))
+    end
+    local both = math.floor(r.price / Gcd(r.price, o.price)) * o.price
+    if both / math.max(r.price, o.price) > COLLIDE_TICKETS then return nil end
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_A_DEPOSIT_OF_FITS_THE_PRICES), U.FormatGold(both), self:Name(o))
+end
+
+-- Two mail raffles at the same time: the warning when a mail can fit both, or nil.
+local function MailWarning(self, r, o)
+    if not (r.useMail and o.useMail) then return nil end
+    local a, b = Keyword(r), Keyword(o)
+    if a == "" then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_ALSO_TAKES_MAIL_SO_THIS_RAFFLE), self:Name(o))
+    end
+    if b == "" or not (a:find(b, 1, true) or b:find(a, 1, true)) then return nil end
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_THE_KEYWORDS_AND_OVERLAP_SO_MAILS), r.mailSubject, o.mailSubject, self:Name(o))
+end
+
 function Raffle:Warnings(r)
     local list = {}
     for _, o in ipairs(self.sv.raffles) do
         if o ~= r and self:Overlaps(r, o) then
-            if r.useBank and o.useBank and r.guildId ~= 0 and r.guildId == o.guildId then
-                if r.price == o.price then
-                    list[#list + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_HAS_THE_SAME_TICKET_PRICE_SO), self:Name(o))
-                else
-                    local both = math.floor(r.price / Gcd(r.price, o.price)) * o.price
-                    if both / math.max(r.price, o.price) <= COLLIDE_TICKETS then
-                        list[#list + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_A_DEPOSIT_OF_FITS_THE_PRICES), U.FormatGold(both), self:Name(o))
-                    end
-                end
-            end
-            if r.useMail and o.useMail then
-                local a, b = Keyword(r), Keyword(o)
-                if a == "" then
-                    list[#list + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ALSO_TAKES_MAIL_SO_THIS_RAFFLE), self:Name(o))
-                elseif b ~= "" and (a:find(b, 1, true) or b:find(a, 1, true)) then
-                    list[#list + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_THE_KEYWORDS_AND_OVERLAP_SO_MAILS), r.mailSubject, o.mailSubject, self:Name(o))
-                end
-            end
+            list[#list + 1] = PriceWarning(self, r, o)
+            list[#list + 1] = MailWarning(self, r, o)
         end
     end
     return list
@@ -978,6 +984,12 @@ end
 -- A name typed in the wrong case (@marthowolf for @MarthOWolf) made a second buyer. Hand changes saved
 -- under another spelling of a buyer's name move to the buyer's real spelling. If both spellings had
 -- tickets added, the wrong-case one is dropped as a repeat.
+local function RenameIn(changes, who, right)
+    for _, c in ipairs(changes) do
+        if c.who == who then c.who = right end
+    end
+end
+
 function Raffle:MergeNameCase(r, byName)
     local real = {}
     for who in pairs(byName) do real[zo_strlower(who)] = who end
@@ -992,7 +1004,7 @@ function Raffle:MergeNameCase(r, byName)
             list[who] = nil
             local dropped = list == r.adjust and list[right] ~= nil
             if not dropped then list[right] = value end
-            for _, c in ipairs(r.changes) do if c.who == who then c.who = right end end
+            RenameIn(r.changes, who, right)
             table.insert(r.changes, { ts = GetTimeStamp(), who = right, text = dropped
                 and string.format("hand change under %s (%+d) dropped as a repeat of this one", who, value)
                 or string.format("hand change typed as %s moved here", who) })
@@ -1212,6 +1224,26 @@ function Raffle:CanDraw(r, now)
 end
 
 -- Picks one ticket among the tickets that may still win. Returns the result or nil.
+-- One buyer's tickets that were not drawn before go into the pool. Returns the new pool size.
+local function AddTickets(pool, poolSize, ranges, usedTickets)
+    for _, range in ipairs(ranges) do
+        for t = range[1], range[2] do
+            if not usedTickets[t] then
+                poolSize = poolSize + 1
+                pool[poolSize] = t
+            end
+        end
+    end
+    return poolSize
+end
+
+local function HoldsTicket(ranges, ticket)
+    for _, range in ipairs(ranges) do
+        if ticket >= range[1] and ticket <= range[2] then return true end
+    end
+    return false
+end
+
 function Raffle:DrawOne(r, tally, results)
     local won, voided, usedTickets = {}, {}, {}
     for _, res in ipairs(results) do
@@ -1224,26 +1256,17 @@ function Raffle:DrawOne(r, tally, results)
     local poolSize = 0
     for _, b in ipairs(tally.list) do
         if b.tickets > 0 and not voided[b.who] and not (r.oneWin and won[b.who]) then
-            for _, range in ipairs(b.ranges) do
-                for t = range[1], range[2] do
-                    if not usedTickets[t] then
-                        poolSize = poolSize + 1
-                        pool[poolSize] = t
-                    end
-                end
-            end
+            poolSize = AddTickets(pool, poolSize, b.ranges, usedTickets)
         end
     end
     if poolSize == 0 then return nil end
     local ticket = pool[math.random(poolSize)]
     for _, b in ipairs(tally.list) do
-        for _, range in ipairs(b.ranges) do
-            if ticket >= range[1] and ticket <= range[2] then
-                local res = { n = #results + 1, ticket = ticket, who = b.who, from = b.from, to = b.to, tickets = b.tickets, pool = poolSize, slot = #results + 1 }
-                if #b.ranges > 1 then res.numbers = Raffle.NumbersText(b.ranges) end
-                results[#results + 1] = res
-                return res
-            end
+        if HoldsTicket(b.ranges, ticket) then
+            local res = { n = #results + 1, ticket = ticket, who = b.who, from = b.from, to = b.to, tickets = b.tickets, pool = poolSize, slot = #results + 1 }
+            if #b.ranges > 1 then res.numbers = Raffle.NumbersText(b.ranges) end
+            results[#results + 1] = res
+            return res
         end
     end
 end
@@ -2427,33 +2450,32 @@ function Raffle:CheckConfirms()
     self.queued = self.queued or {}
     local links, loading = {}, false
     self:Dirty()
-    for _, r in ipairs(self.sv.raffles) do
-        if self:CanConfirm(r) and not self:IsCaughtUp(r) then loading = true end
-        if self:CanConfirm(r) and self:IsCaughtUp(r) then
-            for _, b in ipairs(self:Waiting(r)) do
-                local key = r.id .. ":" .. b.who
-                if mode == "auto" then
-                    -- Only payments seen after Send it automatically was picked; older ones use the
-                    -- button. "seen", not "paid": a mail sent earlier but found in the mailbox now
-                    -- counts as new.
-                    self.autoFailed = self.autoFailed or {}
-                    if b.seen >= (self.sv.confirmSince or 0) and not self.queued[key] and b.tickets > (self.autoFailed[key] or 0) then
-                        local ahead = GT.Actions.MailsWaiting()
-                        if self:QueueConfirm(r, b, function(ok, why, who)
-                            if ok then U.Tell("raffle", "minor", GetString(SI_FURYSGUILDTOOLSET_CONFIRMATION_SENT_TO), self:Tag(r), who)
-                            elseif why ~= "stopped" and why ~= "skipped" and why ~= "self" then
-                                self.autoFailed[key] = b.tickets   -- not again on its own until they buy more; the button still can
-                                U.Tell("raffle", "imp", GetString(SI_FURYSGUILDTOOLSET_CONFIRMATION_TO_DIDN_T_GO_THROUGH_2), self:Tag(r), who, why or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN)) end
-                        end) and ahead > 0 then
-                            U.Tell("raffle", "minor", GetString(ahead == 1 and SI_FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_1_MAIL or SI_FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_N_MAILS), self:Tag(r), b.who, ahead)
-                        end
-                    end
-                elseif (self.told[key] or 0) < b.tickets then
-                    self.told[key] = b.tickets
-                    links[#links + 1] = { r = r, b = b }
+    local function CheckOne(r, b)
+        local key = r.id .. ":" .. b.who
+        if mode == "auto" then
+            -- Only payments seen after Send it automatically was picked; older ones use the
+            -- button. "seen", not "paid": a mail sent earlier but found in the mailbox now
+            -- counts as new.
+            self.autoFailed = self.autoFailed or {}
+            if b.seen >= (self.sv.confirmSince or 0) and not self.queued[key] and b.tickets > (self.autoFailed[key] or 0) then
+                local ahead = GT.Actions.MailsWaiting()
+                if self:QueueConfirm(r, b, function(ok, why, who)
+                    if ok then U.Tell("raffle", "minor", GetString(SI_FURYSGUILDTOOLSET_CONFIRMATION_SENT_TO), self:Tag(r), who)
+                    elseif why ~= "stopped" and why ~= "skipped" and why ~= "self" then
+                        self.autoFailed[key] = b.tickets   -- not again on its own until they buy more; the button still can
+                        U.Tell("raffle", "imp", GetString(SI_FURYSGUILDTOOLSET_CONFIRMATION_TO_DIDN_T_GO_THROUGH_2), self:Tag(r), who, why or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN)) end
+                end) and ahead > 0 then
+                    U.Tell("raffle", "minor", GetString(ahead == 1 and SI_FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_1_MAIL or SI_FURYSGUILDTOOLSET_CONFIRMATION_FOR_IS_QUEUED_BEHIND_N_MAILS), self:Tag(r), b.who, ahead)
                 end
             end
+        elseif (self.told[key] or 0) < b.tickets then
+            self.told[key] = b.tickets
+            links[#links + 1] = { r = r, b = b }
         end
+    end
+    for _, r in ipairs(self.sv.raffles) do
+        if self:CanConfirm(r) and not self:IsCaughtUp(r) then loading = true end
+        for _, b in ipairs(self:CanConfirm(r) and self:IsCaughtUp(r) and self:Waiting(r) or {}) do CheckOne(r, b) end
     end
     -- Bank history still loading: look again later instead of dropping the check.
     if loading then self:ConfirmSoon() end

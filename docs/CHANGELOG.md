@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.23.11
+- Code tidy only: 81 deeply nested functions and 7 look-up loops made flat in 24 files. Nothing changes in game.
+
 ## 2026.12.23.09
 - Dates inside sentences and hover texts are written as 2026-12-23 20:05 again, the same form as the lists.
 

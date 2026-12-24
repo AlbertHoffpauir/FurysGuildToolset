@@ -179,6 +179,24 @@ local function IsOnline(guildId, name)
     return status ~= PLAYER_STATUS_OFFLINE
 end
 
+-- The milestones one member has just passed go on the waiting list.
+local function CheckMember(self, guildId, name, rec, g, dayList, now)
+    local age = now - rec.joined
+    local marks = {}
+    for _, d in ipairs(dayList) do marks[#marks + 1] = d end
+    if g.yearly then
+        local years = math.floor(age / (YEAR_DAYS * DAY))
+        if years >= 1 then marks[#marks + 1] = years * YEAR_DAYS end
+    end
+    for _, d in ipairs(marks) do
+        local due = rec.joined + d * DAY
+        local key = Key(guildId, name, d)
+        if due <= now and now - due <= GRACE_DAYS * DAY and not self.sv.done[key] and not self.sv.waiting[key] then
+            self.sv.waiting[key] = { guildId = guildId, name = name, days = d, at = now }
+        end
+    end
+end
+
 -- Finds milestones reached in the last GRACE_DAYS days and offers them.
 function Milestones:Check()
     if not self.sv.enabled then return end
@@ -191,20 +209,7 @@ function Milestones:Check()
         local dayList = info and self:DayList(guildId)
         for name, rec in pairs(info or {}) do
             if rec.joined and name ~= me and U.IsMember(guildId, name) then
-                local age = now - rec.joined
-                local marks = {}
-                for _, d in ipairs(dayList) do marks[#marks + 1] = d end
-                if g.yearly then
-                    local years = math.floor(age / (YEAR_DAYS * DAY))
-                    if years >= 1 then marks[#marks + 1] = years * YEAR_DAYS end
-                end
-                for _, d in ipairs(marks) do
-                    local due = rec.joined + d * DAY
-                    local key = Key(guildId, name, d)
-                    if due <= now and now - due <= GRACE_DAYS * DAY and not self.sv.done[key] and not self.sv.waiting[key] then
-                        self.sv.waiting[key] = { guildId = guildId, name = name, days = d, at = now }
-                    end
-                end
+                CheckMember(self, guildId, name, rec, g, dayList, now)
             end
         end
     end

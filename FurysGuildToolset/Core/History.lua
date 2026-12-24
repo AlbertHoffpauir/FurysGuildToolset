@@ -68,26 +68,25 @@ end
 -- Builds the jobs of one pass: one per guild and category that any module wants.
 local function GapQueue()
     local now, saved, byKey, jobs = GetTimeStamp(), GapSaved(), {}, {}
+    local function Add(user, guildId, category)
+        local wants = user:GapWants(guildId, category)
+        if not wants then return end
+        local checked = saved[GapKey(user, guildId, category)]
+        local from = checked and math.max(wants, checked - GAP_OVERLAP_S) or wants
+        if from >= now then return end
+        local jk = guildId .. ":" .. category
+        local job = byKey[jk]
+        if not job then
+            job = { guildId = guildId, category = category, started = now, newest = now, from = from, users = {} }
+            byKey[jk] = job
+            jobs[#jobs + 1] = job
+        end
+        job.from = math.min(job.from, from)
+        job.users[#job.users + 1] = { user = user, from = from }
+    end
     for _, user in ipairs(gap.users) do
         for _, guildId in ipairs(GT.Util.GetGuildIds()) do
-            for _, category in ipairs(user.gapCategories) do
-                local wants = user:GapWants(guildId, category)
-                if wants then
-                    local checked = saved[GapKey(user, guildId, category)]
-                    local from = checked and math.max(wants, checked - GAP_OVERLAP_S) or wants
-                    if from < now then
-                        local jk = guildId .. ":" .. category
-                        local job = byKey[jk]
-                        if not job then
-                            job = { guildId = guildId, category = category, started = now, newest = now, from = from, users = {} }
-                            byKey[jk] = job
-                            jobs[#jobs + 1] = job
-                        end
-                        job.from = math.min(job.from, from)
-                        job.users[#job.users + 1] = { user = user, from = from }
-                    end
-                end
-            end
+            for _, category in ipairs(user.gapCategories) do Add(user, guildId, category) end
         end
     end
     return jobs
@@ -98,14 +97,13 @@ local function GapEvent(job, categoryData, index, ts)
     local g, c = job.guildId, job.category
     local eventId, event
     for _, u in ipairs(job.users) do
-        if ts >= u.from then
-            eventId = eventId or GetGuildHistoryEventId(g, c, index)
-            if not u.user:GapSkip(g, c, eventId) then
-                event = event or categoryData:GetEvent(index)
-                local info = CopyEventInfo(event)
-                if not info.isRedacted and u.user:GapHandle(g, c, info) then
-                    gap.added[u.user] = (gap.added[u.user] or 0) + 1
-                end
+        local due = ts >= u.from
+        if due then eventId = eventId or GetGuildHistoryEventId(g, c, index) end
+        if due and not u.user:GapSkip(g, c, eventId) then
+            event = event or categoryData:GetEvent(index)
+            local info = CopyEventInfo(event)
+            if not info.isRedacted and u.user:GapHandle(g, c, info) then
+                gap.added[u.user] = (gap.added[u.user] or 0) + 1
             end
         end
     end
@@ -196,17 +194,15 @@ local function CollectStreams()
     local wanted, subscribers = {}, {}
     for _, id in ipairs(GT.moduleOrder) do
         local module = GT.modules[id]
-        if module.GetHistoryCategories then
-            local reader = module.historyReader or MAIN_READER
-            for _, category in ipairs(module:GetHistoryCategories() or {}) do
-                local stream = StreamKey(reader, category)
-                if not subscribers[stream] then
-                    subscribers[stream] = {}
-                    -- readAll: on first use, read everything LibHistoire has saved, not just the look-back period.
-                    wanted[#wanted + 1] = { reader = reader, category = category, stream = stream, readAll = module.historyReadAll }
-                end
-                table.insert(subscribers[stream], module)
+        local reader = module.historyReader or MAIN_READER
+        for _, category in ipairs(module.GetHistoryCategories and module:GetHistoryCategories() or {}) do
+            local stream = StreamKey(reader, category)
+            if not subscribers[stream] then
+                subscribers[stream] = {}
+                -- readAll: on first use, read everything LibHistoire has saved, not just the look-back period.
+                wanted[#wanted + 1] = { reader = reader, category = category, stream = stream, readAll = module.historyReadAll }
             end
+            table.insert(subscribers[stream], module)
         end
     end
     return wanted, subscribers
@@ -537,17 +533,21 @@ function History:PrintStatus()
         return
     end
     U.Print(GetString(SI_FURYSGUILDTOOLSET_HISTORY_THIS_SESSION_SERVER_REQUESTS_ARE))
+    local byGuild = {}
+    for _, stats in ipairs(self.stats) do
+        local key = stats.guildId or 0
+        byGuild[key] = byGuild[key] or {}
+        table.insert(byGuild[key], stats)
+    end
     for _, guildId in ipairs(U.GetGuildIds()) do
         local parts = {}
-        for _, stats in ipairs(self.stats) do
-            if stats.guildId == guildId then
-                local range = stats.oldest and string.format(GetString(SI_FURYSGUILDTOOLSET_TO_2), os.date("%m-%d", stats.oldest), os.date("%m-%d %H:%M", stats.newest)) or ""
-                local label = CategoryName(stats.category)
-                if stats.reader ~= MAIN_READER then label = stats.reader .. " " .. label end
-                parts[#parts + 1] = string.format("%s %d%s%s%s", label, stats.received, range,
-                    stats.live and "" or GetString(SI_FURYSGUILDTOOLSET_STILL_LOADING),
-                    (stats.restarts or 0) > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET), stats.restarts) or "")
-            end
+        for _, stats in ipairs(byGuild[guildId] or {}) do
+            local range = stats.oldest and string.format(GetString(SI_FURYSGUILDTOOLSET_TO_2), os.date("%m-%d", stats.oldest), os.date("%m-%d %H:%M", stats.newest)) or ""
+            local label = CategoryName(stats.category)
+            if stats.reader ~= MAIN_READER then label = stats.reader .. " " .. label end
+            parts[#parts + 1] = string.format("%s %d%s%s%s", label, stats.received, range,
+                stats.live and "" or GetString(SI_FURYSGUILDTOOLSET_STILL_LOADING),
+                (stats.restarts or 0) > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET), stats.restarts) or "")
         end
         U.Print("%s%s: %s", U.GuildName(guildId), GT:IsAlertGuild(guildId) and "" or GetString(SI_FURYSGUILDTOOLSET_NOT_TICKED),
             #parts > 0 and table.concat(parts, ", ")

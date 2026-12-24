@@ -171,13 +171,17 @@ end
 
 -- The ledger only has to cover the counting window (Rescan rebuilds it from the History log),
 -- so keep two windows' worth instead of a month.
+local function DropOlder(entries, cutoff)
+    for i = #entries, 1, -1 do
+        if entries[i].ts < cutoff then table.remove(entries, i) end
+    end
+end
+
 function BankWatch:Prune()
     local cutoff = GetTimeStamp() - 2 * math.max(GT:MaxGuildSetting(self, "windowHours"), 24) * 3600
     for _, members in pairs(self.sv.ledger) do
         for name, entries in pairs(members) do
-            for i = #entries, 1, -1 do
-                if entries[i].ts < cutoff then table.remove(entries, i) end
-            end
+            DropOlder(entries, cutoff)
             if #entries == 0 then members[name] = nil end
         end
     end
@@ -248,12 +252,10 @@ function BankWatch:FindCase(guildId, name, kind, ts)
     local day = g.windowMode == "day"
     local window = g.windowHours * 3600
     for _, case in ipairs(self.sv.cases) do
-        if case.guildId == guildId and case.name == name and case.kind == kind then
-            if day then
-                if DayStart(ts) == DayStart(case.lastTs) then return case end
-            elseif ts - case.lastTs <= window and ts >= case.firstTs - window then
-                return case
-            end
+        local same = case.guildId == guildId and case.name == name and case.kind == kind
+        if same and day and DayStart(ts) == DayStart(case.lastTs) then return case end
+        if same and not day and ts - case.lastTs <= window and ts >= case.firstTs - window then
+            return case
         end
     end
 end
@@ -504,6 +506,17 @@ function BankWatch:RebuildFromLog(entries)
     return self:CountOpen()
 end
 
+-- The first old alert that covers the same member, guild and kind over the same time, or nil.
+local function FindOld(oldCases, case)
+    for _, old in ipairs(oldCases or {}) do
+        if old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
+            and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
+            return old
+        end
+    end
+    return nil
+end
+
 -- After a rescan, put back what you already did (warned, demoted, set rank, dismissed...)
 -- on the alert covering the same member, guild and withdrawals.
 function BankWatch:RestoreActions(oldCases)
@@ -518,13 +531,10 @@ function BankWatch:RestoreActions(oldCases)
         end
         -- An alert that was already there keeps when it was made and whether it was escalated, so the
         -- login summary and auto-demote don't treat it as new.
-        for _, old in ipairs(oldCases or {}) do
-            if old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
-                and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
-                case.createdAt = math.min(case.createdAt, old.createdAt or case.createdAt)
-                if old.escalated and case.status == "open" then case.escalated = true end
-                break
-            end
+        local was = FindOld(oldCases, case)
+        if was then
+            case.createdAt = math.min(case.createdAt, was.createdAt or case.createdAt)
+            if was.escalated and case.status == "open" then case.escalated = true end
         end
         for _, old in ipairs(oldCases or {}) do
             -- "put back" is worked out again from the deposits, so it isn't carried over.
@@ -545,26 +555,11 @@ function BankWatch:AlertUncovered(oldCases)
     local now = GetTimeStamp()
     for _, case in ipairs(self.sv.cases) do
         if case.status == "open" and self:InPeriod(case.lastTs, now, case.guildId) then
-            local before
-            for _, old in ipairs(oldCases or {}) do
-                if old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
-                    and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
-                    before = old
-                    break
-                end
-            end
+            local before = FindOld(oldCases, case)
             if not before or case.severity > before.severity then self:AlertCase(case, before ~= nil) end
         elseif case.status == "open" and not case.seen and now - case.lastTs > 7 * 86400 then
             -- An alert from weeks-old history the gap check uncovered comes in seen.
-            local known = false
-            for _, old in ipairs(oldCases or {}) do
-                if old.guildId == case.guildId and old.name == case.name and old.kind == case.kind
-                    and (old.firstTs or old.lastTs) <= case.lastTs and old.lastTs >= (case.firstTs or case.lastTs) then
-                    known = true
-                    break
-                end
-            end
-            if not known then case.seen = true end
+            if not FindOld(oldCases, case) then case.seen = true end
         end
     end
 end
@@ -1125,10 +1120,9 @@ function BankWatch:TodayText(guildId)
     local from, taken, back = DayStart(GetTimeStamp()), 0, 0
     for _, entries in pairs(self.sv.ledger[guildId] or {}) do
         for _, entry in ipairs(entries) do
-            if entry.kind == "items" and entry.ts >= from then
-                taken = taken + 1
-                if (entry.ret or 0) >= (entry.qty or 1) then back = back + 1 end
-            end
+            local today = entry.kind == "items" and entry.ts >= from
+            if today then taken = taken + 1 end
+            if today and (entry.ret or 0) >= (entry.qty or 1) then back = back + 1 end
         end
     end
     return string.format(GetString(taken == 1 and SI_FURYSGUILDTOOLSET_TODAY_1_STACK_TAKEN_PUT_BACK or SI_FURYSGUILDTOOLSET_TODAY_N_STACKS_TAKEN_PUT_BACK), taken, back)
@@ -1139,12 +1133,13 @@ end
 function BankWatch:GuildLines()
     local lines = {}
     for _, guildId in ipairs(U.GetGuildIds()) do
-        if GT:IsAlertGuild(guildId) then
-            local bits = { GT:GetModule("capacity"):SpaceText(guildId), self:TodayText(guildId), GT:GetModule("restack"):LastText(guildId) }
-            local line = {}
-            for i = 1, 3 do if bits[i] then line[#line + 1] = bits[i] end end
-            if #line > 0 then lines[#lines + 1] = U.GuildName(guildId) .. ": " .. table.concat(line, ".  ") .. "." end
+        local bits = GT:IsAlertGuild(guildId)
+            and { GT:GetModule("capacity"):SpaceText(guildId), self:TodayText(guildId), GT:GetModule("restack"):LastText(guildId) } or {}
+        local line = {}
+        for i = 1, 3 do
+            if bits[i] then line[#line + 1] = bits[i] end
         end
+        if #line > 0 then lines[#lines + 1] = U.GuildName(guildId) .. ": " .. table.concat(line, ".  ") .. "." end
     end
     return lines
 end

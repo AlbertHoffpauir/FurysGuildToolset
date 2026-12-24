@@ -301,6 +301,24 @@ function Events.ChatTime(ev)
 end
 
 -- Returns the timestamp and the time zone name it used ("CT", or nil for your own).
+-- "nov 14, 2026" as month, day, year (year nil when not written). Not the hour of "26 nov 14:00".
+local function MonthThenDay(lower)
+    for name, dd, colon, rest in lower:gmatch("(%a+)%.?%s+(%d+)(:?)%a*,?%s*(%d*)") do
+        if MonthOf(name) and #dd <= 2 and colon == "" then
+            return MonthOf(name), tonumber(dd), #rest == 4 and tonumber(rest) or nil
+        end
+    end
+end
+
+-- "14 nov 2026" as month, day, year (year nil when not written).
+local function DayThenMonth(lower)
+    for dd, name, rest in lower:gmatch("(%d+)%a*%.?%s+(%a+)%.?,?%s*(%d*)") do
+        if MonthOf(name) and #dd <= 2 then
+            return MonthOf(name), tonumber(dd), #rest == 4 and tonumber(rest) or nil
+        end
+    end
+end
+
 function Events.StartTime(text, now)
     if not text or text == "" then return nil end
     now = now or GetTimeStamp()
@@ -338,23 +356,14 @@ function Events.StartTime(text, now)
         if d2 then year, month, day = tonumber(y2), tonumber(m2), tonumber(d2) end
     end
     if not month then
-        -- Not the hour of "26 nov 14:00" ("nov 14").
-        for name, dd, colon, rest in lower:gmatch("(%a+)%.?%s+(%d+)(:?)%a*,?%s*(%d*)") do
-            if MonthOf(name) and #dd <= 2 and colon == "" then
-                month, day = MonthOf(name), tonumber(dd)
-                if #rest == 4 then year = tonumber(rest) end
-                break
-            end
-        end
+        local y3
+        month, day, y3 = MonthThenDay(lower)
+        year = y3 or year
     end
     if not month then
-        for dd, name, rest in lower:gmatch("(%d+)%a*%.?%s+(%a+)%.?,?%s*(%d*)") do
-            if MonthOf(name) and #dd <= 2 then
-                month, day = MonthOf(name), tonumber(dd)
-                if #rest == 4 then year = tonumber(rest) end
-                break
-            end
-        end
+        local y3
+        month, day, y3 = DayThenMonth(lower)
+        year = y3 or year
     end
     if not month then
         local m2, d2, y2 = lower:match("[^%d](%d%d?)/(%d%d?)/?(%d*)")
@@ -661,6 +670,125 @@ local function RoleLine(line, afterRoles)
     return nil
 end
 
+local function NextFilled(lines, from)
+    for j = from, #lines do
+        if lines[j] ~= "" then return j end
+    end
+    return nil
+end
+
+-- The value line under a sesh label (Time, Duration, Repeat).
+local function SetSeshValue(ev, label, raw)
+    local value = Trim(Printable(raw):gsub("%[%+%]", ""):gsub("%s*%(in [^%)]*%)", ""))
+    if label == "time" or label == "when" then ev.time = ev.time or value
+    elseif label == "duration" then ev.duration = value
+    else ev.repeatText = value end
+    ev.sesh = true
+end
+
+-- A section header. Sesh nests "Waitlisted (N)" under a role column, so it's the waitlist for the
+-- role above it ("DPS waitlist"). Like Standby it isn't a slot: not counted as missing, not invited.
+-- Standby itself is for people who can play any role.
+local function MakeSection(prev, name, count, max)
+    local section = { name = name, kind = KindOf(name), count = count, max = max, people = {}, lines = {} }
+    if zo_strlower(name):find("wait") then
+        section.kind, section.max = "standby", nil
+        if prev and not prev.waitFor and prev.kind ~= "standby" and prev.kind ~= "out" then
+            section.wait, section.waitFor = prev.kind, prev.name
+            section.name = prev.name .. " waitlist"
+        else
+            section.name = "Waitlist"
+        end
+    elseif section.kind == "standby" then
+        section.flex = true
+    end
+    return section
+end
+
+-- One sign-up line of a section as its parts: split at commas only when asked.
+local function Parts(line, split)
+    if not split then return { line } end
+    local parts = {}
+    for part in (line .. ","):gmatch("([^,]+),") do parts[#parts + 1] = part end
+    return parts
+end
+
+local function AddPeople(sec, line, split)
+    for _, part in ipairs(Parts(line, split)) do
+        local person = Person(part)
+        if person.base ~= "" and person.base ~= "-" then sec.people[#sec.people + 1] = person end
+    end
+end
+
+-- One free-form sign-up line that counts, added to the section of its role.
+local function AddSlot(ev, byName, slot)
+    local kind, roleName = slot.kind, nil
+    if kind then
+        local _, shown = RoleOf(slot.label)
+        roleName = shown
+    end
+    roleName = roleName or CleanLabel(slot.label)
+    if roleName == "" then roleName = "Sign-up" end
+    local sec = byName[zo_strlower(roleName)]
+    if not sec then
+        sec = { name = roleName, kind = kind or "any", people = {}, max = 0, freeform = true }
+        byName[zo_strlower(roleName)] = sec
+        ev.sections[#ev.sections + 1] = sec
+    end
+    for _, raw in ipairs(slot.names) do
+        local person = Person(raw)
+        if person.base ~= "" then sec.people[#sec.people + 1] = person end
+    end
+    sec.max = sec.max + math.max(1, #slot.names)
+end
+
+-- The free-form sign-up lines of a sheet, read into sections.
+local function ReadSlots(ev, slots, blockNamed)
+    local usesAt = false
+    for _, slot in ipairs(slots) do
+        slot.names = {}
+        if slot.rest:find("@") then usesAt = true end
+    end
+    local anyNamed = false
+    for _, slot in ipairs(slots) do
+        local rest = Trim(slot.rest)
+        if rest:find("@") then
+            slot.names = SplitNames(rest:sub((rest:find("@"))))
+        elseif not usesAt and rest ~= "" then
+            slot.names = SplitNames(rest)
+        end
+        if #slot.names > 0 then
+            anyNamed = true
+            blockNamed[slot.block] = true
+        end
+    end
+    -- A role word alone ("DD") is an open slot only for a role that has names elsewhere on
+    -- the sheet; otherwise it's a note ("parse" under a name).
+    local namedRole = {}
+    for _, slot in ipairs(slots) do
+        if #slot.names > 0 and slot.kind then
+            local _, shown = RoleOf(slot.label)
+            namedRole[zo_strlower(shown)] = true
+        end
+    end
+    local byName = {}
+    for _, slot in ipairs(slots) do
+        local counts = #slot.names > 0 or not anyNamed or blockNamed[slot.block]
+        if counts and #slot.names == 0 and slot.alone and anyNamed then
+            local _, shown = RoleOf(slot.label)
+            counts = shown ~= nil and namedRole[zo_strlower(shown)] == true
+        end
+        if counts then AddSlot(ev, byName, slot) end
+    end
+    for _, sec in ipairs(ev.sections) do
+        if sec.freeform then
+            if sec.kind == "standby" or sec.kind == "out" then sec.max = nil end
+            sec.count = #sec.people
+        end
+    end
+    ev.freeform = true
+end
+
 -- Reads a pasted sign-up sheet. Returns the event table, or nil and a reason.
 function Events.Parse(text)
     local lines = {}
@@ -677,18 +805,10 @@ function Events.Parse(text)
     local valueLine = {}
     for i = first, #lines do
         local label = zo_strlower(Bare(lines[i]))
-        if LABELS[label] then
-            for j = i + 1, #lines do
-                if lines[j] ~= "" then
-                    valueLine[j] = true
-                    local value = Trim(Printable(lines[j]):gsub("%[%+%]", ""):gsub("%s*%(in [^%)]*%)", ""))
-                    if label == "time" or label == "when" then ev.time = ev.time or value
-                    elseif label == "duration" then ev.duration = value
-                    else ev.repeatText = value end
-                    ev.sesh = true
-                    break
-                end
-            end
+        local j = LABELS[label] and NextFilled(lines, i + 1)
+        if j then
+            valueLine[j] = true
+            SetSeshValue(ev, label, lines[j])
         end
     end
 
@@ -718,22 +838,7 @@ function Events.Parse(text)
         elseif tag then
             if value ~= "" then tags[tag] = tags[tag] or value end
         elseif name then
-            local prev = section
-            section = { name = name, kind = KindOf(name), count = count, max = max, people = {}, lines = {} }
-            -- Sesh nests "Waitlisted (N)" under a role column, so it's the waitlist for the role above
-            -- it ("DPS waitlist"). Like Standby it isn't a slot: not counted as missing, not invited.
-            -- Standby itself is for people who can play any role.
-            if zo_strlower(name):find("wait") then
-                section.kind, section.max = "standby", nil
-                if prev and not prev.waitFor and prev.kind ~= "standby" and prev.kind ~= "out" then
-                    section.wait, section.waitFor = prev.kind, prev.name
-                    section.name = prev.name .. " waitlist"
-                else
-                    section.name = "Waitlist"
-                end
-            elseif section.kind == "standby" then
-                section.flex = true
-            end
+            section = MakeSection(section, name, count, max)
             ev.sections[#ev.sections + 1] = section
             seenRoles = true
         elseif bare == "" then
@@ -742,11 +847,11 @@ function Events.Parse(text)
             if line ~= "-" then section.lines[#section.lines + 1] = line end
         else
             local label, rest, kind = RoleLine(line, seenRoles)
+            if not label and not seenRoles then ev.desc[#ev.desc + 1] = Printable(line) end
             if label then
                 slots[#slots + 1] = { label = label, rest = rest, kind = kind, block = block, alone = not Bare(line):find("[:@]") }
                 seenRoles = true
             else
-                if not seenRoles then ev.desc[#ev.desc + 1] = Printable(line) end
                 block = block + 1   -- a heading like "Portal 1/Right Slayer" or "Chimera"
             end
         end
@@ -757,88 +862,14 @@ function Events.Parse(text)
     -- is one tank in "Tank (2 / 2)").
     for _, sec in ipairs(ev.sections) do
         local split = not sec.count or #sec.lines < sec.count
-        for _, line in ipairs(sec.lines) do
-            local parts = {}
-            if split then
-                for part in (line .. ","):gmatch("([^,]+),") do parts[#parts + 1] = part end
-            else
-                parts[1] = line
-            end
-            for _, part in ipairs(parts) do
-                local person = Person(part)
-                if person.base ~= "" and person.base ~= "-" then sec.people[#sec.people + 1] = person end
-            end
-        end
+        for _, line in ipairs(sec.lines) do AddPeople(sec, line, split) end
         sec.lines = nil
     end
 
     -- Free-form sign-up lines. When the sheet writes names with @, text after a role without
     -- an @ is a note ("DD ZK"), not a name. A block of role lines with no names at all, in a
     -- sheet that has names, is the same group again for a later boss: not counted.
-    if #slots > 0 then
-        local usesAt = false
-        for _, slot in ipairs(slots) do
-            slot.names = {}
-            if slot.rest:find("@") then usesAt = true end
-        end
-        local anyNamed = false
-        for _, slot in ipairs(slots) do
-            local rest = Trim(slot.rest)
-            if rest:find("@") then
-                slot.names = SplitNames(rest:sub((rest:find("@"))))
-            elseif not usesAt and rest ~= "" then
-                slot.names = SplitNames(rest)
-            end
-            if #slot.names > 0 then
-                anyNamed = true
-                blockNamed[slot.block] = true
-            end
-        end
-        -- A role word alone ("DD") is an open slot only for a role that has names elsewhere on
-        -- the sheet; otherwise it's a note ("parse" under a name).
-        local namedRole = {}
-        for _, slot in ipairs(slots) do
-            if #slot.names > 0 and slot.kind then
-                local _, shown = RoleOf(slot.label)
-                namedRole[zo_strlower(shown)] = true
-            end
-        end
-        local byName = {}
-        for _, slot in ipairs(slots) do
-            local counts = #slot.names > 0 or not anyNamed or blockNamed[slot.block]
-            if counts and #slot.names == 0 and slot.alone and anyNamed then
-                local _, shown = RoleOf(slot.label)
-                counts = shown ~= nil and namedRole[zo_strlower(shown)] == true
-            end
-            if counts then
-                local kind, roleName = slot.kind, nil
-                if kind then
-                    local _, shown = RoleOf(slot.label)
-                    roleName = shown
-                end
-                roleName = roleName or CleanLabel(slot.label)
-                if roleName == "" then roleName = "Sign-up" end
-                local sec = byName[zo_strlower(roleName)]
-                if not sec then
-                    sec = { name = roleName, kind = kind or "any", people = {}, max = 0, freeform = true }
-                    byName[zo_strlower(roleName)] = sec
-                    ev.sections[#ev.sections + 1] = sec
-                end
-                for _, raw in ipairs(slot.names) do
-                    local person = Person(raw)
-                    if person.base ~= "" then sec.people[#sec.people + 1] = person end
-                end
-                sec.max = sec.max + math.max(1, #slot.names)
-            end
-        end
-        for _, sec in ipairs(ev.sections) do
-            if sec.freeform then
-                if sec.kind == "standby" or sec.kind == "out" then sec.max = nil end
-                sec.count = #sec.people
-            end
-        end
-        ev.freeform = true
-    end
+    if #slots > 0 then ReadSlots(ev, slots, blockNamed) end
 
     if #ev.sections == 0 then
         return nil, GetString(SI_FURYSGUILDTOOLSET_NO_SIGN_UPS_FOUND_COPY_THE)
@@ -869,9 +900,10 @@ function Events.Parse(text)
             inList = true
         elseif inList then
             local bare = Bare(line)
-            if bare == "" or #bare > 40 then
-                if #ev.requirements > 0 then inList = false end
-            elseif not bare:find("%d+%s*[Cc][Pp]") then
+            local ends = bare == "" or #bare > 40
+            if ends and #ev.requirements > 0 then
+                inList = false
+            elseif not ends and not bare:find("%d+%s*[Cc][Pp]") then
                 ev.requirements[#ev.requirements + 1] = bare
             end
         end
@@ -887,9 +919,9 @@ function Events:Initialize(sv)
     -- a run; the settings below are handed over once by InitInvite.
     sv.autoInvite, sv.codeSize, sv.codeDynamic = nil, nil, nil
     for key, olds in pairs(OLD_DEFAULTS) do
-        for _, old in ipairs(olds) do
-            if sv[key] == old then sv[key] = Events.defaults[key] end
-        end
+        local was = {}
+        for _, old in ipairs(olds) do was[old] = true end
+        if sv[key] ~= nil and was[sv[key]] then sv[key] = Events.defaults[key] end
     end
     self:RegisterTab()
     SCENE_MANAGER:RegisterTopLevel(FurysGuildToolset_EventsInput, false)
@@ -1032,6 +1064,25 @@ function Events:AccountFor(person, index, group)
     return nil
 end
 
+-- The one member whose account name holds this key, or false when none or several do.
+local function GuessOne(key, index, group)
+    local hit, many = nil, false
+    local function Try(accountKey, name)
+        if accountKey:find(key, 1, true) then
+            if hit and hit ~= name then many = true end
+            hit = name
+        end
+    end
+    for accountKey, member in pairs(group) do Try(accountKey, member.name) end
+    if not hit then
+        for accountKey, entry in pairs(index) do
+            Try(accountKey, entry.name)
+            if many then break end
+        end
+    end
+    return hit and not many and hit or false
+end
+
 -- The one account whose name holds one of the keys ("bearoftamriel" ->
 -- @TheBearOfTamriel). nil when none or several fit. Remembered for a minute per key.
 function Events:Guess(keys, index, group)
@@ -1041,34 +1092,24 @@ function Events:Guess(keys, index, group)
         self.guessCache = cache
     end
     for _, key in ipairs(keys) do
-        if #key >= GUESS_MIN then
-            local found = cache.found[key]
-            if found == nil then
-                found = false
-                local hit, many = nil, false
-                local function Try(accountKey, name)
-                    if accountKey:find(key, 1, true) then
-                        if hit and hit ~= name then many = true end
-                        hit = name
-                    end
-                end
-                for accountKey, member in pairs(group) do Try(accountKey, member.name) end
-                if not hit then
-                    for accountKey, entry in pairs(index) do
-                        Try(accountKey, entry.name)
-                        if many then break end
-                    end
-                end
-                if hit and not many then found = hit end
-                cache.found[key] = found
-            end
-            if found then return found end
+        local found = #key >= GUESS_MIN and cache.found[key]
+        if found == nil then
+            found = GuessOne(key, index, group)
+            cache.found[key] = found
         end
+        if found then return found end
     end
     return nil
 end
 
 -- Up to four accounts that look like this Discord name, for the right-click menu.
+local function NotesHold(notes, key)
+    for _, note in ipairs(notes) do
+        if Norm(note):find(key, 1, true) then return true end
+    end
+    return false
+end
+
 function Events:Suggestions(person, index)
     local found, seen = {}, {}
     local keys = { person.key }
@@ -1080,15 +1121,12 @@ function Events:Suggestions(person, index)
         end
     end
     for _, key in ipairs(keys) do
-        if #key >= 4 then
-            for accountKey, entry in pairs(index) do
-                if accountKey:find(key, 1, true) or (#accountKey >= 4 and key:find(accountKey, 1, true)) then Try(entry.name) end
-            end
-            for _, entry in pairs(index) do
-                for _, note in ipairs(entry.notes) do
-                    if Norm(note):find(key, 1, true) then Try(entry.name) end
-                end
-            end
+        local pool = #key >= 4 and index or {}
+        for accountKey, entry in pairs(pool) do
+            if accountKey:find(key, 1, true) or (#accountKey >= 4 and key:find(accountKey, 1, true)) then Try(entry.name) end
+        end
+        for _, entry in pairs(pool) do
+            if NotesHold(entry.notes, key) then Try(entry.name) end
         end
     end
     table.sort(found)
@@ -2122,26 +2160,27 @@ end
 
 
 -- The ad without the invite code, for when Invite by code is off.
+-- One sentence without its {code} part: "X or Y" keeps Y, else the text before the last comma
+-- (nil when there is none).
+local function CutCode(sentence, stop, at)
+    local before = sentence:sub(1, at - 1)
+    local wordStart = before:match("()%S+%s*$") or at
+    local _, orEnd = sentence:find("%sor%s+", at)
+    if orEnd then
+        local head, tail = sentence:sub(1, wordStart - 1), sentence:sub(orEnd + 1)
+        if not head:find("%S") then tail = zo_strupper(tail:sub(1, 1)) .. tail:sub(2) end
+        return head .. tail .. stop
+    end
+    local comma = before:match(".*(),")
+    return comma and sentence:sub(1, comma - 1) .. stop or nil
+end
+
 local function WithoutCode(template)
     if not template:find("{code}", 1, true) then return template end
     local out = {}
     for sentence, stop in template:gmatch("([^%.!%?]+)([%.!%?]*)") do
         local at = sentence:find("{code}", 1, true)
-        if not at then
-            out[#out + 1] = sentence .. stop
-        else
-            local before = sentence:sub(1, at - 1)
-            local wordStart = before:match("()%S+%s*$") or at
-            local _, orEnd = sentence:find("%sor%s+", at)
-            if orEnd then
-                local head, tail = sentence:sub(1, wordStart - 1), sentence:sub(orEnd + 1)
-                if not head:find("%S") then tail = zo_strupper(tail:sub(1, 1)) .. tail:sub(2) end
-                out[#out + 1] = head .. tail .. stop
-            else
-                local comma = before:match(".*(),")
-                if comma then out[#out + 1] = sentence:sub(1, comma - 1) .. stop end
-            end
-        end
+        out[#out + 1] = not at and sentence .. stop or CutCode(sentence, stop, at)
     end
     return table.concat(out)
 end
@@ -2328,11 +2367,9 @@ local function DiscordRoster(state, withNames)
             local tag = DiscordRoleTag(section)
             local line = tag and string.format("%s %s **(%s)**", DISCORD_EMOJI[section.kind] or ":small_blue_diamond:", tag, count)
                 or string.format("%s **%s (%s)**", DISCORD_EMOJI[section.kind] or ":small_blue_diamond:", DiscordEscape(section.name), count)
-            if withNames and #section.people > 0 then
-                local names = {}
-                for _, person in ipairs(section.people) do names[#names + 1] = DiscordMention(person) end
-                line = line .. ": " .. table.concat(names, ", ")
-            end
+            local names = {}
+            for _, person in ipairs(withNames and section.people or {}) do names[#names + 1] = DiscordMention(person) end
+            if #names > 0 then line = line .. ": " .. table.concat(names, ", ") end
             lines[#lines + 1] = line
         end
     end
@@ -2390,6 +2427,14 @@ local function DiscordBackupLines(state, open, withNames)
     return lines
 end
 
+local function SignedUp(ev)
+    local signed = 0
+    for _, section in ipairs(ev.sections) do
+        if section.kind ~= "standby" and section.kind ~= "out" then signed = signed + #section.people end
+    end
+    return signed
+end
+
 function Events:DiscordText(state, mode, withNames)
     if mode == "missing" then return self:MissingText(state) end
     local ev = state.ev
@@ -2405,11 +2450,7 @@ function Events:DiscordText(state, mode, withNames)
         if next(open) == nil then
             -- No section has a limit (Attendees only): there's always room (it used to say every slot
             -- was taken).
-            local signed = 0
-            for _, section in ipairs(ev.sections) do
-                if section.kind ~= "standby" and section.kind ~= "out" then signed = signed + #section.people end
-            end
-            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_SPARKLES_ROOM_FOR_MORE_SIGNED_UP), signed)
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_SPARKLES_ROOM_FOR_MORE_SIGNED_UP), SignedUp(ev))
         elseif self:NeedText(state, open) == "" then
             lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_WHITE_CHECK_MARK_EVERY_SLOT_IS)
             lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_SIGN_UP_AS_STANDBY_IF_YOU)
@@ -2434,7 +2475,8 @@ function Events:DiscordText(state, mode, withNames)
             local order, namesOf = {}, {}
             for _, info in ipairs(state.missing) do
                 local section = info.section
-                if not namesOf[section] then order[#order + 1] = section; namesOf[section] = {} end
+                order[#order + 1] = not namesOf[section] and section or nil
+                namesOf[section] = namesOf[section] or {}
                 local names = namesOf[section]
                 names[#names + 1] = DiscordMention(info.person)
             end
