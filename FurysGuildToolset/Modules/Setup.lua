@@ -649,8 +649,3 @@ function Setup:ShowWalkthrough()
     GT.sv.walkthroughPending = nil
     self.walk:Show(1)
 end
-
--- A change made elsewhere (Guild Toolset settings) shows in the open walkthrough.
-function Setup:RefreshWalkthrough()
-    if self.walk then self.walk:Refresh() end
-end

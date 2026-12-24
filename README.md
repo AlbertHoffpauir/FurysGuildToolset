@@ -335,7 +335,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - The top line always says what you are looking at and how far back the log goes. **Export / copy** gives you exactly the rows shown.
 - Roster, bank items and bank gold deposits and withdrawals come from the Toolset's own log, so they go back further than the game keeps them. **Trader**, **Unlocks**, **Customization**, **Alliance War** and hired trader bids and heraldry are read from LibHistoire's saved history when you pick that category and are not copied into your saved file (trader sales alone can be thousands a week). If LibHistoire hasn't downloaded a category for a guild yet, the top line says so; **Quick views > Reload from LibHistoire** reads it again.
 - **Gap check:** events LibHistoire skipped are added from the game's own guild history.
-- The log is saved as one line per event, so even a full log keeps your saved file small. If you update from a version before 1.28.0, your log is moved over at your first login, every event is checked, and the old copy stays as a backup for 7 days (**History log and export > Remove old log backup** removes it sooner).
+- The log is saved packed tight (a full log of 20,000 events takes about 0.6 MB), so even a full log keeps your saved file small. If you update from a version before 1.28.0, your log is moved over at your first login, every event is checked, and the old copy stays as a backup for 7 days (**History log and export > Remove old log backup** removes it sooner).
 
 ## Bank space
 

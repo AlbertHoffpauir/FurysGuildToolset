@@ -454,15 +454,6 @@ function Actions.RankEntries(guildId, displayName, onDone, demoteNote)
     return entries
 end
 
--- The same list as a menu under the clicked button.
-function Actions.ChooseRank(owner, guildId, displayName, onDone, demoteNote)
-    ClearMenu()
-    for _, entry in ipairs(Actions.RankEntries(guildId, displayName, onDone, demoteNote)) do
-        AddCustomMenuItem(entry.label, entry.callback, nil, nil, nil, nil, nil, nil, nil, nil, nil, not entry.disabled)
-    end
-    ShowMenu(owner)
-end
-
 -- demoteNote: extra confirm line shown only when this lowers the rank.
 -- onDone(rankName, lowered)
 function Actions.SetRank(guildId, displayName, rankIndex, onDone, demoteNote)

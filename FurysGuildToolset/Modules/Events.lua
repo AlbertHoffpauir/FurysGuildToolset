@@ -1795,10 +1795,6 @@ function Events:TemplateTexts()
     }
 end
 
-function Events:TemplateText(n)
-    return self:TemplateTexts()[n or 1]
-end
-
 -- Page 1 of the copy window: how a sheet is read. The examples follow.
 local TEMPLATE_HELP = table.concat({
     GetString(SI_FURYSGUILDTOOLSET_HOW_A_SIGN_UP_SHEET_IS),
@@ -2212,11 +2208,6 @@ function Events:InitInvite()
         return { title = state.ev.title, size = GroupLimit(state.ev), minCP = state.ev.minCP or 0 }
     end)
     Invite:OnChange(function() GT.Report:RefreshIfShown() end)
-end
-
--- Anything that opened the old Invite by code window: the Auto invite tab.
-function Events:ToggleCodeWindow()
-    GT.Report:Show("group")
 end
 
 -- Called by the report window: the Auto invite tab shows its page instead of a list.

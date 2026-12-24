@@ -612,6 +612,33 @@ log is empty; everything that needs it waits with EventLog:WhenReady (guild hist
 Members' rank dates, Blacklisted by, Rescan).
 ```
 
+Above `-- Tight form`:
+
+```text
+The saved log has two parts. sv.packed holds the newest events as plain lines, one per event.
+sv.packed.tight holds the older ones, about 85 events to a string, with every name, link,
+rank, type and guild id written once in a word list. A full log went from 2.8 MB to 0.6 MB.
+
+words = strings of "text~text~...": every text once, numbered from 1
+lines = strings of "event~event~...": the fields of a plain line (g;id;ts;t;who;target;qty;link;
+        amount;rank) with the word's number for a text, id and time as the step from the
+        guild's event before it, empty fields at the end left off. Each string starts again
+        from 0, so the oldest can be dropped without touching the rest.
+from  = how many plain lines at the front of sv.packed it holds too.
+linesBefore, wordsBefore = how many strings there were before those were added.
+
+One load does this, in steps:
+1. Read the tight strings, then the plain lines.
+2. The first tight.from plain lines were also written tight at the load before. They are
+   compared with what the strings gave back. Same: the plain lines go. Not the same: the new
+   strings go, the plain lines stay, and this version doesn't try again (tight.failed).
+3. Drop what is too old. A string goes only when all its events are too old.
+4. With 250 or more plain lines, write them tight as new strings and remember how many (from).
+So an event is never held only in a form that has not been read back from the saved file.
+When the word list has more than doubled, everything is written from scratch the same way.
+A Guild Toolset older than 2026.12.24.03 sees only the plain lines.
+```
+
 Above `function EventLog:ImportOldLog()`:
 
 ```text
