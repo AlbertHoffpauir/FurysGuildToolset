@@ -1412,16 +1412,14 @@ run = { list, guildId, index, group, own, phase ("take" or "put"), takeIndex,
 Above `local GT = FurysGuildToolset`:
 
 ```text
-Start here: a first-time walkthrough, one step at a time, in LibFury's walkthrough
-window. It opens once on a new install (when the report window first opens) and again with
-the Start here button in the report window's title bar, /gt start, or the Start here button
-in Guild Toolset settings. Until 1.34.81 Start here was a page inside the report window with
-the same switches; one place for settings, and a guide that walks you through it.
-
-Every switch here reads and writes the same saved setting as Guild Toolset settings; nothing
-here is a second copy. Everything still starts turned off on a new install. When you close
-Guild Toolset settings, or the walkthrough, with a change that needs a reload, a pop-up asks
-to reload (with Cancel).
+Start here in LibFury's guide window (opts.dots, T.Guide): short steps, one big idea each, at most six real
+switches with a plain line under each (hint), and a recap with three things to remember on the last step. It opens
+with the report window the first time on a new install, with the Start here button, the settings page and /fgt start.
+Every switch reads and writes the same saved setting as the settings page; nothing turns itself on, and (suggested)
+is only a word. T.Guide is made with the theme, so the file-level G is filled in when the guide is first shown.
+The intro video's link is `video` in the window's options; no link, no button.
+Closing the guide or the settings with a change that needs a reload asks to reload (with Cancel). The last step has
+the same as a button. A button that opens the report window sets `away`: closing the window brings the guide back.
 ```
 
 Above `local FEATURES = {`:
@@ -1430,20 +1428,9 @@ Above `local FEATURES = {`:
 Every feature on the page, in the order a new officer is likely to want them.
   get / set   read and change the same saved setting the settings page does
   reload      true when the change only takes effect after a reload
-  perGuild    true when it only works in guilds ticked in step 2 of the walkthrough
+  perGuild    true when it only works in guilds ticked in step 2 of the guide
   tab         the report tab it belongs to
   settings    opens its settings
-```
-
-Above `local NOTE_FIRST = GetString(SI_FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART)`:
-
-```text
-The walkthrough
-Rewritten in plain words, one subject per step.
-One job per step, short numbered lines,
-and a try-it button where there is something to open. The bank is two steps (catch theft,
-keep it tidy), a guild's days and limits sit next to the switch they belong to, recruiting
-has its own step, and LibHistoire and the keys are one line each on the last step.
 ```
 
 ## Modules/TraderBids.lua

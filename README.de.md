@@ -39,28 +39,24 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 
 ### Geführte Einrichtung: Hier starten
 
-Du musst nicht diese ganze Seite lesen, um loszulegen. Hier starten ist eine kurze Tour, Schritt für Schritt. Jeder Schritt behandelt eine Aufgabe in wenigen kurzen Zeilen, mit den echten Schaltern und Knöpfen direkt daneben. Was du in der Anleitung einstellst, ist wirklich eingestellt.
+Hier starten ist eine kurze Anleitung mit den echten Schaltern des Addons. Was du in der Anleitung einstellst, ist wirklich eingestellt. Sie hat 7 Schritte und dauert etwa 2 Minuten.
 
 - Sie öffnet sich von selbst, wenn du das Berichtsfenster zum ersten Mal öffnest.
-- Du kannst jederzeit **Zurück**, **Weiter** oder **Überspringen** wählen.
+- **Zurück**, **Weiter** und **Überspringen** sind unten. **Überspringen** führt zum letzten Schritt. Klicke einen Punkt an, um zu einem Schritt zu springen.
 - Nichts schaltet sich von selbst ein. Manche Schalter sind mit **(empfohlen)** markiert, als gute erste Einrichtung für einen Offizier, aber jeder bleibt aus, bis du ihn anklickst.
-- Halte die Maus über einen Schalter, um zu sehen, was er tut.
+- Der erste und der letzte Schritt haben einen Knopf für das Einführungsvideo.
+- Der letzte Schritt zeigt, was an und was aus ist.
 - Noch einmal? Klicke **Hier starten** neben dem Fenstertitel, oder gib `/fgt start` ein.
 
-Die 12 Schritte:
+Die 7 Schritte:
 
-1. **Willkommen.** Was das Addon tut und wie das Berichtsfenster funktioniert: Rechtsklick auf eine Zeile, Maus darüber halten für einen Tipp, Export / Kopieren. Knopf: Berichtsfenster öffnen.
-2. **Wähle deine Gilden.** Hake die Gilden an, um die du dich kümmerst. Alarme kommen nur aus diesen.
-3. **Bankdiebstahl erkennen.** Bankalarme und das Verlaufsprotokoll, dann die Limits einer Gilde: wie viele Stapel an einem Tag zu viele sind. Eine Gilde beginnt mit einer Markierung zur Degradierung bei 50 Stapeln und ohne Verwarnung.
-4. **Die Bank aufgeräumt halten.** Bankplatz, Gildenbank neu stapeln und Gildenbank-Trödel.
-5. **Wer still geworden ist.** Inaktivitätsalarme für eine Gilde und die Tage offline für Offiziere, Mitglieder und Rekruten.
-6. **Wer kommt und geht.** Bank-Hopper, Mitgliederjubiläen und wo du findest, wer gegangen ist (Reiter Mitglieder, Zeigen, Entfernt).
-7. **Jede Gilde hat ihre eigenen Regeln.** Die Seite Gildenregeln: ein Feld für jede Gilde mit den Teilen 1 bis 10, Regeln kopieren von und wo die Auto-Degradierung steht.
-8. **Dein Gildenhändler.** Händler und Verkäufe, die Listen unter Ansicht und deine eigene Gebotsliste (Ansicht: Gebote).
-9. **Rekrutierung.** Zonenwerbung mit der Zonentour und das Bewerbungsprotokoll.
-10. **Ereignisse und Verlosungen.** Ereignisse aus Discord-Anmeldungen, die Verlosung und ein Knopf Ziehungsshow proben, der die Ziehung mit erfundenen Gewinnern abspielt.
-11. **Immer an, kein Schalter nötig.** Der Reiter Gilde, der Reiter Kommunikation und der Bankbericht.
-12. **Alles bereit.** Was an ist, was aus ist und was auf ein Neuladen wartet, mit einem Knopf **Neu laden zum Anwenden** (er fragt erst).
+1. **Willkommen bei Fury's Guild Toolset**: Eine Gilde zu leiten ist viel Arbeit. Guild Toolset behält deine Gilden im Auge, damit du es nicht musst.
+2. **Wähle deine Gilden**: Hake die Gilden an, die du mit leitest. Alarme kommen nur aus den angehakten Gilden.
+3. **Schütze die Gildenbank**: Sieh, wer zu viel aus der Bank nimmt und wer nur beitritt, um sie zu leeren.
+4. **Kenne deine Mitglieder**: Finde Mitglieder, von denen man nichts mehr hört. Feiere die, die bleiben.
+5. **Lass deine Gilde wachsen**: Drei Helfer für eine Gilde, in der viel los ist. Schalte nur ein, was du nutzt.
+6. **Praktische Extras**: Kleine Helfer, die Zeit sparen. Nimm sie oder lass sie.
+7. **Alles bereit**: Gut gemacht. Das hast du eingeschaltet.
 
 Nichts passiert, solange du es nicht einschaltest. Auto-Degradierung ist das Einzige, was Ränge ändert.
 

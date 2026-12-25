@@ -56,20 +56,24 @@ Your guild's sesh calendar inside the game, tied to the Events tab. The video sh
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Everything else[/B][/COLOR][/FONT][/SIZE]
 [IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/divider.png[/IMG]
 [B]The Start here guide[/B]
-[SPOILER]A short tour, one step at a time. Each step is about one job, with its real switches and buttons right there. Nothing turns on by itself: some switches are tagged (suggested), but each one stays off until you click it. Want it again? Click [B]Start here[/B] next to the window title, or type [FONT="Courier New"][B]/fgt start[/B][/FONT].
+[SPOILER]Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 7 steps and takes about 2 minutes.
+[LIST]
+[*]It opens by itself the first time you open the report window.
+[*][B]Back[/B], [B]Next[/B] and [B]Skip[/B] are at the bottom. [B]Skip[/B] goes to the last step. Click a dot to jump to any step.
+[*]Nothing turns on by itself. Some switches are tagged [B](suggested)[/B] as a good first setup for an officer, but each one stays off until you click it.
+[*]The first and the last step have a button for the intro video.
+[*]The last step shows what is on and what is off.
+[*]Want it again? Click [B]Start here[/B] next to the window title, or type [FONT="Courier New"][B]/fgt start[/B][/FONT].
+[/LIST]
+The 7 steps:
 [LIST=1]
-[*][B]Welcome:[/B] what the addon does and how the report window works.
-[*][B]Pick your guilds:[/B] alerts only come from the guilds you tick.
-[*][B]Catch bank theft:[/B] Bank alerts, the History log, and one guild's limits.
-[*][B]Keep the bank tidy:[/B] Bank space, Guild bank restack and Guild bank junk.
-[*][B]Who went quiet:[/B] Inactivity alerts and the days offline for each rank.
-[*][B]Who comes and goes:[/B] Bank hoppers, Member anniversaries and the Removed list.
-[*][B]Each guild has its own rules:[/B] the Guild rules page, parts 1 to 10.
-[*][B]Your guild trader:[/B] Trader and sales, the View lists and your bid list.
-[*][B]Recruiting:[/B] zone ads, the zone tour and the Applications log.
-[*][B]Events and raffles:[/B] Discord sign-ups, the Raffle and a draw show rehearsal.
-[*][B]Always on, no switch needed:[/B] the Guild tab, Communications and the Bank report.
-[*][B]You're set:[/B] what is on, what is off and what waits for a reload.
+[*][B]Welcome to Fury's Guild Toolset[/B]: Running a guild is a lot of work. Guild Toolset watches your guilds, so you don't have to.
+[*][B]Pick your guilds[/B]: Tick the guilds you help run. Alerts come only from the guilds you tick.
+[*][B]Guard the guild bank[/B]: See who takes too much from the bank, and who joins only to empty it.
+[*][B]Know your members[/B]: Find members who went quiet. Cheer for the ones who stay.
+[*][B]Grow your guild[/B]: Three helpers for a busy guild. Turn on only the ones you use.
+[*][B]Handy extras[/B]: Small helpers that save time. Take them or leave them.
+[*][B]You're set[/B]: Good work. Here is what you turned on.
 [/LIST]
 Nothing happens unless you switch it on. Auto-demote is the only thing that changes ranks.[/SPOILER]
 [B]Every feature[/B]

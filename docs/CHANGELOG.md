@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.25.03
+- New **Start here** guide: 7 steps in plain words instead of 12, about 2 minutes. Each step has one idea, the real switches with a short line under each, and a button to try things. Dots show where you are, and Skip goes to the last step. The last step shows what is on and what is off. The first and the last step have a button for the intro video. Nothing was removed: what left the guide is still in the settings.
+
 ## 2026.12.25.02
 - Less work after login: the rows of the main window are made with only the columns and buttons a tab needs, instead of twelve columns and four buttons in every row. Nothing looks different.
 

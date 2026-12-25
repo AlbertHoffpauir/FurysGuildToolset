@@ -39,28 +39,24 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 
 ### Configuration guidée : Commencer ici
 
-Pas besoin de lire toute cette page pour démarrer. Commencer ici est une courte visite, une étape à la fois. Chaque étape traite une seule tâche en quelques lignes courtes, avec ses vrais interrupteurs et boutons juste là. Ce que vous réglez dans le guide est vraiment réglé.
+Commencer ici est un petit guide avec les vrais interrupteurs de l'addon. Ce que vous réglez dans le guide est vraiment réglé. Il a 7 étapes et prend environ 2 minutes.
 
 - Il s'ouvre tout seul la première fois que vous ouvrez la fenêtre du rapport.
-- Vous pouvez faire **Précédent**, **Suivant** ou **Passer** à tout moment.
+- **Retour**, **Suivant** et **Passer** sont en bas. **Passer** mène à la dernière étape. Cliquez sur un point pour aller à une étape.
 - Rien ne s'active tout seul. Certains interrupteurs portent la mention **(conseillé)** comme bonne première configuration pour un officier, mais chacun reste désactivé tant que vous ne cliquez pas dessus.
-- Posez la souris sur un interrupteur pour voir ce qu'il fait.
+- La première et la dernière étape ont un bouton pour la vidéo d'introduction.
+- La dernière étape montre ce qui est activé et ce qui ne l'est pas.
 - Vous le voulez à nouveau ? Cliquez sur **Commencer ici** à côté du titre de la fenêtre, ou tapez `/fgt start`.
 
-Les 12 étapes :
+Les 7 étapes :
 
-1. **Bienvenue.** Ce que fait l'addon et comment marche la fenêtre du rapport : clic droit sur une ligne, souris posée pour une infobulle, Exporter / copier. Bouton : Ouvrir la fenêtre du rapport.
-2. **Choisissez vos guildes.** Cochez les guildes dont vous vous occupez. Les alertes ne viennent que de celles-ci.
-3. **Repérer les vols en banque.** Alertes de banque et Journal d'historique, puis les limites d'une guilde : combien de piles en un jour, c'est trop. Une guilde commence avec un signalement de rétrogradation à 50 piles et sans avertissement.
-4. **Garder la banque en ordre.** Espace en banque, Regroupement de la banque de guilde et Rebuts de banque de guilde.
-5. **Qui ne vient plus.** Alertes d'inactivité pour une guilde, et les jours hors ligne pour les officiers, les membres et les recrues.
-6. **Qui arrive et qui part.** Sauteurs de banque, Anniversaires des membres, et où trouver ceux qui sont partis (onglet Membres, Afficher, Partis).
-7. **Chaque guilde a ses propres règles.** La page Règles de guilde : une case par guilde avec les parties 1 à 10, Copier les règles de, et où se trouve la rétrogradation auto.
-8. **Votre marchand de guilde.** Marchand et ventes, les listes d'Affichage, et votre propre liste d'enchères (Affichage : Enchères).
-9. **Recrutement.** Les annonces de zone avec la tournée des zones, et le journal des candidatures.
-10. **Événements et tombolas.** Les événements à partir des inscriptions Discord, la Tombola, et un bouton Répéter le spectacle qui joue le tirage avec des gagnants fictifs.
-11. **Toujours actifs, sans interrupteur.** L'onglet Guilde, l'onglet Communications et le Rapport de banque.
-12. **C'est prêt.** Ce qui est activé, ce qui est désactivé et ce qui attend un rechargement, avec un bouton **Recharger pour appliquer** (il demande d'abord).
+1. **Bienvenue dans Fury's Guild Toolset** : Diriger une guilde, c'est beaucoup de travail. Guild Toolset surveille vos guildes à votre place.
+2. **Choisissez vos guildes** : Cochez les guildes que vous aidez à diriger. Les alertes viennent seulement des guildes cochées.
+3. **Protégez la banque de guilde** : Voyez qui prend trop dans la banque et qui rejoint la guilde juste pour la vider.
+4. **Connaissez vos membres** : Trouvez les membres qu'on ne voit plus. Félicitez ceux qui restent.
+5. **Faites grandir votre guilde** : Trois aides pour une guilde bien occupée. Activez seulement celles que vous utilisez.
+6. **Petits plus pratiques** : De petites aides qui font gagner du temps. À prendre ou à laisser.
+7. **C'est prêt** : Bravo. Voici ce que vous avez activé.
 
 Rien ne se passe tant que vous ne l'activez pas. La rétrogradation auto est la seule chose qui change les rangs.
 

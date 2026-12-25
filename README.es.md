@@ -39,28 +39,24 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 
 ### Configuración guiada: Empieza aquí
 
-No hace falta leer toda esta página para empezar. Empieza aquí es un recorrido corto, paso a paso. Cada paso trata una sola tarea en pocas líneas cortas, con sus interruptores y botones reales ahí mismo. Lo que ajustas en la guía queda ajustado de verdad.
+Empieza aquí es una guía corta con los interruptores reales del addon. Lo que ajustas en la guía queda ajustado de verdad. Tiene 7 pasos y lleva unos 2 minutos.
 
 - Se abre sola la primera vez que abres la ventana del informe.
-- Puedes ir **Atrás**, **Siguiente** u **Omitir** en cualquier momento.
+- **Atrás**, **Siguiente** y **Saltar** están abajo. **Saltar** lleva al último paso. Haz clic en un punto para ir a cualquier paso.
 - Nada se activa solo. Algunos interruptores llevan la etiqueta **(recomendado)** como buena configuración inicial para un oficial, pero cada uno sigue desactivado hasta que haces clic en él.
-- Deja el ratón sobre un interruptor para ver lo que hace.
+- El primer paso y el último tienen un botón para el vídeo de introducción.
+- El último paso muestra qué está activado y qué no.
 - ¿La quieres otra vez? Haz clic en **Empieza aquí** junto al título de la ventana, o escribe `/fgt start`.
 
-Los 12 pasos:
+Los 7 pasos:
 
-1. **Bienvenida.** Qué hace el addon y cómo funciona la ventana del informe: clic derecho en una fila, deja el ratón encima para ver un consejo, Exportar / copiar. Botón: Abrir la ventana del informe.
-2. **Elige tus gremios.** Marca los gremios que llevas. Los avisos solo llegan de estos.
-3. **Detectar robos en el banco.** Avisos del banco y Registro del historial, y luego los límites de un gremio: cuántas pilas en un día son demasiadas. Un gremio empieza con una marca de degradación a las 50 pilas y sin aviso.
-4. **Mantener el banco ordenado.** Espacio del banco, Reagrupado del banco del gremio y Basura del banco del gremio.
-5. **Quién dejó de entrar.** Avisos de inactividad para un gremio, y los días desconectado para oficiales, miembros y reclutas.
-6. **Quién entra y quién sale.** Saltadores del banco, Aniversarios de miembros, y dónde encontrar a quienes se fueron (pestaña Miembros, Mostrar, Bajas).
-7. **Cada gremio tiene sus propias reglas.** La página Reglas del gremio: un cuadro por gremio con las partes 1 a 10, Copiar reglas de, y dónde está la degradación automática.
-8. **Tu comerciante del gremio.** Comerciante y ventas, las listas de Vista, y tu propia lista de pujas (Vista: Pujas).
-9. **Reclutamiento.** Los anuncios de zona con la ruta por zonas, y el registro de solicitudes.
-10. **Eventos y sorteos.** Eventos a partir de inscripciones de Discord, el Sorteo, y un botón Ensayar espectáculo que reproduce el sorteo con ganadores de mentira.
-11. **Siempre activas, sin interruptor.** La pestaña Gremio, la pestaña Comunicaciones y el Informe del banco.
-12. **Todo listo.** Qué está activado, qué está desactivado y qué espera una recarga, con un botón **Recargar para aplicar** (pregunta primero).
+1. **Bienvenido a Fury's Guild Toolset**: Llevar un gremio da mucho trabajo. Guild Toolset vigila tus gremios para que no tengas que hacerlo tú.
+2. **Elige tus gremios**: Marca los gremios que ayudas a llevar. Los avisos llegan solo de los gremios marcados.
+3. **Protege el banco del gremio**: Mira quién saca demasiado del banco y quién se une solo para vaciarlo.
+4. **Conoce a tus miembros**: Encuentra a los miembros que ya no aparecen. Celebra a los que se quedan.
+5. **Haz crecer tu gremio**: Tres ayudas para un gremio muy activo. Activa solo las que uses.
+6. **Extras prácticos**: Pequeñas ayudas que ahorran tiempo. Tómalas o déjalas.
+7. **Todo listo**: Buen trabajo. Esto es lo que has activado.
 
 No pasa nada a menos que lo actives. La degradación automática es lo único que cambia rangos.
 
