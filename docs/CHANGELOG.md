@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.24.05
+- Events: a pasted sesh post whose description has lines such as "Main Tank: boss control, group stability" no longer counts those words as sign-ups. A class with no limit on attendees showed as full because of it. The description, the title and a CP number in it are read as text again.
+
 ## Windows Calendar helper 1.1.3 (separate download)
 - The Calendar.lua file it writes puts each event field on its own line and splits long texts over several lines, so no line is wider than 140 characters. The game reads the same events.
 

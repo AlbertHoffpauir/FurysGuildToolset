@@ -803,6 +803,25 @@ local function ReadSlots(ev, slots, blockNamed)
     ev.freeform = true
 end
 
+-- The line where a sesh post's description ends: its first label (Time), when a sign-up list with a
+-- count follows. "Main Tank: boss control" above it is text, not a sign-up. 0 when there is no such
+-- list, or when the text above names people itself ("MT: @Briar").
+local function DescriptionEnd(lines, first)
+    local last
+    for i = first, #lines do
+        if not last then
+            local _, names, kind = RoleLine(lines[i], false)
+            if kind and names:sub(1, 1) == "@" then return 0 end
+            if LABELS[zo_strlower(Bare(lines[i]))] then last = i end
+        else
+            local name, count = Header(lines[i])
+            local kind = count and KindOf(name)
+            if kind and kind ~= "standby" and kind ~= "out" then return last end
+        end
+    end
+    return 0
+end
+
 -- Reads a pasted sign-up sheet. Returns the event table, or nil and a reason.
 function Events.Parse(text)
     local lines = {}
@@ -828,7 +847,10 @@ function Events.Parse(text)
 
     -- Line 1 is the title, unless it's already a sign-up line ("OT: @vamprave").
     local start = first + 1
-    if Header(lines[first]) or RoleLine(lines[first], false) or Tag(lines[first]) then
+    local descEnd = DescriptionEnd(lines, first)
+    if first < descEnd then
+        ev.title = Bare(lines[first])
+    elseif Header(lines[first]) or RoleLine(lines[first], false) or Tag(lines[first]) then
         ev.title = "Sign-up sheet"
         start = first
     else
@@ -844,7 +866,9 @@ function Events.Parse(text)
         local line = lines[i]
         local bare = Bare(line)
         local name, count, max = nil, nil, nil
-        if not valueLine[i] and not LABELS[zo_strlower(bare)] then name, count, max = Header(line) end
+        if i > descEnd and not valueLine[i] and not LABELS[zo_strlower(bare)] then
+            name, count, max = Header(line)
+        end
         local tag, value = nil, nil
         if not name and not valueLine[i] then tag, value = Tag(line) end
         if valueLine[i] or LABELS[zo_strlower(bare)] then
@@ -860,7 +884,8 @@ function Events.Parse(text)
         elseif section then
             if line ~= "-" then section.lines[#section.lines + 1] = line end
         else
-            local label, rest, kind = RoleLine(line, seenRoles)
+            local label, rest, kind = nil, nil, nil
+            if i > descEnd then label, rest, kind = RoleLine(line, seenRoles) end
             if not label and not seenRoles then ev.desc[#ev.desc + 1] = Printable(line) end
             if label then
                 slots[#slots + 1] = { label = label, rest = rest, kind = kind, block = block, alone = not Bare(line):find("[:@]") }
