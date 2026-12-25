@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.24.07
+- Recruit > Applications: the Guild button is always there when you are in more than one guild, and lists all of them. It used to hide while only one guild had applications in the log.
+- Accept all pending no longer asks you to pick a guild when there is nothing to accept. It says so, and that invited people have to accept the invite themselves.
+
 ## 2026.12.24.06
 - Recruit > Applications: people you invited who haven't answered yet count as pending. The line at the top adds them to the pending number, Show: Pending lists them too, and their status reads "Pending (invited)". Accept all pending still only accepts applications, because an invite is theirs to accept.
 

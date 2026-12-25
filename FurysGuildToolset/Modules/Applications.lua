@@ -397,14 +397,14 @@ end
 -- Accept every pending application in the guild shown, one at a time (the game takes one at
 -- a time). Asks once first, because it is many people at once.
 function Recruit:AcceptAll()
-    local guildId = self:AppGuildForAll()
-    if not guildId then U.Print(GetString(SI_FURYSGUILDTOOLSET_PICK_ONE_GUILD_FIRST_THE_GUILD)) return end
+    local guildId, several = self:AppGuildForAll()
+    if several then U.Print(GetString(SI_FURYSGUILDTOOLSET_PICK_ONE_GUILD_FIRST_THE_GUILD)) return end
     local names = {}
     for _, r in pairs(self.sv.apps) do
         if r.g == guildId and r.st == "p" then names[#names + 1] = r.n end
     end
     if #names == 0 then
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_APPLICATIONS_ARE_WAITING_IN), U.GuildName(guildId))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_APPLICATIONS_TO_ACCEPT))
         return
     end
     table.sort(names)
@@ -436,13 +436,14 @@ function Recruit:AcceptNext()
 end
 
 -- The one guild "Accept all" works on: the guild filter, or the only guild with pending ones.
+-- Second answer true: more than one guild has some, so one has to be picked.
 function Recruit:AppGuildForAll()
     local one = GT.Report.OneGuild(self.sv.appGuild)
     if one then return one end
     local found
     for _, r in pairs(self.sv.apps) do
-        if r.st == "p" then
-            if found and found ~= r.g then return nil end
+        if r.st == "p" and GT.Report.GuildShown(self.sv.appGuild, r.g) then
+            if found and found ~= r.g then return nil, true end
             found = r.g
         end
     end
@@ -762,15 +763,6 @@ function Recruit:AppUninvite(guildId, name)
     end)
 end
 
--- Guilds that have something in the log, in your guild order.
-function Recruit:AppGuilds()
-    local has = {}
-    for _, r in pairs(self.sv.apps) do has[r.g] = true end
-    local list = {}
-    for _, guildId in ipairs(U.GetGuildIds()) do if has[guildId] then list[#list + 1] = guildId end end
-    return list
-end
-
 -- Show and Guild are drop-downs. Show keeps Pending first and All on top; the single statuses follow A
 -- to Z.
 local SHOW_MENU = {}
@@ -789,15 +781,8 @@ function Recruit:AppFooter()
         GT.Report.ChoiceButton(GetString(SI_LIBFURY_W_SHOW), SHOW_MENU, sv.appShow,
             GetString(SI_FURYSGUILDTOOLSET_PENDING_FIRST_ALL_NEWEST_FIRST_OR), function(id) sv.appShow = id end),
     }
-    local guilds = self:AppGuilds()
-    if #guilds > 1 or GT.Report.GuildsText(sv.appGuild, "") ~= "" then
-        local choices = { { id = 0, label = GetString(SI_FURYSGUILDTOOLSET_ALL_GUILDS) } }
-        local mine = {}
-        for _, guildId in ipairs(guilds) do mine[guildId] = true end
-        for _, c in ipairs(GT.Report.GuildChoices()) do
-            if mine[c.id] then choices[#choices + 1] = c end
-        end
-        footer[#footer + 1] = GT.Report.ChoiceButton(GetString(SI_FURYSGUILDTOOLSET_GUILD_3), choices, sv.appGuild,
+    if #U.GetGuildIds() > 1 then
+        footer[#footer + 1] = GT.Report.ChoiceButton(GetString(SI_FURYSGUILDTOOLSET_GUILD_3), GT.Report.GuildChoices(), sv.appGuild,
             GetString(SI_FURYSGUILDTOOLSET_WHICH_GUILDS_APPLICATIONS_TO_SHOW_GUILDS), function(value) sv.appGuild = value end, true)
     end
     footer[#footer + 1] = self:InviteButton(GT.Report.OneGuild(sv.appGuild))
