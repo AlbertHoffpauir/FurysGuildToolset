@@ -13,7 +13,7 @@ GT.EventLog = EventLog   -- the Bank report uses EventLog.ToEntry
 EventLog.defaults = {
     enabled = false,   -- every feature starts turned off on a new install
     keepDays = 90,
-    maxEntries = 20000,
+    maxEntries = 40000,
     returnHours = 72,   -- a deposit of the same item by the same member within this time counts as a return
     -- History tab filters, saved so they stay as you left them after a reload or relog. Cat (All,
     -- Roster, Bank items, ...), type, when, guild, view; see Modules/HistoryTab.lua.
@@ -242,12 +242,12 @@ function EventLog:Initialize(sv)
     self.filter = sv.filter
     self.filter.guildIndex = nil  -- pre-0.2.7 field; guilds are now remembered by id
     if self.filter.group == "returns" then self.filter.group = "items" end  -- merged into Bank items
-    -- v0.4.2: smaller cap so the saved variables file stays a reasonable size.
-    if (sv.settingsVersion or 1) < 2 then
-        if sv.maxEntries == 50000 then sv.maxEntries = EventLog.defaults.maxEntries end
-        sv.settingsVersion = 2
+    -- The cap has no setting, but older versions saved theirs (50000, later 20000).
+    if (sv.settingsVersion or 1) < 3 then
+        sv.maxEntries = EventLog.defaults.maxEntries
+        sv.settingsVersion = 3
     end
-    -- The saved log (up to 20,000 lines) is read in small pieces after the load instead of all at once
+    -- The saved log (up to 40,000 events) is read in small pieces after the load instead of all at once
     -- during it.
     self.entries, self.seen, self.ready = {}, {}, false
     self.waiting = self.waiting or {}

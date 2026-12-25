@@ -606,7 +606,7 @@ and keeps it for "keepDays" even after the game's own history window has moved o
 Above `self.entries, self.seen, self.ready = {}, {}, false`:
 
 ```text
-The saved log (up to 20,000 lines) is
+The saved log (up to 40,000 events) is
 read in small pieces after the load instead of all at once during it. Until it is read the
 log is empty; everything that needs it waits with EventLog:WhenReady (guild history reading,
 Members' rank dates, Blacklisted by, Rescan).
@@ -617,7 +617,7 @@ Above `-- Tight form`:
 ```text
 The saved log has two parts. sv.packed holds the newest events as plain lines, one per event.
 sv.packed.tight holds the older ones, about 85 events to a string, with every name, link,
-rank, type and guild id written once in a word list. A full log went from 2.8 MB to 0.6 MB.
+rank, type and guild id written once in a word list. A log of 20,000 events went from 2.8 MB to 0.6 MB.
 
 words = strings of "text~text~...": every text once, numbered from 1
 lines = strings of "event~event~...": the fields of a plain line (g;id;ts;t;who;target;qty;link;

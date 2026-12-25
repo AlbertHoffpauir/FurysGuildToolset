@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.25.01
+- The History log keeps up to 40,000 events, up from 20,000. A full log takes about 1 MB in your saved file. How many days are kept is still your setting (History log and export > Keep events for (days), 7 to 365); raise it if you want the log to go back further than it does now.
+
 ## 2026.12.24.08
 - Recruit > Applications: with Show: Pending first, pending people stay on top whichever column you sort by. The rest of the list is sorted below them.
 

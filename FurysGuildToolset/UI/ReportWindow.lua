@@ -151,7 +151,7 @@ function Report.Shown(value, id, allId)
     return GT.Theme.IsPicked(value, id, allId)
 end
 
--- GuildShown/OneGuild run once per log entry (20,000 a draw), and each built a fresh guild id list.
+-- GuildShown/OneGuild run once per log entry (up to 40,000 a draw), and each built a fresh guild id list.
 -- Guilds can't change inside one frame, so the list is read once per frame here (read-only, never
 -- handed out).
 local frameIds, frameIdsAt = nil, -1

@@ -313,7 +313,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 **Turn it on**
 
-- Turn on **History log and export > Keep a history log** (main settings page). Roster, bank item and bank gold events are kept 90 days to start with (up to 20,000).
+- Turn on **History log and export > Keep a history log** (main settings page). Roster, bank item and bank gold events are kept 90 days to start with (up to 40,000).
 
 **Use it**
 
