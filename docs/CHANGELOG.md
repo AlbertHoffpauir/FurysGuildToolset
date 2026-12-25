@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.24.08
+- Recruit > Applications: with Show: Pending first, pending people stay on top whichever column you sort by. The rest of the list is sorted below them.
+
 ## 2026.12.24.07
 - Recruit > Applications: the Guild button is always there when you are in more than one guild, and lists all of them. It used to hide while only one guild had applications in the log.
 - Accept all pending no longer asks you to pick a guild when there is nothing to accept. It says so, and that invited people have to accept the invite themselves.

@@ -610,6 +610,7 @@ function Recruit:AppRows()
             r.by or "", text },
             sortKeys = { [4] = (r.cp or 0) + (r.lv or 0), [5] = -(r.at or r.seen) },
             faded = not IsPending(r),
+            onTop = self.sv.appShow == "pending" and IsPending(r),
             key = r.n .. "|" .. r.g, sel = { name = r.n, guildId = r.g },   -- Ctrl-click / Shift-click
             tooltip = self:AppTip(r) }
         local former = members:ReturningLine(r.g, r.n)

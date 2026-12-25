@@ -1111,6 +1111,9 @@ local function SortRows(rows, index, descending)
         keyed[i] = { row = row, kind = kind, key = key, at = i }
     end
     table.sort(keyed, function(a, b)
+        -- Rows marked onTop stay above the rest, sorted among themselves.
+        local topA, topB = a.row.onTop == true, b.row.onTop == true
+        if topA ~= topB then return topA end
         -- Empty cells always go last, whichever way the column is sorted.
         if (a.kind == 2) ~= (b.kind == 2) then return b.kind == 2 end
         if a.kind ~= b.kind then
