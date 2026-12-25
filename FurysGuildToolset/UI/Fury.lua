@@ -60,18 +60,6 @@ local ROW_LOOK = {
         { "Stripe", nil, "STRIPE" },
         { "Selected", nil, "SELECT" },
         { "Highlight", nil, "HOVER" },
-        { "Col1", LibFury.FONT_18, nil },
-        { "Col2", LibFury.FONT_18, nil },
-        { "Col3", LibFury.FONT_18, nil },
-        { "Col4", LibFury.FONT_18, nil },
-        { "Col5", LibFury.FONT_18, nil },
-        { "Col6", LibFury.FONT_18, nil },
-        { "Col7", LibFury.FONT_18, nil },
-        { "Col8", LibFury.FONT_18, nil },
-        { "Col9", LibFury.FONT_18, nil },
-        { "Col10", LibFury.FONT_18, nil },
-        { "Col11", LibFury.FONT_18, nil },
-        { "Col12", LibFury.FONT_18, nil },
     },
 }
 -- LibFury does the ESO-theme restyle of the XML controls listed above.

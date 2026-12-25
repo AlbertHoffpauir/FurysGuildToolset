@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.25.02
+- Less work after login: the rows of the main window are made with only the columns and buttons a tab needs, instead of twelve columns and four buttons in every row. Nothing looks different.
+
 ## 2026.12.25.01
 - The History log keeps up to 40,000 events, up from 20,000. A full log takes about 1 MB in your saved file. How many days are kept is still your setting (History log and export > Keep events for (days), 7 to 365); raise it if you want the log to go back further than it does now.
 

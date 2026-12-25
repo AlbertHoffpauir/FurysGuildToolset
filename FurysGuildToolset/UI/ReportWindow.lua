@@ -6,6 +6,9 @@ GT.Report = Report
 
 local ROW_TYPE = 1
 local COLUMN_ROW_TYPE = 2
+local WARM_COLUMNS = 7   -- cells made ahead per row; most lists have 7 or 8 columns
+local ROW_BUTTONS = 4
+local ROW_BUTTON_WIDTH, ROW_BUTTON_HEIGHT, ROW_BUTTON_GAP = 84, 26, 2
 local MAX_COLUMNS = 12   -- was 8; the Members tab shows the game roster's columns too
 local COLUMN_GAP = 8
 local MIN_WIDTH, MIN_HEIGHT = 1200, 600   -- the old fixed size is now the smallest
@@ -111,6 +114,21 @@ function Report.SetTip(control, tip)
         control:SetHandler("OnMouseEnter", function(self) Report.ShowTip(self, Resolve(self.furyTip)) end)
         control:SetHandler("OnMouseExit", Report.HideTip)
     end
+end
+
+-- A column row's cells and buttons. The row template has none: each is made the first time a list needs it.
+local function RowParts(row)
+    if not row.furyCells then row.furyCells, row.furyButtons = {}, {} end
+    return row.furyCells, row.furyButtons
+end
+
+local function RowCell(row, i)
+    local cells = RowParts(row)
+    if not cells[i] then
+        cells[i] = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Col" .. i, row, "FurysGuildToolset_ReportCell")
+        cells[i]:SetFont(GT.Theme.Font(LibFury.FONT_18))
+    end
+    return cells[i]
 end
 
 -- The chosen line of a picker menu (guild, rank, view, period, week) gets a ticked box in front and
@@ -595,7 +613,7 @@ function Report:Initialize()
             self:SetupColumnRow(control, data)
         end)
     end
-    -- The rows are made ahead of time, four at a time, once you stand idle after login
+    -- The rows, with the cells most lists use, are made ahead of time once you stand idle after login
     -- (LibFury.Prebuild), then handed back to the list. Report:Show finishes it first.
     local pool = ZO_ScrollList_GetDataTypeTable(self.list, COLUMN_ROW_TYPE).pool
     local warmKeys, steps = {}, {}
@@ -603,6 +621,7 @@ function Report:Initialize()
         steps[#steps + 1] = function()
             local row, key = pool:AcquireObject()
             row:SetHidden(true)
+            for i = 1, WARM_COLUMNS do RowCell(row, i) end
             warmKeys[#warmKeys + 1] = key
         end
     end
@@ -813,6 +832,18 @@ local function ShowRowAction(button, action)
     button:SetText(action.label)
     Report.SetTip(button, action.tip)
     button:SetHidden(false)
+end
+
+-- Button i of a column row; the last one sits at the row's right end.
+local function RowButton(row, i)
+    local _, buttons = RowParts(row)
+    if not buttons[i] then
+        local button = GT.Theme.Button("$(parent)Action" .. i, row, "", RowButtonClicked)
+        button:SetDimensions(ROW_BUTTON_WIDTH, ROW_BUTTON_HEIGHT)
+        button:SetAnchor(RIGHT, row, RIGHT, -4 - (ROW_BUTTONS - i) * (ROW_BUTTON_WIDTH + ROW_BUTTON_GAP), 0)
+        buttons[i] = button
+    end
+    return buttons[i]
 end
 
 local function HideRowAction(button)
@@ -1039,10 +1070,11 @@ function Report:SetupColumnRow(control, data)
     -- Rows of a wrapRows tab can be several lines high (data.furyLines).
     local height = COLUMN_ROW_HEIGHT + ((data.furyLines or 1) - 1) * WRAP_LINE_HEIGHT
     control:SetHeight(height)
+    local cells, buttons = RowParts(control)
     local x = 6
     for i = 1, MAX_COLUMNS do
-        local label = control:GetNamedChild("Col" .. i)
         local column = data.columns[i]
+        local label = column and RowCell(control, i) or cells[i]
         if column then
             label:ClearAnchors()
             label:SetAnchor(LEFT, control, LEFT, x, 0)
@@ -1056,17 +1088,20 @@ function Report:SetupColumnRow(control, data)
             label:SetAlpha(data.faded and FADED_ALPHA or 1)
             label:SetHidden(false)
             x = x + column.width + COLUMN_GAP
-        else
+        elseif label then
             label:SetHidden(true)
         end
     end
     -- Buttons fill from the right: with three actions, Action2..Action4 are used.
     local actions = data.actions or {}
-    local offset = 4 - #actions
-    for i = 1, 4 do
-        local button = control:GetNamedChild("Action" .. i)
+    local offset = ROW_BUTTONS - #actions
+    for i = 1, ROW_BUTTONS do
         local action = actions[i - offset]
-        if action then ShowRowAction(button, action) else HideRowAction(button) end
+        if action then
+            ShowRowAction(RowButton(control, i), action)
+        elseif buttons[i] then
+            HideRowAction(buttons[i])
+        end
     end
 end
 
@@ -1200,7 +1235,7 @@ function Report.OnRowMouseEnter(control)
         -- A row with no tip of its own shows, in full, the cells that end in "...".
         local cut = {}
         for i = 1, MAX_COLUMNS do
-            local label = control:GetNamedChild("Col" .. i)
+            local label = control.furyCells and control.furyCells[i]
             if label and not label:IsHidden() and label:WasTruncated() then
                 cut[#cut + 1] = "|c" .. GT.Theme.HEX.BLUE .. data.columns[i].title .. ":|r " .. label:GetText()
             end
