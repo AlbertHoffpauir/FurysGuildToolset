@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.24.06
+- Recruit > Applications: people you invited who haven't answered yet count as pending. The line at the top adds them to the pending number, Show: Pending lists them too, and their status reads "Pending (invited)". Accept all pending still only accepts applications, because an invite is theirs to accept.
+
 ## 2026.12.24.05
 - Events: a pasted sesh post whose description has lines such as "Main Tank: boss control, group stability" no longer counts those words as sign-ups. A class with no limit on attendees showed as full because of it. The description, the title and a CP number in it are read as text again.
 

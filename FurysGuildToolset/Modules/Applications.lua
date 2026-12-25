@@ -30,7 +30,7 @@ local STATUS = {
     w = { word = GetString(SI_FURYSGUILDTOOLSET_WITHDRAWN),   color = "8A86B0" },
     x = { word = GetString(SI_FURYSGUILDTOOLSET_EXPIRED),     color = "8A86B0" },
     j = { word = GetString(SI_FURYSGUILDTOOLSET_JOINED_INVITE), color = "5CC2FF" },
-    i = { word = GetString(SI_FURYSGUILDTOOLSET_INVITED), color = "FFC857" },   -- every invite you send, not only whisper ones
+    i = { word = GetString(SI_FURYSGUILDTOOLSET_PENDING_INVITED), color = "FFC857" },   -- every invite you send, not only whisper ones
     n = { word = GetString(SI_FURYSGUILDTOOLSET_NO_ANSWER), color = "8A86B0" },
     c = { word = GetString(SI_FURYSGUILDTOOLSET_INVITE_CANCELED), color = "8A86B0" },   -- you took the invite back
 }
@@ -41,11 +41,13 @@ local SHOW = {
         { id = "d", label = GetString(SI_FURYSGUILDTOOLSET_DECLINED) },
     { id = "w", label = GetString(SI_FURYSGUILDTOOLSET_WITHDRAWN) }, { id = "x", label = GetString(SI_FURYSGUILDTOOLSET_EXPIRED) },
         { id = "j", label = GetString(SI_FURYSGUILDTOOLSET_JOINED_INVITE) },
-    { id = "i", label = GetString(SI_FURYSGUILDTOOLSET_INVITED) }, { id = "n", label = GetString(SI_FURYSGUILDTOOLSET_NO_ANSWER) },
+    { id = "i", label = GetString(SI_FURYSGUILDTOOLSET_PENDING_INVITED) }, { id = "n", label = GetString(SI_FURYSGUILDTOOLSET_NO_ANSWER) },
         { id = "c", label = GetString(SI_FURYSGUILDTOOLSET_INVITE_CANCELED) },
 }
 
 local function Key(guildId, name) return guildId .. ":" .. zo_strlower(name) end
+-- Waiting for an answer: yours to an application, or theirs to an invite.
+local function IsPending(r) return r.st == "p" or r.st == "i" end
 -- Welcomes are for open, accepted and joined applications, not declined, withdrawn or expired.
 local function WelcomeOK(r)
     return r ~= nil and (r.st == "p" or r.st == "a" or r.st == "j")
@@ -118,7 +120,7 @@ end
 function Recruit:AppPrune()
     local cutoff = GetTimeStamp() - self.sv.appKeepDays * 86400
     for key, r in pairs(self.sv.apps) do
-        if r.st ~= "p" and (r.done or r.seen or 0) < cutoff then self.sv.apps[key] = nil end
+        if not IsPending(r) and (r.done or r.seen or 0) < cutoff then self.sv.apps[key] = nil end
     end
 end
 
@@ -485,9 +487,9 @@ end
 
 local function Matches(r, show, guildId, search)
     if not GT.Report.GuildShown(guildId, r.g) then return false end   -- several guilds
-    if show ~= "pending" and show ~= "all" and r.st ~= show and not (show == "d" and r.st == "b") then
-        return false
-    end
+    local shown = show == "pending" or show == "all" or r.st == show
+        or (show == "p" and IsPending(r)) or (show == "d" and r.st == "b")
+    if not shown then return false end
     if search ~= "" then
         local hay = zo_strlower(table.concat({ r.n or "", r.c or "", r.m or "", r.by or "" }, " "))
         if not hay:find(search, 1, true) then return false end
@@ -504,8 +506,7 @@ function Recruit:AppList()
     end
     local pendingFirst = sv.appShow == "pending"
     table.sort(list, function(a, b)
-        -- Open whisper invites count as waiting too
-        local aw, bw = a.st == "p" or a.st == "i", b.st == "p" or b.st == "i"
+        local aw, bw = IsPending(a), IsPending(b)
         if pendingFirst and aw ~= bw then return aw end
         return (a.at or a.seen) > (b.at or b.seen)
     end)
@@ -521,14 +522,14 @@ function Recruit:AppSummary()
         end
     end
     local parts = {}
-    for _, st in ipairs({ "i", "a", "d", "b", "w", "x", "j", "n", "c" }) do
+    for _, st in ipairs({ "a", "d", "b", "w", "x", "j", "n", "c" }) do
         if counts[st] then
             parts[#parts + 1] = string.format("%d %s", counts[st], U.Lower(STATUS[st].word))
         end
     end
     local where = GT.Report.GuildsText(self.sv.appGuild, GetString(SI_FURYSGUILDTOOLSET_ALL_YOUR_GUILDS))
     return string.format(GetString(SI_FURYSGUILDTOOLSET_APPLICATIONS_PENDING_IN_THE_LOG_LAST),
-        where, counts.p or 0, total, self.sv.appKeepDays, #parts > 0 and (": " .. table.concat(parts, ", ")) or "")
+        where, (counts.p or 0) + (counts.i or 0), total, self.sv.appKeepDays, #parts > 0 and (": " .. table.concat(parts, ", ")) or "")
 end
 
 local function Fill(columns)
@@ -607,7 +608,7 @@ function Recruit:AppRows()
             StatusText(r),
             r.by or "", text },
             sortKeys = { [4] = (r.cp or 0) + (r.lv or 0), [5] = -(r.at or r.seen) },
-            faded = r.st ~= "p" and r.st ~= "i",
+            faded = not IsPending(r),
             key = r.n .. "|" .. r.g, sel = { name = r.n, guildId = r.g },   -- Ctrl-click / Shift-click
             tooltip = self:AppTip(r) }
         local former = members:ReturningLine(r.g, r.n)
