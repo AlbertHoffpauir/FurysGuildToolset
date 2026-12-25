@@ -26,12 +26,14 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$HelperVersion = '1.1.2'
+$HelperVersion = '1.1.3'
 $TaskName = "Fury's Guild Toolset Calendar"
 $PastDays = 7          # events kept from this many days ago
 $AheadDays = 62        # ... to this many days ahead
 $MaxEvents = 400       # per guild
 $MaxDesc = 600         # characters of description kept
+$LuaPiece = 100        # characters of text per line in Calendar.lua (1.1.3)
+$LuaWidth = 140        # widest line Calendar.lua may have
 $SignUpPastDays = 1    # sign-ups are read for events from yesterday ...
 $SignUpAheadDays = 14  # ... to two weeks ahead
 $SignUpEveryMinutes = 60   # 1.1.2 (Q216): sign-ups are asked for once an hour ...
@@ -441,7 +443,7 @@ function Expand-Rule($start, [string]$rule, [datetime]$fromUtc, [datetime]$toUtc
 
 function To-Unix([datetime]$utc) { return [long]([DateTimeOffset]::new([datetime]::SpecifyKind($utc, 'Utc')).ToUnixTimeSeconds()) }
 
-function Lua-String([string]$text, [int]$max) {
+function Lua-String([string]$text, [int]$max, [string]$indent = '') {
     if ($null -eq $text) { return '""' }
     $text = $text -replace "`r", ''
     $text = [regex]::Replace($text, '[\x00-\x08\x0B-\x1F\x7F]', '')
@@ -449,8 +451,31 @@ function Lua-String([string]$text, [int]$max) {
     $text = ($text -replace '[ \t]{2,}', ' ') -replace '(?m)^ | $', ''
     $text = $text -replace '\|', '||'        # a lone | is a markup code in the game
     if ($max -gt 0 -and $text.Length -gt $max) { $text = $text.Substring(0, $max).TrimEnd() + '...' }
-    $text = $text -replace '\\', '\\' -replace '"', '\"' -replace "`n", '\n'
-    return '"' + $text + '"'
+    # 1.1.3: a long text is written as pieces joined with .., one piece per line, so no line of
+    # Calendar.lua is wider than 140 characters (the addon checker's limit).
+    $pieces = New-Object System.Collections.ArrayList
+    $piece = New-Object System.Text.StringBuilder
+    foreach ($ch in $text.ToCharArray()) {
+        $out = switch ($ch) { '\' { '\\' } '"' { '\"' } "`n" { '\n' } default { "$ch" } }
+        if ($piece.Length + $out.Length -gt $LuaPiece) { [void]$pieces.Add('"' + $piece + '"'); [void]$piece.Clear() }
+        [void]$piece.Append($out)
+    }
+    [void]$pieces.Add('"' + $piece + '"')
+    return $pieces -join " ..`n$indent"
+}
+
+# Comma-separated items packed into lines no wider than $LuaWidth, each line starting with $indent.
+function Pack-Lines([string[]]$items, [string]$indent) {
+    $out = New-Object System.Collections.ArrayList
+    $line = ''
+    foreach ($item in $items) {
+        if ($line -and ($indent.Length + $line.Length + $item.Length + 2) -gt $LuaWidth) {
+            [void]$out.Add($indent + $line.TrimEnd()); $line = ''
+        }
+        $line += $item + ', '
+    }
+    if ($line) { [void]$out.Add($indent + $line.TrimEnd()) }
+    return $out -join "`n"
 }
 
 # One sesh website call (tRPC, batched). Answers the parsed results, or throws.
@@ -629,25 +654,31 @@ foreach ($guildId in $links.Keys) {
             if (-not $it.Roles -and -not $failed) { $signKept[$it.Id] = @{ at = $nowUnix; none = $true } }
         }
     }
+    # One field per line (1.1.3), so no line is wider than the addon checker's limit.
     $lines = New-Object System.Collections.ArrayList
+    $in = ' ' * 16
     foreach ($it in $sorted) {
         $parts = @("s = $($it.S)")
-        if ($it.E -gt 0) { $parts += "e = $($it.E)" }
-        $parts += 't = ' + (Lua-String $it.T 120)
-        if ($it.D) { $parts += 'd = ' + (Lua-String $it.D $MaxDesc) }
-        if ($it.W) { $parts += 'w = ' + (Lua-String $it.W 80) }
-        if ($it.U) { $parts += 'u = ' + (Lua-String $it.U 300) }
+        if ($it.E -gt 0) { $parts[0] += ", e = $($it.E)" }
+        $parts += 't = ' + (Lua-String $it.T 120 ($in + '    '))
+        if ($it.D) { $parts += 'd = ' + (Lua-String $it.D $MaxDesc ($in + '    ')) }
+        if ($it.W) { $parts += 'w = ' + (Lua-String $it.W 80 ($in + '    ')) }
+        if ($it.U) { $parts += 'u = ' + (Lua-String $it.U 300 ($in + '    ')) }
         if ($it.AllDay) { $parts += 'allDay = true' }
         if ($it.Id) { $parts += 'id = "' + $it.Id + '"' }
         if ($it.Roles) {
             $rl = @()
             foreach ($r in $it.Roles) {
-                $ppl = @(); foreach ($n in $r.people) { $ppl += (Lua-String $n 60) }
-                $rl += '{ n = ' + (Lua-String $r.name 40) + ', l = ' + $r.limit + ', p = { ' + ($ppl -join ', ') + ' } }'
+                $ppl = @(); foreach ($n in $r.people) { $ppl += (Lua-String $n 60 ($in + '            ')) }
+                $role = "$in    { n = " + (Lua-String $r.name 40 ($in + '        ')) + ', l = ' + $r.limit + ', p = {'
+                if ($ppl.Count -gt 0) { $role += "`n" + (Pack-Lines $ppl ($in + '        ')) + "`n$in    } }," }
+                else { $role += ' } },' }
+                $rl += $role
             }
-            $parts += 'r = { ' + ($rl -join ', ') + ' }'
+            $parts += "r = {`n" + ($rl -join "`n") + "`n$in}"
         }
-        [void]$lines.Add('            { ' + ($parts -join ', ') + ' },')
+        $body = ($parts | ForEach-Object { "$in$_," }) -join "`n"
+        [void]$lines.Add("            {`n$body`n            },")
     }
     $errText = if ($err) { ', err = ' + (Lua-String $err 200) } else { '' }
     [void]$guildBlocks.Add("        [$guildId] = { count = $($sorted.Count)$errText, events = {`n" + ($lines -join "`n") + "`n        } },")

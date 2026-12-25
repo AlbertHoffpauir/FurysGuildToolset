@@ -1,5 +1,8 @@
 # Changelog
 
+## Windows Calendar helper 1.1.3 (separate download)
+- The Calendar.lua file it writes puts each event field on its own line and splits long texts over several lines, so no line is wider than 140 characters. The game reads the same events.
+
 ## 2026.12.24.04
 - Tidier code, nothing you see changes: every finding of the addon checker is fixed (long lines, crammed lines, small helpers the game already has).
 - Windows with many rows, headers or tabs get their mouse handlers from a template, so opening them makes fewer slow game calls.
