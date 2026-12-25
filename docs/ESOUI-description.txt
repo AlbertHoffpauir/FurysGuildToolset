@@ -65,16 +65,21 @@ Your guild's sesh calendar inside the game, tied to the Events tab. The video sh
 [*]The last step shows what is on and what is off.
 [*]Want it again? Click [B]Start here[/B] next to the window title, or type [FONT="Courier New"][B]/fgt start[/B][/FONT].
 [/LIST]
-The 7 steps:
-[LIST=1]
-[*][B]Welcome to Fury's Guild Toolset[/B]: Running a guild is a lot of work. Guild Toolset watches your guilds, so you don't have to.
-[*][B]Pick your guilds[/B]: Tick the guilds you help run. Alerts come only from the guilds you tick.
-[*][B]Guard the guild bank[/B]: See who takes too much from the bank, and who joins only to empty it.
-[*][B]Know your members[/B]: Find members who went quiet. Cheer for the ones who stay.
-[*][B]Grow your guild[/B]: Three helpers for a busy guild. Turn on only the ones you use.
-[*][B]Handy extras[/B]: Small helpers that save time. Take them or leave them.
-[*][B]You're set[/B]: Good work. Here is what you turned on.
-[/LIST]
+The 7 steps. The pictures are examples, with the suggested switches clicked on.
+[B]1. Welcome to Fury's Guild Toolset[/B]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/start-1.jpg[/IMG]
+[B]2. Pick your guilds[/B]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/start-2.jpg[/IMG]
+[B]3. Guard the guild bank[/B]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/start-3.jpg[/IMG]
+[B]4. Know your members[/B]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/start-4.jpg[/IMG]
+[B]5. Grow your guild[/B]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/start-5.jpg[/IMG]
+[B]6. Handy extras[/B]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/start-6.jpg[/IMG]
+[B]7. You're set[/B]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/start-7.jpg[/IMG]
 Nothing happens unless you switch it on. Auto-demote is the only thing that changes ranks.[/SPOILER]
 [B]Every feature[/B]
 [SPOILER]Each part has its own tab in the report window. The full text for each one is in the [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md"]guide on GitHub[/URL].
