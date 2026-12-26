@@ -278,6 +278,137 @@ function TraderWeek:MemberTabSort(mf, key)
     end
 end
 
+-- The When button of the Member sales view: one trader week, or all of them.
+local function MemberWeekButton(self, mf)
+    local selected = self:SelectedWeekStart()
+    return { label = string.format(GetString(SI_FURYSGUILDTOOLSET_WHEN_CHOICE), selected and ShortDate(selected)
+            or GetString(SI_FURYSGUILDTOOLSET_ALL_WEEKS)),
+        filter = true,
+      tip = function()
+          return string.format(GetString(SI_FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEK_TO_SHOW), self.sv.keepWeeks)
+      end, fn = function(button)
+        ClearMenu()
+        local allLabel = self:SelectedWeekLabel()
+        if selected then
+            local oldest = self:OldestWeekStart()
+            allLabel = oldest and string.format(GetString(SI_FURYSGUILDTOOLSET_ALL_WEEKS_SINCE_DATE), ShortDate(oldest))
+                or GetString(SI_FURYSGUILDTOOLSET_ALL_WEEKS)
+        end
+        AddCustomMenuItem(GT.Report.Pick(allLabel, not selected), function()
+            mf.weekOffset = -1
+            GT.Report:Refresh()
+        end)
+        for i, start in ipairs(self:GetWeekStarts()) do
+            local label = self:WeekLabel(start)
+            AddCustomMenuItem(GT.Report.Pick(label, start == selected), function()
+                mf.weekOffset = i - 1
+                GT.Report:Refresh()
+            end)
+        end
+        ShowMenu(button)
+    end }
+end
+
+local function TopTenButton(self, mf)
+    return { label = GetString(SI_FURYSGUILDTOOLSET_POST_TOP_TEN),
+      tip = function()
+          return string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_THE_TOP_TEN_SELLERS_IN_CHAT), self:SelectedPeriodText())
+      end, fn = function(button)
+        local guilds = self:GetGuildsShown(mf)
+        if #guilds == 1 then
+            self:PostTopTen(guilds[1])
+            return
+        end
+        ClearMenu()
+        for _, guildId in ipairs(guilds) do
+            AddCustomMenuItem(U.GuildName(guildId), function() self:PostTopTen(guildId) end)
+        end
+        ShowMenu(button)
+    end }
+end
+
+-- The buttons of the old Member sales tab: View, When, Guild, then Post top ten.
+local function MemberButtons(self, mf, viewButton)
+    return { viewButton, MemberWeekButton(self, mf), GuildButton(self, mf), TopTenButton(self, mf) }
+end
+
+local function ViewButton(f)
+    return { label = GetString(SI_FURYSGUILDTOOLSET_VIEW_2) .. VIEW_BY_ID[f.view].label, filter = true,
+      tip = GetString(SI_FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_WEEKS_MEMBER),
+      fn = function(button)
+        ClearMenu()
+        for _, v in ipairs(VIEWS) do
+            AddCustomMenuItem(GT.Report.Pick(v.label, v.id == f.view), function()
+                f.view = v.id
+                GT.Report:Refresh()
+            end, nil, nil, nil, nil, nil, nil, nil,
+            function(itemControl) GT.Report.ShowMenuTip(itemControl, v.tip) end, GT.Report.HideTip)
+        end
+        ShowMenu(button)
+    end }
+end
+
+local function PeriodButton(f)
+    local current = f.period
+    local label = GetString(SI_LIBFURY_W_THIS_WEEK)
+    for _, p in ipairs(PERIODS) do if p.id == current then label = p.label end end
+    return { label = string.format(GetString(SI_FURYSGUILDTOOLSET_WHEN_CHOICE), label),
+        tip = GetString(SI_FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEKS_TO_COUNT), filter = true, fn = function(button)
+        ClearMenu()
+        for _, p in ipairs(PERIODS) do
+            AddCustomMenuItem(GT.Report.Pick(p.label, p.id == current), function()
+                f.period = p.id
+                GT.Report:Refresh()
+            end)
+        end
+        ShowMenu(button)
+    end }
+end
+
+-- The Bids view's actions, after the drop-downs (A to Z)
+local function AddBidButtons(self, buttons)
+    buttons[#buttons + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_ADD_TRADER),
+        tip = GetString(SI_FURYSGUILDTOOLSET_ADDS_A_TRADER_TO_YOUR_LIST),
+        fn = function(button) self:AddTraderMenu(button) end }
+    buttons[#buttons + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CHECK_BIDS),
+        tip = GetString(SI_FURYSGUILDTOOLSET_ASKS_THE_GAME_FOR_THIS_WEEK),
+        fn = function()
+            local guildId = self:BidGuild()
+            if not guildId then
+                U.Print(GetString(SI_FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_GUILD_2))
+                return
+            end
+            GT.TraderBids:CheckNow(guildId)
+        end }
+    buttons[#buttons + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_NEXT_TRADER),
+        tip = GetString(SI_FURYSGUILDTOOLSET_TAKES_YOU_TO_THE_FIRST_TRADER),
+        fn = function() GT.TraderBids:NextTrader(self:BidGuild()) end }
+end
+
+-- View, When, Guild (the same order as every tab), then actions.
+local function TabButtons(self, f, mf)
+    local buttons = {
+        GuildButton(self, f),
+        ViewButton(f),
+    }
+    if f.view == "members" then return MemberButtons(self, mf, buttons[2]) end
+    if USES_PERIOD[f.view] then
+        buttons[#buttons + 1] = PeriodButton(f)
+    end
+    -- Bid history's Show drop-down (All first, then A to Z)
+    if f.view == "history" then
+        buttons[#buttons + 1] = GT.Report.ChoiceButton(GetString(SI_LIBFURY_W_SHOW), HISTORY_SHOW, f.historyShow or "all",
+            GetString(SI_FURYSGUILDTOOLSET_PICK_WHICH_BIDS_TO_SHOW_ALL),
+            function(value) f.historyShow = value end)
+    end
+    -- Guild goes last of the drop-downs.
+    table.insert(buttons, table.remove(buttons, 1))
+    if f.view == "bids" then
+        AddBidButtons(self, buttons)
+    end
+    return buttons
+end
+
 function TraderWeek:RegisterTab()
     local f = self.sv.filter
     if not VIEW_BY_ID[f.view] then f.view = "weeks" end
@@ -287,58 +418,6 @@ function TraderWeek:RegisterTab()
     f.period = f.period or "this"
     f.sorts = f.sorts or {}
     f.search = f.search or ""
-    -- The buttons of the old Member sales tab, with the View button second.
-    local function MemberButtons(viewButton)
-        local selected = self:SelectedWeekStart()
-        local list = {
-            viewButton,
-            GuildButton(self, mf),
-            { label = string.format(GetString(SI_FURYSGUILDTOOLSET_WHEN_CHOICE), selected and ShortDate(selected)
-                    or GetString(SI_FURYSGUILDTOOLSET_ALL_WEEKS)),
-                filter = true,
-              tip = function()
-                  return string.format(GetString(SI_FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEK_TO_SHOW), self.sv.keepWeeks)
-              end, fn = function(button)
-                ClearMenu()
-                local allLabel = self:SelectedWeekLabel()
-                if selected then
-                    local oldest = self:OldestWeekStart()
-                    allLabel = oldest and string.format(GetString(SI_FURYSGUILDTOOLSET_ALL_WEEKS_SINCE_DATE), ShortDate(oldest))
-                        or GetString(SI_FURYSGUILDTOOLSET_ALL_WEEKS)
-                end
-                AddCustomMenuItem(GT.Report.Pick(allLabel, not selected), function()
-                    mf.weekOffset = -1
-                    GT.Report:Refresh()
-                end)
-                for i, start in ipairs(self:GetWeekStarts()) do
-                    local label = self:WeekLabel(start)
-                    AddCustomMenuItem(GT.Report.Pick(label, start == selected), function()
-                        mf.weekOffset = i - 1
-                        GT.Report:Refresh()
-                    end)
-                end
-                ShowMenu(button)
-            end },
-            { label = GetString(SI_FURYSGUILDTOOLSET_POST_TOP_TEN),
-              tip = function()
-                  return string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_THE_TOP_TEN_SELLERS_IN_CHAT), self:SelectedPeriodText())
-              end, fn = function(button)
-                local guilds = self:GetGuildsShown(mf)
-                if #guilds == 1 then
-                    self:PostTopTen(guilds[1])
-                    return
-                end
-                ClearMenu()
-                for _, guildId in ipairs(guilds) do
-                    AddCustomMenuItem(U.GuildName(guildId), function() self:PostTopTen(guildId) end)
-                end
-                ShowMenu(button)
-            end },
-        }
-        table.insert(list, 3, table.remove(list, 2))   -- View, When, Guild, then Post top ten
-        return list
-    end
-
     -- The longer handlers are named local functions, not multi-line table fields (the checker reads
     -- `UpperCaseName = function(` lines as globals).
     local function TabSort(key)
@@ -396,73 +475,9 @@ function TraderWeek:RegisterTab()
         OnSearchChanged = function(text) f.search = text end,
         GetSummary = function() return Members() and self:GetMemberSummary() or self:GetSummary() end,
         GetRows = TabRows,
-        footer = function()
-            -- View, When, Guild (the same order as every tab), then actions.
-            local buttons = {
-                GuildButton(self, f),
-                { label = GetString(SI_FURYSGUILDTOOLSET_VIEW_2) .. VIEW_BY_ID[f.view].label, filter = true,
-                  tip = GetString(SI_FURYSGUILDTOOLSET_PICK_WHAT_TO_SHOW_WEEKS_MEMBER),
-                  fn = function(button)
-                    ClearMenu()
-                    for _, v in ipairs(VIEWS) do
-                        AddCustomMenuItem(GT.Report.Pick(v.label, v.id == f.view), function()
-                            f.view = v.id
-                            GT.Report:Refresh()
-                        end, nil, nil, nil, nil, nil, nil, nil,
-                        function(itemControl) GT.Report.ShowMenuTip(itemControl, v.tip) end, GT.Report.HideTip)
-                    end
-                    ShowMenu(button)
-                end },
-            }
-            if Members() then return MemberButtons(buttons[2]) end
-            if USES_PERIOD[f.view] then
-                local current = f.period
-                local label = GetString(SI_LIBFURY_W_THIS_WEEK)
-                for _, p in ipairs(PERIODS) do if p.id == current then label = p.label end end
-                buttons[#buttons + 1] = { label = string.format(GetString(SI_FURYSGUILDTOOLSET_WHEN_CHOICE), label),
-                    tip = GetString(SI_FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEKS_TO_COUNT), filter = true, fn = function(button)
-                    ClearMenu()
-                    for _, p in ipairs(PERIODS) do
-                        AddCustomMenuItem(GT.Report.Pick(p.label, p.id == current), function()
-                            f.period = p.id
-                            GT.Report:Refresh()
-                        end)
-                    end
-                    ShowMenu(button)
-                end }
-            end
-            -- Bid history's Show drop-down (All first, then A to Z)
-            if f.view == "history" then
-                buttons[#buttons + 1] = GT.Report.ChoiceButton(GetString(SI_LIBFURY_W_SHOW), HISTORY_SHOW, f.historyShow or "all",
-                    GetString(SI_FURYSGUILDTOOLSET_PICK_WHICH_BIDS_TO_SHOW_ALL),
-                    function(value) f.historyShow = value end)
-            end
-            -- Guild goes last of the drop-downs.
-            table.insert(buttons, table.remove(buttons, 1))
-            -- The Bids view's actions, after the drop-downs (A to Z)
-            if f.view == "bids" then
-                buttons[#buttons + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_ADD_TRADER),
-                    tip = GetString(SI_FURYSGUILDTOOLSET_ADDS_A_TRADER_TO_YOUR_LIST),
-                    fn = function(button) self:AddTraderMenu(button) end }
-                buttons[#buttons + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_CHECK_BIDS),
-                    tip = GetString(SI_FURYSGUILDTOOLSET_ASKS_THE_GAME_FOR_THIS_WEEK),
-                    fn = function()
-                        local guildId = self:BidGuild()
-                        if not guildId then
-                            U.Print(GetString(SI_FURYSGUILDTOOLSET_PICK_ONE_GUILD_IN_THE_GUILD_2))
-                            return
-                        end
-                        GT.TraderBids:CheckNow(guildId)
-                    end }
-                buttons[#buttons + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_NEXT_TRADER),
-                    tip = GetString(SI_FURYSGUILDTOOLSET_TAKES_YOU_TO_THE_FIRST_TRADER),
-                    fn = function() GT.TraderBids:NextTrader(self:BidGuild()) end }
-            end
-            return buttons
-        end,
+        footer = function() return TabButtons(self, f, mf) end,
         GetExportLines = function() return Members() and self:GetMemberExportLines() or self:GetExportLines() end,
     })
-
 end
 
 -- Settings

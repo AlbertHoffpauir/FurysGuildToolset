@@ -152,15 +152,8 @@ local function DayThenMonth(lower)
     end
 end
 
-function Events.StartTime(text, now)
-    if not text or text == "" then return nil end
-    now = now or GetTimeStamp()
-    local code = tostring(text):match("<t:(%d+)")
-    if code then return tonumber(code), "Discord" end
-    local lower = " " .. zo_strlower(Printable(text)):gsub("[\128-\255]+", " ") .. " "
-
-    -- Time of day: "20:00", "8:00 PM", "8pm", "8 p.m."
-    local hour, minute
+-- Time of day: "20:00", "8:00 PM", "8pm", "8 p.m.". Returns the hour (0-23) and the minute, or nil.
+local function TimeOfDay(lower)
     local h, m = lower:match("(%d%d?):(%d%d)")
     local half
     if h then
@@ -170,17 +163,19 @@ function Events.StartTime(text, now)
         m = "0"
     end
     if not h then return nil end
-    hour, minute = tonumber(h), tonumber(m)
+    local hour, minute = tonumber(h), tonumber(m)
     if half == "p" and hour < 12 then
         hour = hour + 12
     elseif half == "a" and hour == 12 then
         hour = 0
     end
     if hour > 23 or minute > 59 then return nil end
+    return hour, minute
+end
 
-    local zone, zoneName = ZoneIn(lower)
-
-    -- The date: "2026-11-28", "November 28, 2026", "Nov 28", "28 November 2026", "11/28/2026".
+-- The date: "2026-11-28", "November 28, 2026", "Nov 28", "28 November 2026", "11/28/2026". Returns the
+-- year (nil when not written), month and day; month is nil when there is no date.
+local function DateIn(lower)
     local year, month, day
     -- "2026.11.26" and "2026/11/26" too (the game read a dotted date as today).
     local y, mo, d = lower:match("(%d%d%d%d)[%-%./](%d%d?)[%-%./](%d%d?)")
@@ -215,7 +210,20 @@ function Events.StartTime(text, now)
             end
         end
     end
+    return year, month, day
+end
 
+function Events.StartTime(text, now)
+    if not text or text == "" then return nil end
+    now = now or GetTimeStamp()
+    local code = tostring(text):match("<t:(%d+)")
+    if code then return tonumber(code), "Discord" end
+    local lower = " " .. zo_strlower(Printable(text)):gsub("[\128-\255]+", " ") .. " "
+
+    local hour, minute = TimeOfDay(lower)
+    if not hour then return nil end
+    local zone, zoneName = ZoneIn(lower)
+    local year, month, day = DateIn(lower)
     if month then
         if month < 1 or month > 12 or day < 1 or day > 31 then return nil end
         if year then return Stamp(zone, year, month, day, hour, minute), zoneName end

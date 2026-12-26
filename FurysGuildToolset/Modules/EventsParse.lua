@@ -393,19 +393,9 @@ local function DescriptionEnd(lines, first)
     return 0
 end
 
--- Reads a pasted sign-up sheet. Returns the event table, or nil and a reason.
-function Events.Parse(text)
-    local lines = {}
-    for line in (tostring(text or ""):gsub("\r", "") .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = Trimmed(line) end
-
-    local ev = { sections = {}, desc = {}, requirements = {}, pastedAt = GetTimeStamp() }
-    local first
-    for i, line in ipairs(lines) do
-        if Bare(line) ~= "" then first = i; break end
-    end
-    if not first then return nil, GetString(SI_FURYSGUILDTOOLSET_THE_TEXT_IS_EMPTY) end
-
-    -- sesh: Time, Duration and Repeat are a label line followed by the value.
+-- sesh: Time, Duration and Repeat are a label line followed by the value. Returns the lines that are such
+-- a value.
+local function SeshValues(ev, lines, first)
     local valueLine = {}
     for i = first, #lines do
         local label = zo_strlower(Bare(lines[i]))
@@ -415,19 +405,11 @@ function Events.Parse(text)
             SetSeshValue(ev, label, lines[j])
         end
     end
+    return valueLine
+end
 
-    -- Line 1 is the title, unless it's already a sign-up line ("OT: @vamprave").
-    local start = first + 1
-    local descEnd = DescriptionEnd(lines, first)
-    if first < descEnd then
-        ev.title = Bare(lines[first])
-    elseif Header(lines[first]) or RoleLine(lines[first], false) or Tag(lines[first]) then
-        ev.title = "Sign-up sheet"
-        start = first
-    else
-        ev.title = Bare(lines[first])
-    end
-
+-- Sorts the lines into tags, sections (into ev), description (into ev) and free-form sign-up lines.
+local function ReadLines(ev, lines, start, descEnd, valueLine)
     local tags = {}
     local section             -- the sesh-style section names go into
     local seenRoles = false   -- a section or sign-up line has been read: no more description
@@ -466,6 +448,69 @@ function Events.Parse(text)
             end
         end
     end
+    return tags, slots, blockNamed
+end
+
+-- What the tags say about the event ("Time: 8 PM", "Lead: @name").
+local function UseTags(ev, tags)
+    if tags.time then
+        ev.time = tags.date and (tags.date .. " " .. tags.time) or tags.time
+    elseif tags.date then
+        ev.time = tags.date
+    end
+    ev.duration = ev.duration or tags.duration
+    ev.repeatText = ev.repeatText or tags["repeat"]
+    ev.leader = tags.leader
+    ev.cpTag = tags.cp and Events.FindCP("CP " .. tags.cp) or nil
+    if ev.cpTag == 0 then ev.cpTag = nil end
+end
+
+-- Requirements: the short lines under a line that says "required" or "requirements".
+local function ReadRequirements(ev)
+    local inList = false
+    for _, line in ipairs(ev.desc) do
+        local low = zo_strlower(line)
+        if low:find("requir") then
+            inList = true
+        elseif inList then
+            local bare = Bare(line)
+            local ends = bare == "" or #bare > 40
+            if ends and #ev.requirements > 0 then
+                inList = false
+            elseif not ends and not bare:find("%d+%s*[Cc][Pp]") then
+                ev.requirements[#ev.requirements + 1] = bare
+            end
+        end
+    end
+end
+
+-- Reads a pasted sign-up sheet. Returns the event table, or nil and a reason.
+function Events.Parse(text)
+    local lines = {}
+    for line in (tostring(text or ""):gsub("\r", "") .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = Trimmed(line) end
+
+    local ev = { sections = {}, desc = {}, requirements = {}, pastedAt = GetTimeStamp() }
+    local first
+    for i, line in ipairs(lines) do
+        if Bare(line) ~= "" then first = i; break end
+    end
+    if not first then return nil, GetString(SI_FURYSGUILDTOOLSET_THE_TEXT_IS_EMPTY) end
+
+    local valueLine = SeshValues(ev, lines, first)
+
+    -- Line 1 is the title, unless it's already a sign-up line ("OT: @vamprave").
+    local start = first + 1
+    local descEnd = DescriptionEnd(lines, first)
+    if first < descEnd then
+        ev.title = Bare(lines[first])
+    elseif Header(lines[first]) or RoleLine(lines[first], false) or Tag(lines[first]) then
+        ev.title = "Sign-up sheet"
+        start = first
+    else
+        ev.title = Bare(lines[first])
+    end
+
+    local tags, slots, blockNamed = ReadLines(ev, lines, start, descEnd, valueLine)
 
     -- sesh-style sections: one sign-up per line. A line is split at commas into several people only
     -- when the section's count says there are more people than lines ("sshogrin, barcabeagle, (sho)"
@@ -485,38 +530,13 @@ function Events.Parse(text)
         return nil, GetString(SI_FURYSGUILDTOOLSET_NO_SIGN_UPS_FOUND_COPY_THE)
     end
 
-    -- Tags.
-    if tags.time then
-        ev.time = tags.date and (tags.date .. " " .. tags.time) or tags.time
-    elseif tags.date then
-        ev.time = tags.date
-    end
-    ev.duration = ev.duration or tags.duration
-    ev.repeatText = ev.repeatText or tags["repeat"]
-    ev.leader = tags.leader
-    ev.cpTag = tags.cp and Events.FindCP("CP " .. tags.cp) or nil
-    if ev.cpTag == 0 then ev.cpTag = nil end
+    UseTags(ev, tags)
 
     -- CP: the CP: tag, or "160 CP", "CP 160", "CP: 1800+" in the description. No %f patterns (the game
     -- read "600 CP" as no CP), and odd spaces or symbols (Discord's non-breaking spaces, emoji) count
     -- as spaces.
     ev.minCP = ev.cpTag or Events.FindCP(table.concat(ev.desc, "\n"))
 
-    -- Requirements: the short lines under a line that says "required" or "requirements".
-    local inList = false
-    for _, line in ipairs(ev.desc) do
-        local low = zo_strlower(line)
-        if low:find("requir") then
-            inList = true
-        elseif inList then
-            local bare = Bare(line)
-            local ends = bare == "" or #bare > 40
-            if ends and #ev.requirements > 0 then
-                inList = false
-            elseif not ends and not bare:find("%d+%s*[Cc][Pp]") then
-                ev.requirements[#ev.requirements + 1] = bare
-            end
-        end
-    end
+    ReadRequirements(ev)
     return ev
 end

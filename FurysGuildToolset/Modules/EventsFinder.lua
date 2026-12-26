@@ -303,28 +303,12 @@ function Events.YourDifficulty()
     return veteran and "Veteran" or "Normal"
 end
 
-function Events:CreateListing(text, switched)
-    local state = self:State()
-    if not state then return end
-    local ev = state.ev
-    if not switched and self:PickTrial(ev) then
-        local veteran = Events.WantsVeteran(ev)
-        if (Events.YourDifficulty() == "Veteran") ~= veteran then
-            self:SwitchDifficultyThen(veteran, function() self:CreateListing(text, true) end)
-            return
-        end
-    end
-    local title, description = text:match("^([^\n]*)\n?(.*)$")
-    title = Trimmed(title)
-    description = Trimmed(description):sub(1, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH)
-    -- Tidy the title instead of refusing it: digits and symbols out, cut to the limit. If the game
-    -- still won't take it, fall back to the event's name, tidied the same way.
-    local typed = title
-    local voice = NeedsVoice(ev)
-    local names = { title, CleanTitle(title), CleanTitle(ev.title) }
-    local pickedTrial = self:PickTrial(ev)
-    local refused
-    title = nil
+-- Tidies the title instead of refusing it: digits and symbols out, cut to the limit. If the game still
+-- won't take it, falls back to the event's name, then the trial's. Returns the title (nil when the game
+-- takes none of them) and the first one it refused.
+local function ListingTitle(ev, typed, voice, pickedTrial)
+    local names = { typed, CleanTitle(typed), CleanTitle(ev.title) }
+    local title, refused
     local function Try(candidate)
         if title or candidate == "" then return end
         if TitleOK(candidate) then
@@ -339,13 +323,11 @@ function Events:CreateListing(text, switched)
         if voice then Try(WithVoiceTitle(CleanTitle(pickedTrial))) end
         Try(CleanTitle(pickedTrial))
     end
-    if voice and not description:find(VOICE, 1, true) then
-        description = VOICE .. ". " .. CutAtWord(description, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH - #VOICE - 2)
-    end
-    if not title then
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GROUP_FINDER_WON_T_TAKE), typed, ZO_GroupFinder_GetGroupTitleViolationString(typed))
-        return
-    end
+    return title, refused
+end
+
+-- A chat line when the title is not the one you typed, or "voice required" didn't fit in it.
+local function SayTitle(title, typed, voice, refused)
     if title ~= typed then
         local why = string.format(GetString(SI_FURYSGUILDTOOLSET_THE_GROUP_FINDER_TAKES_LETTERS_AND), MAX_TITLE_WORDS,
             GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH)
@@ -359,31 +341,24 @@ function Events:CreateListing(text, switched)
             VOICE, refused, #refused > GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH and (GetString(SI_FURYSGUILDTOOLSET_TOO_LONG_2))
                 or ZO_GroupFinder_GetGroupTitleViolationString(refused))
     end
-    local trial = self:PickTrial(ev)
-    if not trial then
-        SetGroupFinderUserTypeGroupListingCategory(DRAFT, GROUP_FINDER_CATEGORY_CUSTOM)
-        UpdateGroupFinderUserTypeGroupListingOptions(DRAFT)
-        -- Custom listings pick a size: the smallest that fits everyone the post asks for.
-        local wanted = 0
-        for _, section in ipairs(ev.sections) do
-            if section.kind ~= "standby" and section.kind ~= "out" then
-                wanted = wanted + (section.max or #section.people)
-            end
-        end
-        wanted = math.max(wanted, state.groupCount + 1)
-        for size = GetGroupFinderUserTypeGroupSizeIterationBegin(DRAFT), GetGroupFinderUserTypeGroupSizeIterationEnd(DRAFT) do
-            SetGroupFinderUserTypeGroupListingGroupSize(DRAFT, size)
-            if GetGroupFinderUserTypeGroupListingNumRoles(DRAFT) >= wanted then break end
+end
+
+-- Custom listings pick a size: the smallest that fits everyone the post asks for.
+local function PickCustomSize(ev, groupCount)
+    local wanted = 0
+    for _, section in ipairs(ev.sections) do
+        if section.kind ~= "standby" and section.kind ~= "out" then
+            wanted = wanted + (section.max or #section.people)
         end
     end
-    if trial then
-        local playstyle = self:PickPlaystyle(ev)
-        if playstyle then SetGroupFinderUserTypeGroupListingPlaystyle(DRAFT, playstyle) end
+    wanted = math.max(wanted, groupCount + 1)
+    for size = GetGroupFinderUserTypeGroupSizeIterationBegin(DRAFT), GetGroupFinderUserTypeGroupSizeIterationEnd(DRAFT) do
+        SetGroupFinderUserTypeGroupListingGroupSize(DRAFT, size)
+        if GetGroupFinderUserTypeGroupListingNumRoles(DRAFT) >= wanted then break end
     end
-    SetGroupFinderUserTypeGroupListingRequiresVOIP(DRAFT, voice)
-    SetGroupFinderUserTypeGroupListingTitle(DRAFT, title)
-    SetGroupFinderUserTypeGroupListingDescription(DRAFT, description)
-    local desired, numRoles = self:ListingRoles(state, trial ~= nil)
+end
+
+local function SetListingRoles(desired, numRoles)
     SetGroupFinderUserTypeGroupListingEnforceRoles(DRAFT, desired ~= nil)
     if desired then
         local total = 0
@@ -393,9 +368,11 @@ function Events:CreateListing(text, switched)
         end
         SetGroupFinderUserTypeGroupListingRoleCount(DRAFT, LFG_ROLE_INVALID, math.max(0, numRoles - total))
     end
-    -- CP last. Tick the box first, then the points, the same order as the game's own window
-    -- (points set before the box didn't stick in game). Capped like the game's window caps it.
-    local minCP = ev.minCP or 0
+end
+
+-- Ticks the box first, then the points, the same order as the game's own window (points set before the box
+-- didn't stick in game). Capped like the game's window caps it. Returns the points set.
+local function SetListingCP(minCP)
     SetGroupFinderUserTypeGroupListingRequiresChampion(DRAFT, minCP > 0)
     if minCP > 0 then
         local maxCP = GetMaxSpendableChampionPointsInAttribute() * GetNumChampionDisciplines()
@@ -408,10 +385,11 @@ function Events:CreateListing(text, switched)
                 minCP, ticked and tostring(points) or GetString(SI_FURYSGUILDTOOLSET_NONE))
         end
     end
-    self.listingPending = true
-    self.listingCP = minCP
-    self.listingTrial = trial ~= nil
-    RequestCreateGroupListing()
+    return minCP
+end
+
+-- What the chat line says about the listing. Keeps the difficulty's name for OnListingResult.
+function Events:ListingDetails(trial, minCP)
     local details = { minCP > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_CP_5), minCP)
         or GetString(SI_FURYSGUILDTOOLSET_NO_CP_REQUIREMENT_IN_THE_POST) }
     if trial then
@@ -423,6 +401,55 @@ function Events:CreateListing(text, switched)
     else
         table.insert(details, 1, GetString(SI_FURYSGUILDTOOLSET_NO_TRIAL_FOUND_IN_THE_POST))
     end
+    return details
+end
+
+function Events:CreateListing(text, switched)
+    local state = self:State()
+    if not state then return end
+    local ev = state.ev
+    if not switched and self:PickTrial(ev) then
+        local veteran = Events.WantsVeteran(ev)
+        if (Events.YourDifficulty() == "Veteran") ~= veteran then
+            self:SwitchDifficultyThen(veteran, function() self:CreateListing(text, true) end)
+            return
+        end
+    end
+    local typed, description = text:match("^([^\n]*)\n?(.*)$")
+    typed = Trimmed(typed)
+    description = Trimmed(description):sub(1, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH)
+    local voice = NeedsVoice(ev)
+    local pickedTrial = self:PickTrial(ev)
+    local title, refused = ListingTitle(ev, typed, voice, pickedTrial)
+    if voice and not description:find(VOICE, 1, true) then
+        description = VOICE .. ". " .. CutAtWord(description, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH - #VOICE - 2)
+    end
+    if not title then
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GROUP_FINDER_WON_T_TAKE), typed, ZO_GroupFinder_GetGroupTitleViolationString(typed))
+        return
+    end
+    SayTitle(title, typed, voice, refused)
+    local trial = self:PickTrial(ev)
+    if not trial then
+        SetGroupFinderUserTypeGroupListingCategory(DRAFT, GROUP_FINDER_CATEGORY_CUSTOM)
+        UpdateGroupFinderUserTypeGroupListingOptions(DRAFT)
+        PickCustomSize(ev, state.groupCount)
+    end
+    if trial then
+        local playstyle = self:PickPlaystyle(ev)
+        if playstyle then SetGroupFinderUserTypeGroupListingPlaystyle(DRAFT, playstyle) end
+    end
+    SetGroupFinderUserTypeGroupListingRequiresVOIP(DRAFT, voice)
+    SetGroupFinderUserTypeGroupListingTitle(DRAFT, title)
+    SetGroupFinderUserTypeGroupListingDescription(DRAFT, description)
+    SetListingRoles(self:ListingRoles(state, trial ~= nil))
+    -- CP last, as in the game's own window.
+    local minCP = SetListingCP(ev.minCP or 0)
+    self.listingPending = true
+    self.listingCP = minCP
+    self.listingTrial = trial ~= nil
+    RequestCreateGroupListing()
+    local details = self:ListingDetails(trial, minCP)
     U.Print(GetString(SI_FURYSGUILDTOOLSET_ASKING_THE_GAME_TO_CREATE_THE), title, table.concat(details, "; "))
 end
 

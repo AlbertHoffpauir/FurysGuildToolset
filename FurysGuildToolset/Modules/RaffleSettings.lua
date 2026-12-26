@@ -192,13 +192,8 @@ function Raffle:OpenSettings()
     LibAddonMenu2:OpenToPanel(self.panel)
 end
 
--- Every control works on the raffle shown on the Raffle tab.
-function Raffle:SettingsControls()
+function Raffle:GeneralOptions()
     local sv = self.sv
-    local function R() return self:Cur() end
-    local function Locked() return R().draw ~= nil end
-    local function SalesLocked() return R().draw ~= nil or self:Started(R()) end
-    local names, ids = self:GuildChoices()
     return {
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_SELL_RAFFLE_TICKETS_FOR_GOLD_DEPOSITED) },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TURN_ON_THE_RAFFLE),
@@ -213,6 +208,12 @@ function Raffle:SettingsControls()
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ENDING_SOON_THE_LAST_HOURS), min = 1, max = 48, step = 1,
             tooltip = GetString(SI_FURYSGUILDTOOLSET_HOW_MANY_HOURS_BEFORE_THE_END),
           getFunc = LibFury.SvGet(sv, "soonHours"), setFunc = LibFury.SvSet(sv, "soonHours"), default = 12 },
+    }
+end
+
+function Raffle:ConfirmOptions()
+    local sv = self.sv
+    return {
         { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_TICKET_CONFIRMATIONS),
             tip = GetString(SI_FURYSGUILDTOOLSET_A_MAIL_TO_EACH_TICKET_HOLDER) },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TICKET_CONFIRMATIONS),
@@ -239,6 +240,12 @@ function Raffle:SettingsControls()
           getFunc = function() return sv.confirmBody ~= "" and sv.confirmBody or CONFIRM_BODY end,
           setFunc = function(v) sv.confirmBody = (zo_strtrim(v or "") == "" or v == CONFIRM_BODY) and "" or v end, default = CONFIRM_BODY,
           disabled = function() return not sv.confirm end },
+    }
+end
+
+function Raffle:ShowOptions()
+    local sv = self.sv
+    return {
         { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_DRAW_SHOW),
             tip = GetString(SI_FURYSGUILDTOOLSET_THE_COUNTDOWN_SPINNING_NAMES_AND_SOUNDS) },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_DRAW_SHOW),
@@ -264,12 +271,22 @@ function Raffle:SettingsControls()
         { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_REHEARSE_DRAW_SHOW),
             tooltip = GetString(SI_FURYSGUILDTOOLSET_PLAYS_THE_DRAW_SHOW_WITH_PRETEND),
           func = function() self:RehearseShow(self:Cur()) end },
+    }
+end
+
+-- Every control here works on the raffle shown on the Raffle tab.
+function Raffle:SaleOptions()
+    local function R() return self:Cur() end
+    local function Locked() return R().draw ~= nil end
+    local function SalesLocked() return R().draw ~= nil or self:Started(R()) end
+    local names, ids = self:GuildChoices()
+    return {
         { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_PRIZES_PRICE_AND_SALE_TIMES),
             tip = GetString(SI_FURYSGUILDTOOLSET_THE_RAFFLE_YOU_ARE_SETTING_UP) },
         { type = "description", title = GetString(SI_FURYSGUILDTOOLSET_SETTING_UP), text = function()
             local r = R()
             return string.format("%s (%s)%s", self:Name(r), self:StatusShort(r), self:Multi()
-                and string.format(GetString(SI_FURYSGUILDTOOLSET_RAFFLE_OF_SWITCH_WITH_NEW_OTHER), self:IndexOf(r), #sv.raffles) or "")
+                and string.format(GetString(SI_FURYSGUILDTOOLSET_RAFFLE_OF_SWITCH_WITH_NEW_OTHER), self:IndexOf(r), #self.sv.raffles) or "")
           end },
         { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_NAME_OPTIONAL),
             tooltip = GetString(SI_FURYSGUILDTOOLSET_SHOWN_IN_YOUR_LISTS_AND_CHAT),
@@ -315,6 +332,14 @@ function Raffle:SettingsControls()
             tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_A_CALENDAR_CLICK_A_DAY_2),
           func = function() self:PickEnd(R()) end, disabled = Locked },
     }
+end
+
+function Raffle:SettingsControls()
+    local controls = {}
+    for _, part in ipairs({ self:GeneralOptions(), self:ConfirmOptions(), self:ShowOptions(), self:SaleOptions() }) do
+        for _, option in ipairs(part) do controls[#controls + 1] = option end
+    end
+    return controls
 end
 
 function Raffle:IndexOf(r)

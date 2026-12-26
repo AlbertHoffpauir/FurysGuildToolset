@@ -5,32 +5,20 @@ local U = GT.Util
 local Recruit = GT.Recruit
 local WELCOME_TEXT, MAIL_SUBJECT, MAIL_BODY = Recruit.WELCOME_TEXT, Recruit.MAIL_SUBJECT, Recruit.MAIL_BODY
 
-function Recruit:BuildSettings(options)
+function Recruit:SettingChanged()
+    self:Listen()
+    GT.Report:RefreshIfShown()
+end
+
+function Recruit:AdOptions()
     local sv, d = self.sv, self.defaults
+    local function refresh() self:SettingChanged() end
     local names, ids = { GetString(SI_FURYSGUILDTOOLSET_YOUR_FIRST_GUILD) }, { 0 }
     for _, guildId in ipairs(U.GetGuildIds()) do
         names[#names + 1] = U.GuildName(guildId)
         ids[#ids + 1] = guildId
     end
-    local refresh = function() self:Listen(); GT.Report:RefreshIfShown() end
-    -- Which guild's welcome the boxes below edit (not saved; starts on the guild you recruit for).
-    local welcomeNames, welcomeIds = {}, {}
-    for _, guildId in ipairs(U.GetGuildIds()) do
-        welcomeNames[#welcomeNames + 1] = U.GuildName(guildId)
-        welcomeIds[#welcomeIds + 1] = guildId
-    end
-    local editing = self:GuildId()
-    local function W() return sv.welcomes[editing] end
-    local function SetW(key, v)
-        local w = sv.welcomes[editing]
-        if not w then
-            w = { on = false, text = WELCOME_TEXT, subject = MAIL_SUBJECT, body = MAIL_BODY }
-            sv.welcomes[editing] = w
-        end
-        w[key] = v
-    end
-    local function NotOn() local w = W(); return not (w and w.on) end
-    local controls = {
+    return {
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_HERE_STARTS_TURNED_OFF_CHAT) },
         { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_AUTO_RECRUIT) },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TURN_ON_AUTO_RECRUIT_ZONE_ADS),
@@ -74,6 +62,13 @@ function Recruit:BuildSettings(options)
           choicesValues = { "off", "post", "tour" },
           tooltip = GetString(SI_FURYSGUILDTOOLSET_ROTATES_THROUGH_YOUR_SAVED_ADS_SO),
           getFunc = LibFury.SvGet(sv, "adRotate"), setFunc = LibFury.SvSet(sv, "adRotate"), default = d.adRotate },
+    }
+end
+
+function Recruit:TourOptions()
+    local sv, d = self.sv, self.defaults
+    local function refresh() self:SettingChanged() end
+    return {
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_ZONE_COOLDOWN_MINUTES), min = 5, max = 240, step = 5,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_AFTER_YOU_POST_THE_AD_IN),
           getFunc = function() return sv.cooldownMinutes end, setFunc = function(v) sv.cooldownMinutes = v; refresh() end,
@@ -94,6 +89,13 @@ function Recruit:BuildSettings(options)
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TRAVEL_TO_MY_HOUSES_WHEN_NOBODY),
             tooltip = GetString(SI_FURYSGUILDTOOLSET_IF_NO_GUILDMATE_OR_FRIEND_IS),
           getFunc = LibFury.SvGet(sv, "useHouses"), setFunc = LibFury.SvSet(sv, "useHouses"), default = d.useHouses },
+    }
+end
+
+function Recruit:ScoreOptions()
+    local sv, d = self.sv, self.defaults
+    local function refresh() self:SettingChanged() end
+    return {
         { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_RECRUIT_SCOREBOARD) },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TURN_ON_THE_RECRUIT_SCOREBOARD),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_COUNTS_YOUR_AD_POSTS_AND_WHICH),
@@ -108,6 +110,13 @@ function Recruit:BuildSettings(options)
           tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_SCOREBOARD_ADDS_UP_THIS_MANY),
           getFunc = function() return sv.scoreDays end, setFunc = function(v) sv.scoreDays = v; refresh() end, default = d.scoreDays,
           disabled = function() return not sv.score end },
+    }
+end
+
+function Recruit:InviteOptions()
+    local sv, d = self.sv, self.defaults
+    local function refresh() self:SettingChanged() end
+    return {
         { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_INVITES_2) },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_INVITE_FROM_PLAYER_NAMES_IN_CHAT),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_A_PLAYER_S_NAME),
@@ -122,6 +131,13 @@ function Recruit:BuildSettings(options)
         { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_LEAD_KEYWORDS),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_SEPARATED_BY_COMMAS_WHOLE_WORDS_ONLY),
           getFunc = LibFury.SvGet(sv, "keywords"), setFunc = LibFury.SvSet(sv, "keywords"), default = d.keywords },
+    }
+end
+
+function Recruit:NewMemberOptions()
+    local sv, d = self.sv, self.defaults
+    local function refresh() self:SettingChanged() end
+    return {
         { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_NEW_MEMBERS) },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_JOIN_NOTICES),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_JOINS),
@@ -142,6 +158,30 @@ function Recruit:BuildSettings(options)
           getFunc = function() return sv.welcomeChat end, setFunc = function(v) sv.welcomeChat = v; refresh() end,
               default = d.welcomeChat },
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_WELCOME) },
+    }
+end
+
+function Recruit:WelcomeOptions()
+    local sv, d = self.sv, self.defaults
+    local function refresh() self:SettingChanged() end
+    -- Which guild's welcome the boxes below edit (not saved; starts on the guild you recruit for).
+    local welcomeNames, welcomeIds = {}, {}
+    for _, guildId in ipairs(U.GetGuildIds()) do
+        welcomeNames[#welcomeNames + 1] = U.GuildName(guildId)
+        welcomeIds[#welcomeIds + 1] = guildId
+    end
+    local editing = self:GuildId()
+    local function W() return sv.welcomes[editing] end
+    local function SetW(key, v)
+        local w = sv.welcomes[editing]
+        if not w then
+            w = { on = false, text = WELCOME_TEXT, subject = MAIL_SUBJECT, body = MAIL_BODY }
+            sv.welcomes[editing] = w
+        end
+        w[key] = v
+    end
+    local function NotOn() local w = W(); return not (w and w.on) end
+    return {
         { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_SETTINGS_FOR), choices = welcomeNames,
             choicesValues = welcomeIds,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_PICK_A_GUILD_TO_SEE_AND),
@@ -181,6 +221,14 @@ function Recruit:BuildSettings(options)
               default = MAIL_BODY,
           disabled = NotOn },
     }
+end
+
+function Recruit:BuildSettings(options)
+    local controls = {}
+    for _, part in ipairs({ self:AdOptions(), self:TourOptions(), self:ScoreOptions(), self:InviteOptions(), self:NewMemberOptions(),
+        self:WelcomeOptions() }) do
+        for _, option in ipairs(part) do controls[#controls + 1] = option end
+    end
     self:AppSettings(controls)   -- Applications log box
     -- On a page of its own, "Fury's Guild Toolset - Recruiting"; the main page points to it.
     self.panel = GT.Settings:AddPage("Recruit", GetString(SI_FURYSGUILDTOOLSET_RECRUITING), controls, true)
