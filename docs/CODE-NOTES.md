@@ -3,6 +3,22 @@
 Longer explanations of how the code works. They used to sit in the code as comments;
 the code keeps a short line and the full text lives here. Grouped by file, in file order.
 
+## Which file holds what
+
+The four biggest parts have one file per job. The first file of each holds the defaults and the start-up; the
+others load after it and share its table (GT.Raffle, GT.Events, GT.Recruit, GT:GetModule("trader")).
+
+- Raffle: Raffle.lua (raffles, history and mail reading, dates), RaffleRouting (which raffle a payment is for),
+  RaffleTickets, RaffleDraw, RaffleShow (draw show), RafflePosts (chat and Discord), RaffleConfirm (mails),
+  RaffleTab, RaffleSettings.
+- Events: Events.lua, EventsTime (start times), EventsParse (reading a sheet), EventsSheet (who is who), EventsTab,
+  EventsInput (the text window), EventsInvite, EventsDiscord, EventsFinder (Group Finder), EventsMail (weekly mail),
+  EventsSettings.
+- Trader: TraderWeek.lua (the numbers), TraderWeekLists (Weeks, Member sales, Traders), TraderWeekViews (the other
+  views), TraderWeekBids, TraderWeekMail (congratulations, top ten), TraderWeekTab.
+- Recruiting: Recruit.lua (start-up and bar), RecruitAds, RecruitTour, RecruitJoins (invites and welcomes),
+  RecruitScore, RecruitTab, RecruitSettings.
+
 ## Core/Actions.lua
 
 Above `local GT = FurysGuildToolset`:
@@ -696,6 +712,8 @@ Written from the ESO API and the ZOS UI source. What the game lets an addon do h
 Off on a new install.
 ```
 
+## Modules/EventsTime.lua
+
 Above `local MONTHS = { jan = 1, feb = 2, mar = 3, apr = 4, may = 5, jun = 6, jul = 7, aug = 8, sep = 9, oc`:
 
 ```text
@@ -708,6 +726,8 @@ The event's start time as a timestamp. Reads:
   a Discord time code: "<t:1795000000:F>".
 No time zone: your own. No year: the one that puts it closest to now. nil when it can't be read.
 ```
+
+## Modules/EventsParse.lua
 
 Above `local LABELS = { time = true, duration = true, ["repeat"] = true, ["repeats"] = true, ["when"] = tru`:
 
@@ -724,6 +744,8 @@ Any guild's sheet, not only sesh posts.
   "R Plar: @Revan (Cantgetright86)", "DD" for an open slot). A boss-by-boss layout that
   repeats the roles without names only counts the first set.
 ```
+
+## Modules/EventsSheet.lua
 
 Above `local GUESS_MIN = 5`:
 
@@ -757,6 +779,8 @@ Normal, read the same way as the Group Finder listing). nil when the post names 
 the title already names it.
 ```
 
+## Modules/EventsInput.lua
+
 Above `function Events:LookupAccount(account)`:
 
 ```text
@@ -775,6 +799,8 @@ The game's own autocomplete (ZO_AutoComplete, the one under the mail "To" box), 
 of people you recently mailed, whispered or met (AUTO_COMPLETE_FLAG_RECENT). Each line shows
 where the name comes from. Up, Down and Tab or a click pick one; Enter saves.
 ```
+
+## Modules/EventsInvite.lua
 
 Above `function Events:CodeWindow()`:
 
@@ -798,6 +824,8 @@ one before {code} up to "or" go: "Type {code} into guild chat or whisper {me}." 
 {me}!". With no "or" after it, the sentence (or its part after the last comma) goes.
 ```
 
+## Modules/EventsDiscord.lua
+
 Above `local DISCORD_MAX = 2000`:
 
 ```text
@@ -815,6 +843,8 @@ the report" box, in the form he types by hand: "vLC Friday Fun Run with nUber".
 ESO Logs did not fill in its {zone}/{progressDescription} tags for ESO logs,
  so GT writes the trial itself.
 ```
+
+## Modules/EventsFinder.lua
 
 Above `function Events.WantsVeteran(ev)`:
 
@@ -845,7 +875,7 @@ becomes "a, b, c"; a line like "THERE ARE REQUIREMENTS" takes the list under it 
 The first line is left out when it's the title again in capitals. Cut at a word to the limit.
 ```
 
-Above `local typed = title`:
+Above `local function ListingTitle(ev, typed, voice, pickedTrial)`:
 
 ```text
 Tidy the title instead of refusing it: digits and symbols out, cut to the limit. If the
@@ -1129,6 +1159,8 @@ saved history (no server requests) of each guild a raffle takes bank deposits in
 oldest deposit kept, and hands over the deposits the raffle is missing.
 ```
 
+## Modules/RaffleRouting.lua
+
 Above `function Raffle:Routing()`:
 
 ```text
@@ -1142,6 +1174,8 @@ until every mailed gold piece is passed on. In time order: each counted mail add
 you hold, and each counted bank deposit of yours first pays that off (passed[d]); only the
 rest of the deposit is yours. 100,000g mailed, then 101,000g deposited = 1,000g for you.
 ```
+
+## Modules/RaffleTickets.lua
 
 Above `function Raffle:NumberByTime(r, byName, price)`:
 
@@ -1163,6 +1197,8 @@ again. The first time a raffle is seen, the numbers it shows right then are save
 Returns the number of tickets in the draw.
 ```
 
+## Modules/RaffleDraw.lua
+
 Above `if self.sv.show then`:
 
 ```text
@@ -1171,6 +1207,8 @@ are drawn when you click Start in it, so the show can sit on screen (on stream) 
 The report window hides during the show, so its list doesn't give the winners away, and
 comes back on the Raffle tab when the show ends.
 ```
+
+## Modules/RaffleShow.lua
 
 Above `local SHOW_NAME = "FurysGuildToolset_RaffleShow"`:
 
@@ -1197,6 +1235,8 @@ opts.after: called once a started show ends (or is closed). Default: back to the
 opts.rehearsal: a practice run: the title says so.
 opts.waiting: what the prize line says while waiting.
 ```
+
+## Modules/RaffleConfirm.lua
 
 Above `local CONFIRM_SUBJECT = GetString(SI_FURYSGUILDTOOLSET_OUT_CONFIRM_SUBJECT)`:
 
@@ -1248,6 +1288,29 @@ chat is added to the game's menu the first time that switch is on (a hook can't 
 so it checks the switch each time). Called at login and whenever one of these switches changes.
 ```
 
+## Modules/RecruitAds.lua
+
+Above `local AD_WATCH_MS = 1000`:
+
+```text
+The ad goes into the chat box's text first (zone channel), then the box opens.
+If the game window isn't in front (alt-tabbed during the load screen), opening can't take
+the keyboard, and the box can sit "open" without it, so Enter never reaches it. The text is
+already in the box either way, and the watch below closes a box that has no keyboard, keeping
+the text: pressing Enter then opens chat with the ad ready to post.
+```
+
+Above `local function Plain(text)`:
+
+```text
+Your own zone message that matches the ad starts that zone's cooldown, and moves the tour on.
+Compares chat text by what it says: links become their names, colors and extra spaces go,
+case doesn't matter. The game can send a posted message back with links or spacing
+written a little differently from how it was typed.
+```
+
+## Modules/RecruitTour.lua
+
 Above `function Recruit:NotTourZone()`:
 
 ```text
@@ -1267,25 +1330,6 @@ dungeon, delve, group dungeon, trial or any other instance has a different zone 
 zone is only its parent), so they are skipped. People a jump already failed on this
 session are left out too.
 Returns a list of { kind =, name =, houseId = } (empty when there's no way in).
-```
-
-Above `local AD_WATCH_MS = 1000`:
-
-```text
-The ad goes into the chat box's text first (zone channel), then the box opens.
-If the game window isn't in front (alt-tabbed during the load screen), opening can't take
-the keyboard, and the box can sit "open" without it, so Enter never reaches it. The text is
-already in the box either way, and the watch below closes a box that has no keyboard, keeping
-the text: pressing Enter then opens chat with the ad ready to post.
-```
-
-Above `local function Plain(text)`:
-
-```text
-Your own zone message that matches the ad starts that zone's cooldown, and moves the tour on.
-Compares chat text by what it says: links become their names, colors and extra spaces go,
-case doesn't matter. The game can send a posted message back with links or spacing
-written a little differently from how it was typed.
 ```
 
 Above `function Recruit:ToggleTour()`:
@@ -1318,6 +1362,8 @@ answer for two different people in a row): the trip waits a few seconds, or unti
 clears, and tries the same person again, up to MAX_TRIP_WAITS times. (Before it gave up and asked you to press the Next zone key.)
 ```
 
+## Modules/RecruitJoins.lua
+
 Above `local function NameList(names)`:
 
 ```text
@@ -1328,6 +1374,8 @@ One welcome for everyone. While a welcome this put in the chat box is
 still there unsent (Enter clears the box; clicking away closes it but keeps the text), the next
 join in that guild is added to it: "Welcome @A, @B and @C". Too long for chat = a link instead.
 ```
+
+## Modules/RecruitScore.lua
 
 Above `local function AdKey(text)`:
 
@@ -1446,7 +1494,7 @@ order: it only shows what the game and your guild's own history say, and checks 
 mechanics (a planned bid that isn't in yet, an amount that differs from your plan, two bids
 at the same amount, a bid that isn't on your list, a bank that can't cover them).
 
-The Trader tab shows it (views Bids and Bid history, Modules/TraderWeek.lua). Your lists sit
+The Trader tab shows it (views Bids and Bid history, Modules/TraderWeekBids.lua). Your lists sit
 with the trader week totals, once for all your accounts on this megaserver.
 ```
 
@@ -1572,14 +1620,7 @@ Before, every line was its own bid: a raise counted as a second winning bid, and
 whose refund was not read yet counted as won and was added to the cost.
 ```
 
-Above `local MAX_CHAT = 350`:
-
-```text
-Guild chat shout-outs
-The addon can't send chat itself: it puts the text in the guild chat box and you press
-Enter. A long top ten is split into parts; each part goes in the box after you send the one
-before it.
-```
+## Modules/TraderWeekLists.lua
 
 Above `local TRADER_COLUMNS = {`:
 
@@ -1588,6 +1629,17 @@ Rows: traders view
 One row per trader you held, for as many weeks in a row as you held it, so you can see
 whether the revenue at each trader (tax plus member deposits) paid for it, and compare one
 trader with the next.
+```
+
+## Modules/TraderWeekMail.lua
+
+Above `local MAX_CHAT = 350`:
+
+```text
+Guild chat shout-outs
+The addon can't send chat itself: it puts the text in the guild chat box and you press
+Enter. A long top ten is split into parts; each part goes in the box after you send the one
+before it.
 ```
 
 ## Settings.lua

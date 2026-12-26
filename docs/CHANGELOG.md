@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.26.01
+- The four biggest files (Raffle, Events, Trader and Recruit) are split into smaller ones, one per part, so problems are quicker to find and fix. Everything looks and works as before, and your settings stay as they are.
+
 ## 2026.12.25.04
 - The hints in the search box ("Search names or items") and in the reason box of the kick and blacklist window are now in your game's language. They were always in English.
 - Long guild notes, zone ads and Guild Crier messages are shortened between two letters. In Russian, Japanese and Chinese the last letter could turn into a broken sign.
