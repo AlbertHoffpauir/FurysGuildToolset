@@ -178,7 +178,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - **Vista: Rangos y permisos:** elige un rango en el desplegable **Rango** para ver cada permiso que tiene, cada uno con una casilla. Haz clic en un permiso para activarlo o desactivarlo para ese rango. **Editar rango** renombra el rango, cambia su icono, lo mueve, añade un rango debajo o lo borra si nadie lo tiene. Cada cambio pregunta primero y luego guarda todos los rangos a la vez, como el juego. **Exportar / copiar** da cada rango frente a cada permiso.
 - Cada parte necesita el mismo permiso de rango que en el juego (editar el mensaje del día, editar Sobre nosotros, editar el reclutamiento, editar los permisos del gremio, liberar recursos de AvA). Sin él, los cuadros son de solo lectura.
 - También nuevo en otras pestañas: las filas de Los malos tienen **Editar nota de lista negra** y **Quitar de la lista negra**; Reclutar > Solicitudes tiene **Cancelar invitación** en las invitaciones aún sin respuesta; Miembros tiene **Hacer jefe del gremio** para el jefe del gremio, sobre alguien un rango por debajo (pregunta dos veces).
-- Comunicaciones > Correo de gremio tiene un desplegable **Vista**: **Correos activos** (cada correo de gremio aún en circulación, con clic derecho Leer, Copiar en un mensaje nuevo y Borrar), **Crear un mensaje nuevo** (escribe y envía cualquier correo de gremio a los rangos que elijas) y **Eventos semanales** (el correo del calendario de sesh).
+- Comunicaciones > Correo de gremio tiene un desplegable **Vista**: **Correos activos** (cada correo de gremio aún en circulación, con Leer, Editar, Copiar y Borrar en cada fila), **Crear un mensaje nuevo** (escribe y envía cualquier correo de gremio a los rangos que elijas) y **Eventos semanales** (el correo del calendario de sesh). **Editar** abre un correo enviado; **Reemplazar correo** envía después el cambiado y borra el antiguo, porque el juego no puede cambiar un correo ya enviado. Todos lo reciben como un correo nuevo.
 
 ## Avisos del banco
 
@@ -431,9 +431,9 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 
 **Configúralo**
 
-- En la página de ajustes del **Crier**, sustituye los mensajes de ejemplo y los 19 consejos para jugadores nuevos por los tuyos, añade secciones y ajusta el canal y el peso en la rotación de cada sección.
+- Todo lo de un mensaje está en la pestaña **Comunicaciones**, **Mensajes guardados**. Sustituye los mensajes de ejemplo y los 19 consejos para jugadores nuevos por los tuyos: **Editar** abre un mensaje junto a la lista (texto, sección, canal, rotación, mover, copiar, borrar), **Mensaje nuevo** o **Añadir mensaje** empieza uno, y el menú **Sección** renombra, mueve, pone un prefijo o borra una sección entera.
 - Opcional: un **Recordatorio de rotación** cada X minutos. Mantiene su ritmo tras cerrar sesión y recargar.
-- Añadir un mensaje o una sección no recarga la interfaz, así que puedes añadir varios seguidos. Elige el canal y el peso en la rotación del mensaje nuevo junto al cuadro Añadir. Cada uno está en el menú y en la rotación al momento, y aparece en la página de ajustes después de escribir `/reloadui`.
+- Los cambios están en el menú y en la rotación en cuanto haces clic en **Guardar**, sin recargar la interfaz. La página de ajustes del **Crier** tiene las opciones para todos los mensajes: gremio, menú aparte, recordatorio, e importar o restablecer la lista inicial.
 - Las actualizaciones nunca sustituyen tus mensajes. **Importar consejos nuevos** añade consejos de una versión más reciente.
 
 ## Reclutamiento

@@ -176,7 +176,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - **View: Ranks and permissions:** pick a rank in the **Rank** drop-down to see every permission it has, each with a check box. Click a permission to turn it on or off for that rank. **Edit rank** renames the rank, changes its icon, moves it, adds a rank below it or deletes it if nobody holds it. Every change asks first, then saves all ranks at once, like the game. **Export / copy** gives every rank against every permission.
 - Each part needs the same rank permission as in the game (Edit Message of the Day, Edit About Us, Edit Recruitment, Edit Guild Permissions, Release AvA Resource). Without it, the boxes are read-only.
 - Also new on other tabs: Bad Guys rows have **Edit blacklist note** and **Remove from blacklist**; Recruit > Applications has **Cancel invite** on invites not answered yet; Members has **Make guild master** for the guild master, on someone one rank below (asks twice).
-- Communications > Guild mail has a **View** drop-down: **Active mails** (every guild mail still out, with right-click Read, Copy into a new message and Delete), **Create a new message** (write and send any guild mail to the ranks you pick) and **Weekly events** (the sesh calendar mail).
+- Communications > Guild mail has a **View** drop-down: **Active mails** (every guild mail still out, with Read, Edit, Copy and Delete on each row), **Create a new message** (write and send any guild mail to the ranks you pick) and **Weekly events** (the sesh calendar mail). **Edit** opens a mail that is out; **Replace mail** then sends the changed one and deletes the old one, because the game can't change a mail after it is sent. Everyone gets it as a new mail.
 
 ## Bank alerts
 
@@ -429,9 +429,9 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 **Set it up**
 
-- On the **Crier** settings page, replace the sample messages and the 19 tips for newer players with your own, add sections, and set each section's channel and rotation weight.
+- Everything about a message is on the **Communications** tab, **Saved messages**. Replace the sample messages and the 19 tips for newer players with your own: **Edit** opens a message beside the list (text, section, channel, rotation, move, copy, delete), **New message** or **Add message** starts one, and the **Section** menu renames, moves, prefixes or deletes a whole section.
 - Optional: a **Rotation reminder** every X minutes. It keeps its timing across logouts and reloads.
-- Adding a message or a section doesn't reload the UI, so you can add several in a row. Pick the new message's channel and rotation weight next to the Add box. Each one is in the menu and the rotation right away, and shows on the settings page after you type `/reloadui`.
+- Changes are in the menu and the rotation as soon as you click **Save**, without a UI reload. The **Crier** settings page holds the options for all messages: guild, pop-out menu, reminder, and import or reset of the starting list.
 - Updates never replace your messages. **Import new tips** adds tips from a newer version.
 
 ## Recruiting

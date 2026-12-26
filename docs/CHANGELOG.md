@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.26.02
+- Communications > Saved messages: everything about a message is on the page now. **Edit** opens it beside the list with its text, section, channel, rotation, Move up, Move down, Copy and Delete. **New message** and **Add message** write a new one, and the **Section** menu renames, moves, prefixes or deletes a whole section. There is a search box. Clicking a message still puts it in chat, and your messages and your place in the rotation carry over.
+- Changing messages never reloads the UI anymore. Deleting still asks first.
+- The Crier settings page keeps the options for all messages: guild, pop-out menu, rotation reminder, and import or reset of the starting list.
+- Communications > Guild mail > Active mails: **Read**, **Edit**, **Copy** and **Delete** are buttons on every row. They are still in the right-click menu too.
+- **Edit** is new for guild mails. It opens the mail with its text and ranks, and **Replace mail** sends the changed one and deletes the old one. The game can't change a mail that is already out, so everyone gets it as a new mail. If it can't be sent, your text stays in the box.
+- Size: the Saved messages page is new; the message boxes it replaces are gone from the settings page.
+
 ## 2026.12.26.01
 - The four biggest files (Raffle, Events, Trader and Recruit) are split into smaller ones, one per part, so problems are quicker to find and fix. Everything looks and works as before, and your settings stay as they are.
 

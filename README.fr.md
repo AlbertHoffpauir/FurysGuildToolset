@@ -178,7 +178,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 - **Affichage : Rangs et permissions :** choisissez un rang dans la liste déroulante **Rang** pour voir chacune de ses permissions, chacune avec une case à cocher. Cliquez sur une permission pour l'activer ou la désactiver pour ce rang. **Modifier le rang** renomme le rang, change son icône, le déplace, ajoute un rang en dessous ou le supprime si personne ne l'a. Chaque changement demande d'abord, puis enregistre tous les rangs d'un coup, comme le jeu. **Exporter / copier** donne chaque rang face à chaque permission.
 - Chaque partie demande la même permission de rang que dans le jeu (Modifier le message du jour, Modifier la description, Modifier le recrutement, Modifier les permissions de guilde, Release AvA Resource). Sans elle, les cases sont en lecture seule.
 - Nouveau aussi dans d'autres onglets : les lignes de Méchants ont **Modifier la note de liste noire** et **Retirer de la liste noire** ; Recruter > Candidatures a **Annuler l'invitation** pour les invitations pas encore acceptées ; Membres a **Nommer maître de guilde** pour le maître de guilde, sur quelqu'un un rang en dessous (demande deux fois).
-- Communications > Courrier de guilde a une liste déroulante **Affichage** : **Courriers actifs** (chaque courrier de guilde encore en circulation, avec au clic droit Lire, Copier dans un nouveau message et Supprimer), **Créer un nouveau message** (écrire et envoyer n'importe quel courrier de guilde aux rangs que vous choisissez) et **Événements de la semaine** (le courrier du calendrier sesh).
+- Communications > Courrier de guilde a une liste déroulante **Affichage** : **Courriers actifs** (chaque courrier de guilde encore en circulation, avec Lire, Modifier, Copier et Supprimer sur chaque ligne), **Créer un nouveau message** (écrire et envoyer n'importe quel courrier de guilde aux rangs que vous choisissez) et **Événements de la semaine** (le courrier du calendrier sesh). **Modifier** ouvre un courrier envoyé ; **Remplacer le courrier** envoie ensuite le nouveau et supprime l'ancien, car le jeu ne peut pas changer un courrier déjà envoyé. Tout le monde le reçoit comme un nouveau courrier.
 
 ## Alertes de banque
 
@@ -431,9 +431,9 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 **La configurer**
 
-- Sur la page de paramètres **Crier**, remplacez les messages d'exemple et les 19 astuces pour nouveaux joueurs par les vôtres, ajoutez des sections, et réglez le canal et le poids de rotation de chaque section.
+- Tout ce qui concerne un message se trouve dans l'onglet **Communications**, **Messages enregistrés**. Remplacez les messages d'exemple et les 19 astuces pour nouveaux joueurs par les vôtres : **Modifier** ouvre un message à côté de la liste (texte, section, canal, rotation, déplacer, copier, supprimer), **Nouveau message** ou **Ajouter** en commence un, et le menu **Section** renomme, déplace, préfixe ou supprime toute une section.
 - En option : un **Rappel de rotation** toutes les X minutes. Il garde son rythme malgré les déconnexions et les rechargements.
-- Ajouter un message ou une section ne recharge pas l'interface, vous pouvez donc en ajouter plusieurs à la suite. Choisissez le canal et le poids de rotation du nouveau message à côté de la zone Ajouter. Chacun est tout de suite dans le menu et dans la rotation, et apparaît sur la page de paramètres après que vous avez tapé `/reloadui`.
+- Les changements sont dans le menu et la rotation dès que vous cliquez sur **Enregistrer**, sans recharger l'interface. La page de paramètres **Crier** contient les options communes : guilde, menu détaché, rappel, et import ou réinitialisation de la liste de départ.
 - Les mises à jour ne remplacent jamais vos messages. **Importer les nouvelles astuces** ajoute les astuces d'une version plus récente.
 
 ## Recrutement

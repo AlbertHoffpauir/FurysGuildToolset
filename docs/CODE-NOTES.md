@@ -18,6 +18,11 @@ others load after it and share its table (GT.Raffle, GT.Events, GT.Recruit, GT:G
   views), TraderWeekBids, TraderWeekMail (congratulations, top ten), TraderWeekTab.
 - Recruiting: Recruit.lua (start-up and bar), RecruitAds, RecruitTour, RecruitJoins (invites and welcomes),
   RecruitScore, RecruitTab, RecruitSettings.
+- Guild Crier: Crier.lua (sending, rotation, pop-out menu, the Communications tab), CrierList (every change to the
+  message list), CrierEditor (one message, on a draft), CrierTab.lua/.xml (the Saved messages page), CrierSettings
+  (reminder and options), Messages.lua (the starting list).
+- Guild mail: GuildMail.lua (Active mails, Create a new message), GuildMailEdit (replace a mail that is out),
+  EventsMail (weekly events).
 
 ## Core/Actions.lua
 
@@ -278,12 +283,8 @@ Above `local GT = FurysGuildToolset`:
 ```text
 Fury's Guild Crier - settings panel (LibAddonMenu-2.0) and rotation reminder
 
-Edits to text, channel and weight apply right away and update the menu.
-Deleting and renaming change the layout of this panel, which LibAddonMenu can
-only rebuild with a UI reload, so those reload, always after a Confirm / Cancel pop-up.
- Adding does not:
-a new message goes into the menu and rotation at once and shows on this panel
-after the next /reloadui, so you can add several in a row.
+The messages are managed on Communications > Saved messages (CrierTab.lua, CrierEditor.lua, CrierList.lua).
+Import and Reset act at once, without a UI reload.
 ```
 
 Above `local CHECK_MS = 15000`:
@@ -295,15 +296,6 @@ A check every 15 seconds fires the reminder once the interval has passed since
 the last one. If it came due while you were offline, it fires soon after login.
 ```
 
-Above `local liveBoxes, liveBoxCount = {}, 0`:
-
-```text
-Character counters that count while you type. LibAddonMenu builds the controls when the panel first opens; each
-box gets a reference name, and once the controls exist its label is updated on every
-keystroke. onText(text), when given, also keeps the typed text (used by the Add boxes, so
-Add works without clicking out of the box first).
-```
-
 ## Crier/Messages.lua
 
 Above `local GT = FurysGuildToolset`:
@@ -312,10 +304,10 @@ Above `local GT = FurysGuildToolset`:
  FURY'S GUILD CRIER - DEFAULT MESSAGE LIST
  This is the STARTING list. Once the addon has loaded, your messages
  live in the addon's saved settings and you edit them in game:
- Settings > Addons > Fury's Guild Toolset - Crier (or /crier settings).
+ /fgt crier (the Communications tab), Saved messages.
  Changes made here only show up in game if you use "Import new
- messages", "Import new tips" or "Reset to Messages.lua" in that
- settings panel.
+ messages", "Import new tips" or "Reset to Messages.lua" on the
+ Crier settings page.
 
  cat    = the heading it shows under in the menu.
           Headings appear in the order they first show up below.
@@ -329,7 +321,7 @@ Above `local GT = FurysGuildToolset`:
           weight 3 comes up 3x as often as weight 1.
 
  These are generic SAMPLES. Replace them with your guild's own messages in
- the Crier settings. Updating the addon never replaces the messages you
+ Saved messages. Updating the addon never replaces the messages you
  already have; only "Reset to Messages.lua" does.
 
  Placeholders you can use in text:
@@ -344,6 +336,19 @@ Above `local GT = FurysGuildToolset`:
       { cat = "Rules", text = [[Type "/help" for info]] },
   - ESO chat max is 350 characters. /crier list flags anything longer.
   - After editing, type /reloadui in game.
+```
+
+## Modules/GuildMailEdit.lua
+
+```text
+The game can only send, list and delete guild mails, so Edit = a new mail + the old one deleted.
+Order: with a free slot (5 per guild) the new mail goes out first and the old one is deleted after, so a refused
+send leaves everything as it was. With all 5 in use the old one has to go first; if the new one is then refused,
+the text is still in the saved draft and Replace mail tries again.
+No answer from the game within 15 seconds: the edit stays open. If the new mail did go out after all, the next
+Replace mail sees it (AlreadyOut) and only deletes the old one, so nobody gets it twice.
+The unsent draft that was in the boxes is kept aside (sv.anyMail.kept) and comes back after the edit.
+A replaced weekly events mail is noted with the new text, so the next weekly mail still deletes it.
 ```
 
 ## FurysGuildToolset.lua

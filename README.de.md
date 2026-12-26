@@ -178,7 +178,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - **Ansicht: Ränge und Berechtigungen:** wähle einen Rang in der Auswahlliste **Rang**, um jede seiner Berechtigungen zu sehen, jede mit einem Kontrollkästchen. Klicke auf eine Berechtigung, um sie für diesen Rang ein- oder auszuschalten. **Rang bearbeiten** benennt den Rang um, ändert sein Symbol, verschiebt ihn, fügt einen Rang darunter hinzu oder löscht ihn, wenn niemand ihn hat. Jede Änderung fragt erst und speichert dann alle Ränge auf einmal, wie im Spiel. **Export / Kopieren** liefert jeden Rang gegen jede Berechtigung.
 - Jeder Teil braucht dieselbe Rangberechtigung wie im Spiel (Nachricht des Tages ändern, Gildenbeschreibung ändern, Gildenausschreibung bearbeiten, Gildenrechte bearbeiten, Allianzbetriebe freigeben). Ohne sie sind die Felder schreibgeschützt.
 - Ebenfalls neu in anderen Reitern: Zeilen in Bösewichte haben **Notiz auf der Ausschlussliste bearbeiten** und **Von Ausschlussliste entfernen**; Rekrutieren > Bewerbungen hat **Einladung zurückziehen** bei noch nicht beantworteten Einladungen; Mitglieder hat **Zum Gildenmeister machen** für den Gildenmeister, bei jemandem einen Rang darunter (fragt zweimal).
-- Kommunikation > Gildennachricht hat eine Auswahlliste **Ansicht**: **Aktive Nachrichten** (jede noch ausstehende Gildennachricht, mit Rechtsklick Lesen, In neue Nachricht kopieren und Löschen), **Neue Nachricht erstellen** (eine beliebige Gildennachricht an die gewählten Ränge schreiben und senden) und **Wöchentliche Ereignisse** (die Kalendernachricht von sesh).
+- Kommunikation > Gildennachricht hat eine Auswahlliste **Ansicht**: **Aktive Nachrichten** (jede noch ausstehende Gildennachricht, mit Lesen, Ändern, Kopieren und Löschen in jeder Zeile), **Neue Nachricht erstellen** (eine beliebige Gildennachricht an die gewählten Ränge schreiben und senden) und **Wöchentliche Ereignisse** (die Kalendernachricht von sesh). **Ändern** öffnet eine gesendete Nachricht; **Nachricht ersetzen** sendet dann die geänderte und löscht die alte, weil das Spiel eine gesendete Nachricht nicht ändern kann. Alle bekommen sie als neue Nachricht.
 
 ## Bankalarme
 
@@ -431,9 +431,9 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 **Einrichten**
 
-- Ersetze auf der Einstellungsseite **Crier** die Beispielnachrichten und die 19 Tipps für neuere Spieler durch deine eigenen, füge Abschnitte hinzu und lege für jeden Abschnitt Kanal und Rotationsgewicht fest.
+- Alles zu einer Nachricht steht im Reiter **Kommunikation**, **Meine Nachrichten**. Ersetze die Beispielnachrichten und die 19 Tipps für neuere Spieler durch deine eigenen: **Ändern** öffnet eine Nachricht neben der Liste (Text, Abschnitt, Kanal, Rotation, Verschieben, Kopieren, Löschen), **Neue Nachricht** oder **Hinzufügen** beginnt eine neue, und das Menü **Abschnitt** benennt einen ganzen Abschnitt um, verschiebt ihn, setzt ein Präfix oder löscht ihn.
 - Optional: eine **Rotationserinnerung** alle X Minuten. Sie behält ihren Takt über Logouts und Neuladen hinweg.
-- Das Hinzufügen einer Nachricht oder eines Abschnitts lädt die UI nicht neu, du kannst also mehrere nacheinander hinzufügen. Wähle Kanal und Rotationsgewicht der neuen Nachricht neben dem Feld Hinzufügen. Jede ist sofort im Menü und in der Rotation und erscheint auf der Einstellungsseite, nachdem du `/reloadui` eingegeben hast.
+- Änderungen sind sofort nach **Speichern** im Menü und in der Rotation, ohne die UI neu zu laden. Die Einstellungsseite **Crier** enthält die Optionen für alle Nachrichten: Gilde, eigenes Menü, Erinnerung sowie Import oder Zurücksetzen der Startliste.
 - Updates ersetzen nie deine Nachrichten. **Neue Tipps importieren** fügt Tipps aus einer neueren Version hinzu.
 
 ## Rekrutierung

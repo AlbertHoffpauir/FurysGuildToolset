@@ -177,11 +177,70 @@ SI_FURYSGUILDTOOLSET_CURRENTLY_GUILD_N_USE_FCRIER_GUILD	chat line, %s guild slot
 SI_FURYSGUILDTOOLSET_ROTATION_RESET	chat line | no limit | crier rotation
 SI_FURYSGUILDTOOLSET_PAUSED_THE_OLD_STANDALONE_FURY_S	settings description and Communications tab text | long, wraps | old standalone addon
 SI_FURYSGUILDTOOLSET_FURY_S_GUILD_CRIER_IS_PART	row text in the Communications tab | wraps | old standalone addon
-SI_FURYSGUILDTOOLSET_TAG_ROTATION_X	message tag in a row, %s section and channel, %s rotation weight | short | guild crier rotation
-SI_FURYSGUILDTOOLSET_NO_MESSAGES_YET_ADD_SOME_IN	row text in the Communications tab | wraps | guild crier
-SI_FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_EVERY	Guild Crier summary line, %s minutes | n/a | crier reminder
-SI_FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_OFF	Guild Crier summary line | n/a | crier reminder
 SI_FURYSGUILDTOOLSET_SAVED_MESSAGES	section button under the tabs, width 170 px | tight, ~20 chars | guild crier
+SI_FURYSGUILDTOOLSET_EDIT	button on a row | ~10 chars (84 px) | edit a saved message or a guild mail
+SI_FURYSGUILDTOOLSET_CR_NEW	button and title | ~22 chars | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_NEW_TIP	tooltip | no limit | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_ADD	button on a section row | ~16 chars | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_ADD_TIP	tooltip | no limit | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_SECTION	button on a section row, opens a menu | ~12 chars | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_SECTION_TIP	tooltip | no limit | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_EDIT_TIP	tooltip | no limit | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_EDIT_MESSAGE	title | ~25 chars | guild crier, editor on the right
+SI_FURYSGUILDTOOLSET_CR_PUT_GUILD	button, puts {guild} in the text | ~18 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_PUT_GUILD_TIP	tooltip | keep {guild} | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_PUT_NEWEST	button, puts {new} in the text | ~18 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_PUT_NEWEST_TIP	tooltip | keep {new} | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_SAVE	button | ~20 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_SAVE_TIP	tooltip | no limit | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_UNDO	button | ~22 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_UNDO_TIP	tooltip | no limit | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_UP_TIP	tooltip | no limit | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_DOWN_TIP	tooltip | no limit | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_COPY_TIP	tooltip | no limit | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_DELETE_TIP	tooltip | no limit | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_DELETE_ASK	pop-up question, %s message text | no limit | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_UNSAVED	pop-up title | ~40 chars | unsaved changes (saved message or guild mail)
+SI_FURYSGUILDTOOLSET_CR_UNSAVED_ASK	pop-up question | no limit | unsaved changes (saved message or guild mail)
+SI_FURYSGUILDTOOLSET_CR_THROW_AWAY	pop-up button | ~18 chars | unsaved changes
+SI_FURYSGUILDTOOLSET_CR_SECTION_DROP	drop-down label, the section name follows | ~12 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_SECTION_DROP_TIP	tooltip | no limit | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_NEW_SECTION	drop-down choice | ~22 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_NEW_SECTION_TIP	tooltip | no limit | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_CHANNEL_DROP	drop-down label, the channel follows | ~10 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_ROTATION_DROP	drop-down label, Off or a number follows | ~12 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_ROTATION_OFF	drop-down choice | ~6 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_ROTATION_X	list column, %d weight 1 to 5 | ~14 chars | guild crier, saved messages list
+SI_FURYSGUILDTOOLSET_CR_NEVER	small line | ~60 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_ONLY_ONE	small line | ~60 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_EVERY	small line, %d number of posts | ~60 chars | guild crier editor
+SI_FURYSGUILDTOOLSET_CR_SEARCH	hint in the search box | ~25 chars | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_EMPTY	text in the empty list | ~90 chars | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_NONE_FOUND	text in the empty list | ~90 chars | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_RENAME_ASK	pop-up text, %s section | no limit | guild crier, section menu
+SI_FURYSGUILDTOOLSET_CR_PREFIX_ASK	pop-up text, %s section | no limit | guild crier, section menu
+SI_FURYSGUILDTOOLSET_CR_DELETE_SECTION	menu entry and pop-up title | ~30 chars | guild crier, section menu
+SI_FURYSGUILDTOOLSET_CR_DELETE_SECTION_ASK	pop-up question, %s section, %d messages in it | no limit | guild crier, section menu
+SI_FURYSGUILDTOOLSET_CR_SUMMARY_ON	top line of the page, %s minutes | ~110 chars | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_SUMMARY_OFF	top line of the page | ~110 chars | guild crier, saved messages page
+SI_FURYSGUILDTOOLSET_CR_SETTINGS_INTRO	settings page text | no limit | guild crier settings, top
+SI_FURYSGUILDTOOLSET_CR_OPEN_MESSAGES	settings button | ~30 chars | guild crier settings, top
+SI_FURYSGUILDTOOLSET_CR_OPEN_MESSAGES_TIP	tooltip | no limit | guild crier settings, top
+SI_FURYSGUILDTOOLSET_MAIL_READ	button on a row | ~10 chars (84 px) | guild mail list
+SI_FURYSGUILDTOOLSET_MAIL_EDIT	right-click menu | ~35 chars | guild mail list
+SI_FURYSGUILDTOOLSET_MAIL_EDIT_TIP	tooltip | no limit | guild mail list
+SI_FURYSGUILDTOOLSET_MAIL_REPLACE	button | ~22 chars | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_REPLACE_TIP	tooltip | no limit | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_REPLACE_TITLE	pop-up title | ~40 chars | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_REPLACE_ASK	pop-up question, %s guild, %s ranks, %s subject | no limit | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_CANCEL_EDIT	button | ~22 chars | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_CANCEL_EDIT_TIP	tooltip | no limit | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_EDITING	top line of the page, %s guild, %s subject | ~100 chars | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_NOTHING_CHANGED	chat line | no limit | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_REPLACED	chat line, %s guild | no limit | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_REPLACED_OLD_LEFT	chat line, %s guild, %s reason | no limit | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_NOT_SENT_OLD_STAYS	chat line, %s reason | no limit | guild mail, while editing
+SI_FURYSGUILDTOOLSET_MAIL_NOT_SENT_OLD_GONE	chat line, %s reason | no limit | guild mail, while editing
 SI_FURYSGUILDTOOLSET_YOUR_GUILD_ZONE_AND_WHISPER_MESSAGES	tooltip on the section button | wraps | guild crier
 SI_FURYSGUILDTOOLSET_GUILD_MAIL	section button under the tabs, width 150 px | tight, ~18 chars | guild mail
 SI_FURYSGUILDTOOLSET_GUILD_MAIL_EVERY_MAIL_STILL_OUT	tooltip on the section button | wraps | guild mail and sesh calendar events
@@ -206,56 +265,16 @@ SI_FURYSGUILDTOOLSET_CHARACTERS	settings label suffix | ~20 chars | chat message
 SI_FURYSGUILDTOOLSET_REMINDER_NEXT_ROTATION_MESSAGE_LOADED_INTO	chat line | no limit | crier reminder
 SI_FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD	center screen alert | one line, ~60 chars | crier reminder
 SI_FURYSGUILDTOOLSET_TIME_FOR_A_GUILD_MESSAGE_USE	chat line | no limit | crier reminder
-SI_FURYSGUILDTOOLSET_DOES_NOT_RELOAD_THE_UI_THE	settings warning | long, wraps | crier settings add message
-SI_FURYSGUILDTOOLSET_ADDED_TO_IT_S_IN_THE	chat line | no limit | crier settings add message
-SI_FURYSGUILDTOOLSET_CHARACTERS_2	settings label for a message edit box (prefix is its name) | ~45 chars | chat message length
-SI_FURYSGUILDTOOLSET_COUNT_LABEL_TOO_LONG	counter label, %s the label with the count, then a red warning | short | chat message length
-SI_FURYSGUILDTOOLSET_NEW_MESSAGES_ARE_IN_THE_FCRIER	settings description | long, wraps | crier settings add message
 SI_FURYSGUILDTOOLSET_GUILD_1	settings drop-down entry when no guilds | short | guild picker
-SI_FURYSGUILDTOOLSET_EDIT_THE_MESSAGE_THEN_CLICK_OUTSIDE	settings tooltip | long, wraps | Guild Crier chat ads, message editor ({new} {guild} placeholders)
-SI_FURYSGUILDTOOLSET_CHANNEL	settings dropdown label (half width) | ~20 chars | Guild Crier chat ads, chat channel
 SI_FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED	settings tooltip | long, wraps | Guild Crier chat ads, chat channel choice
-SI_FURYSGUILDTOOLSET_ROTATION_WEIGHT	settings slider label (half width) | ~20 chars, wraps | Guild Crier chat ads, how often a message comes up
 SI_FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME	settings tooltip | long, wraps | Guild Crier chat ads, rotation weight
 SI_FURYSGUILDTOOLSET_DELETE_MESSAGE	settings button (half width) and confirm title | ~14 chars, cut off | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_DELETE_MESSAGE_PREVIEW	button tooltip, %s message preview | short | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_ASKS_FIRST_THEN_DELETES_THIS_MESSAGE	settings button warning | long, wraps | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_DELETE_THIS_MESSAGE_FOR_GOOD_RELOADS	confirm text, %s message preview in quotes | no limit | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_RENAME_THIS_SECTION	settings editbox label (half width) | ~20 chars, wraps | Guild Crier chat ads, message sections
-SI_FURYSGUILDTOOLSET_APPLY_RENAME	settings button (half width) | ~14 chars, cut off | Guild Crier chat ads, message sections
-SI_FURYSGUILDTOOLSET_RENAMES_THIS_SECTION_TO_THE_NAME	settings tooltip | long, wraps | Guild Crier chat ads, message sections
-SI_FURYSGUILDTOOLSET_ASKS_FIRST_THEN_RELOADS_THE_UI	settings button warning | long, wraps | Guild Crier chat ads
 SI_FURYSGUILDTOOLSET_RENAME_SECTION	confirm dialog title | ~30 chars | Guild Crier chat ads, message sections
-SI_FURYSGUILDTOOLSET_RENAME_THE_SECTION_TO_THIS_RELOADS	confirm dialog text | no limit | Guild Crier chat ads, message sections
-SI_FURYSGUILDTOOLSET_PREFIX_FOR_EVERY_MESSAGE	settings editbox label (half width) | ~20 chars, wraps | Guild Crier chat ads, text put before each message
-SI_FURYSGUILDTOOLSET_TEXT_TO_PUT_IN_FRONT_OF	settings tooltip | long, wraps | Guild Crier chat ads, message prefix
 SI_FURYSGUILDTOOLSET_ADD_PREFIX	settings button (half width) and confirm title | ~14 chars, cut off | Guild Crier chat ads, message prefix
-SI_FURYSGUILDTOOLSET_PUTS_THE_TEXT_TYPED_ON_THE	settings tooltip | long, wraps | Guild Crier chat ads, message prefix
-SI_FURYSGUILDTOOLSET_TYPE_THE_PREFIX_FIRST_THEN_CLICK	chat line | no limit | Guild Crier chat ads, message prefix
 SI_FURYSGUILDTOOLSET_EVERY_MESSAGE_IN_ALREADY_STARTS_WITH	chat line (%s section, %s prefix) | no limit | Guild Crier chat ads
 SI_FURYSGUILDTOOLSET_PUT_IN_FRONT_OF_MESSAGE_S	confirm dialog text (%s prefix, %d count, %s section) | no limit | Guild Crier chat ads
 SI_FURYSGUILDTOOLSET_OF_THEM_WILL_BE_LONGER_THAN	fragment: appended to the confirm text above | no limit | Guild Crier chat ads, chat length limit
-SI_FURYSGUILDTOOLSET_ADDED_TO_MESSAGE_S_IN	chat line (%s prefix, %d count, %s section) | no limit | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_ADD_A_MESSAGE_TO	settings editbox label, char count added after (%s = section) | ~40 chars, wraps | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_TYPE_THE_NEW_MESSAGE_PICK_ITS	settings tooltip | long, wraps | Guild Crier chat ads, new message
-SI_FURYSGUILDTOOLSET_CHANNEL_FOR_THE_NEW_MESSAGE	settings dropdown label (half width) | ~20 chars, wraps | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_GUILD_POSTS_TO_THE_GUILD_PICKED_2	settings tooltip | long, wraps | Guild Crier chat ads, chat channel choice
-SI_FURYSGUILDTOOLSET_ROTATION_WEIGHT_FOR_THE_NEW_MESSAGE	settings slider label (half width) | ~20 chars, wraps | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_N0_MENU_ONLY_HIGHER_NUMBERS_COME_2	settings tooltip | long, wraps | Guild Crier chat ads, rotation weight
 SI_FURYSGUILDTOOLSET_ADD	confirm dialog button (add a rank; also watchlist add) | ~14 chars | guild ranks (guess)
-SI_FURYSGUILDTOOLSET_ADDS_THE_MESSAGE_TYPED_ABOVE_TO	settings tooltip | long, wraps | Guild Crier chat ads, Add button
-SI_FURYSGUILDTOOLSET_TYPE_THE_MESSAGE_FIRST_THEN_CLICK	chat line | no limit | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES	chat line (%d length, %d chat limit) | no limit | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_ADD_A_NEW_SECTION	settings submenu name | one line, ~40 chars | Guild Crier chat ads, message sections
-SI_FURYSGUILDTOOLSET_SECTION_NAME	settings editbox label | ~40 chars | Guild Crier chat ads, message sections
-SI_FURYSGUILDTOOLSET_N0_MENU_ONLY	settings tooltip | long, wraps | Guild Crier chat ads, rotation weight
-SI_FURYSGUILDTOOLSET_FIRST_MESSAGE	settings editbox label, char count added after | ~40 chars | Guild Crier chat ads, new section
-SI_FURYSGUILDTOOLSET_ADD_SECTION	settings button (full width) | ~30 chars, cut off | Guild Crier chat ads, message sections
-SI_FURYSGUILDTOOLSET_CREATES_A_NEW_SECTION_WITH_THE	settings tooltip | long, wraps | Guild Crier chat ads, message sections
-SI_FURYSGUILDTOOLSET_GIVE_THE_NEW_SECTION_A_NAME	chat line | no limit | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_A_SECTION_NEEDS_AT_LEAST_ONE	chat line | no limit | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_ADDED_TO_THE_NEW_SECTION	chat line, %s new section name, %d count | no limit | Guild Crier chat ads
-SI_FURYSGUILDTOOLSET_OPEN_THE_MENU_WITH_CRIER_OR	settings description text | long, wraps | Guild Crier chat ads, how to use
 SI_FURYSGUILDTOOLSET_GENERAL	settings header | one line, ~40 chars | Guild Crier chat ads
 SI_FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO	settings header tooltip | long, wraps | Guild Crier chat ads
 SI_FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO_2	settings dropdown label | ~40 chars | Guild Crier chat ads, target guild
@@ -273,7 +292,6 @@ SI_FURYSGUILDTOOLSET_ON_THE_REMINDER_PUTS_THE_NEXT	settings tooltip | long, wrap
 SI_FURYSGUILDTOOLSET_RESTART_ROTATION	settings button (half width) under Rotation reminder | ~14 chars, cut off | Guild Crier chat ads
 SI_FURYSGUILDTOOLSET_START_THE_ROTATION_OVER_FROM_THE	settings tooltip | long, wraps | Guild Crier chat ads, rotation
 SI_FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE	settings label for chat line style options (guess) | ~40 chars | Guild Crier chat ads, reminder chat line
-SI_FURYSGUILDTOOLSET_MESSAGES	settings header | one line, ~40 chars | Guild Crier chat ads
 SI_FURYSGUILDTOOLSET_DEFAULTS_MESSAGES_LUA	settings submenu name | one line, ~40 chars | Guild Crier chat ads, default message list file
 SI_FURYSGUILDTOOLSET_MESSAGES_LUA_HOLDS_THE_STARTING_LIST	settings description text | long, wraps | Guild Crier chat ads, default message list
 SI_FURYSGUILDTOOLSET_IMPORT_NEW_MESSAGES	settings button (half width) and confirm title | ~14 chars, cut off | Guild Crier chat ads, default message list
