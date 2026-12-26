@@ -88,9 +88,9 @@ function U.FormatDuration(seconds)
     if seconds < 3600 then
         return string.format("%dm", math.floor(seconds / 60))
     elseif seconds < 86400 * 2 then
-        return string.format("%.1fh", seconds / 3600)
+        return GT.Theme.Fmt("%.1fh", seconds / 3600)
     end
-    return string.format("%.1fd", seconds / 86400)
+    return GT.Theme.Fmt("%.1fd", seconds / 86400)
 end
 
 function U.FormatAgo(timestamp)

@@ -2746,7 +2746,7 @@ function Raffle:TabRows()
                 Raffle.NumbersText(b.ranges),
                 b.gold > 0 and U.FormatGold(b.gold) or "",
                 b.refund > 0 and U.FormatGold(b.refund) or "",
-                tally.total > 0 and string.format("%.1f%%", b.tickets * 100 / tally.total) or "",
+                tally.total > 0 and GT.Theme.Fmt("%.1f%%", b.tickets * 100 / tally.total) or "",
                 b.last > 0 and U.FormatDate(b.last) or "",
                 self:RowResult(r, b),
             },

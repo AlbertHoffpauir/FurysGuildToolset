@@ -3562,5 +3562,7 @@ SI_FURYSGUILDTOOLSET_SH7_5_3 = "Chaque guilde a ses propres limites dans réglag
 SI_FURYSGUILDTOOLSET_SH7_6 = "Ouvre la fenêtre avec tous vos onglets de guilde.",
 SI_FURYSGUILDTOOLSET_SH7_7 = "Ouvre la page avec les limites de chaque guilde.",
 SI_FURYSGUILDTOOLSET_SH7_8 = "Ouvre les réglages de Guild Toolset. Chaque fonction y a son propre cadre.",
+SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "Écrivez ce que la personne a fait",
+SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "Chercher noms ou objets",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

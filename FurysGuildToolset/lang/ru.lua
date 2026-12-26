@@ -3562,5 +3562,7 @@ SI_FURYSGUILDTOOLSET_SH7_5_3 = "У каждой гильдии свои пред
 SI_FURYSGUILDTOOLSET_SH7_6 = "Открывает окно со всеми вкладками гильдий.",
 SI_FURYSGUILDTOOLSET_SH7_7 = "Открывает страницу с пределами каждой гильдии.",
 SI_FURYSGUILDTOOLSET_SH7_8 = "Открывает настройки Guild Toolset. У каждой функции там свой раздел.",
+SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "Напишите, что произошло",
+SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "Поиск имён и предметов",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

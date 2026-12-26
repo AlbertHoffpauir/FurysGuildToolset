@@ -107,7 +107,7 @@
                     <Anchor point="RIGHT" relativeTo="$(parent)Settings" relativePoint="LEFT" offsetX="-12" />
                     <Edge edgeSize="2" />
                     <Controls>
-                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="Search names or items">
+                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS">
                             <Anchor point="TOPLEFT" offsetX="8" offsetY="5" />
                             <Anchor point="BOTTOMRIGHT" offsetX="-30" offsetY="-4" />
                             <OnTextChanged>FurysGuildToolset.Report.OnSearchChanged(self)</OnTextChanged>

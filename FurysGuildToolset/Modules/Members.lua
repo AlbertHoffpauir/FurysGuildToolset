@@ -1281,12 +1281,15 @@ function Members:MembersTabExportLines(tab)
         local rec = self:GetRankInfo(m.guildId, m.name)
         local oldest = self.sv.oldest[m.guildId]
         local since = (rec and rec.changed) and FormatDay(rec.changed) or (oldest and ("before " .. FormatDay(oldest)) or "")
+        -- check-ok decimal-marks: the export writes numbers the English way
         local daysAt = (rec and rec.changed) and string.format("%.1f", (now - rec.changed) / DAY) or ""
         local joined = (rec and rec.joined) and FormatDay(rec.joined) or (oldest and ("before " .. FormatDay(oldest)) or "")
+        -- check-ok decimal-marks: the export writes numbers the English way
         local daysIn = (rec and rec.joined) and string.format("%.1f", (now - rec.joined) / DAY) or ""
         local promoted = (rec and rec.promoted) and FormatDay(rec.promoted) or ""
         lines[#lines + 1] = table.concat({ U.GuildName(m.guildId), m.name, m.rankName, self:StatusName(m), m.character,
             self:AllianceName(m), self:ClassName(m), m.level or 0, m.championPoints or 0, m.zone, joined, daysIn, since, daysAt, promoted,
+            -- check-ok decimal-marks: the export writes numbers the English way
             m.online and "online" or FormatDay(m.lastOnline), string.format("%.1f", m.offlineSecs / DAY), OneLine(m.note) }, "\t")
     end
     return lines
@@ -1305,8 +1308,10 @@ function Members:InactiveTabExportLines()
         local rec = self:GetRankInfo(m.guildId, m.name)
         local oldest = self.sv.oldest[m.guildId]
         local joined = (rec and rec.joined) and FormatDay(rec.joined) or (oldest and ("before " .. FormatDay(oldest)) or "")
+        -- check-ok decimal-marks: the export writes numbers the English way
         local daysIn = (rec and rec.joined) and string.format("%.1f", (now - rec.joined) / DAY) or ""
         lines[#lines + 1] = table.concat({ U.GuildName(m.guildId), m.name, m.rankName, FormatDay(m.lastOnline),
+            -- check-ok decimal-marks: the export writes numbers the English way
             string.format("%.1f", m.offlineSecs / DAY), m.limitDays, joined, daysIn, OneLine(m.note) }, "\t")
     end
     return lines

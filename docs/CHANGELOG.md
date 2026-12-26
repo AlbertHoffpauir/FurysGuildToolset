@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.25.04
+- The hints in the search box ("Search names or items") and in the reason box of the kick and blacklist window are now in your game's language. They were always in English.
+- Long guild notes, zone ads and Guild Crier messages are shortened between two letters. In Russian, Japanese and Chinese the last letter could turn into a broken sign.
+- Times like 12.5h and percentages use your language's decimal mark (12,5h in German). Exports stay as they were.
+- Needs LibFury 2026.12.25.05.
+
 ## 2026.12.25.03
 - New **Start here** guide: 7 steps in plain words instead of 12, about 2 minutes. Each step has one idea, the real switches with a short line under each, and a button to try things. Dots show where you are, and Skip goes to the last step. The last step shows what is on and what is off. The first and the last step have a button for the intro video. Nothing was removed: what left the guide is still in the settings.
 

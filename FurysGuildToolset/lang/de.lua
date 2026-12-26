@@ -3562,5 +3562,7 @@ SI_FURYSGUILDTOOLSET_SH7_5_3 = "Jede Gilde hat eigene Limits in Einstellungen vo
 SI_FURYSGUILDTOOLSET_SH7_6 = "Öffnet das Fenster mit allen Gildenreitern.",
 SI_FURYSGUILDTOOLSET_SH7_7 = "Öffnet die Seite mit den eigenen Limits jeder Gilde.",
 SI_FURYSGUILDTOOLSET_SH7_8 = "Öffnet die Einstellungen von Guild Toolset. Jede Funktion hat dort ein eigenes Feld.",
+SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "Schreib, was die Person getan hat",
+SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "Namen oder Dinge suchen",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

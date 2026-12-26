@@ -3562,5 +3562,7 @@ SI_FURYSGUILDTOOLSET_SH7_5_3 = "每个公会都有自己的上限，在 Guild To
 SI_FURYSGUILDTOOLSET_SH7_6 = "打开包含所有公会标签页的窗口。",
 SI_FURYSGUILDTOOLSET_SH7_7 = "打开写有每个公会上限的页面。",
 SI_FURYSGUILDTOOLSET_SH7_8 = "打开 Guild Toolset 设置。每个功能在那里都有自己的框。",
+SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "输入对方做了什么",
+SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "搜索名称或物品",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

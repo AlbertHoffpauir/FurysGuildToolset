@@ -3562,5 +3562,7 @@ SI_FURYSGUILDTOOLSET_SH7_5_3 = "Cada gremio tiene sus propios límites en ajuste
 SI_FURYSGUILDTOOLSET_SH7_6 = "Abre la ventana con todas las pestañas de tus gremios.",
 SI_FURYSGUILDTOOLSET_SH7_7 = "Abre la página con los límites de cada gremio.",
 SI_FURYSGUILDTOOLSET_SH7_8 = "Abre los ajustes de Guild Toolset. Cada función tiene allí su propio cuadro.",
+SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "Escribe lo que hizo",
+SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "Buscar nombres u objetos",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

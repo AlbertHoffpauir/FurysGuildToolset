@@ -919,6 +919,7 @@ function BankWatch:GetNoteLine(case)
     local day = (os.date("%b %d", case.lastTs):gsub(" 0", " "))
     local text
     if case.kind == "gold" then
+        -- check-ok number-marks: the guild note is one English sentence
         text = string.format("Bank %s: took %s gold", day, ZO_CommaDelimitNumber(case.total))
     else
         local r = self:GetCaseReturns(case)
@@ -928,6 +929,7 @@ function BankWatch:GetNoteLine(case)
     local status = NOTE_STATUS[case.status]
     if case.status == "demoted" and case.autoDemoted then
         local _, demoteAt = self:GetThresholds(case.kind, case.guildId)
+        -- check-ok number-marks: the guild note is one English sentence
         status = string.format("Auto-demoted (limit %s %s)", case.kind == "gold" and ZO_CommaDelimitNumber(demoteAt) .. " gold"
             or tostring(demoteAt),
             self:PeriodLabel(case.guildId, true))

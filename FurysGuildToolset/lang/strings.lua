@@ -3571,5 +3571,7 @@ SI_FURYSGUILDTOOLSET_SH7_5_3 = "Each guild has its own limits in Guild Toolset s
 SI_FURYSGUILDTOOLSET_SH7_6 = "Opens the window with all your guild tabs.",
 SI_FURYSGUILDTOOLSET_SH7_7 = "Opens the page with each guild's own limits.",
 SI_FURYSGUILDTOOLSET_SH7_8 = "Opens Guild Toolset settings. Every feature has its own box there.",
+SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "Type what they did",
+SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "Search names or items",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

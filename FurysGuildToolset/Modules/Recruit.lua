@@ -557,8 +557,7 @@ end
 local function Short(text, size)
     size = size or 60
     text = zo_strtrim((tostring(text or ""):gsub("|H[^|]*|h(.-)|h", "%1"):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s+", " ")))
-    if #text > size then text = text:sub(1, size - 3) .. "..." end
-    return text
+    return LibFury.Cut(text, size, "...")
 end
 
 function Recruit:UseAd(n, quiet)
@@ -1406,7 +1405,7 @@ end
 -- "4.0" posts for each join, or "-" with no joins yet.
 local function PerJoin(posts, joins)
     if joins == 0 or posts == 0 then return "-" end
-    return string.format("%.1f", posts / joins)
+    return GT.Theme.Fmt("%.1f", posts / joins)
 end
 
 -- "3 zone match, 1 by time", or "-" with no joins yet.

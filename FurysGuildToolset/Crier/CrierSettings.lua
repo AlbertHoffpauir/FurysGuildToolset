@@ -31,9 +31,7 @@ local function IndexOf(msg)
 end
 
 local function Preview(text)
-    local t = text or ""
-    if #t > 45 then t = t:sub(1, 45) .. "..." end
-    return t
+    return LibFury.Cut(text or "", 45, "...")
 end
 
 local function LengthLabel(m)

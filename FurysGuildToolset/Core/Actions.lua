@@ -66,9 +66,7 @@ function Actions.MemberNote(guildId, displayName)
     local index = GetGuildMemberIndexFromDisplayName(guildId, displayName)
     if not index then return "" end
     local _, note = GetGuildMemberInfo(guildId, index)
-    note = zo_strtrim(note or "")
-    if #note > 300 then note = note:sub(1, 300) .. "..." end
-    return note
+    return LibFury.Cut(zo_strtrim(note or ""), 300, "...")
 end
 
 -- The warning line added to a kick confirm, or "" when they have no note.

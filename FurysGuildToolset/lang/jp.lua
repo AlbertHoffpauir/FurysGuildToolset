@@ -3562,5 +3562,7 @@ SI_FURYSGUILDTOOLSET_SH7_5_3 = "ギルドごとの上限は Guild Toolset の設
 SI_FURYSGUILDTOOLSET_SH7_6 = "ギルドのタブがすべて入ったウィンドウを開きます。",
 SI_FURYSGUILDTOOLSET_SH7_7 = "ギルドごとの上限のページを開きます。",
 SI_FURYSGUILDTOOLSET_SH7_8 = "Guild Toolset の設定を開きます。機能ごとにボックスがあります。",
+SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "何をしたかを入力",
+SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "名前やアイテムを検索",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
