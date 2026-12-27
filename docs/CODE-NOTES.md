@@ -22,7 +22,7 @@ others load after it and share its table (GT.Raffle, GT.Events, GT.Recruit, GT:G
   message list), CrierEditor (one message, on a draft), CrierTab.lua/.xml (the Saved messages page), CrierSettings
   (reminder and options), Messages.lua (the starting list).
 - Guild mail: GuildMail.lua (Active mails, Create a new message), GuildMailEdit (replace a mail that is out),
-  EventsMail (weekly events).
+  EventsMail (weekly events), EventsMailFit (trims a weekly mail over the 700 characters).
 
 ## Core/Actions.lua
 

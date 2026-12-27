@@ -1261,6 +1261,10 @@ SI_FURYSGUILDTOOLSET_YOU_DON_T_HAVE_THE_GUILD	chat line, %s = guild name | no li
 SI_FURYSGUILDTOOLSET_THE_MAIL_IS_EMPTY_PASTE_THE	chat line | no limit | guild events mail
 SI_FURYSGUILDTOOLSET_THE_SUBJECT_IS_TOO_LONG_OF	chat line, %d = length, %d = max | no limit | guild mail subject
 SI_FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF	chat line, %d = length, %d = max; Show: Next 7 days names a drop-down | no limit | guild events mail
+SI_FURYSGUILDTOOLSET_FIT_LEFT_OUT	line under the weekly mail, %s = a list of the three names below | ~90 chars with the names | guild mail over the 700 character limit
+SI_FURYSGUILDTOOLSET_FIT_EMPTY_DAYS	name in the line above | ~20 chars | days without events
+SI_FURYSGUILDTOOLSET_FIT_DAY_COLORS	name in the line above | ~20 chars | colors of the day headings
+SI_FURYSGUILDTOOLSET_FIT_ICON	name in the line above | ~20 chars | icon beside the mail's heading
 SI_FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S	chat line | no limit | guild events mail
 SI_FURYSGUILDTOOLSET_TO_SUBJECT	confirm dialog body: guild, ranks, subject, mail text | no limit | guild mail send
 SI_FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS	appended to the confirm dialog body, %s = date like Dec 14 | no limit | guild events mail
