@@ -25,7 +25,7 @@
 *銀行、名簿、トレーダー、募集、抽選、イベント。ウィンドウ1つで、ルールはあなたが決めます。*  
 FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
-**動画チュートリアル:** ツールセットは初めてですか？ 私の動画で、すべての使い方を見てください。[YouTube で見る](https://www.youtube.com/live/IoDgDIp34fA)（英語）。  
+**動画チュートリアル:** ツールセットは初めてですか？ 私の動画で、すべての使い方を見てください。[YouTube で見る](https://www.youtube.com/live/Mu5XLmR2MXA)（英語）。  
 
 **ギルドを動かし続けるリーダーとオフィサーのために作りました。** ギルドの銀行、名簿、トレーダー、ギルドストアを見張り、対応が必要なことがあれば知らせ、1～2回のクリックで対処できるようにします。宣伝、募集、新メンバーの歓迎、抽選の運営、Discord のサインアップ（sesh や任意のサインアップシート）からのギルドイベントの枠埋めも手伝います。  
 

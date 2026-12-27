@@ -25,7 +25,7 @@
 *银行、花名册、商人、招募、抽奖和活动。一个窗口，你的规则。*  
 FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
-**视频教程：** 第一次用这个工具集？在我的视频里看看一切怎么用。[在 YouTube 上观看](https://www.youtube.com/live/IoDgDIp34fA)。  
+**视频教程：** 第一次用这个工具集？在我的视频里看看一切怎么用。[在 YouTube 上观看](https://www.youtube.com/live/Mu5XLmR2MXA)。  
 
 **为维持公会运转的会长和管理员而做。** 它监视你的公会银行、花名册、商人和公会商店，在有事需要你处理时告诉你，并让你点一两下就能处理。它还能帮你打广告、招募、欢迎新成员、举办抽奖，以及根据 Discord 报名（sesh 或任何报名表）为公会活动补满人手。  
 

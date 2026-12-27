@@ -11,8 +11,8 @@
 
 An officer's toolkit for the people who keep a guild running. It watches your guild banks, rosters and trader, tells you when something needs you, and lets you deal with it in a click or two. Everything starts turned off, so you switch on only what you want.
 
-[CENTER][YOUTUBE]IoDgDIp34fA[/YOUTUBE]
-[SIZE="1"][URL="https://youtube.com/live/IoDgDIp34fA"]Watch it on YouTube[/URL][/SIZE][/CENTER]
+[CENTER][YOUTUBE]Mu5XLmR2MXA[/YOUTUBE]
+[SIZE="1"][URL="https://youtube.com/live/Mu5XLmR2MXA"]Watch it on YouTube[/URL][/SIZE][/CENTER]
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Why players use it[/B][/COLOR][/FONT][/SIZE]
 [IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysGuildToolset/main/docs/images/divider.png[/IMG]

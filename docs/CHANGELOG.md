@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.26.05
+- New intro video. **Watch the intro video** on the first and the last step of Start here opens it.
+
 ## 2026.12.26.04
 - Communications > Saved messages: the rows no longer run up behind the guild drop-down and the "Whisper to" box when you scroll.
 - The Save button there is dark while there is nothing to save, so its word can be read.

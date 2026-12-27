@@ -25,7 +25,7 @@
 *Banque, membres, marchand, recrutement, tombolas et événements. Une seule fenêtre, vos règles.*  
 FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
-**Tutoriel vidéo :** nouveau dans la boîte à outils ? Voyez comment tout fonctionne dans ma vidéo. [La regarder sur YouTube](https://www.youtube.com/live/IoDgDIp34fA) (en anglais).  
+**Tutoriel vidéo :** nouveau dans la boîte à outils ? Voyez comment tout fonctionne dans ma vidéo. [La regarder sur YouTube](https://www.youtube.com/live/Mu5XLmR2MXA) (en anglais).  
 
 **Conçu pour les chefs et les officiers qui font tourner une guilde.** Il surveille vos banques de guilde, vos listes de membres, votre marchand et votre boutique de guilde, vous prévient quand quelque chose demande votre attention, et vous laisse vous en occuper en un ou deux clics. Il vous aide aussi à faire de la publicité, recruter, accueillir les nouveaux membres, organiser des tombolas et remplir vos événements de guilde à partir des inscriptions Discord (sesh ou n'importe quelle feuille d'inscription).  
 

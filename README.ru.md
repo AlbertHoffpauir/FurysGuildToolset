@@ -25,7 +25,7 @@
 *Банк, состав, торговец, набор, лотереи и события. Одно окно, ваши правила.*  
 АДДОНЫ FURY   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
-**Видеоурок:** впервые пользуетесь набором? Посмотрите в моём видео, как всё работает. [Смотреть на YouTube](https://www.youtube.com/live/IoDgDIp34fA) (на английском).  
+**Видеоурок:** впервые пользуетесь набором? Посмотрите в моём видео, как всё работает. [Смотреть на YouTube](https://www.youtube.com/live/Mu5XLmR2MXA) (на английском).  
 
 **Для лидеров и офицеров, на которых держится гильдия.** Аддон следит за банками гильдий, составом, торговцем и магазином гильдии, сообщает, когда что-то требует вашего внимания, и позволяет разобраться с этим в один-два щелчка. Он также помогает давать объявления, набирать игроков, приветствовать новых участников, проводить лотереи и заполнять события гильдии по записям из Discord (sesh или любой лист записи).  
 

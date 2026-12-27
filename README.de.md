@@ -25,7 +25,7 @@
 *Bank, Mitgliederliste, Gildenhändler, Rekrutierung, Verlosungen und Ereignisse. Ein Fenster, deine Regeln.*  
 FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
-**Video-Tutorial:** Neu beim Toolset? Sieh in meinem Video, wie alles funktioniert. [Auf YouTube ansehen](https://www.youtube.com/live/IoDgDIp34fA).  
+**Video-Tutorial:** Neu beim Toolset? Sieh in meinem Video, wie alles funktioniert. [Auf YouTube ansehen](https://www.youtube.com/live/Mu5XLmR2MXA).  
 
 **Gemacht für die Anführer und Offiziere, die eine Gilde am Laufen halten.** Es beobachtet deine Gildenbanken, Mitgliederlisten, deinen Gildenhändler und den Gildenladen, sagt dir, wenn etwas deine Aufmerksamkeit braucht, und lässt dich das mit ein, zwei Klicks erledigen. Es hilft dir auch beim Werben, Rekrutieren, Begrüßen neuer Mitglieder, bei Verlosungen und beim Füllen deiner Gildenereignisse aus Discord-Anmeldungen (sesh oder eine beliebige Anmeldeliste).  
 

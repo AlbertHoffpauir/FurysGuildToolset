@@ -25,7 +25,7 @@
 *Banco, lista de miembros, comerciante, reclutamiento, sorteos y eventos. Una ventana, tus reglas.*  
 FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
-**Videotutorial:** ¿nuevo en el conjunto de herramientas? Mira cómo funciona todo en mi vídeo. [Verlo en YouTube](https://www.youtube.com/live/IoDgDIp34fA) (en inglés).  
+**Videotutorial:** ¿nuevo en el conjunto de herramientas? Mira cómo funciona todo en mi vídeo. [Verlo en YouTube](https://www.youtube.com/live/Mu5XLmR2MXA) (en inglés).  
 
 **Hecho para los líderes y oficiales que mantienen un gremio en marcha.** Vigila los bancos de tus gremios, las listas de miembros, el comerciante y la tienda del gremio, te avisa cuando algo necesita tu atención y te deja resolverlo con uno o dos clics. También te ayuda a anunciarte, reclutar, dar la bienvenida a los nuevos miembros, organizar sorteos y llenar los eventos de tu gremio a partir de las inscripciones de Discord (sesh o cualquier hoja de inscripción).  
 
