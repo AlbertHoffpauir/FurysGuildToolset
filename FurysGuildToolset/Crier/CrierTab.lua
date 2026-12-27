@@ -178,8 +178,18 @@ function Tab:Build(parent)
     Tab.list = list
     self.empty = GT.Theme.EmptyState("FurysGuildToolset_CrierTabEmpty", list)
     self.root = root
-    -- The page gets its final height after the first draw, and changes with the window.
-    root:SetHandler("OnRectHeightChanged", function() self:Refresh() end)
+    -- The game keeps the height a list had when it was first drawn, measured from the bottom, so in a
+    -- lower window the rows ran up behind the bar. They hang from the top now, FitList sets the height.
+    self.contents = list:GetNamedChild("Contents")
+    self.contents:ClearAnchors()
+    self.contents:SetAnchor(TOPLEFT, list, TOPLEFT, 0, 0)
+    self.contents:SetAnchor(TOPRIGHT, list, TOPRIGHT, -ZO_SCROLL_BAR_WIDTH, 0)
+    list:SetHandler("OnRectHeightChanged", function() self:Refresh() end)
+end
+
+function Tab:FitList()
+    local height = self.list:GetHeight()
+    if height > 0 then self.contents:SetHeight(height) end
 end
 
 function Tab:RefreshBar()
@@ -221,6 +231,7 @@ function Tab:FillList()
             rows[#rows + 1] = ZO_ScrollList_CreateDataEntry(MESSAGE_ROW, { msg = m, stripe = i % 2 == 0 })
         end
     end
+    self:FitList()
     ZO_ScrollList_Commit(self.list)
     local nothing
     if #rows == 0 then

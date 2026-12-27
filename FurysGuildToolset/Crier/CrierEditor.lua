@@ -238,7 +238,10 @@ function Editor:Update()
     local length = #GC.CleanText(self.draft.text)
     self.count:SetText(string.format(GetString(length > GC.MAX_CHAT and SI_FURYSGUILDTOOLSET_CHARACTERS_TOO_LONG
         or SI_FURYSGUILDTOOLSET_CHARACTERS), length, GC.MAX_CHAT))
-    self.save:SetEnabled(self:CanSave())
+    local canSave = self:CanSave()
+    self.save:SetEnabled(canSave)
+    -- Bright only when it can be clicked: grey words can't be read on the bright fill.
+    GT.Theme.SkinButton(self.save, canSave and "main" or nil)
     self.undo:SetEnabled(self:IsDirty())
 end
 

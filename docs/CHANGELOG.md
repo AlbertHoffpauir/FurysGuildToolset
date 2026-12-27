@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.26.04
+- Communications > Saved messages: the rows no longer run up behind the guild drop-down and the "Whisper to" box when you scroll.
+- The Save button there is dark while there is nothing to save, so its word can be read.
+
 ## 2026.12.26.03
 - The weekly guild mail makes itself fit. When it comes out over the game's 700 characters, days without events are left out first, then the colors of the day headings, then the icon. Your events and notes are never cut, and the line under the mail says what was left out. A mail that already fits looks as before.
 - The "mail is too long" message no longer suggests Next 7 days when that is already picked.
