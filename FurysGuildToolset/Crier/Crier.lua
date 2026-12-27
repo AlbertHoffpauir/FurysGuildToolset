@@ -406,6 +406,8 @@ local function BuildWindow()
     local hint = MakeLabel("FurysGuildToolset_CrierHint", content, LibFury.FONT_16, DIM,
         GetString(SI_FURYSGUILDTOOLSET_CLICK_A_SECTION_TO_OPEN_OR))
     hint:SetAnchor(TOPLEFT, glabel, BOTTOMLEFT, 0, 14)
+    -- The window keeps its width, so a long hint takes a second line.
+    hint:SetWidth(WIN_W - 24)
 
     local scroll = WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_CrierScroll", content, "ZO_ScrollContainer")
     scroll:SetAnchor(TOPLEFT, hint, BOTTOMLEFT, 0, 10)

@@ -664,6 +664,7 @@ function Report:Initialize()
         GT.Theme.Paint(label, GT.Theme.BLUE)
         label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        label:SetMaxLineCount(1)
         label:SetMouseEnabled(true)
         label:SetHidden(true)
         self.headerLabels[i] = label
@@ -993,12 +994,14 @@ function Report:FitColumns(rows, columns, right)
         self.measureHead:SetHidden(true)
     end
     self.measure:SetFont(GT.Theme.Font(LibFury.FONT_18))
-    local need, fixed, grows = {}, {}, {}
+    -- head = what the heading needs; a column always grows to it when another can spare the room.
+    local need, fixed, grows, head = {}, {}, {}, {}
     for i, column in ipairs(columns) do
         fixed[i] = column.head ~= nil or column.width < 48
         grows[i] = true
         -- the heading needs room for the sort arrow too
         need[i] = column.head and 0 or (PlainWidth(self.measureHead, column.title or "") + 20)
+        head[i] = need[i]
     end
     -- A text seen before in this list is not measured again
     local widthOf, numeric = {}, {}
@@ -1018,24 +1021,40 @@ function Report:FitColumns(rows, columns, right)
             if cell and cell ~= "" and cell ~= "-" then Measure(i, cell) end
         end
     end
-    local short, spare = 0, 0
+    -- short = what the columns that grow are missing. spare = room columns have left over. tight = room a text
+    -- column that is cut already (its cells show in full on hover) can still give so that headings fit: up to a
+    -- quarter of it, never below its own heading.
+    local short, spare, tight = 0, 0, 0
+    local want, lend, last = {}, {}, {}
     for i, column in ipairs(columns) do
         local room = column.width - ((right and right[i]) and 10 or 0)
-        local over = not fixed[i] and need[i] > room
-        if over and grows[i] then short = short + (need[i] - room) end
-        if not fixed[i] and not over then spare = spare + (room - need[i]) end
+        want[i], lend[i], last[i] = 0, 0, 0
+        if not fixed[i] then
+            local goal = grows[i] and need[i] or head[i]
+            if goal > room then
+                want[i] = goal - room
+            elseif need[i] <= room then
+                lend[i] = room - need[i]
+            else
+                last[i] = math.max(0, room - math.max(head[i], math.floor(room * 0.75)))
+            end
+            short, spare, tight = short + want[i], spare + lend[i], tight + last[i]
+        end
     end
-    if short == 0 or spare == 0 then return columns end
-    local give = zo_min(short, spare)
+    if short == 0 or spare + tight == 0 then return columns end
+    local give = zo_min(short, spare + tight)
+    local easy = zo_min(give, spare)
+    local hard = give - easy
     local fitted = {}
     for i, column in ipairs(columns) do
         local copy = {}
         for k, v in pairs(column) do copy[k] = v end
-        local room = column.width - ((right and right[i]) and 10 or 0)
-        local over = not fixed[i] and need[i] > room
-        if over and grows[i] then copy.width = column.width + math.floor((need[i] - room) * give / short) end
-        if not fixed[i] and not over then
-            copy.width = column.width - math.floor((room - need[i]) * give / spare)
+        if want[i] > 0 then
+            copy.width = column.width + math.floor(want[i] * give / short)
+        elseif lend[i] > 0 then
+            copy.width = column.width - math.floor(lend[i] * easy / spare)
+        elseif last[i] > 0 and hard > 0 then
+            copy.width = column.width - math.floor(last[i] * hard / tight)
         end
         fitted[i] = copy
     end
@@ -1242,6 +1261,12 @@ function Report.OnRowMouseEnter(control)
         end
         if #cut > 0 then
             GT.Theme.ShowTipAt(nil, table.concat(cut, "\n"), BOTTOM, Report.list, TOP, 0, control:GetTop() - Report.list:GetTop() - 4)
+        end
+    elseif data and data.text then
+        -- A line of text too long for the window shows in full.
+        local label = control:GetNamedChild("Text")
+        if label and label:WasTruncated() then
+            GT.Theme.ShowTipAt(nil, label:GetText(), BOTTOM, Report.list, TOP, 0, control:GetTop() - Report.list:GetTop() - 4)
         end
     end
 end

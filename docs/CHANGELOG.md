@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.27.01
+- **Column headers fit.** A column of the report window now grows to fit its header when another column can spare the room, in every language.
+- A line of text too long for the window shows in full when you point at it.
+- Guild Crier: the hint under the guild box takes a second line in languages where it is long, and no longer runs out of the window.
+
 ## 2026.12.26.05
 - New intro video. **Watch the intro video** on the first and the last step of Start here opens it.
 
