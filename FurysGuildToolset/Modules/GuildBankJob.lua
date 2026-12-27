@@ -122,7 +122,8 @@ function Shared:ScanSoon()
 end
 
 function Shared:ShowKeys()
-    if not KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then KEYBIND_STRIP:AddKeybindButtonGroup(self.keys) end
+    if KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then return end
+    KEYBIND_STRIP:AddKeybindButtonGroup(self.keys)
 end
 
 function Shared:UpdateKeys()
@@ -149,7 +150,8 @@ end
 -- Asks, then starts on this list if the bank still shows the same guild.
 function Shared:AskStart(title, body, yes, list, guildId)
     GT.Theme.Confirm(string.format(GetString(title), GT.Util.GuildName(guildId)), body, GetString(yes), function()
-        if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then self:Start(list, guildId) end
+        if not IsGuildBankOpen() or self.run or GetSelectedGuildBankId() ~= guildId then return end
+        self:Start(list, guildId)
     end)
 end
 

@@ -697,7 +697,7 @@ function Report:Initialize()
 
     -- 180: room for labels like "Winners for Discord"
     self.footerButtons = List.FooterButtons(GT.Theme, { name = "FurysGuildToolset_ReportFooter",
-        parent = FurysGuildToolset_ReportFooter, count = MAX_FOOTER_BUTTONS, width = 180, gap = FOOTER_GAP })
+        parent = self.control:GetNamedChild("Footer"), count = MAX_FOOTER_BUTTONS, width = 180, gap = FOOTER_GAP })
 
     local pos = GT.sv.window
     if pos then
@@ -1164,7 +1164,7 @@ function Report.OnRowMouseUp(control, button, upInside)
     if button == MOUSE_BUTTON_INDEX_LEFT then
         local data = ZO_ScrollList_GetData(control)
         -- Ctrl-click and Shift-click pick rows on a tab with selectable = true.
-        local tab = Report:GetTab(Report.currentTab)
+        local tab = List.Tabs.GetTab(Report, Report.currentTab)
         if data and data.key and tab and tab.selectable and tab.selection
             and tab.selection:Click(data.key, Report.selOrder) then
             GT.Theme.HideTip()
@@ -1651,7 +1651,7 @@ end
 function Report.OnSearchChanged(editBox)
     -- The X is always there; it's brighter while there's something to clear.
     FurysGuildToolset_ReportSearchClear:SetAlpha((editBox:GetText() or "") == "" and 0.5 or 1)
-    local tab = Report:GetTab(Report.currentTab)
+    local tab = List.Tabs.GetTab(Report, Report.currentTab)
     if not tab or not tab.searchable then return end
     local text = editBox:GetText() or ""
     if text == (tab.searchText or "") then return end

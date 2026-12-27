@@ -476,23 +476,23 @@ end
 
 -- A free trip to a trader's zone (LibFury tries the ways); without one, the paid wayshrine.
 local function FreePort(info, zoneId)
-    LibFury.FreeTrip(zoneId, {
-        Going = function(way)
-            if way.stone then
-                U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_TO_PORT_TO_IN_PORTING), info.zone, way.key,
-                    zo_strformat("<<C:1>>", GetZoneNameById(way.zoneId)), info.zone, info.name, info.spot)
-            else
-                U.Print(GetString(SI_FURYSGUILDTOOLSET_PORTING_TO_FOR_FREE_THROUGH), info.zone, info.name, info.spot, way.key)
-            end
-            TB:Traveling(info)
-        end,
-        Failed = function(way, reason)
-            U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO), way.key,
-                reason or GetString(SI_FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START))
-        end,
-        Stopped = function() U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER)) end,
-        NoWay = function() PaidPort(info, zoneId) end,
-    })
+    local trip = {}
+    function trip.Going(way)
+        if way.stone then
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_NOBODY_TO_PORT_TO_IN_PORTING), info.zone, way.key,
+                zo_strformat("<<C:1>>", GetZoneNameById(way.zoneId)), info.zone, info.name, info.spot)
+        else
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_PORTING_TO_FOR_FREE_THROUGH), info.zone, info.name, info.spot, way.key)
+        end
+        TB:Traveling(info)
+    end
+    function trip.Failed(way, reason)
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO), way.key,
+            reason or GetString(SI_FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START))
+    end
+    function trip.Stopped() U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER)) end
+    function trip.NoWay() PaidPort(info, zoneId) end
+    LibFury.FreeTrip(zoneId, trip)
 end
 
 function TB:Port(text)

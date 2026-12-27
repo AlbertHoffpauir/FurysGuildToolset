@@ -8,6 +8,7 @@ local U = GT.Util
 
 local GM = {}
 GT.GuildMail = GM
+GM.busy = false   -- the send the game has not answered yet
 
 local SEND_EVENT = "FurysGuildToolset_GuildMailSend"
 local DELETE_EVENT = "FurysGuildToolset_GuildMailDelete"

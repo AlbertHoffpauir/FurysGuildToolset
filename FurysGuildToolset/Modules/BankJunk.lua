@@ -217,7 +217,8 @@ end
 -- Running a clear-out: one stack at a time. The fields of `run` are listed in docs/CODE-NOTES.md.
 
 function Junk:Start(list, guildId)
-    self.run = { list = list, guildId = guildId, index = 0, decon = 0, junk = 0, destroyed = 0, left = {} }
+    self.run = { list = list, guildId = guildId, index = 0, decon = 0, junk = 0, destroyed = 0, left = {},
+        stopping = false }
     self:StartTicking()
     self:Next()
 end
