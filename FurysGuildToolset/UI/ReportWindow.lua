@@ -468,6 +468,7 @@ function Report:Initialize()
     -- Stealth mode turned on or off (LibFury): the open window is drawn again.
     GT.Theme.OnStealth(function() self:RefreshIfShown() end)
     self.control = FurysGuildToolset_Report
+    self.footer = self.control:GetNamedChild("Footer")
     self.list = FurysGuildToolset_ReportList
     self.summary = FurysGuildToolset_ReportSummary
     self.search = FurysGuildToolset_ReportSearch
@@ -697,7 +698,7 @@ function Report:Initialize()
 
     -- 180: room for labels like "Winners for Discord"
     self.footerButtons = List.FooterButtons(GT.Theme, { name = "FurysGuildToolset_ReportFooter",
-        parent = self.control:GetNamedChild("Footer"), count = MAX_FOOTER_BUTTONS, width = 180, gap = FOOTER_GAP })
+        parent = self.footer, count = MAX_FOOTER_BUTTONS, width = 180, gap = FOOTER_GAP })
 
     local pos = GT.sv.window
     if pos then
@@ -745,7 +746,7 @@ function Report:ApplyWidth()
     FurysGuildToolset_ReportTabs:SetWidth(width)
     FurysGuildToolset_ReportSummary:SetWidth(width)
     FurysGuildToolset_ReportHeader:SetWidth(width)
-    FurysGuildToolset_ReportFooter:SetWidth(width)
+    self.footer:SetWidth(width)
     local tabWidth = self:TabWidth()
     for _, button in pairs(self.tabButtons) do button:SetWidth(tabWidth) end
 end
@@ -1270,7 +1271,7 @@ function Report:Refresh()
     local listBottom = -56
     if subBar then
         subBar:ClearAnchors()
-        subBar:SetAnchor(BOTTOMLEFT, FurysGuildToolset_ReportFooter, TOPLEFT, 0, -4)
+        subBar:SetAnchor(BOTTOMLEFT, self.footer, TOPLEFT, 0, -4)
         subBar:SetWidth(self:ContentWidth())   -- follows the window
         subBar:SetHidden(false)
         if tab.UpdateSubBar then tab.UpdateSubBar() end
@@ -1449,11 +1450,11 @@ function Report:Refresh()
         -- from the left, as before.
         button:ClearAnchors()
         if i == 1 then
-            button:SetAnchor(LEFT, FurysGuildToolset_ReportFooter, LEFT, 0, 0)
+            button:SetAnchor(LEFT, self.footer, LEFT, 0, 0)
         elseif filters == 0 or i <= filters or not action then
             button:SetAnchor(LEFT, self.footerButtons[i - 1], RIGHT, FOOTER_GAP, 0)
         elseif i == #footer then
-            button:SetAnchor(RIGHT, FurysGuildToolset_ReportFooter, RIGHT, 0, 0)
+            button:SetAnchor(RIGHT, self.footer, RIGHT, 0, 0)
         end
         if action then
             button:SetText(Report.FooterText(action))
