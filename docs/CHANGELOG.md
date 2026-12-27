@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.27.02
+Restart the game after this update: it has a new file, and it needs LibFury 2026.12.27.07.
+- **Texts are cut by letters.** Text that is too long for a chat line, a mail or a Group Finder listing is no longer cut in the middle of an accented, Russian, Japanese or Chinese letter, and it uses the full length the game allows.
+- **Guild bank junk** counts an item as destroyed only when it is really gone.
+- Smaller code: the window, travel to a trader and the trader week totals use the parts in LibFury, and Restack and Clear guild bank junk share theirs. They look and work as before.
+
 ## 2026.12.27.01
 - **Column headers fit.** A column of the report window now grows to fit its header when another column can spare the room, in every language.
 - A line of text too long for the window shows in full when you point at it.

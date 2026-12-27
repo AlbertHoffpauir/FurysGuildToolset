@@ -1,8 +1,10 @@
 -- One window, one tab per module.
 
 local GT = FurysGuildToolset
+local List = LibFury.ListWindow
 local Report = {}
 GT.Report = Report
+zo_mixin(Report, List.Tabs)
 
 local ROW_TYPE = 1
 local COLUMN_ROW_TYPE = 2
@@ -39,34 +41,9 @@ Report.footerButtons = {}
 
 -- A footer button with action.glow gets a soft light that slowly fades in and out around it
 -- (Anniversaries while someone on its list is online).
-local GLOW_MS = 1300
 local function Glow(button, on)
-    local glow = button.furyGlow
-    if not glow then
-        if not on then return end
-        glow = WINDOW_MANAGER:CreateControl("$(parent)Glow", button, CT_BACKDROP)
-        glow:SetAnchor(TOPLEFT, button, TOPLEFT, -3, -3)
-        glow:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, 3, 3)
-        glow:SetEdgeTexture("", 1, 1, 2, 0)
-        glow:SetCenterColor(0, 0, 0, 0)
-        if GT.Theme.ESO then
-            glow:SetEdgeColor(ZO_HIGHLIGHT_TEXT:UnpackRGBA())   -- the game's highlight in the ESO theme
-        else
-            glow:SetEdgeColor(0.87, 0.84, 1, 1)
-        end
-        local timeline = ANIMATION_MANAGER:CreateTimeline()
-        local fade = timeline:InsertAnimation(ANIMATION_ALPHA, glow, 0)
-        fade:SetAlphaValues(0.1, 0.9)
-        fade:SetDuration(GLOW_MS)
-        fade:SetEasingFunction(ZO_EaseInOutQuadratic)
-        timeline:SetPlaybackType(ANIMATION_PLAYBACK_PING_PONG, LOOP_INDEFINITELY)
-        button.furyGlow, button.furyGlowAnim = glow, timeline
-    end
-    on = on == true
-    if button.furyGlowOn == on then return end
-    button.furyGlowOn = on
-    glow:SetHidden(not on)
-    if on then button.furyGlowAnim:PlayFromStart() else button.furyGlowAnim:Stop() end
+    local T = GT.Theme
+    T.Glow(button, on, T.ESO and ZO_HIGHLIGHT_TEXT or ZO_ColorDef:New(0.87, 0.84, 1, 1))
 end
 
 local function Resolve(value)
@@ -106,30 +83,16 @@ function Report.ShowMenuTip(control, text)
 end
 
 -- Gives a control hover text. tip can be a string, a function, or nil for none.
--- Pooled controls are reused, so the handlers read the tip stored on the control.
-function Report.SetTip(control, tip)
-    control.furyTip = tip
-    if not control.furyTipHooked then
-        control.furyTipHooked = true
-        control:SetHandler("OnMouseEnter", function(self) Report.ShowTip(self, Resolve(self.furyTip)) end)
-        control:SetHandler("OnMouseExit", Report.HideTip)
-    end
+Report.SetTip = GT.Theme.Tip
+
+local function RowButtonClicked(button)
+    if button.furyAction then button.furyAction.fn(button) end
 end
 
--- A column row's cells and buttons. The row template has none: each is made the first time a list needs it.
-local function RowParts(row)
-    if not row.furyCells then row.furyCells, row.furyButtons = {}, {} end
-    return row.furyCells, row.furyButtons
-end
-
-local function RowCell(row, i)
-    local cells = RowParts(row)
-    if not cells[i] then
-        cells[i] = WINDOW_MANAGER:CreateControlFromVirtual("$(parent)Col" .. i, row, "FurysGuildToolset_ReportCell")
-        cells[i]:SetFont(GT.Theme.Font(LibFury.FONT_18))
-    end
-    return cells[i]
-end
+-- A column row's cells and buttons, each made the first time a list needs it.
+local Rows = List.Rows(GT.Theme, { cell = "FurysGuildToolset_ReportCell", buttons = ROW_BUTTONS,
+    width = ROW_BUTTON_WIDTH, height = ROW_BUTTON_HEIGHT, gap = ROW_BUTTON_GAP, click = RowButtonClicked })
+local RowParts, RowCell, RowButton = Rows.Parts, Rows.Cell, Rows.Button
 
 -- The chosen line of a picker menu (guild, rank, view, period, week) gets a ticked box in front and
 -- the others an empty one, so it never shows by its violet color alone.
@@ -501,16 +464,6 @@ function Report:ShowCopy(text)
     GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_IS_SELECTED_PRESS_CTRL_C_TO), text)
 end
 
-function Report:RegisterTab(def)
-    table.insert(self.tabs, def)
-end
-
-function Report:GetTab(id)
-    for _, tab in ipairs(self.tabs) do
-        if tab.id == id then return tab end
-    end
-end
-
 function Report:Initialize()
     -- Stealth mode turned on or off (LibFury): the open window is drawn again.
     GT.Theme.OnStealth(function() self:RefreshIfShown() end)
@@ -742,20 +695,9 @@ function Report:Initialize()
     -- 352: room for the widest thing a tab puts left of the gear (the Events tab's Invite by code bar).
     GT.Theme.TitleIcons(FurysGuildToolset_Report, FurysGuildToolset_ReportSettings, self.startButton, 352)
 
-    previous = nil
-    for i = 1, MAX_FOOTER_BUTTONS do
-        local button = GT.Theme.SkinButton(LibFury.Make("FurysGuildToolset_ReportFooter" .. i, FurysGuildToolset_ReportFooter,
-            "DefaultButton"))
-        button:SetDimensions(180, 28)   -- wider, for labels like "Winners for Discord"
-        if previous then
-            button:SetAnchor(LEFT, previous, RIGHT, FOOTER_GAP, 0)
-        else
-            button:SetAnchor(LEFT, FurysGuildToolset_ReportFooter, LEFT, 0, 0)
-        end
-        button:SetHidden(true)
-        self.footerButtons[i] = button
-        previous = button
-    end
+    -- 180: room for labels like "Winners for Discord"
+    self.footerButtons = List.FooterButtons(GT.Theme, { name = "FurysGuildToolset_ReportFooter",
+        parent = FurysGuildToolset_ReportFooter, count = MAX_FOOTER_BUTTONS, width = 180, gap = FOOTER_GAP })
 
     local pos = GT.sv.window
     if pos then
@@ -792,10 +734,6 @@ end
 
 -- The window can be resized by dragging any edge or corner. It is never smaller than it used to be
 -- (1200 x 600, taller with two tab rows) and never bigger than the screen.
-function Report:ContentWidth()
-    return self.control:GetWidth() - 40   -- 16 px each side, as before (1160 in a 1200 window)
-end
-
 function Report:TabWidth()
     local perRow = self.tabPerRow or 1
     return math.min(180, math.floor((self:ContentWidth() - 4 * (perRow - 1)) / perRow))
@@ -812,17 +750,7 @@ function Report:ApplyWidth()
     for _, button in pairs(self.tabButtons) do button:SetWidth(tabWidth) end
 end
 
--- Fury Night row fills: every other row striped, the row you right-clicked stays lit.
-function Report:PaintRow(control, data)
-    control:GetNamedChild("Stripe"):SetHidden(data.furyStripe ~= true)
-    control:GetNamedChild("Selected"):SetHidden(data ~= self.selectedData)
-end
-
 -- A row's buttons get the Fury Night look.
-local function RowButtonClicked(button)
-    if button.furyAction then button.furyAction.fn(button) end
-end
-
 local function ShowRowAction(button, action)
     if not button.furySkin then GT.Theme.SkinButton(button) end
     if not button.furyClickHooked then
@@ -835,21 +763,9 @@ local function ShowRowAction(button, action)
     button:SetHidden(false)
 end
 
--- Button i of a column row; the last one sits at the row's right end.
-local function RowButton(row, i)
-    local _, buttons = RowParts(row)
-    if not buttons[i] then
-        local button = GT.Theme.Button("$(parent)Action" .. i, row, "", RowButtonClicked)
-        button:SetDimensions(ROW_BUTTON_WIDTH, ROW_BUTTON_HEIGHT)
-        button:SetAnchor(RIGHT, row, RIGHT, -4 - (ROW_BUTTONS - i) * (ROW_BUTTON_WIDTH + ROW_BUTTON_GAP), 0)
-        buttons[i] = button
-    end
-    return buttons[i]
-end
-
 local function HideRowAction(button)
     button.furyAction = nil
-    if button.furyTipHooked then button.furyTip = nil end
+    button.libFuryTip = nil
     button:SetHidden(true)
 end
 
@@ -947,19 +863,7 @@ end
 -- The columns share out their room by what they hold: a column too narrow for its text borrows room
 -- another column can spare, so the window keeps its width. Only FIT_ROWS rows are measured.
 local FIT_ROWS = 400
--- A cell that reads as a number once icons and colors are left out: "2160", "1,234g", "3d 4h".
-local function LooksNumeric(text)
-    local plain = tostring(text or ""):gsub("|t[^|]*|t", ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-    return plain:find("%d") ~= nil and plain:find("%a%a") == nil
-end
-local function PlainWidth(measure, text)
-    text = tostring(text or "")
-    local icons = 0
-    text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
-    text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-    -- GetStringWidth is in pixels, columns are in UI units
-    return measure:GetStringWidth(text) / GetUIGlobalScale() + icons
-end
+local LooksNumeric, PlainWidth = List.LooksNumeric, List.PlainWidth
 
 -- In a window wider than the old 1200, the extra room is shared out over the columns in proportion to
 -- their widths (icon columns keep theirs).
@@ -1185,26 +1089,17 @@ local function SortRows(rows, index, descending)
 end
 
 function Report:LayoutHeader(tab, columns, right, canSort)
-    local key, descending = nil, false
-    if tab.sortKey then key, descending = tab.sortKey() end
-    local own = canSort and tab.furySort or nil   -- the window's own sort is on: it wins over the tab's
+    local function Refresh() self:Refresh() end
     local x = 6
     for i, label in ipairs(self.headerLabels) do
         local column = columns and columns[i]
         if column then
             -- The column the list is sorted by is violet with an arrow; the others stay blue.
-            local tabSorts = column.sort ~= nil and tab.OnSort ~= nil
-            local windowSorts = canSort and not tabSorts and column.title ~= ""
-            local sorted, down
-            if own then
-                sorted, down = own.index == i, own.desc
-            else
-                sorted, down = column.sort ~= nil and column.sort == key, descending
-            end
+            local sorted, down, clickable, Click = List.HeaderSort(tab, column, i, canSort, Refresh)
             local arrow = sorted and (down and SORT_DOWN or SORT_UP) or ""
             local alignRight = right and right[i]
             label.furyColor = sorted and GT.Theme.VIOLET or GT.Theme.BLUE
-            label.furySortable = tabSorts or windowSorts
+            label.furySortable = clickable
             GT.Theme.Paint(label, label.furyColor)
             label:ClearAnchors()
             label:SetAnchor(LEFT, self.header, LEFT, x, 0)
@@ -1216,18 +1111,8 @@ function Report:LayoutHeader(tab, columns, right, canSort)
             else
                 label:SetText(column.title .. arrow)
             end
-            label.furySortClick = function()
-                if tabSorts then
-                    tab.furySort = nil
-                    tab.OnSort(column.sort)
-                    self:Refresh()
-                elseif windowSorts then
-                    local now = tab.furySort
-                    tab.furySort = { index = i, desc = (now ~= nil and now.index == i) and not now.desc or false }
-                    self:Refresh()
-                end
-            end
-            local sortTip = (tabSorts or windowSorts)
+            label.furySortClick = Click
+            local sortTip = clickable
                 and string.format(GetString(SI_FURYSGUILDTOOLSET_CLICK_TO_SORT_BY_COLUMN), GT.Util.Lower(column.title)) or nil
             label.furyTip = column.tip and (sortTip and (column.tip .. "\n" .. sortTip) or column.tip) or sortTip
             label:SetHidden(false)
@@ -1710,10 +1595,6 @@ function Report:Hide()
     GT.Theme.HideTip()
 end
 
-function Report:Toggle()
-    if self.control:IsHidden() then self:Show() else self:Hide() end
-end
-
 -- Asked for by events (history, roster, bank, mail...). A catch-up or a rescan can ask hundreds of
 -- times in a row, so the requests are collected and the window is redrawn once, a moment later. Your
 -- own clicks call Report:Refresh, which redraws at once.
@@ -1840,7 +1721,7 @@ function Report:GetVisibleLines(tab)
     return lines
 end
 
--- Tabs with GetExportLines export tab-separated columns (shown as CSV by ShowExport) (they list the same rows the tab shows);
+-- Tabs with GetExportLines export tab-separated columns (they list the same rows the tab shows);
 -- the rest export the visible row text.
 function Report:GetExportLines(tab)
     -- While Stealth mode hides gold, Export / copy gives what the tab shows (gold as •••), not the
@@ -1849,50 +1730,9 @@ function Report:GetExportLines(tab)
     return self:GetVisibleLines(tab)
 end
 
--- The game's edit box drops tab characters, so exports are shown as CSV: commas between columns, and a
--- field that holds a comma or a quote is wrapped in quotes ("" for a quote). Tabs build their lines
--- tab-separated; this turns each one into a CSV line.
-local SEP_SHOWN = " | "
-local function ShownLine(line)
-    return (tostring(line):gsub("\t", SEP_SHOWN))
-end
-
-local copyBox
-local function CopyBox(name, win, shown, maxChars)
-    if copyBox then return copyBox end
-    local T = GT.Theme
-    copyBox = WINDOW_MANAGER:CreateControl(name, win, CT_EDITBOX)
-    copyBox:SetFont(GT.Theme.Font(LibFury.FONT_18))
-    copyBox:SetDimensions(1, 1)
-    copyBox:SetAlpha(0)
-    copyBox:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)
-    copyBox:SetMultiLine(true)
-    copyBox:SetNewLineEnabled(true)
-    copyBox:SetMaxInputChars(maxChars)
-    copyBox:SetHandler("OnFocusGained", function() T.Paint(shown, T.VIOLET) end)
-    copyBox:SetHandler("OnFocusLost", function() T.Paint(shown, T.TEXT) end)
-    copyBox:SetHandler("OnEscape", function(self) self:LoseFocus() end)
-    return copyBox
-end
-
+-- Shows lines whose columns are split by tabs; they are copied with the tabs, so a spreadsheet splits them.
 function Report:ShowExport(tabLines)
-    -- Two texts for each part: the one shown (" | " between columns) and the one copied (tabs).
-    local shownHeader, copyHeader = ShownLine(tabLines[1] or ""), tabLines[1] or ""
-    local parts, copyParts = {}, {}
-    local shown, copy, size = { shownHeader }, { copyHeader }, #shownHeader
-    for i = 2, #tabLines do
-        local line = ShownLine(tabLines[i])
-        if size + #line + 1 > EXPORT_PART_CHARS and #shown > 1 then
-            parts[#parts + 1] = table.concat(shown, "\n")
-            copyParts[#copyParts + 1] = table.concat(copy, "\n")
-            shown, copy, size = { shownHeader }, { copyHeader }, #shownHeader
-        end
-        shown[#shown + 1] = line
-        copy[#copy + 1] = tabLines[i]
-        size = size + #line + 1
-    end
-    parts[#parts + 1] = table.concat(shown, "\n")
-    copyParts[#copyParts + 1] = table.concat(copy, "\n")
+    local parts, copyParts = List.ExportParts(tabLines, EXPORT_PART_CHARS)
     self.exportParts = parts
     -- Kept with the parts they belong to: other copy windows set exportParts alone.
     self.exportCopy = { parts = parts, copy = copyParts }
@@ -1908,7 +1748,7 @@ end
 -- with " | " where its text has tabs, and copied with the tabs.
 function Report:ShowTextParts(copyParts, title, hint)
     local parts = {}
-    for i, text in ipairs(copyParts) do parts[i] = ShownLine(text) end
+    for i, text in ipairs(copyParts) do parts[i] = List.ShownLine(text) end
     self.exportParts = parts
     self.exportCopy = { parts = parts, copy = copyParts }
     self.exportIndex = 1
@@ -1939,8 +1779,9 @@ function Report:CopyExport()
     local index = self.exportIndex or 1
     local kept = self.exportCopy
     if kept and kept.parts == self.exportParts and kept.copy[index] then
-        box = CopyBox("FurysGuildToolset_ExportCopyBox", FurysGuildToolset_Export, FurysGuildToolset_ExportTextBox,
-            EXPORT_PART_CHARS + 2000)
+        self.copyBox = self.copyBox or GT.Theme.CopySource("FurysGuildToolset_ExportCopyBox", FurysGuildToolset_Export,
+            FurysGuildToolset_ExportTextBox, EXPORT_PART_CHARS + 2000)
+        box = self.copyBox
         box:SetText(GT.Theme.Scrub(kept.copy[index]))
     end
     box:TakeFocus()

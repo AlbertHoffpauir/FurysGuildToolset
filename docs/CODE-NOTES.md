@@ -1423,6 +1423,13 @@ member; the "give it back" hint only when the old rank is above the one they hav
 you may promote in that guild.
 ```
 
+## Modules/GuildBankJob.lua
+
+What Restack and Clear guild bank junk share: the events while the bank is open, the scan a moment after a
+change, the key strip button, the double key press guard, the question before a start and the moves inside
+your own bags. `Job.Mix(module, name)` adds it to a module; the module brings Scan, BuildKeys, Start, Tick and
+Abort. The steps of a run stay in each module, because they differ.
+
 ## Modules/Restack.lua
 
 Above `local GT = FurysGuildToolset`:

@@ -57,7 +57,7 @@ function GI:PutInChat(guildId, text)
     text = zo_strtrim(tostring(text or ""):gsub("[\r\n]+", " "))
     if text == "" then U.Print(GetString(SI_FURYSGUILDTOOLSET_THERE_S_NOTHING_TO_POST)) return end
     if ZoUTF8StringLength(text) > CHAT_MAX then
-        text = zo_strtrim(text:sub(1, CHAT_MAX - 3)) .. "..."
+        text = zo_strtrim(LibFury.Cut(text, CHAT_MAX - 3)) .. "..."
         U.Print(GetString(SI_FURYSGUILDTOOLSET_TOO_LONG_FOR_ONE_CHAT_LINE), CHAT_MAX)
     end
     StartChatInput(text, channel)
@@ -102,33 +102,7 @@ end
 
 -- Panel building blocks
 
-local function Label(name, parent, text, font, color)
-    local T = GT.Theme
-    local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    label:SetFont(font or T.FONT_BODY)
-    label:SetText(text or "")
-    T.Paint(label, color or T.TEXT)
-    return label
-end
-
-local function EditBox(name, parent, multi, maxChars, tip)
-    local T = GT.Theme
-    local back = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, multi and "ZO_MultiLineEditBackdrop_Keyboard"
-        or "ZO_SingleLineEditBackdrop_Keyboard")
-    local edit = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Box", back, multi and "ZO_DefaultEditMultiLineForBackdrop"
-        or "ZO_DefaultEditForBackdrop")
-    edit:SetMaxInputChars(maxChars)
-    if multi then
-        edit:SetMultiLine(true)
-        edit:SetNewLineEnabled(true)
-    else
-        edit:SetHandler("OnEnter", function(control) control:LoseFocus() end)
-    end
-    edit:SetHandler("OnEscape", function(control) control:LoseFocus() end)
-    T.SkinEdit(back, edit)
-    if tip then GT.Report.SetTip(back, tip) end
-    return back, edit
-end
+local Label, EditBox = GT.Label, GT.EditBox
 
 -- A box that may be read-only: you can still select and copy its text.
 local function SetEditable(edit, on)

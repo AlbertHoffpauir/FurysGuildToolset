@@ -778,33 +778,7 @@ end
 
 -- The panel
 
-local function Label(name, parent, text, font, color)
-    local T = GT.Theme
-    local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    label:SetFont(font or T.FONT_BODY)
-    label:SetText(text or "")
-    T.Paint(label, color or T.TEXT)
-    return label
-end
-
-local function EditBox(name, parent, multi, maxChars, tip)
-    local T = GT.Theme
-    local back = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, multi and "ZO_MultiLineEditBackdrop_Keyboard"
-        or "ZO_SingleLineEditBackdrop_Keyboard")
-    local edit = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Box", back, multi and "ZO_DefaultEditMultiLineForBackdrop"
-        or "ZO_DefaultEditForBackdrop")
-    edit:SetMaxInputChars(maxChars)
-    if multi then
-        edit:SetMultiLine(true)
-        edit:SetNewLineEnabled(true)
-    else
-        edit:SetHandler("OnEnter", function(control) control:LoseFocus() end)
-    end
-    edit:SetHandler("OnEscape", function(control) control:LoseFocus() end)
-    T.SkinEdit(back, edit)
-    if tip then GT.Report.SetTip(back, tip) end
-    return back, edit
-end
+local Label, EditBox = GT.Label, GT.EditBox
 
 local function HourChoices()
     local list = {}
