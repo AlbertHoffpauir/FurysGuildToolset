@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.27.03
+Restart the game once after this update (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
 ## 2026.12.27.02
 Restart the game after this update: it has a new file, and it needs LibFury 2026.12.27.07.
 - **Texts are cut by letters.** Text that is too long for a chat line, a mail or a Group Finder listing is no longer cut in the middle of an accented, Russian, Japanese or Chinese letter, and it uses the full length the game allows.

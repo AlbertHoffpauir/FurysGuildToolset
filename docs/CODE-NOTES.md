@@ -551,6 +551,8 @@ at most autoDemoteMaxPerSession per session. Every outcome (done, skipped, limit
 reached) is announced and kept in the Auto tab with the withdrawals behind it.
 ```
 
+## Modules/BankWatchCases.lua
+
 Above `function BankWatch:GetCaseReturns(case)`:
 
 ```text
@@ -910,6 +912,8 @@ Nothing is sent without your click on Send. The reminder only shows a pop-up.
 Part of Events, so it is off while Events is off.
 ```
 
+## Modules/EventsMailText.lua
+
 Above `local function DayLine(raw)`:
 
 ```text
@@ -929,6 +933,8 @@ weekOnly keeps today and the 7 days after it (the same weekday next week include
 notes = this week's lines for the top ("Special: ..."), guildName fills {guild}.
 Returns subject, body, the number of events in it.
 ```
+
+## Modules/EventsMailPanel.lua
 
 Above `local root = WINDOW_MANAGER:CreateControl("FurysGuildToolset_EventsMailPanel", parent, CT_CONTROL)`:
 
@@ -1046,6 +1052,8 @@ API limits:
     for anyone who joined before the oldest roster event we have.
 ```
 
+## Modules/MembersList.lua
+
 Above `function Members:GetColumns()`:
 
 ```text
@@ -1056,6 +1064,8 @@ With "All guilds" the two time columns show only the length, so the Guild column
 the dates are in the row's hover tip.
 ```
 
+## Modules/MembersInactive.lua
+
 Above `local limit = {}   -- [rankIndex] = days, or false for a rank that is not checked`:
 
 ```text
@@ -1064,6 +1074,8 @@ per member, and the full row (character, zone, rank name) is only read for membe
 over their limit. Five full guilds took about 100,000 calls; this takes under 8,000
 and gives the same list.
 ```
+
+## Modules/MembersActions.lua
 
 Above `local function MemberIn(guildId, name)`:
 
@@ -1772,52 +1784,6 @@ animation, made the first time it's needed, and stopped whenever the button stop
 it, another tab's button takes its place, or the window closes.
 ```
 
-Above `function Report.ChoiceButton(prefix, choices, current, tip, onPick, multi)`:
-
-```text
-A footer button that picks one of several choices from a menu.
-choices = { { id, label, tip? } }; onPick(id) is called with the one clicked.
-Every drop-down on every tab is one of these (filter = true: arrow, left side).
-c.text, when given, is what the menu line shows (e.g. with a count); label is the button's.
-The menu, the ticks and the button's words come from LibFury (T.ShowChoices,
-T.PickText), the same as in every Fury addon. multi = true lets several lines be ticked:
-current is then the first choice's id ("All") or a set { [id] = true }, and onPick gets the
-new one. Report.Shown(value, id, allId) answers "is this one shown?" for both kinds.
-```
-
-Above `Report.MENU_HINT = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_A_ROW_FOR_OPTIONS)`:
-
-```text
-Row menus
-Rows have no buttons: every action for a row lives in its right-click menu, and the line at
-the top of the tab says so. items = { { label =, fn = function(control) end }, ... }
-The menus come from LibCustomMenu (votan). An item with submenu = function() return
-{ { label =, callback =, disabled = }, ... } end opens a list beside the menu when the mouse
-is over it (Set rank, Give raffle tickets); before, it closed the menu and opened a second one.
-divider = true draws a line above an item, and the Kick items always have a line above them.
-```
-
-Above `function Report.ContactItems(displayName, opts)`:
-
-```text
-Whisper and Mail items for a menu. Nothing is sent until you press Enter or Send.
-Also Kick and Kick and blacklist, on member names in every tab.
-opts (optional): guildId = only that guild (nil or 0: any of your guilds they are in),
-note = blacklist note to start with, onDone = after a kick, noRemove = leave them out
-(tabs that have their own Kick items).
-```
-
-Above `local function OnBlacklist(guildId, displayName)`:
-
-```text
-Kick and Kick and blacklist for a menu. Kick shows for guilds where they are still
-a member, you may remove members, and their rank is below yours (the game won't let you
-remove anyone at or above your rank). Kick and blacklist also needs the blacklist permission,
-and shows for people who already left too: then it only blacklists them. It is left
-out where they are on that guild's blacklist already. Both open the usual confirm window
-first, so nothing happens from the menu alone.
-```
-
 Above `self.search:SetDrawLayer(DL_CONTROLS)`:
 
 ```text
@@ -1866,6 +1832,81 @@ are in the right-click menu). The click reads the action the button shows now, s
 longer hands each button a new function.
 ```
 
+Above `local MENU_WAIT_MS = 250`:
+
+```text
+Asked for by events (history, roster, bank, mail...). A catch-up or a rescan can ask
+hundreds of times in a row, so the requests are collected and the window is redrawn once,
+a moment later. Your own clicks call Report:Refresh, which redraws at once.
+A redraw
+closes an open right-click menu, and on the Events tab the group and guild status events ask
+for one all the time. While a menu is open the redraw now waits, and is done once when the
+menu closes.
+```
+
+Above `local SEP_SHOWN = " | "`:
+
+```text
+The game's edit box drops tab characters, so exports are shown as CSV: commas between
+columns, and a field that holds a comma or a quote is wrapped in quotes ("" for a quote).
+Tabs build their lines tab-separated; this turns each one into a CSV line.
+The copied text has tabs between the columns, so Excel and Google
+Sheets split it into columns by themselves. The game's text box does not draw a tab at all, so
+the box you see shows " | " there instead, and the text with the real tabs sits in a second,
+unseen text box. Select all selects that one for Ctrl+C; the text you see turns violet while
+it holds the selection.
+```
+
+## UI/ReportMenus.lua
+
+Above `function Report.ChoiceButton(prefix, choices, current, tip, onPick, multi)`:
+
+```text
+A footer button that picks one of several choices from a menu.
+choices = { { id, label, tip? } }; onPick(id) is called with the one clicked.
+Every drop-down on every tab is one of these (filter = true: arrow, left side).
+c.text, when given, is what the menu line shows (e.g. with a count); label is the button's.
+The menu, the ticks and the button's words come from LibFury (T.ShowChoices,
+T.PickText), the same as in every Fury addon. multi = true lets several lines be ticked:
+current is then the first choice's id ("All") or a set { [id] = true }, and onPick gets the
+new one. Report.Shown(value, id, allId) answers "is this one shown?" for both kinds.
+```
+
+Above `Report.MENU_HINT = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_A_ROW_FOR_OPTIONS)`:
+
+```text
+Row menus
+Rows have no buttons: every action for a row lives in its right-click menu, and the line at
+the top of the tab says so. items = { { label =, fn = function(control) end }, ... }
+The menus come from LibCustomMenu (votan). An item with submenu = function() return
+{ { label =, callback =, disabled = }, ... } end opens a list beside the menu when the mouse
+is over it (Set rank, Give raffle tickets); before, it closed the menu and opened a second one.
+divider = true draws a line above an item, and the Kick items always have a line above them.
+```
+
+Above `function Report.ContactItems(displayName, opts)`:
+
+```text
+Whisper and Mail items for a menu. Nothing is sent until you press Enter or Send.
+Also Kick and Kick and blacklist, on member names in every tab.
+opts (optional): guildId = only that guild (nil or 0: any of your guilds they are in),
+note = blacklist note to start with, onDone = after a kick, noRemove = leave them out
+(tabs that have their own Kick items).
+```
+
+Above `local function OnBlacklist(guildId, displayName)`:
+
+```text
+Kick and Kick and blacklist for a menu. Kick shows for guilds where they are still
+a member, you may remove members, and their rank is below yours (the game won't let you
+remove anyone at or above your rank). Kick and blacklist also needs the blacklist permission,
+and shows for people who already left too: then it only blacklists them. It is left
+out where they are on that guild's blacklist already. Both open the usual confirm window
+first, so nothing happens from the menu alone.
+```
+
+## UI/ReportRows.lua
+
 Above `local MONTH_NAMES = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "`:
 
 ```text
@@ -1895,6 +1936,8 @@ only how the list is shown, is forgotten at a reload, and is left alone in lists
 split into sections (a row without cells, or a heading row).
 ```
 
+## UI/ReportRefresh.lua
+
 Above `local own = Resolve(tab.footer) or {}`:
 
 ```text
@@ -1912,29 +1955,4 @@ window has room for, each button shrinks to its label (plus padding), and if tha
 too wide, all of them shrink evenly.
 A button is never narrower than its text plus
 14 pixels of room on each side, whatever width the tab asked for.
-```
-
-Above `local MENU_WAIT_MS = 250`:
-
-```text
-Asked for by events (history, roster, bank, mail...). A catch-up or a rescan can ask
-hundreds of times in a row, so the requests are collected and the window is redrawn once,
-a moment later. Your own clicks call Report:Refresh, which redraws at once.
-A redraw
-closes an open right-click menu, and on the Events tab the group and guild status events ask
-for one all the time. While a menu is open the redraw now waits, and is done once when the
-menu closes.
-```
-
-Above `local SEP_SHOWN = " | "`:
-
-```text
-The game's edit box drops tab characters, so exports are shown as CSV: commas between
-columns, and a field that holds a comma or a quote is wrapped in quotes ("" for a quote).
-Tabs build their lines tab-separated; this turns each one into a CSV line.
-The copied text has tabs between the columns, so Excel and Google
-Sheets split it into columns by themselves. The game's text box does not draw a tab at all, so
-the box you see shows " | " there instead, and the text with the real tabs sits in a second,
-unseen text box. Select all selects that one for Ctrl+C; the text you see turns violet while
-it holds the selection.
 ```
