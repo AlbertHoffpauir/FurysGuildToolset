@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.28.04
+- Calendar tab: the text of an event uses the free room above the buttons, so more of a long one shows.
+
 ## 2026.12.28.03
 - Calendar tab: a long event text no longer runs two lines together where it is cut ("DungeonWhen").
 

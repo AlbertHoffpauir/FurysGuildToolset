@@ -12,6 +12,10 @@ local HEAD_H = 34          -- month name row
 local DOW_H = 22           -- weekday names row
 local SLOT_H = 19          -- one event line in a day box
 local MAX_SLOTS = 4
+local DESC_LINES = 10      -- lines of the hint shown when no event is picked
+local DESC_LINES_MIN = 3   -- event text: at least this many, more when there is room
+local DETAIL_GAPS = 38     -- all the gaps between the texts of the details box
+local DETAIL_BUTTONS = 86  -- its two rows of buttons with the room around them
 
 local MONTH_DAYS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
 local function DaysIn(y, m)
@@ -145,7 +149,7 @@ local function AddDetails(T, root, ui, P)
     ui.dDesc:SetAnchor(TOPLEFT, ui.dWhere, BOTTOMLEFT, 0, 8)
     ui.dDesc:SetWidth(DETAIL_W - 24)
     ui.dDesc:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    ui.dDesc:SetMaxLineCount(10)
+    ui.dDesc:SetMaxLineCount(DESC_LINES)
     ui.dSign = Label("$(parent)Sign", d, T.FONT_SMALL, T.SUB)
     ui.dSign:SetAnchor(TOPLEFT, ui.dDesc, BOTTOMLEFT, 0, 10)
     ui.dSign:SetWidth(DETAIL_W - 24)
@@ -340,6 +344,13 @@ local function SetCutText(label, text)
     end
 end
 
+-- How many lines of event text fit between the lines above it and the sign-ups, clear of the buttons.
+local function DescriptionLines(ui)
+    local used = DETAIL_GAPS + DETAIL_BUTTONS
+    for _, label in ipairs({ ui.dTitle, ui.dWhen, ui.dWhere, ui.dSign }) do used = used + label:GetTextHeight() end
+    return zo_max(DESC_LINES_MIN, zo_floor((ui.details:GetHeight() - used) / ui.dDesc:GetFontHeight()))
+end
+
 function Cal:UpdateDetails()
     local ui = self.ui
     if not (ui and ui.done) then return end
@@ -355,6 +366,7 @@ function Cal:UpdateDetails()
         ui.dTitle:SetText(GetString(hasAny and SI_FURYSGUILDTOOLSET_CAL_PICK_AN_EVENT or SI_FURYSGUILDTOOLSET_CAL_NO_EVENTS_YET))
         ui.dWhen:SetText("")
         ui.dWhere:SetText("")
+        ui.dDesc:SetMaxLineCount(DESC_LINES)
         ui.dDesc:SetText(hasAny and GetString(SI_FURYSGUILDTOOLSET_CAL_PICK_AN_EVENT_HINT)
             or GetString(link and SI_FURYSGUILDTOOLSET_CAL_SETUP_WAITING or SI_FURYSGUILDTOOLSET_CAL_SETUP_STEPS))
         ui.dSign:SetText("")
@@ -371,7 +383,6 @@ function Cal:UpdateDetails()
     if ev.w and ev.w ~= "" then where[#where + 1] = ev.w end
     where[#where + 1] = GetString(ev.pasted and SI_FURYSGUILDTOOLSET_CAL_FROM_PASTE or SI_FURYSGUILDTOOLSET_CAL_FROM_SESH)
     ui.dWhere:SetText(table.concat(where, "  ·  "))
-    SetCutText(ui.dDesc, ev.d or "")
     local sign = {}
     for _, role in ipairs(type(ev.r) == "table" and ev.r or {}) do
         local names = table.concat(role.p or {}, ", ")
@@ -384,6 +395,8 @@ function Cal:UpdateDetails()
     end
     if #sign == 0 then sign[1] = GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_HOW) end
     ui.dSign:SetText("|c" .. T.HEX.VIOLET .. GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS) .. "|r\n" .. table.concat(sign, "\n"))
+    ui.dDesc:SetMaxLineCount(DescriptionLines(ui))
+    SetCutText(ui.dDesc, ev.d or "")
 end
 
 -- A click redraws the window at once (the panel is filled again from PanelShown).
