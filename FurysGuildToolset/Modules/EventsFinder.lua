@@ -149,7 +149,7 @@ function Events:ListingDescription(state)
     local ev = state.ev
     local paragraphs, current = {}, {}
     for _, line in ipairs(ev.desc) do
-        line = Trimmed(Printable(line))
+        line = Trimmed(Events.Shown(line))
         if line == "" then
             if #current > 0 then paragraphs[#paragraphs + 1] = current; current = {} end
         else

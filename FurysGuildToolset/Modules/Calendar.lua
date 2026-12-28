@@ -116,8 +116,8 @@ function Cal:Feed(guildId)
 end
 
 -- Every event for a guild: the helper's, plus pasted ones it doesn't already have. Sorted by start.
--- Each: { s = start, e = end or nil, t = title, d = description, w = where (channel), u = link,
---         allDay = true or nil, kind = KINDS entry, key = unique }
+-- Each: { s = start, e = end or nil, t = title, raw = title as sesh has it, d = description,
+--         w = where (channel), u = link, allDay = true or nil, kind = KINDS entry, key = unique }
 function Cal:EventsFor(guildId)
     if not guildId then return {} end
     self.cache = self.cache or {}
@@ -129,7 +129,9 @@ function Cal:EventsFor(guildId)
         local key = ev.s .. "|" .. zo_strlower(ev.t)
         if seen[key] then return end
         seen[key] = true
-        list[#list + 1] = { s = ev.s, e = ev.e, t = ev.t, d = ev.d, w = ev.w, u = ev.u, allDay = ev.allDay, pasted = pasted, id = ev.id,
+        local E = GT.Events
+        list[#list + 1] = { s = ev.s, e = ev.e, t = E.ShownName(ev.t), raw = ev.t, d = E.Shown(ev.d), w = ev.w and E.Shown(ev.w),
+            u = ev.u, allDay = ev.allDay, pasted = pasted, id = ev.id,
             r = ev.r,
             key = key, kind = KindOf(ev) }
     end
@@ -468,7 +470,7 @@ end
 function Cal:CopyEventForDiscord()
     local ev = self:Chosen()
     if not ev then return end
-    local lines = { "**" .. ev.t .. "**" }
+    local lines = { "**" .. ev.raw .. "**" }
     if ev.allDay then
         lines[#lines + 1] = string.format("<t:%d:D>", ev.s)
     else
@@ -501,7 +503,7 @@ function Cal:OpenInEvents()
     -- a sesh-style sheet and read by the Events tab's own paste reader, so the tab works exactly as
     -- after a paste (matching names to @accounts, Invite, Fill).
     if type(ev.r) == "table" and #ev.r > 0 then
-        local lines = { ev.t, "Time", "<t:" .. ev.s .. ":F>", "" }
+        local lines = { ev.raw, "Time", "<t:" .. ev.s .. ":F>", "" }
         for _, role in ipairs(ev.r) do
             local count = #(role.p or {})
             lines[#lines + 1] = (role.l or 0) > 0 and string.format("%s (%d/%d)", role.n or "", count, role.l)
@@ -509,7 +511,7 @@ function Cal:OpenInEvents()
             for _, name in ipairs(role.p or {}) do lines[#lines + 1] = name end
         end
         E:ReadPaste(table.concat(lines, "\n"))
-        if E.sv.event and E.sv.event.title == ev.t then
+        if E.sv.event and E.ShownName(E.sv.event.title) == ev.t then
             E.sv.event.desc = desc
             E.sv.event.calendarStart = ev.s
             E.sv.event.zone = self:ZoneWord(self:Guild())
@@ -518,7 +520,7 @@ function Cal:OpenInEvents()
         end
         return
     end
-    E.sv.event = { title = ev.t, time = "<t:" .. ev.s .. ":F>", sections = {}, desc = desc, requirements = {},
+    E.sv.event = { title = ev.raw, time = "<t:" .. ev.s .. ":F>", sections = {}, desc = desc, requirements = {},
         pastedAt = GetTimeStamp(), sesh = true, calendarStart = ev.s, zone = self:ZoneWord(self:Guild()) }
     E.cache = nil
     U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR), ev.t)
@@ -529,7 +531,7 @@ function Cal:InviteSignedUp()
     local ev = self:Chosen()
     if not ev then return end
     local loaded = GT.Events.sv.event
-    if loaded and loaded.title and zo_strlower(Trimmed(loaded.title)) == zo_strlower(Trimmed(ev.t)) then
+    if loaded and loaded.title and zo_strlower(Trimmed(GT.Events.ShownName(loaded.title))) == zo_strlower(Trimmed(ev.t)) then
         GT.Report:Show("events")
         GT.Events:InviteOnline()
     else

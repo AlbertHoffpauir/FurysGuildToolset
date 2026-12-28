@@ -316,7 +316,7 @@ local function AddDays(dayHex, Color, zone, parts, layout, DayName, TimeTitle, m
         for _, day in ipairs(mail.days) do
             for _, ev in ipairs(day.events) do
                 local when = DayName(day) .. (ev.time and (", " .. ev.time .. (zone ~= "" and (" " .. zone) or "")) or "")
-                lines[#lines + 1] = Color(dayHex, when) .. " - " .. ev.title
+                lines[#lines + 1] = Color(dayHex, when) .. " - " .. Events.ShownName(ev.title)
             end
             if #day.events == 0 then
                 lines[#lines + 1] = Color(dayHex, DayName(day)) .. " - " .. NO_EVENTS
@@ -327,7 +327,8 @@ local function AddDays(dayHex, Color, zone, parts, layout, DayName, TimeTitle, m
         local lines = {}
         for _, day in ipairs(mail.days) do
             for _, ev in ipairs(day.events) do
-                lines[#lines + 1] = Color(dayHex, ev.time or "--") .. "  -  " .. DayName(day) .. "  -  " .. ev.title
+                lines[#lines + 1] = Color(dayHex, ev.time or "--") .. "  -  " .. DayName(day) .. "  -  "
+                    .. Events.ShownName(ev.title)
             end
             if #day.events == 0 then
                 lines[#lines + 1] = Color(dayHex, "--") .. "  -  " .. DayName(day) .. "  -  " .. NO_EVENTS
@@ -407,7 +408,7 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
         local w = WeekdayOf(day.y, day.m, day.d) + 1
         return string.format("%s %s %d", long and DAY_LONG[w] or DAY_SHORT[w], MONTH_SHORT[day.m], day.d)
     end
-    local function TimeTitle(ev, gap) return (ev.time and (ev.time .. gap) or "") .. ev.title end
+    local function TimeTitle(ev, gap) return (ev.time and (ev.time .. gap) or "") .. Events.ShownName(ev.title) end
     AddDays(dayHex, Color, zone, parts, layout, DayName, TimeTitle, mail)
     AddFoot(tpl, headHex, noteHex, zone, byDay, parts, mail)
 

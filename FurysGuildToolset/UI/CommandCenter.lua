@@ -765,7 +765,8 @@ if CC.RegisterTimeline then
                 local ev = sv.event
                 local start = Events.StartTime(ev.time, now)
                 if start then
-                    items[#items + 1] = { at = start, text = string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_EVENT_TITLE), ev.title),
+                    items[#items + 1] = { at = start, text = string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_EVENT_TITLE),
+                        Events.ShownName(ev.title)),
                         sub = Events.DateTime(start),
                                           open = function() GT.Report:Show("events") end }
                 end
@@ -820,7 +821,7 @@ if LibFury.Ready and LibFury.Ready.Add then
         end
         if not seen.role or GetGroupMemberSelectedRole("player") == seen.role then return nil end
         return zo_strformat(GetString(SI_FURYSGUILDTOOLSET_READY_SIGNED_AS), zo_strformat("<<1>>", GetString("SI_LFGROLE", seen.role)),
-            tostring(seen.title))
+            tostring(GT.Events.ShownName(seen.title)))
     end)
 end
 

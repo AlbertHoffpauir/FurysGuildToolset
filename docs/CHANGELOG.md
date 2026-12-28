@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.28.05
+- Text from sesh or a pasted sign-up sheet no longer shows empty boxes for symbols the game can't draw (crossed swords, stars, warning signs). They are left out on the Calendar and Events tabs, in the Command Center, in ads, guild mail and the Group Finder listing. What you copy for Discord keeps them.
+
 ## 2026.12.28.04
 - Calendar tab: the text of an event uses the free room above the buttons, so more of a long one shows.
 

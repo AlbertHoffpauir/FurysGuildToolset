@@ -385,11 +385,12 @@ function Cal:UpdateDetails()
     ui.dWhere:SetText(table.concat(where, "  ·  "))
     local sign = {}
     for _, role in ipairs(type(ev.r) == "table" and ev.r or {}) do
-        local names = table.concat(role.p or {}, ", ")
+        local roleName = GT.Events.ShownName(role.n or "")
+        local names = GT.Events.Shown(table.concat(role.p or {}, ", "))
         if (role.l or 0) > 0 then
-            sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE), role.n or "", #(role.p or {}), role.l, names)
+            sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE), roleName, #(role.p or {}), role.l, names)
         else
-            sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE_NO_LIMIT), role.n or "", #(role.p or {}),
+            sign[#sign + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_SIGN_UPS_ROLE_NO_LIMIT), roleName, #(role.p or {}),
                 names)
         end
     end
