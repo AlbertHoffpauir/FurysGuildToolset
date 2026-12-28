@@ -29,16 +29,6 @@ local function Choices(first, last, prefix, extra, skip)
     return list
 end
 
-local function HourChoices()
-    local list = {}
-    for h = 0, 23 do
-        local h12 = h % 12
-        if h12 == 0 then h12 = 12 end
-        list[#list + 1] = { id = h, label = string.format("%d %s", h12, h < 12 and "AM" or "PM") }
-    end
-    return list
-end
-
 -- The listing as the game has it now.
 function GI:ReadListing(guildId)
     local message, headline, status, primary, secondary, personality, language, minCP = GetGuildRecruitmentInfo(guildId)
@@ -229,9 +219,9 @@ function GI:FillListing()
             "SI_GUILDLANGUAGEATTRIBUTEVALUE", { GUILD_LANGUAGE_ATTRIBUTE_VALUE_OTHER }),
         tip = GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_S_LANGUAGE), onPick = function(id) Set("language", id) end })
     T.SetDrop(ui.startH,
-        { prefix = GetString(SI_FURYSGUILDTOOLSET_PLAY_HOURS_FROM), value = d.startH, allId = false, min = 216, choices = HourChoices(),
+        { prefix = GetString(SI_FURYSGUILDTOOLSET_PLAY_HOURS_FROM), value = d.startH, allId = false, min = 216, choices = U.HourChoices(),
         tip = GetString(SI_FURYSGUILDTOOLSET_WHEN_THE_GUILD_MOSTLY_PLAYS_ON), onPick = function(id) Set("startH", id) end })
-    T.SetDrop(ui.endH, { prefix = GetString(SI_FURYSGUILDTOOLSET_TO_4), value = d.endH, allId = false, min = 120, choices = HourChoices(),
+    T.SetDrop(ui.endH, { prefix = GetString(SI_FURYSGUILDTOOLSET_TO_4), value = d.endH, allId = false, min = 120, choices = U.HourChoices(),
         tip = GetString(SI_FURYSGUILDTOOLSET_WHEN_THE_GUILD_S_PLAY_HOURS), onPick = function(id) Set("endH", id) end })
     Fill(ui, ui.cp, tostring(d.minCP or 0))
     Fill(ui, ui.headline, d.headline or "")

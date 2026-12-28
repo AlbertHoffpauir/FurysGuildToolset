@@ -45,16 +45,6 @@ local ZONE_CHOICES = {
 
 local Label, EditBox = GT.Label, GT.EditBox
 
-local function HourChoices()
-    local list = {}
-    for h = 0, 23 do
-        local h12 = h % 12
-        if h12 == 0 then h12 = 12 end
-        list[#list + 1] = { id = h, label = string.format("%d %s", h12, h < 12 and "AM" or "PM") }
-    end
-    return list
-end
-
 local function Ordinal(n)
     local s = "th"
     if n % 100 < 11 or n % 100 > 13 then
@@ -239,7 +229,7 @@ function Events:MailRefreshPanel()
             if r.rep == "month" then r.mday = id else r.wday = id end
             Changed()
         end })
-    T.SetDrop(ui.hour, { prefix = GetString(SI_FURYSGUILDTOOLSET_AT), value = r.hour, choices = HourChoices(), allId = false, min = 120,
+    T.SetDrop(ui.hour, { prefix = GetString(SI_FURYSGUILDTOOLSET_AT), value = r.hour, choices = U.HourChoices(), allId = false, min = 120,
         tip = GetString(SI_FURYSGUILDTOOLSET_THE_TIME_YOUR_OWN_CLOCK_IF),
         onPick = function(id) r.hour = id; Changed() end })
     ui.day:SetHidden(r.rep == "off")

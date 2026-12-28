@@ -62,11 +62,14 @@ end
 
 local function DayKey(ts) return os.date("%Y%m%d", ts) end
 
--- "8 PM", "8:30 PM"
-local function ClockText(ts)
+-- "8 PM", "8:30 PM": for text other people read, always with AM or PM.
+local function ChatClock(ts)
     local text = GT.Theme.OsDate("%I:%M %p", ts):gsub("^0", ""):gsub(":00 ", " ")
     return text
 end
+
+-- The same on your own screen, or 20:00 with the 24-hour clock picked for all Fury addons.
+local function ClockText(ts) return GT.Theme.Clock24() and GT.Theme.Time(ts) or ChatClock(ts) end
 
 -- "Wed Dec 23"
 local function DayText(ts)
@@ -162,9 +165,11 @@ function Cal:ZoneWord(guildId)
     return zone ~= "" and (" " .. zone) or ""
 end
 
-function Cal:WhenText(ev, guildId, withZone)
+-- forOthers: the time zone word goes behind it (guild chat, message of the day).
+function Cal:WhenText(ev, guildId, forOthers)
     if ev.allDay then return DayText(ev.s) .. ", " .. GetString(SI_FURYSGUILDTOOLSET_CAL_ALL_DAY) end
-    return DayText(ev.s) .. ", " .. ClockText(ev.s) .. (withZone and self:ZoneWord(guildId) or "")
+    if forOthers then return DayText(ev.s) .. ", " .. ChatClock(ev.s) .. self:ZoneWord(guildId) end
+    return DayText(ev.s) .. ", " .. ClockText(ev.s)
 end
 
 -- Month being looked at (this session only; opens on this month).
@@ -448,7 +453,7 @@ function Cal:PostTonight()
     for _, ev in ipairs(self:EventsFor(guildId)) do
         if DayKey(ev.s) == todayKey and ev.s >= now - TONIGHT_BEFORE_H * 3600 then
             parts[#parts + 1] = ev.allDay and ev.t
-                or string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT_ITEM), ev.t, ClockText(ev.s) .. self:ZoneWord(guildId))
+                or string.format(GetString(SI_FURYSGUILDTOOLSET_CAL_TONIGHT_ITEM), ev.t, ChatClock(ev.s) .. self:ZoneWord(guildId))
         end
     end
     if #parts == 0 then

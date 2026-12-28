@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.28.02
+- Every time in the window follows the 24-hour clock setting you share between all Fury addons: when ads ask for replacements, the Calendar tab, raffles, applications, trader bids and the lists of hours to pick from. Lines sent to guild chat, mail, the message of the day and Discord are written as before.
+
 ## 2026.12.28.01
 - Event times follow the 24-hour clock setting you share between all Fury addons: on the Events tab and under Coming up in the Command Center. They always said AM or PM before. Lines sent to guild chat still do.
 

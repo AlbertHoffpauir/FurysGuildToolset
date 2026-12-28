@@ -66,9 +66,9 @@ function Events:TabTitle()
         or GetString(SI_FURYSGUILDTOOLSET_EVENTS_2)
 end
 
--- "8:45 PM", or "Wed 8:45 PM" when it isn't today.
+-- "8:45 PM" (20:45 with the 24-hour clock), or "Wed 8:45 PM" when it isn't today.
 local function Clock(ts)
-    local text = GT.Theme.OsDate("%I:%M %p", ts):gsub("^0", "")
+    local text = GT.Theme.Time(ts)
     if os.date("%Y%m%d", ts) ~= os.date("%Y%m%d", GetTimeStamp()) then
         text = GT.Theme.OsDate("%a ", ts) .. text
     end

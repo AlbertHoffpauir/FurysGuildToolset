@@ -374,7 +374,7 @@ end
 function TB:StatusText(guildId)
     local deadline = self:Deadline()
     local parts = { string.format(GetString(SI_FURYSGUILDTOOLSET_BIDDING_CLOSES_IN), U.GuildName(guildId),
-        GT.Theme.OsDate("%a %b %d %H:%M", deadline),
+        GT.Theme.OsDate("%a %b %d ", deadline) .. GT.Theme.Time(deadline),
         U.FormatDuration(deadline - GetTimeStamp())) }
     if not self.CanBid(guildId) then
         parts[#parts + 1] = GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE)

@@ -96,7 +96,7 @@ function Events:ReadPaste(text)
         and string.format(GetString(SI_FURYSGUILDTOOLSET_CP_4), ev.minCP) or "")
     local start = Events.StartTime(ev.time)
     if start then
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_STARTS_YOUR_TIME), GT.Theme.OsDate("%a %b %d, %I:%M %p", start):gsub(" 0", " "))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_STARTS_YOUR_TIME), Events.DateTime(start))
     elseif ev.time then
         U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_THE_TIME_WRITE), ev.time)
     else
@@ -242,7 +242,7 @@ function Events:ShowDiscordTime(text)
         U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_READ_AS_A_DATE), Trimmed(text))
         return false
     end
-    local yours = os.date("%a %b %d, %Y %I:%M %p", ts):gsub(" 0", " ")
+    local yours = GT.Theme.OsDate("%a %b %d, %Y ", ts):gsub(" 0", " ") .. GT.Theme.Time(ts)
     local Report = GT.Report
     Report.exportParts = { table.concat({
         string.format("Time: <t:%d:F> (<t:%d:R>)", ts, ts),

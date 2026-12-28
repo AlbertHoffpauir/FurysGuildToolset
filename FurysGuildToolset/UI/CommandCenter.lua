@@ -677,7 +677,7 @@ CC:RegisterTile({
             return GetString(SI_FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS_2)
         end
         local lines = { string.format(GetString(SI_FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE),
-            GT.Theme.OsDate("%a %b %d %H:%M", start)) }
+            GT.Theme.OsDate("%a %b %d ", start) .. GT.Theme.Time(start)) }
         if #list == 0 then lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_NO_SALES_READ_YET_THIS_WEEK) end
         Lines(lines, list, 8, function(e)
             return string.format(GetString(Plural(e.sales, SI_FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_1_SALE,
