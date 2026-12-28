@@ -766,7 +766,7 @@ if CC.RegisterTimeline then
                 local start = Events.StartTime(ev.time, now)
                 if start then
                     items[#items + 1] = { at = start, text = string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_EVENT_TITLE), ev.title),
-                        sub = GT.Events.ShowTime(ev.time),
+                        sub = Events.DateTime(start),
                                           open = function() GT.Report:Show("events") end }
                 end
             end

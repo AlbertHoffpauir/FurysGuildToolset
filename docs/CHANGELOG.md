@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.28.01
+- Event times follow the 24-hour clock setting you share between all Fury addons: on the Events tab and under Coming up in the Command Center. They always said AM or PM before. Lines sent to guild chat still do.
+
 ## 2026.12.27.04
 - Calendar tab: the button "Update Message of the day..." shows its whole text.
 - Members tab: the dates under Last online are no longer cut off while there is free room next to them.
