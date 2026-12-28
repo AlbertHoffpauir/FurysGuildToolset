@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.27.04
+- Calendar tab: the button "Update Message of the day..." shows its whole text.
+- Members tab: the dates under Last online are no longer cut off while there is free room next to them.
+
 ## 2026.12.27.03
 Restart the game once after this update (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
 - Tidied up the code: long files and functions are split by job. Nothing you see or do changes.

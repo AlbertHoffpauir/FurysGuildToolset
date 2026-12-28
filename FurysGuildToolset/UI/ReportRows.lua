@@ -135,6 +135,7 @@ function Report:FitColumns(rows, columns, right)
     end
     self.measure:SetFont(GT.Theme.Font(LibFury.FONT_18))
     -- head = what the heading needs; a column always grows to it when another can spare the room.
+    -- A column marked whole grows to its longest text too, like a column of numbers.
     local need, fixed, grows, head = {}, {}, {}, {}
     for i, column in ipairs(columns) do
         fixed[i] = column.head ~= nil or column.width < 48
@@ -170,7 +171,7 @@ function Report:FitColumns(rows, columns, right)
         local room = column.width - ((right and right[i]) and 10 or 0)
         want[i], lend[i], last[i] = 0, 0, 0
         if not fixed[i] then
-            local goal = grows[i] and need[i] or head[i]
+            local goal = (grows[i] or column.whole) and need[i] or head[i]
             if goal > room then
                 want[i] = goal - room
             elseif need[i] <= room then

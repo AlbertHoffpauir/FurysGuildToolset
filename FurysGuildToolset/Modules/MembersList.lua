@@ -304,7 +304,7 @@ function Members:GetColumns()
             tip = GetString(SI_FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_BEEN_IN) },
         { title = GetString(SI_FURYSGUILDTOOLSET_TIME_AT_RANK), width = timeWidth, sort = "atrank",
             tip = GetString(SI_FURYSGUILDTOOLSET_HOW_LONG_THEY_HAVE_HELD_THEIR) },
-        { title = GetString(SI_FURYSGUILDTOOLSET_LAST_ONLINE), width = 145, sort = "offline" },
+        { title = GetString(SI_FURYSGUILDTOOLSET_LAST_ONLINE), width = 145, sort = "offline", whole = true },
     }
     if all then
         columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_GUILD_2), width = 100, sort = "guild" }

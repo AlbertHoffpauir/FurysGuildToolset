@@ -279,6 +279,16 @@ local function FooterActions(self, tab, offText, page)
     page.footer, page.filters = footer, filters
 end
 
+-- The width of a button's text at its normal size. The button may still have the width of the tab before, which
+-- shrinks or cuts the text it shows.
+local function FullTextWidth(button)
+    local label = button:GetLabelControl()
+    if not label then return 0 end
+    local skin = button.furySkin
+    if skin then button:SetFont(skin.style.font or GT.Theme.FONT_BODY) end
+    return GT.Theme.TextWidth(label, label:GetText())
+end
+
 local function FitFooter(self, page)
     local footer = page.footer
 
@@ -291,8 +301,7 @@ local function FitFooter(self, page)
         -- Action.main draws it as a main (light violet) button, e.g. Anniversaries.
         GT.Theme.SkinButton(button, action.main and "main" or nil)
         button:SetText(Report.FooterText(action))
-        local label = button:GetLabelControl()
-        snugs[i] = math.max(80, label and (label:GetTextWidth() + 28) or 0)
+        snugs[i] = math.max(80, FullTextWidth(button) + 28)
         widths[i] = math.max(action.width or 180, snugs[i])
         total = total + widths[i]
     end
