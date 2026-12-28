@@ -4,6 +4,8 @@
 
 **English** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md) | [日本語](README.jp.md) | [简体中文](README.zh.md)
 
+**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/guild.html)
+
 *This is the full guide. The [ESOUI page](https://www.esoui.com/downloads/info5063.html) has the short version. Download it there or in Minion.*
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds before it goes up, and I maintain it.  

@@ -4,6 +4,8 @@
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md) | [日本語](README.jp.md) | **简体中文**
 
+**网站：** 指南、视频和更新内容。[toolset.furyous.me](https://toolset.furyous.me/addons/guild.html)（英文）
+
 *本文是英文 README 的机器翻译。如有出入，以英文原文为准。插件会按你的游戏客户端语言显示文字。*
 
 *这是完整指南。[ESOUI 页面](https://www.esoui.com/downloads/info5063.html) 上是简短版。可以在那里或在 Minion 中下载。*

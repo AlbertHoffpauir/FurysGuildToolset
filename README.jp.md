@@ -4,6 +4,8 @@
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md) | **日本語** | [简体中文](README.zh.md)
 
+**ウェブサイト:** ガイド、動画、更新情報。[toolset.furyous.me](https://toolset.furyous.me/addons/guild.html) (英語)
+
 *英語版READMEの機械翻訳です。内容が食い違う場合は英語の原文が優先されます。アドオンの表示はゲームクライアントの言語に従います。*
 
 *これは完全版のガイドです。[ESOUI のページ](https://www.esoui.com/downloads/info5063.html) に短い版があります。ダウンロードはそこか Minion で。*

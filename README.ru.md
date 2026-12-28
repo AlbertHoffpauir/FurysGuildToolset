@@ -4,6 +4,8 @@
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | **Русский** | [日本語](README.jp.md) | [简体中文](README.zh.md)
 
+**Сайт:** руководства, видео и новости. [toolset.furyous.me](https://toolset.furyous.me/addons/guild.html) (на английском)
+
 *Машинный перевод английского README. При расхождениях действует английский оригинал. Аддон показывает тексты на языке вашего игрового клиента.*
 
 *Это полное руководство. На [странице ESOUI](https://www.esoui.com/downloads/info5063.html) есть краткая версия. Скачать аддон можно там или в Minion.*
