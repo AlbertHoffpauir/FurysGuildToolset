@@ -317,6 +317,29 @@ function Cal:FillGrid()
     self:UpdateDetails()
 end
 
+-- A text too long for its label, cut at the end of a line. The game's own cut drops the line breaks
+-- around it ("Where: Frostvault DungeonWhen: Monday...").
+local function SetCutText(label, text)
+    label:SetText(text)
+    if not label:WasTruncated() then return end
+    local kept
+    for line in (text .. "\n"):gmatch("(.-)\n") do
+        local longer = kept and (kept .. "\n" .. line) or line
+        label:SetText(longer)
+        if label:WasTruncated() then
+            if not kept then return end
+            label:SetText(kept .. "\nX")
+            if label:WasTruncated() then   -- no room for one more line
+                label:SetText((kept:gsub("%s+$", "")) .. " ...")
+            else   -- the long line starts in view: the game cuts it
+                label:SetText(longer)
+            end
+            return
+        end
+        kept = longer
+    end
+end
+
 function Cal:UpdateDetails()
     local ui = self.ui
     if not (ui and ui.done) then return end
@@ -348,7 +371,7 @@ function Cal:UpdateDetails()
     if ev.w and ev.w ~= "" then where[#where + 1] = ev.w end
     where[#where + 1] = GetString(ev.pasted and SI_FURYSGUILDTOOLSET_CAL_FROM_PASTE or SI_FURYSGUILDTOOLSET_CAL_FROM_SESH)
     ui.dWhere:SetText(table.concat(where, "  ·  "))
-    ui.dDesc:SetText(ev.d or "")
+    SetCutText(ui.dDesc, ev.d or "")
     local sign = {}
     for _, role in ipairs(type(ev.r) == "table" and ev.r or {}) do
         local names = table.concat(role.p or {}, ", ")
