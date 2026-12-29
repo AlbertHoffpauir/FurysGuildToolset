@@ -1,5 +1,5 @@
 ## Title: |cA08CFFFury's Guild Toolset|r |c8A86B0v2026.12.29.03|r
-## Description: Officer toolkit: bank theft and bank-space alerts, bank-hopper report, watchlist, automatic action log, member status and inactivity alerts, weekly trader sales, tax, bids, history log with export, recruiting, raffles, Discord sign-ups, weekly events mail, sesh calendar, saved messages.
+## Description: Officer toolkit: bank theft and bank-space alerts, bank-hopper report, watchlist, automatic action log, member status and inactivity alerts, weekly trader sales, tax, bids, history log with export, recruiting, raffles, Discord sign-ups, weekly events mail, sesh calendar, messages.
 ## Author: Furyous
 ## Version: 2026.12.29.03
 ## AddOnVersion: 2026122903
