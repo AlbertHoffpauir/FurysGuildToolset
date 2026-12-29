@@ -21,7 +21,7 @@
 - Merci à Dack pour ses retours de relecture de code sur la bonne façon de lire l'historique de guilde.
 - La tournée des zones (onglet Recruter) part de l'idée de **AutoRecruit** de peniku8 et SirNightstorm. Le code est le mien ; merci pour l'idée.
 - Le regroupement de la banque de guilde part de l'idée de **Roomba** de Masteroshi430, Wobin, CrazyDutchGuy, Ayantir et silvereyes. Le code est le mien ; merci pour l'idée.
-- Le Guild Crier était d'abord mon propre addon séparé, « Fury's Guild Crier », et fait maintenant partie de cette boîte à outils.
+- Les messages enregistrés étaient d'abord mon propre addon séparé, « Fury's Guild Crier », et fait maintenant partie de cette boîte à outils.
 - Licence : libre d'utilisation et de partage à des fins non commerciales sous la **PolyForm Noncommercial License 1.0.0** (le fichier LICENSE sur GitHub). Le vendre, ou tout autre usage commercial, nécessite une licence séparée de ma part : envoyez-moi un message privé sur ESOUI.
 
 *Banque, membres, marchand, recrutement, tombolas et événements. Une seule fenêtre, vos règles.*  
@@ -97,7 +97,7 @@ L'addon est conçu pour le clavier et la souris. Il n'est ni conçu ni testé po
 - **Historique :**  L'historique de guilde du jeu pour toutes vos guildes cochées à la fois, avec recherche, dates, et ce qui a été pris et ce qui est revenu.
 - **Guilde :**  Les écrans de guilde du jeu dans un seul onglet : message du jour, description, votre annonce dans la Recherche de guilde, et les rangs et permissions.
 - **Marchand :**  Les résultats hebdomadaires du marchand, ce que chaque marchand a vraiment coûté, ce que chaque membre a vendu, et les Enchères de marchand : votre propre liste de marchands et de montants, une touche qui vous emmène au suivant, et une vérification que vos enchères ont été placées.
-- **Crier :**  Un menu cliquable de messages prêts à l'emploi pour la guilde, la zone et les chuchotements.
+- **Messages enregistrés :**  Un menu cliquable de messages prêts à l'emploi pour la guilde, la zone et les chuchotements.
 - **Recrutement :**  Jusqu'à cinq annonces de zone enregistrées à faire tourner, une tournée des zones, un tableau des scores des zones et annonces qui amènent des membres, un journal de chaque candidature à la guilde avec acceptation en un clic, des invitations depuis les chuchotements (par clic, ou automatiques si vous l'activez), et l'accueil des nouveaux membres.
 - **Tombola :**  Des tickets achetés par dépôts en banque ou par or envoyé par courrier (ou offerts), des numéros qui ne bougent jamais, un tirage au hasard avec un spectacle du tirage à l'écran, et les gagnants prêts à publier.
 - **Événements :**  Lisez les inscriptions Discord (sesh ou n'importe quelle feuille), voyez qui est venu, remplissez les places vides, et envoyez par courrier les événements de la semaine à la guilde.
@@ -142,14 +142,14 @@ Chaque choix du guide se trouve aussi dans les paramètres de Guild Toolset (`/f
 - Cliquez sur un en-tête de colonne pour trier, et encore une fois pour inverser. Les onglets avec une zone de recherche ont un petit X pour l'effacer.
 - Les listes déroulantes Guilde et Rang acceptent plusieurs coches. Dans Membres, Méchants et Candidatures, Ctrl+clic ou Shift+clic choisit plusieurs lignes ; le bouton **N sélectionné(s)** agit sur toutes (il demande d'abord, une à la fois).
 - **Exporter / copier** copie avec des tabulations entre les colonnes, pour qu'un tableur le répartisse en colonnes tout seul.
-- L'engrenage en haut à droite ouvre les paramètres de l'onglet où vous êtes (par exemple la page du Crier dans l'onglet Communications, la page Règles de guilde dans Membres). Les onglets sans paramètres propres ouvrent la page principale.
+- L'engrenage en haut à droite ouvre les paramètres de l'onglet où vous êtes (par exemple la page Messages enregistrés dans l'onglet Communications, la page Règles de guilde dans Membres). Les onglets sans paramètres propres ouvrent la page principale.
 
 **Les pages de paramètres**
 
 - Échap > Réglages > Extensions, ou `/fgtsettings`. Il y a six pages, qui commencent toutes par « Fury's Guild Toolset » :
 - **Fury's Guild Toolset** (page principale) : quatre groupes de cases. À configurer d'abord (1. Guildes dont recevoir les alertes, 2. Première analyse et réanalyse), Banque, Membres et marchand, et Pages à part, avec un bouton qui ouvre chacune des autres pages.
 - **- Règles de guilde :** une case **Règles pour (guilde)** pour chaque guilde cochée, avec les mêmes dix parties numérotées dans chaque case, et Réanalyser les alertes en haut.
-- **- Recrutement**, **- Tombola**, **- Événements** et **- Crier :** tout ce qui concerne ces fonctions.
+- **- Recrutement**, **- Tombola**, **- Événements** et **- Messages enregistrés :** tout ce qui concerne ces fonctions.
 
 **Commandes**
 
@@ -163,13 +163,13 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 - `/fgt tour` : lancer ou arrêter la tournée des zones de recrutement.
 - `/fgt raffle add @name 3 (reason)` et `/fgt raffle remove @name 3` : modifier à la main les tickets de tombola de quelqu'un.
 - `/fgt congrats` : mettre dans le chat la félicitation d'anniversaire de membre suivante.
-- `/fcrier` : le menu du Guild Crier. `/fcrier next` publie le message suivant, `/fcrier reset` relance la rotation.
+- `/fcrier` : le menu des messages enregistrés. `/fcrier next` publie le message suivant, `/fcrier reset` relance la rotation.
 - `/fgt status` : combien d'historique est chargé par guilde, et les plus gros retraits. `/fgt guilds` : quelles guildes ont les alertes activées.
 - `/fgt reset` : reconstruire les alertes à partir de l'historique journalisé avec vos paramètres actuels (ce que vous avez déjà fait est conservé). `/fgt reset full` : effacer le journal et les totaux du marchand et retélécharger la période de rétrospective (les paramètres et la liste de surveillance sont conservés ; il demande d'abord, car il recharge l'interface).
 
 **Touches**
 
-- Appuyez sur Échap, cliquez sur **Commandes**, puis sur **Fury's Addons**. Sous **Fury's Guild Toolset**, il y a 12 touches : ouvrir ou fermer la fenêtre du rapport, ouvrir ou fermer le menu du Crier, publier le message suivant du Crier, mettre l'annonce de zone dans le chat, lancer ou arrêter la tournée des zones, aller à la prochaine zone prête, passer à l'annonce enregistrée suivante, mettre la prochaine félicitation d'anniversaire dans le chat, aller au prochain marchand de votre liste, regrouper la banque de guilde, vider les rebuts marqués de la banque de guilde, et déconstruire les rebuts de banque de guilde à un atelier d'artisanat.
+- Appuyez sur Échap, cliquez sur **Commandes**, puis sur **Fury's Addons**. Sous **Fury's Guild Toolset**, il y a 12 touches : ouvrir ou fermer la fenêtre du rapport, ouvrir ou fermer le menu des messages, publier le message enregistré suivant, mettre l'annonce de zone dans le chat, lancer ou arrêter la tournée des zones, aller à la prochaine zone prête, passer à l'annonce enregistrée suivante, mettre la prochaine félicitation d'anniversaire dans le chat, aller au prochain marchand de votre liste, regrouper la banque de guilde, vider les rebuts marqués de la banque de guilde, et déconstruire les rebuts de banque de guilde à un atelier d'artisanat.
 
 ## Onglet Guilde
 
@@ -198,7 +198,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 - Vous recevez une alerte dans le chat et à l'écran au moment où ça arrive pendant que vous êtes en ligne, et un résumé à la connexion.
 - L'onglet **Banque** (`/fgt bank`) liste tous ceux qui dépassent une limite : combien de piles et d'objets ils ont pris, et combien sont revenus. Les alertes que vous n'avez pas encore regardées sont marquées **NOUVEAU** ; la marque disparaît quand vous quittez l'onglet ou fermez la fenêtre, ou avec **Marquer comme vue** (clic droit) ou **Tout marquer comme vu**. Les alertes vues restent dans la liste jusqu'à ce que vous vous en occupiez. Survolez pour la liste complète des objets.
 - Clic droit sur une alerte pour **Chuchoter**, **Courrier**, **Avertir** (par chuchotement ou courrier), **Rétrograder**, **Définir le rang**, **Ajouter à la note de guilde**, **Chasser**, **Chasser et liste noire** et **Écarter**. Tout ce qui modifie la guilde demande d'abord.
-- Avertir et Rétrograder ouvrent un message prérempli : la date, ce qu'ils ont pris, et vos règles de banque (tirées du message « Guild Bank 101 » du Crier, sauf si vous écrivez les vôtres). Chaque texte peut être modifié dans les règles de la guilde.
+- Avertir et Rétrograder ouvrent un message prérempli : la date, ce qu'ils ont pris, et vos règles de banque (tirées de votre message enregistré « Guild Bank 101 », sauf si vous écrivez les vôtres). Chaque texte peut être modifié dans les règles de la guilde.
 
 **Bon à savoir**
 
@@ -422,7 +422,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 - `/fgt sales` : ce que chaque membre a vendu au magasin de guilde et la taxe rapportée, pour une semaine ou toutes les semaines enregistrées.
 - Clic droit pour chuchoter, envoyer un courrier (les vendeurs reçoivent un mot de félicitations prérempli), les citer dans le chat de guilde, ou les chasser. **Publier le top 10** place les meilleurs vendeurs dans la zone de chat de guilde.
 
-## Guild Crier
+## Messages enregistrés
 
 *Un menu cliquable de messages prêts à l'emploi pour la guilde, la zone et les chuchotements.*  
 
@@ -435,7 +435,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 - Tout ce qui concerne un message se trouve dans l'onglet **Communications**, **Messages enregistrés**. Remplacez les messages d'exemple et les 19 astuces pour nouveaux joueurs par les vôtres : **Modifier** ouvre un message à côté de la liste (texte, section, canal, rotation, déplacer, copier, supprimer), **Nouveau message** ou **Ajouter** en commence un, et le menu **Section** renomme, déplace, préfixe ou supprime toute une section.
 - En option : un **Rappel de rotation** toutes les X minutes. Il garde son rythme malgré les déconnexions et les rechargements.
-- Les changements sont dans le menu et la rotation dès que vous cliquez sur **Enregistrer**, sans recharger l'interface. La page de paramètres **Crier** contient les options communes : guilde, menu détaché, rappel, et import ou réinitialisation de la liste de départ.
+- Les changements sont dans le menu et la rotation dès que vous cliquez sur **Enregistrer**, sans recharger l'interface. La page de paramètres **Messages enregistrés** contient les options communes : guilde, menu détaché, rappel, et import ou réinitialisation de la liste de départ.
 - Les mises à jour ne remplacent jamais vos messages. **Importer les nouvelles astuces** ajoute les astuces d'une version plus récente.
 
 ## Recrutement

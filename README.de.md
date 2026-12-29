@@ -21,7 +21,7 @@
 - Danke an Dack für das Code-Review-Feedback dazu, wie die Gildenaufzeichnungen gelesen werden sollten.
 - Die Zonentour (Reiter Rekrutieren) beruht auf der Idee von **AutoRecruit** von peniku8 und SirNightstorm. Der Code ist mein eigener; danke für die Idee.
 - Das Neustapeln der Gildenbank beruht auf der Idee von **Roomba** von Masteroshi430, Wobin, CrazyDutchGuy, Ayantir und silvereyes. Der Code ist mein eigener; danke für die Idee.
-- Der Guild Crier begann als mein eigenes, separates Addon „Fury's Guild Crier“ und ist jetzt Teil dieses Toolsets.
+- Meine Nachrichten begann als mein eigenes, separates Addon „Fury's Guild Crier“ und ist jetzt Teil dieses Toolsets.
 - Lizenz: frei zu nutzen und weiterzugeben für nichtkommerzielle Zwecke unter der **PolyForm Noncommercial License 1.0.0** (die Datei LICENSE auf GitHub). Für den Verkauf oder jede andere kommerzielle Nutzung brauchst du eine separate Lizenz von mir: schick mir eine private Nachricht auf ESOUI.
 
 *Bank, Mitgliederliste, Gildenhändler, Rekrutierung, Verlosungen und Ereignisse. Ein Fenster, deine Regeln.*  
@@ -97,7 +97,7 @@ Das Addon ist für Tastatur und Maus gemacht. Für den Gamepad-Modus ist es wede
 - **Verlauf:**  Die Gildenaufzeichnungen des Spiels für alle angehakten Gilden auf einmal, mit Suche, Daten und dem, was genommen wurde und was zurückkam.
 - **Gilde:**  Die Gildenfenster des Spiels in einem Reiter: Nachricht des Tages, Über uns, dein Eintrag in der Gildensuche sowie Ränge und Berechtigungen.
 - **Gildenhändler:**  Wöchentliche Händlerergebnisse, was jeder Händler wirklich gekostet hat, was jedes Mitglied verkauft hat, und Händlergebote: deine eigene Liste von Händlern und Beträgen, eine Taste, die dich zum nächsten bringt, und eine Prüfung, ob deine Gebote abgegeben wurden.
-- **Crier:**  Ein anklickbares Menü mit fertigen Gilden-, Zonen- und Flüsternachrichten.
+- **Meine Nachrichten:**  Ein anklickbares Menü mit fertigen Gilden-, Zonen- und Flüsternachrichten.
 - **Rekrutierung:**  Bis zu fünf gespeicherte Zonenwerbungen, die du rotieren kannst, eine Zonentour, eine Bilanz der Zonen und Werbungen, die Mitglieder bringen, ein Protokoll jeder Gildenbewerbung mit Annehmen per Klick, Einladungen aus Flüsternachrichten (per Klick oder automatisch, wenn du es einschaltest) und Begrüßungen für neue Mitglieder.
 - **Verlosung:**  Lose, gekauft mit Bankeinzahlungen oder per Post geschicktem Gold (oder als Geschenk), Nummern, die sich nie verschieben, eine Zufallsziehung mit einer Ziehungsshow auf dem Bildschirm und die Gewinner bereit zum Posten.
 - **Ereignisse:**  Lies Discord-Anmeldungen (sesh oder eine beliebige Liste), sieh, wer erschienen ist, fülle die freien Plätze und schicke die Ereignisse der Woche per Gildennachricht an die Gilde.
@@ -142,14 +142,14 @@ Jede Wahl aus der Anleitung findest du auch in den Guild Toolset-Einstellungen (
 - Klicke auf einen Spaltenkopf, um zu sortieren, und noch einmal, um umzukehren. Reiter mit Suchfeld haben ein kleines X zum Leeren.
 - Die Auswahllisten Gilde und Rang erlauben mehrere Haken. In Mitglieder, Bösewichte und Bewerbungen wählst du mit Strg-Klick oder Umschalt-Klick mehrere Zeilen; der Knopf **N ausgewählt** wirkt auf alle (fragt erst, eine nach der anderen).
 - **Export / Kopieren** kopiert mit Tabs zwischen den Spalten, so teilt eine Tabelle es von selbst in Spalten auf.
-- Das Zahnrad oben rechts öffnet die Einstellungen für den Reiter, auf dem du bist (zum Beispiel die Crier-Seite im Reiter Kommunikation, die Seite Gildenregeln in Mitglieder). Reiter ohne eigene Einstellungen öffnen die Hauptseite.
+- Das Zahnrad oben rechts öffnet die Einstellungen für den Reiter, auf dem du bist (zum Beispiel die Seite Meine Nachrichten im Reiter Kommunikation, die Seite Gildenregeln in Mitglieder). Reiter ohne eigene Einstellungen öffnen die Hauptseite.
 
 **Die Einstellungsseiten**
 
 - Esc > Einstellungen > Erweiterungen, oder `/fgtsettings`. Es gibt sechs Seiten, alle beginnen mit „Fury's Guild Toolset“:
 - **Fury's Guild Toolset** (Hauptseite): vier Gruppen von Feldern. Zuerst einrichten (1. Gilden für Alarme, 2. Erste Prüfung und neu prüfen), Bank, Mitglieder und Händler und Eigene Seiten, mit einem Knopf, der jede der anderen Seiten öffnet.
 - **- Gildenregeln:** ein Feld **Regeln für (Gilde)** für jede angehakte Gilde, mit denselben zehn nummerierten Teilen in jedem Feld, und Alarme neu prüfen oben.
-- **- Rekrutierung**, **- Verlosung**, **- Ereignisse** und **- Crier:** alles für diese Funktionen.
+- **- Rekrutierung**, **- Verlosung**, **- Ereignisse** und **- Meine Nachrichten:** alles für diese Funktionen.
 
 **Befehle**
 
@@ -163,13 +163,13 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - `/fgt tour`: die Rekrutierungs-Zonentour starten oder stoppen.
 - `/fgt raffle add @name 3 (reason)` und `/fgt raffle remove @name 3`: die Lose einer Person von Hand ändern.
 - `/fgt congrats`: den nächsten Glückwunsch zum Mitgliederjubiläum in den Chat setzen.
-- `/fcrier`: das Menü des Guild Crier. `/fcrier next` postet die nächste Nachricht, `/fcrier reset` startet die Rotation neu.
+- `/fcrier`: das Menü von Meine Nachrichten. `/fcrier next` postet die nächste Nachricht, `/fcrier reset` startet die Rotation neu.
 - `/fgt status`: wie viel Verlauf pro Gilde geladen ist, und wer am meisten entnommen hat. `/fgt guilds`: in welchen Gilden Alarme an sind.
 - `/fgt reset`: die Alarme mit deinen aktuellen Einstellungen aus dem protokollierten Verlauf neu aufbauen (was du schon erledigt hast, bleibt erhalten). `/fgt reset full`: Protokoll und Händlersummen löschen und den Rückblickzeitraum neu herunterladen (Einstellungen und Beobachtungsliste bleiben erhalten; es fragt erst, weil es die UI neu lädt).
 
 **Tastenbelegung**
 
-- Drücke Esc, klicke auf **Steuerung**, dann auf **Fury's Addons**. Unter **Fury's Guild Toolset** gibt es 12 Tasten: das Berichtsfenster öffnen oder schließen, das Crier-Menü öffnen oder schließen, die nächste Crier-Nachricht posten, die Zonenwerbung in den Chat setzen, die Zonentour starten oder stoppen, zur nächsten bereiten Zone reisen, zur nächsten gespeicherten Werbung wechseln, den nächsten Jubiläumsglückwunsch in den Chat setzen, zum nächsten Händler auf deiner Liste reisen, die Gildenbank neu stapeln, markierten Gildenbank-Trödel ausräumen und Gildenbank-Trödel an einer Handwerksstation verwerten.
+- Drücke Esc, klicke auf **Steuerung**, dann auf **Fury's Addons**. Unter **Fury's Guild Toolset** gibt es 12 Tasten: das Berichtsfenster öffnen oder schließen, das Nachrichtenmenü öffnen oder schließen, die nächste gespeicherte Nachricht posten, die Zonenwerbung in den Chat setzen, die Zonentour starten oder stoppen, zur nächsten bereiten Zone reisen, zur nächsten gespeicherten Werbung wechseln, den nächsten Jubiläumsglückwunsch in den Chat setzen, zum nächsten Händler auf deiner Liste reisen, die Gildenbank neu stapeln, markierten Gildenbank-Trödel ausräumen und Gildenbank-Trödel an einer Handwerksstation verwerten.
 
 ## Reiter Gilde
 
@@ -198,7 +198,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - Du bekommst einen Chat- und Bildschirmalarm, sobald es passiert, während du online bist, und eine Zusammenfassung beim Einloggen.
 - Der Reiter **Bank** (`/fgt bank`) listet alle über einer Grenze: wie viele Stapel und Gegenstände sie genommen haben und wie viele zurückkamen. Alarme, die du dir noch nicht angesehen hast, sind mit **Neu** markiert; die Markierung verschwindet, wenn du den Reiter verlässt oder das Fenster schließt, oder mit **Als gesehen markieren** (Rechtsklick) oder **Alle als gesehen markieren**. Gesehene Alarme bleiben in der Liste, bis du dich um sie kümmerst. Halte die Maus darüber für die vollständige Gegenstandsliste.
 - Rechtsklicke auf einen Alarm für **Flüstern**, **Nachricht**, **Warnen** (per Flüstern oder Nachricht), **Degradieren**, **Rang setzen**, **Zur Gildennotiz hinzufügen**, **Rauswerfen**, **Rauswerfen und ausschließen** und **Verwerfen**. Alles, was die Gilde ändert, fragt erst.
-- Warnen und Degradieren öffnen eine ausgefüllte Nachricht: das Datum, was genommen wurde, und deine Bankregeln (aus der Crier-Nachricht „Guild Bank 101“, außer du schreibst deine eigenen). Jeder Text lässt sich in den Regeln der Gilde ändern.
+- Warnen und Degradieren öffnen eine ausgefüllte Nachricht: das Datum, was genommen wurde, und deine Bankregeln (aus deiner gespeicherten Nachricht „Guild Bank 101“, außer du schreibst deine eigenen). Jeder Text lässt sich in den Regeln der Gilde ändern.
 
 **Gut zu wissen**
 
@@ -422,7 +422,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - `/fgt sales`: was jedes Mitglied im Gildenladen verkauft hat und welche Steuer das eingebracht hat, für eine Woche oder alle gespeicherten Wochen.
 - Rechtsklick, um anzuflüstern, anzuschreiben (Verkäufer bekommen einen ausgefüllten Glückwunschtext), sie im Gildenchat zu erwähnen oder rauszuwerfen. **Top Ten posten** setzt die besten Verkäufer in das Gildenchatfeld.
 
-## Guild Crier
+## Meine Nachrichten
 
 *Ein anklickbares Menü mit fertigen Nachrichten für Gilde, Zone und Flüstern.*  
 
@@ -435,7 +435,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 
 - Alles zu einer Nachricht steht im Reiter **Kommunikation**, **Meine Nachrichten**. Ersetze die Beispielnachrichten und die 19 Tipps für neuere Spieler durch deine eigenen: **Ändern** öffnet eine Nachricht neben der Liste (Text, Abschnitt, Kanal, Rotation, Verschieben, Kopieren, Löschen), **Neue Nachricht** oder **Hinzufügen** beginnt eine neue, und das Menü **Abschnitt** benennt einen ganzen Abschnitt um, verschiebt ihn, setzt ein Präfix oder löscht ihn.
 - Optional: eine **Rotationserinnerung** alle X Minuten. Sie behält ihren Takt über Logouts und Neuladen hinweg.
-- Änderungen sind sofort nach **Speichern** im Menü und in der Rotation, ohne die UI neu zu laden. Die Einstellungsseite **Crier** enthält die Optionen für alle Nachrichten: Gilde, eigenes Menü, Erinnerung sowie Import oder Zurücksetzen der Startliste.
+- Änderungen sind sofort nach **Speichern** im Menü und in der Rotation, ohne die UI neu zu laden. Die Einstellungsseite **Meine Nachrichten** enthält die Optionen für alle Nachrichten: Gilde, eigenes Menü, Erinnerung sowie Import oder Zurücksetzen der Startliste.
 - Updates ersetzen nie deine Nachrichten. **Neue Tipps importieren** fügt Tipps aus einer neueren Version hinzu.
 
 ## Rekrutierung

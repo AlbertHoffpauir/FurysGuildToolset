@@ -95,7 +95,7 @@ Nothing happens unless you switch it on. Auto-demote is the only thing that chan
 [*][COLOR="#A08CFF"][B]Bank space, restack and junk:[/B][/COLOR] An alert when a bank is nearly full, one button that joins part stacks, and one button that clears the junk you marked.
 [*][COLOR="#A08CFF"][B]Guild:[/B][/COLOR] The game's guild screens in one tab: message of the day, About us, your Guild Finder listing, and ranks and permissions.
 [*][COLOR="#A08CFF"][B]Trader:[/B][/COLOR] Weekly trader results, what each trader really cost and what each member sold. Trader bidding is your own list of traders and amounts, with a key to the next one and a check that your bids went in.
-[*][COLOR="#A08CFF"][B]Communications:[/B][/COLOR] The Guild Crier (a menu of ready-made guild, zone and whisper messages) with every message edited right on the page, and Guild mail: see the mails that are out, edit or delete them, write a new one, or send the week's events with a reminder.
+[*][COLOR="#A08CFF"][B]Communications:[/B][/COLOR] Saved messages (a menu of ready-made guild, zone and whisper messages) with every message edited right on the page, and Guild mail: see the mails that are out, edit or delete them, write a new one, or send the week's events with a reminder.
 [*][COLOR="#A08CFF"][B]Recruiting:[/B][/COLOR] Up to five saved zone ads, a zone tour, a scoreboard of the zones and ads that bring in members, a log of every guild application with one-click accept, invites from whispers, and welcomes for new members.
 [*][COLOR="#A08CFF"][B]Raffle:[/B][/COLOR] Tickets bought with bank deposits or mailed gold (or given as gifts), numbers that never move, a random draw with an on-screen draw show, and the winners ready to post.
 [*][COLOR="#A08CFF"][B]Events:[/B][/COLOR] Read Discord sign-ups (sesh or any sheet), see who showed up, fill the empty slots, list the group in Group Finder, and copy the roster for ESO Logs.
@@ -110,7 +110,7 @@ Nothing happens unless you switch it on. Auto-demote is the only thing that chan
 [*][FONT="Courier New"][B]/fgt start[/B][/FONT]: open the Start here guide.
 [*][FONT="Courier New"][B]/fgtsettings[/B][/FONT]: open the settings.
 [*][FONT="Courier New"][B]/fgt report @name[/B][/FONT]: open the Bank report for that member.
-[*][FONT="Courier New"][B]/fcrier[/B][/FONT]: the Guild Crier menu.
+[*][FONT="Courier New"][B]/fcrier[/B][/FONT]: the Saved messages menu.
 [*][FONT="Courier New"][B]/fgt help[/B][/FONT]: list every command.
 [/LIST]
 Keys: press Esc, click [B]Controls[/B], then click [B]Fury's Addons[/B]. There are 12 keys under Fury's Guild Toolset. The full command list is in the [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#finding-your-way-around"]guide[/URL].[/SPOILER]
@@ -129,7 +129,7 @@ Tick their rank or add their @name under [B]3. Bank: who to ignore[/B] in that g
 
 More answers are in the [URL="https://github.com/AlbertHoffpauir/FurysGuildToolset/blob/main/README.md#questions"]guide[/URL].[/SPOILER]
 
-[SIZE="1"][COLOR="#A9A9A9"][B]Credits:[/B] Guild history is read through [B]LibHistoire[/B] by sirinsidiator (Artistic License 2.0). Settings pages use [B]LibAddonMenu-2.0[/B] by Seerah and sirinsidiator. Right-click menus use [B]LibCustomMenu[/B] by votan. Background work runs on [B]LibAsync[/B] by votan, Sharlikran and Dack. Game API details from the ESOUI wiki and ZeniMax's ESO UI source code. Thanks to Dack for code review feedback on how guild history should be read. The zone tour (Recruit tab) is built from the idea of [B]AutoRecruit[/B] by peniku8 and SirNightstorm; the code is my own, thank you for the idea. Guild bank restack is built from the idea of [B]Roomba[/B] by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes; the code is my own, thank you for the idea. Trader locations: hand-made from the public UESP wiki Guild Traders list. The Guild Crier started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset. License: PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.[/COLOR][/SIZE]
+[SIZE="1"][COLOR="#A9A9A9"][B]Credits:[/B] Guild history is read through [B]LibHistoire[/B] by sirinsidiator (Artistic License 2.0). Settings pages use [B]LibAddonMenu-2.0[/B] by Seerah and sirinsidiator. Right-click menus use [B]LibCustomMenu[/B] by votan. Background work runs on [B]LibAsync[/B] by votan, Sharlikran and Dack. Game API details from the ESOUI wiki and ZeniMax's ESO UI source code. Thanks to Dack for code review feedback on how guild history should be read. The zone tour (Recruit tab) is built from the idea of [B]AutoRecruit[/B] by peniku8 and SirNightstorm; the code is my own, thank you for the idea. Guild bank restack is built from the idea of [B]Roomba[/B] by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes; the code is my own, thank you for the idea. Trader locations: hand-made from the public UESP wiki Guild Traders list. Saved messages started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset. License: PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.[/COLOR][/SIZE]
 
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Bugs, ideas and source[/B][/COLOR][/FONT][/SIZE]
 Bug reports and ideas are welcome in the comments.

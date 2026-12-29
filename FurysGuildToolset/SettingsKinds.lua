@@ -8,7 +8,7 @@ local U = GT.Util
 local Settings = GT.Settings
 local G = GetString
 
-local CRIER = "Guild Crier"
+local CRIER = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES)
 local SHORT_NAME = 14   -- a guild name up to this long is written whole on its small button
 
 -- Boxes whose first check box turns the feature on.

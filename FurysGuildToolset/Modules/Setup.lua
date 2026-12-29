@@ -163,7 +163,7 @@ local FEATURES = {
         settings = function() GT.Settings:Open("bank") end,
     },
     {
-        id = "crier", name = "Guild Crier", always = true, tab = "crier",
+        id = "crier", name = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES), always = true, tab = "crier",
         text = GetString(SI_FURYSGUILDTOOLSET_YOUR_SAVED_GUILD_ZONE_AND_WHISPER),
         tip = GetString(SI_FURYSGUILDTOOLSET_ALWAYS_ON_OPEN_IT_FROM_THE),
         settings = OpenCrierSettings,
@@ -189,7 +189,8 @@ end
 
 -- Name of the settings page the gear opens for a tab, for its hover tip.
 local PAGE_NAMES = { rules = GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES), recruit = GetString(SI_FURYSGUILDTOOLSET_RECRUITING),
-    events = GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), raffle = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), crier = "Guild Crier" }
+    events = GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), raffle = GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2),
+    crier = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES) }
 local RULES_TABS = { members = true, inactive = true, bank = true, watchlist = true, capacity = true }
 
 function Setup:SettingsPageForTab(tabId)

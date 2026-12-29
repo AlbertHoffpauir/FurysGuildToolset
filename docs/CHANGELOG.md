@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.29.03
+- **"Guild Crier" is now called "Saved messages" everywhere,** the name its part of the Communications tab already had. That covers the settings page in the Add-Ons list (now "Fury's Guild Toolset - Saved messages"), its page in the settings window, the key names under Controls, the title of the pop-out message menu, the chat tag and the reminder, in all seven languages. Nothing else changed: `/fcrier` and `/fgt crier` work as before, and your messages and settings stay. A reload of the UI is enough.
+
 ## 2026.12.29.02
 - **The Calendar helper is now in Fury's Tools**, one free Windows program for all of Fury's addons. The Calendar tab's button and its setup steps lead there. Get it with the button on the Calendar tab. The older separate tools still work, but they get no more updates. A reload of the UI is enough.
 

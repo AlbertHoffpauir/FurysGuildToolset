@@ -21,7 +21,7 @@
 - Gracias a Dack por sus comentarios de revisión de código sobre cómo debe leerse el historial del gremio.
 - La ruta por zonas (pestaña Reclutar) parte de la idea de **AutoRecruit** de peniku8 y SirNightstorm. El código es mío; gracias por la idea.
 - Reagrupar el banco del gremio parte de la idea de **Roomba** de Masteroshi430, Wobin, CrazyDutchGuy, Ayantir y silvereyes. El código es mío; gracias por la idea.
-- El Guild Crier empezó como un addon mío aparte, "Fury's Guild Crier", y ahora forma parte de este conjunto de herramientas.
+- Mensajes guardados empezó como un addon mío aparte, "Fury's Guild Crier", y ahora forma parte de este conjunto de herramientas.
 - Licencia: libre de usar y compartir con fines no comerciales bajo la **PolyForm Noncommercial License 1.0.0** (el archivo LICENSE en GitHub). Venderlo, o cualquier otro uso comercial, necesita una licencia aparte mía: envíame un mensaje privado en ESOUI.
 
 *Banco, lista de miembros, comerciante, reclutamiento, sorteos y eventos. Una ventana, tus reglas.*  
@@ -97,7 +97,7 @@ El addon está hecho para teclado y ratón. No está hecho ni probado para el mo
 - **Historial:**  El historial de gremio del juego de todos tus gremios marcados a la vez, con búsqueda, fechas, y lo que se retiró y lo que se devolvió.
 - **Gremio:**  Las pantallas de gremio del juego en una sola pestaña: mensaje del día, Sobre nosotros, tu anuncio en el buscador de gremios, y los rangos y permisos.
 - **Comerciante:**  Resultados semanales del comerciante, lo que costó de verdad cada comerciante, lo que vendió cada miembro, y Pujas por comerciantes: tu propia lista de comerciantes y cantidades, una tecla que te lleva al siguiente, y una comprobación de que tus pujas entraron.
-- **Crier:**  Un menú en el que haces clic con mensajes de gremio, de zona y susurros ya preparados.
+- **Mensajes guardados:**  Un menú en el que haces clic con mensajes de gremio, de zona y susurros ya preparados.
 - **Reclutamiento:**  Hasta cinco anuncios de zona guardados que puedes alternar, una ruta por zonas, un marcador de las zonas y anuncios que traen miembros, un registro de cada solicitud al gremio con aceptación en un clic, invitaciones desde susurros (con un clic, o automáticas si lo activas) y bienvenidas para los nuevos miembros.
 - **Sorteo:**  Boletos comprados con depósitos en el banco o con oro enviado por correo (o dados como regalo), números que nunca cambian, un sorteo aleatorio con una presentación en pantalla, y los ganadores listos para publicar.
 - **Eventos:**  Lee las inscripciones de Discord (sesh o cualquier hoja), mira quién se presentó, llena los huecos vacíos y envía por correo los eventos de la semana al gremio.
@@ -142,14 +142,14 @@ Cada opción de la guía está también en los ajustes de Guild Toolset (`/fgtse
 - Haz clic en un encabezado de columna para ordenar, y otra vez para invertir. Las pestañas con cuadro de búsqueda tienen una X pequeña para vaciarlo.
 - Los desplegables Gremio y Rango admiten varias marcas. En Miembros, Los malos y Solicitudes, Ctrl+clic o Mayús+clic elige varias filas; el botón **N seleccionados** actúa sobre todas ellas (pregunta primero, una a una).
 - **Exportar / copiar** copia con tabulaciones entre las columnas, así una hoja de cálculo lo divide en columnas por sí sola.
-- El engranaje de arriba a la derecha abre los ajustes de la pestaña en la que estás (por ejemplo, la página del Crier en la pestaña Comunicaciones, la página Reglas del gremio en Miembros). Las pestañas sin ajustes propios abren la página principal.
+- El engranaje de arriba a la derecha abre los ajustes de la pestaña en la que estás (por ejemplo, la página Mensajes guardados en la pestaña Comunicaciones, la página Reglas del gremio en Miembros). Las pestañas sin ajustes propios abren la página principal.
 
 **Las páginas de ajustes**
 
 - Esc > Ajustes > Complementos, o `/fgtsettings`. Hay seis páginas, todas empiezan por "Fury's Guild Toolset":
 - **Fury's Guild Toolset** (página principal): cuatro grupos de cuadros. Configurar primero (1. Gremios de los que recibir avisos, 2. Primera lectura y nueva revisión), Banco, Miembros y comerciante, y Páginas propias, con un botón que abre cada una de las otras páginas.
 - **- Guild rules** (Reglas del gremio)**:** un cuadro **Reglas de (gremio)** para cada gremio marcado, con las mismas diez partes numeradas en cada cuadro, y Revisar avisos arriba.
-- **- Recruiting**, **- Raffle**, **- Events** y **- Crier:** todo lo de esas funciones (reclutamiento, sorteo, eventos y Crier).
+- **- Recruiting**, **- Raffle**, **- Events** y **- Mensajes guardados:** todo lo de esas funciones (reclutamiento, sorteo, eventos y mensajes guardados).
 
 **Comandos**
 
@@ -163,13 +163,13 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - `/fgt tour`: iniciar o detener la ruta de reclutamiento por zonas.
 - `/fgt raffle add @name 3 (reason)` y `/fgt raffle remove @name 3`: cambiar a mano los boletos de sorteo de alguien.
 - `/fgt congrats`: poner en el chat la siguiente felicitación de aniversario de un miembro.
-- `/fcrier`: el menú de Guild Crier. `/fcrier next` publica el siguiente mensaje, `/fcrier reset` reinicia la rotación.
+- `/fcrier`: el menú de mensajes guardados. `/fcrier next` publica el siguiente mensaje, `/fcrier reset` reinicia la rotación.
 - `/fgt status`: cuánto historial se ha cargado por gremio, y quiénes más retiran. `/fgt guilds`: qué gremios tienen avisos activados.
 - `/fgt reset`: reconstruir los avisos a partir del historial registrado con tus ajustes actuales (lo que ya hiciste se conserva). `/fgt reset full`: borrar el registro y los totales del comerciante y volver a descargar el periodo hacia atrás (los ajustes y la lista de vigilancia se conservan; pregunta primero, porque recarga la interfaz).
 
 **Asignación de teclas**
 
-- Pulsa Esc, haz clic en **Controles** y luego en **Fury's Addons**. Bajo **Fury's Guild Toolset** hay 12 teclas: abrir o cerrar la ventana del informe, abrir o cerrar el menú del Crier, publicar el siguiente mensaje del Crier, poner el anuncio de zona en el chat, iniciar o detener la ruta por zonas, viajar a la siguiente zona lista, cambiar al siguiente anuncio guardado, poner la siguiente felicitación de aniversario en el chat, viajar al siguiente comerciante de tu lista, reagrupar el banco del gremio, sacar la basura marcada del banco del gremio, y desmantelar la basura del banco del gremio en una estación de artesanía.
+- Pulsa Esc, haz clic en **Controles** y luego en **Fury's Addons**. Bajo **Fury's Guild Toolset** hay 12 teclas: abrir o cerrar la ventana del informe, abrir o cerrar el menú de mensajes, publicar el siguiente mensaje guardado, poner el anuncio de zona en el chat, iniciar o detener la ruta por zonas, viajar a la siguiente zona lista, cambiar al siguiente anuncio guardado, poner la siguiente felicitación de aniversario en el chat, viajar al siguiente comerciante de tu lista, reagrupar el banco del gremio, sacar la basura marcada del banco del gremio, y desmantelar la basura del banco del gremio en una estación de artesanía.
 
 ## Pestaña Gremio
 
@@ -198,7 +198,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - Recibes un aviso en el chat y en pantalla en el momento en que ocurre mientras estás conectado, y un resumen al iniciar sesión.
 - La pestaña **Banco** (`/fgt bank`) enumera a todos los que superan un límite: cuántas pilas y objetos retiraron y cuántos se devolvieron. Los avisos que aún no has mirado llevan la marca **NUEVO**; la etiqueta desaparece cuando sales de la pestaña o cierras la ventana, o con **Marcar visto** (clic derecho) o **Marcar todo visto**. Los avisos vistos siguen en la lista hasta que te ocupas de ellos. Pasa el ratón para ver la lista completa de objetos.
 - Haz clic derecho en un aviso para **Susurrar**, **Correo**, **Avisar** (por susurro o correo), **Degradar**, **Fijar rango**, **Añadir a la nota del gremio**, **Expulsar**, **Expulsar y lista negra** y **Descartar**. Todo lo que cambia el gremio pregunta primero.
-- Avisar y Degradar abren un mensaje ya rellenado: la fecha, lo que retiró y las reglas de tu banco (del mensaje «Guild Bank 101» del Crier, salvo que escribas el tuyo). Cada texto se puede cambiar en las reglas del gremio.
+- Avisar y Degradar abren un mensaje ya rellenado: la fecha, lo que retiró y las reglas de tu banco (de tu mensaje guardado «Guild Bank 101», salvo que escribas el tuyo). Cada texto se puede cambiar en las reglas del gremio.
 
 **Bueno saber**
 
@@ -422,7 +422,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - `/fgt sales`: lo que cada miembro vendió en la tienda del gremio y el impuesto que generó, para una semana o todas las semanas guardadas.
 - Haz clic derecho para susurrar, enviar un correo (los vendedores reciben una nota de felicitación ya rellenada), mencionarlos en el chat de gremio o expulsarlos. **Publicar top 10** pone a los mejores vendedores en el cuadro de chat de gremio.
 
-## Guild Crier
+## Mensajes guardados
 
 *Un menú en el que hacer clic con mensajes listos para gremio, zona y susurro.*  
 
@@ -435,7 +435,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 
 - Todo lo de un mensaje está en la pestaña **Comunicaciones**, **Mensajes guardados**. Sustituye los mensajes de ejemplo y los 19 consejos para jugadores nuevos por los tuyos: **Editar** abre un mensaje junto a la lista (texto, sección, canal, rotación, mover, copiar, borrar), **Mensaje nuevo** o **Añadir mensaje** empieza uno, y el menú **Sección** renombra, mueve, pone un prefijo o borra una sección entera.
 - Opcional: un **Recordatorio de rotación** cada X minutos. Mantiene su ritmo tras cerrar sesión y recargar.
-- Los cambios están en el menú y en la rotación en cuanto haces clic en **Guardar**, sin recargar la interfaz. La página de ajustes del **Crier** tiene las opciones para todos los mensajes: gremio, menú aparte, recordatorio, e importar o restablecer la lista inicial.
+- Los cambios están en el menú y en la rotación en cuanto haces clic en **Guardar**, sin recargar la interfaz. La página de ajustes de **Mensajes guardados** tiene las opciones para todos los mensajes: gremio, menú aparte, recordatorio, e importar o restablecer la lista inicial.
 - Las actualizaciones nunca sustituyen tus mensajes. **Importar consejos nuevos** añade consejos de una versión más reciente.
 
 ## Reclutamiento
