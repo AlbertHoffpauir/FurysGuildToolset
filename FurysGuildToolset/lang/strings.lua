@@ -3595,5 +3595,9 @@ SI_FURYSGUILDTOOLSET_SH7_7 = "Opens the page with each guild's own limits.",
 SI_FURYSGUILDTOOLSET_SH7_8 = "Opens Guild Toolset settings. Every feature has its own box there.",
 SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "Type what they did",
 SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "Search names or items",
+SI_FURYSGUILDTOOLSET_KIND_BANK_TEXT = "Who takes from the guild bank, how full it is, and the tools that tidy it. One row per feature. The small buttons at the end of a row turn it on and choose where its notices show. Click a row for the rest of its settings.",
+SI_FURYSGUILDTOOLSET_KIND_MEMBERS_TEXT = "Inactive and returning members, anniversaries, weekly trader sales and trader bids. One row per feature. The small buttons at the end of a row turn it on and choose where its notices show. Click a row for the rest of its settings.",
+SI_FURYSGUILDTOOLSET_KIND_RULES_TEXT = "Every rule is one row, with a small button for each guild you get alerts from. A button turns that rule on or off for that guild. Click a row for each guild's numbers and texts.",
+SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP = "The same settings in the game's settings page (also /fgtsettings)",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

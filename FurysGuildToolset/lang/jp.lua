@@ -3586,5 +3586,9 @@ SI_FURYSGUILDTOOLSET_SH7_7 = "ギルドごとの上限のページを開きま�
 SI_FURYSGUILDTOOLSET_SH7_8 = "Guild Toolset の設定を開きます。機能ごとにボックスがあります。",
 SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "何をしたかを入力",
 SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "名前やアイテムを検索",
+SI_FURYSGUILDTOOLSET_KIND_BANK_TEXT = "誰がギルド銀行から取り出したか、銀行がどれだけ埋まっているか、そして銀行を整理する道具です。1つの機能が1行です。行の端の小さなボタンで機能をオンにし、通知を表示する場所を選びます。行をクリックすると残りの設定が表示されます。",
+SI_FURYSGUILDTOOLSET_KIND_MEMBERS_TEXT = "休止中のメンバーと戻ってきたメンバー、記念日、ギルド商人の週間売上と入札です。1つの機能が1行です。行の端の小さなボタンで機能をオンにし、通知を表示する場所を選びます。行をクリックすると残りの設定が表示されます。",
+SI_FURYSGUILDTOOLSET_KIND_RULES_TEXT = "ルール1つが1行で、通知を受け取るギルドごとに小さなボタンがあります。ボタンでそのギルドのルールをオンまたはオフにします。行をクリックすると各ギルドの数値と文章が表示されます。",
+SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP = "ゲームの設定ページにある同じ設定 (/fgtsettings でも可)",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

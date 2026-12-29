@@ -249,12 +249,19 @@ function GC.InitSettings()
             website = GT.website,
             registerForRefresh = true,
         })
-        LAM:RegisterOptionControls("FurysGuildToolset_CrierPanel", GT.Settings:Boxes(BuildOptions()))   -- in boxes
+        -- in boxes, with the big button that opens the settings window first
+        LAM:RegisterOptionControls("FurysGuildToolset_CrierPanel",
+            GT.Settings:WithDoor("Crier", "Guild Crier", GT.Settings:Boxes(BuildOptions())))
         GT.Theme.StylePanel(panel)
     end
     Register()  -- the toolset calls InitSettings once you're in the world, so guild names are ready
 end
 
 function GC.OpenSettings()
+    GT.Settings:ShowWindow("Guild Crier")
+end
+
+-- The Crier's page in the game's settings (Settings > Addons).
+function GC.OpenPage()
     if panel then LibAddonMenu2:OpenToPanel(panel) end
 end

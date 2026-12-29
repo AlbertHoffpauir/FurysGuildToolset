@@ -18,6 +18,11 @@ others load after it and share its table (GT.Raffle, GT.Events, GT.Recruit, GT:G
   views), TraderWeekBids, TraderWeekMail (congratulations, top ten), TraderWeekTab.
 - Recruiting: Recruit.lua (start-up and bar), RecruitAds, RecruitTour, RecruitJoins (invites and welcomes),
   RecruitScore, RecruitTab, RecruitSettings.
+- Settings: Settings.lua (the six pages in the game's settings, each starting with the big button),
+  SettingsKinds.lua (the settings window, LibFury's T.SettingsWindow with kinds: it reads the same option tables,
+  kept in Settings.lists by page, Settings.ruleLists by guild and Settings.notes; a rule switch that is a row of
+  its own is marked furyRow where the module makes it, a numbered part furyPart). Settings:Open(key) opens the
+  window, Settings:OpenPage() the game's page.
 - Guild Crier: Crier.lua (sending, rotation, pop-out menu, the Communications tab), CrierList (every change to the
   message list), CrierEditor (one message, on a draft), CrierTab.lua/.xml (the Saved messages page), CrierSettings
   (reminder and options), Messages.lua (the starting list).

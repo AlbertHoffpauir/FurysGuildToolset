@@ -3586,5 +3586,9 @@ SI_FURYSGUILDTOOLSET_SH7_7 = "Ouvre la page avec les limites de chaque guilde.",
 SI_FURYSGUILDTOOLSET_SH7_8 = "Ouvre les réglages de Guild Toolset. Chaque fonction y a son propre cadre.",
 SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "Écrivez ce que la personne a fait",
 SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "Chercher noms ou objets",
+SI_FURYSGUILDTOOLSET_KIND_BANK_TEXT = "Qui prend dans la banque de guilde, à quel point elle est pleine, et les outils qui la rangent. Une ligne par fonction. Les petits boutons en fin de ligne l'activent et choisissent où ses avis s'affichent. Cliquez sur une ligne pour le reste de ses réglages.",
+SI_FURYSGUILDTOOLSET_KIND_MEMBERS_TEXT = "Membres inactifs et de retour, anniversaires, ventes hebdomadaires du marchand et enchères. Une ligne par fonction. Les petits boutons en fin de ligne l'activent et choisissent où ses avis s'affichent. Cliquez sur une ligne pour le reste de ses réglages.",
+SI_FURYSGUILDTOOLSET_KIND_RULES_TEXT = "Chaque règle est une ligne, avec un petit bouton pour chaque guilde dont vous recevez les alertes. Un bouton active ou désactive cette règle pour cette guilde. Cliquez sur une ligne pour les nombres et les textes de chaque guilde.",
+SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP = "Les mêmes réglages dans la page de réglages du jeu (aussi /fgtsettings)",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

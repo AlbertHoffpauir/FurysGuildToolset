@@ -303,7 +303,7 @@ function BankWatch:BuildGuildSettings(controls, guildId)
         { type = "dropdown", name = GetString(SI_FURYSGUILDTOOLSET_DEMOTE_TO), choices = rankChoices, choicesValues = rankValues,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_THE_RANK_DEMOTE_AND_AUTO_DEMOTE),
           getFunc = function() return g.demoteToRank end, setFunc = function(v) g.demoteToRank = v end, default = defaults.demoteToRank },
-        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_THE_DEMOTE_THRESHOLD),
+        { type = "checkbox", furyRow = true, name = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_THE_DEMOTE_THRESHOLD),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_DEMOTES_AUTOMATICALLY_NO_DIALOG_WHEN_SOMEONE),
           getFunc = function() return g.autoDemote end,
           setFunc = function(v) g.autoDemote = v; if v then g.autoDemoteSince = GetTimeStamp() end end, default = defaults.autoDemote },

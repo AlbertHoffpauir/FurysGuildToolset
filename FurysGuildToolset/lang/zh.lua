@@ -3586,5 +3586,9 @@ SI_FURYSGUILDTOOLSET_SH7_7 = "打开写有每个公会上限的页面。",
 SI_FURYSGUILDTOOLSET_SH7_8 = "打开 Guild Toolset 设置。每个功能在那里都有自己的框。",
 SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "输入对方做了什么",
 SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "搜索名称或物品",
+SI_FURYSGUILDTOOLSET_KIND_BANK_TEXT = "谁从公会银行取东西、银行有多满，以及整理银行的工具。每个功能一行。行尾的小按钮用来开启它并选择通知显示在哪里。点击一行查看它的其余设置。",
+SI_FURYSGUILDTOOLSET_KIND_MEMBERS_TEXT = "不活跃和回归的成员、周年纪念、公会商人每周销售额和商人竞标。每个功能一行。行尾的小按钮用来开启它并选择通知显示在哪里。点击一行查看它的其余设置。",
+SI_FURYSGUILDTOOLSET_KIND_RULES_TEXT = "每条规则一行，你接收提醒的每个公会各有一个小按钮。按钮为该公会开启或关闭这条规则。点击一行查看每个公会的数值和文字。",
+SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP = "游戏设置页面中的相同设置（也可用 /fgtsettings）",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

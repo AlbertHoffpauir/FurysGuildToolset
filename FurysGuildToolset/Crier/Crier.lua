@@ -811,7 +811,7 @@ function module:BuildSettings(options)
         { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_CRIER_SETTINGS), width = "half",
           tooltip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_CRIER_S_OWN_SETTINGS),
           disabled = function() return not GC.active end,
-          func = function() GC.OpenSettings() end },
+          func = function() GC.OpenPage() end },
     } }
 end
 

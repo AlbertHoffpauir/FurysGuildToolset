@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.29.01
+- **Restart the game once after this update** (a reload of the UI is not enough): the addon has one new file. Needs the newest LibFury.
+- **A settings window.** Every setting of the six settings pages is now also in one window, sorted the same way as in Fury's Quality of Life: a menu on the left, one short row per feature, and **small buttons at the end of each row** for what repeats. **Bank** and **Members and trader**: On, On screen, Chat. **Recruiting**, **Raffle**, **Events**, **Guild Crier**: the same, one row per box of their page. Click a row and the rest of its settings are on the card on the right. **Only what is on** shows just what you use, and the search box finds a row by any word on its card.
+- **Guild rules as one rulebook.** Each rule is one row with **a small button per guild**: turn auto-demote, inactivity alerts, the kick and blacklist mails and the watchlist rules on or off for each guild without opening its box. Click a row to see every guild's numbers and texts for that rule on the card.
+- Each of the six settings pages (Settings > Addons) starts with one **big button** that opens the window on that page's part. Every setting is still on the pages.
+- The gear of the report window, the "settings" buttons on the tabs, /fgt settings and the Start here guide open the window on the right part. /fgtsettings still opens the game's page.
+- Settings page: Trader bidding moved from "More" to "Members and trader". The check boxes in "On-screen notes" have a hover text.
+- No setting was added, removed or changed, and nothing you set is touched.
+
 ## 2026.12.28.05
 - Text from sesh or a pasted sign-up sheet no longer shows empty boxes for symbols the game can't draw (crossed swords, stars, warning signs). They are left out on the Calendar and Events tabs, in the Command Center, in ads, guild mail and the Group Finder listing. What you copy for Discord keeps them.
 

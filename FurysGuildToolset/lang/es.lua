@@ -3586,5 +3586,9 @@ SI_FURYSGUILDTOOLSET_SH7_7 = "Abre la página con los límites de cada gremio.",
 SI_FURYSGUILDTOOLSET_SH7_8 = "Abre los ajustes de Guild Toolset. Cada función tiene allí su propio cuadro.",
 SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID = "Escribe lo que hizo",
 SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS = "Buscar nombres u objetos",
+SI_FURYSGUILDTOOLSET_KIND_BANK_TEXT = "Quién saca del banco del gremio, cuánto está lleno y las herramientas que lo ordenan. Una fila por función. Los botones pequeños al final de la fila la activan y eligen dónde se muestran sus avisos. Haz clic en una fila para ver el resto de sus ajustes.",
+SI_FURYSGUILDTOOLSET_KIND_MEMBERS_TEXT = "Miembros inactivos y que vuelven, aniversarios, ventas semanales del mercader y pujas. Una fila por función. Los botones pequeños al final de la fila la activan y eligen dónde se muestran sus avisos. Haz clic en una fila para ver el resto de sus ajustes.",
+SI_FURYSGUILDTOOLSET_KIND_RULES_TEXT = "Cada regla es una fila, con un botón pequeño por cada gremio del que recibes avisos. Un botón activa o desactiva esa regla para ese gremio. Haz clic en una fila para ver los números y textos de cada gremio.",
+SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP = "Los mismos ajustes en la página de ajustes del juego (también /fgtsettings)",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

@@ -304,7 +304,7 @@ function Members:BuildGuildSettings(controls, guildId)
     local function Refresh() GT.Report:RefreshIfShown() end
     local list = {
         { type = "header", name = "Inactive members" },
-        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_INACTIVITY_ALERTS), getFunc = function() return g.inactiveEnabled end,
+        { type = "checkbox", furyRow = true, name = GetString(SI_FURYSGUILDTOOLSET_INACTIVITY_ALERTS), getFunc = function() return g.inactiveEnabled end,
           setFunc = function(v) g.inactiveEnabled = v; Refresh() end, default = defaults.inactiveEnabled },
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_OFFICER_LIMIT_DAYS_OFFLINE), min = 1, max = 180, step = 1,
           getFunc = function() return g.officerDays end, setFunc = function(v) g.officerDays = v; Refresh() end,
@@ -349,7 +349,7 @@ function Members:BuildGuildSettings(controls, guildId)
           getFunc = LibFury.SvGet(g, "removeNote"), setFunc = LibFury.SvSet(g, "removeNote"), default = defaults.removeNote },
         { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_MAIL_WHEN_YOU_KICK_OR_BLACKLIST) },
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_SENT_IN_THE_BACKGROUND_AFTER_YOU) },
-        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_MAIL_MEMBERS_KICKED_FOR_INACTIVITY),
+        { type = "checkbox", furyRow = true, name = GetString(SI_FURYSGUILDTOOLSET_MAIL_MEMBERS_KICKED_FOR_INACTIVITY),
             tooltip = GetString(SI_FURYSGUILDTOOLSET_KICK_ON_THE_INACTIVE_TAB_MAILS),
           getFunc = LibFury.SvGet(g, "kickMail"), setFunc = LibFury.SvSet(g, "kickMail"), default = defaults.kickMail },
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_NAME_GUILD_DAYS_OFFLINE_THEIR_LIMIT_2) },
@@ -358,7 +358,7 @@ function Members:BuildGuildSettings(controls, guildId)
         { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_INACTIVITY_KICK_MESSAGE), isMultiline = true,
             getFunc = LibFury.SvGet(g, "kickText"),
           setFunc = LibFury.SvSet(g, "kickText"), default = defaults.kickText, disabled = function() return not g.kickMail end },
-        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_MAIL_MEMBERS_YOU_BLACKLIST),
+        { type = "checkbox", furyRow = true, name = GetString(SI_FURYSGUILDTOOLSET_MAIL_MEMBERS_YOU_BLACKLIST),
             tooltip = GetString(SI_FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_OR_BLACKLIST_MAILS),
           getFunc = LibFury.SvGet(g, "blacklistMail"), setFunc = LibFury.SvSet(g, "blacklistMail"), default = defaults.blacklistMail },
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_NAME_GUILD_THE_REASON) },

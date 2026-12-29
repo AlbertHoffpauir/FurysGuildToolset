@@ -3459,3 +3459,7 @@ SI_FURYSGUILDTOOLSET_SH7_5_3	Start here guide, plain line, or the small line und
 SI_FURYSGUILDTOOLSET_SH7_6	Start here guide, plain line, or the small line under a control | wraps | plain words a child can read, short sentences
 SI_FURYSGUILDTOOLSET_SH7_7	Start here guide, plain line, or the small line under a control | wraps | plain words a child can read, short sentences
 SI_FURYSGUILDTOOLSET_SH7_8	Start here guide, plain line, or the small line under a control | wraps | plain words a child can read, short sentences
+SI_FURYSGUILDTOOLSET_KIND_BANK_TEXT	Settings window, the line under the page title "Bank" | wraps | says what the rows are and that the small buttons at the row's end turn a feature on
+SI_FURYSGUILDTOOLSET_KIND_MEMBERS_TEXT	Settings window, the line under the page title "Members and trader" | wraps | same sentence pattern as KIND_BANK_TEXT
+SI_FURYSGUILDTOOLSET_KIND_RULES_TEXT	Settings window, the line under the page title "Guild rules" | wraps | each row has one small button per guild
+SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP	Settings window, hover text of the gear button | wraps | /fgtsettings is a command, keep it as it is
