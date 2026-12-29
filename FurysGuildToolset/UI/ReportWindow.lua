@@ -339,6 +339,7 @@ local function AddStartButton(self)
         start:SetText(GetString(SI_LIBFURY_START_HERE))
         start:SetHandler("OnClicked", function() GT:GetModule("setup"):ShowWalkthrough() end)
         Report.SetTip(start, GetString(SI_FURYSGUILDTOOLSET_A_SHORT_GUIDE_TO_GET_YOU))
+        GT.Theme.KeepStart(start)
         self.startButton = start
     end
 end
