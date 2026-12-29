@@ -304,7 +304,8 @@ function Members:BuildGuildSettings(controls, guildId)
     local function Refresh() GT.Report:RefreshIfShown() end
     local list = {
         { type = "header", name = "Inactive members" },
-        { type = "checkbox", furyRow = true, name = GetString(SI_FURYSGUILDTOOLSET_INACTIVITY_ALERTS), getFunc = function() return g.inactiveEnabled end,
+        { type = "checkbox", furyRow = true, name = GetString(SI_FURYSGUILDTOOLSET_INACTIVITY_ALERTS),
+          getFunc = function() return g.inactiveEnabled end,
           setFunc = function(v) g.inactiveEnabled = v; Refresh() end, default = defaults.inactiveEnabled },
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_OFFICER_LIMIT_DAYS_OFFLINE), min = 1, max = 180, step = 1,
           getFunc = function() return g.officerDays end, setFunc = function(v) g.officerDays = v; Refresh() end,
