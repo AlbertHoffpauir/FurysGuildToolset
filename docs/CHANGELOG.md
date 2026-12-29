@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.29.02
+- **The Calendar helper is now in Fury's Tools**, one free Windows program for all of Fury's addons. The Calendar tab's button and its setup steps lead there. Get it with the button on the Calendar tab. The older separate tools still work, but they get no more updates. A reload of the UI is enough.
+
 ## 2026.12.29.01
 - **Restart the game once after this update** (a reload of the UI is not enough): the addon has one new file. Needs the newest LibFury.
 - **A settings window.** Every setting of the six settings pages is now also in one window, sorted the same way as in Fury's Quality of Life: a menu on the left, one short row per feature, and **small buttons at the end of each row** for what repeats. **Bank** and **Members and trader**: On, On screen, Chat. **Recruiting**, **Raffle**, **Events**, **Guild Crier**: the same, one row per box of their page. Click a row and the rest of its settings are on the card on the right. **Only what is on** shows just what you use, and the search box finds a row by any word on its card.

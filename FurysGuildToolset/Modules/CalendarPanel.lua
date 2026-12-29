@@ -5,7 +5,7 @@ local Cal = GT.Calendar
 local I = Cal.inner
 local KINDS, OTHER, DayKey, ClockText, Relative = I.KINDS, I.OTHER, I.DayKey, I.ClockText, I.Relative
 
-local HELPER_URL = "https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolsetCalendarHelper.zip"
+local HELPER_URL = "https://toolset.furyous.me/windows-tools/"
 local DETAIL_W = 330
 local GAP = 3
 local HEAD_H = 34          -- month name row

@@ -595,11 +595,11 @@ Addons can't go on the internet, so a small Windows helper reads sesh for Guild 
 
 1. In Discord, type `/link` in any channel of your guild's server. Sesh answers with your calendar link. Keep it private.
 2. In game: Calendar tab > **Sesh link...**, paste the link, and say yes to the reload.
-3. Download [FurysGuildToolsetCalendarHelper.zip](https://github.com/AlbertHoffpauir/FurysGuildToolset/raw/main/downloads/FurysGuildToolsetCalendarHelper.zip), unzip it anywhere, and double-click **Calendar helper.cmd**. It reads sesh now and offers to run by itself every 15 minutes (hidden, no admin rights).
+3. Get [Fury's Tools](https://toolset.furyous.me/windows-tools/), one free Windows program for all of Fury's addons. Turn on **Guild Toolset Calendar Helper** in it and open it. **Read now** reads sesh once. **Run by itself** reads it every 15 minutes, without a window.
 
-**Sign-ups (optional):** pick **3 Sign in to sesh** in the helper: a small sesh window opens, you log in with Discord and click your server, and from then on each event's sign-ups come along, so **Open in Events** fills the sheet. The sign-in lasts 7 days; the helper reminds you before it runs out.
+**Sign-ups (optional):** click **Sign in to sesh** in the helper: a small sesh window opens, you log in with Discord and click your server, and from then on each event's sign-ups come along, so **Open in Events** fills the sheet. The sign-in lasts 7 days; the helper reminds you before it runs out.
 
-The game picks up new events at your next login or `/reloadui`. Each PC keeps its own copy, so several officers can run it. More: [CalendarHelper/README.md](https://github.com/AlbertHoffpauir/FurysGuildToolset/tree/main/CalendarHelper/README.md).
+The game picks up new events at your next login or `/reloadui`. Each PC keeps its own copy, so several officers can run it.
 
 ## Questions
 
