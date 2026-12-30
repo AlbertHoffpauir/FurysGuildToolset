@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.30.01
+- Tidied the code of the settings window. Nothing you see or use changed. A reload of the UI is enough.
+
 ## 2026.12.29.04
 - **New players notice Start here.** On a new install the Start here button is bright until the guide is finished, says "Continue: step 2 of 7" when you stopped on the way, and the settings window asks "New here?" on top. Skip closes the guide. Nothing changes if you already had the addon.
 - Needs LibFury 2026.12.29.08. A reload of the UI is enough.
