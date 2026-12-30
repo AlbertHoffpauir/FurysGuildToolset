@@ -2591,6 +2591,7 @@ SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE = "%d ゾーンのクールダ
 SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES = "%d ゾーンのクールダウンを消去しますか？ 巡回ですぐにまた全ゾーンに投稿できるようになります。",
 SI_FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS = "ゾーンのタイマーをリセットしました。すべてのゾーンで広告を出せます。",
 SI_FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE = "募集: ゾーン広告のクールダウン、ゾーン巡回、ささやきのリード、書くのを待っている歓迎メール。",
+SI_FURYSGUILDTOOLSET_RECRUIT_NUMBER_TIP = "タブの数字 (%d) は、対応待ちの合計です:\nすべてのギルドの保留中の応募: %d\nささやきのリード: %d\nこれから書く歓迎メール: %d",
 SI_FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT = "ゾーンチャットでの宣伝を手助けします: 広告を出せるゾーン、ゾーンからゾーンへの巡回、加入についてささやいてきた人。",
 SI_FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR = "広告はチャット欄に入り、あなたが Enter を押すのを待ちます。自動では何も投稿しません。",
 SI_FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND = "広告を5つまで保存して切り替え (手動または投稿ごと)、スコアボードをオンにすると、どのゾーンと広告が新メンバーを呼び込んでいるか分かります。",

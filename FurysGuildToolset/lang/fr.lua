@@ -2591,6 +2591,7 @@ SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE = "Effacer la recharge sur %d 
 SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES = "Effacer la recharge sur %d zones ? La tournée pourra alors publier de nouveau dans chaque zone tout de suite.",
 SI_FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS = "Minuteurs de zone réinitialisés. Chaque zone est prête pour votre annonce.",
 SI_FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE = "Recrutement : recharges des annonces de zone, tournée des zones, prospects par chuchotement et courriers de bienvenue à écrire.",
+SI_FURYSGUILDTOOLSET_RECRUIT_NUMBER_TIP = "Le nombre sur l'onglet (%d) compte tout ce qui vous attend :\nCandidatures en attente dans toutes vos guildes : %d\nProspects par chuchotement : %d\nCourriers de bienvenue à écrire : %d",
 SI_FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT = "Vous aide à faire de la publicité dans le chat de zone : quelles zones sont prêtes pour une annonce, une tournée de zone en zone, et les personnes qui vous ont chuchoté pour rejoindre.",
 SI_FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR = "Une annonce est placée dans votre zone de chat et attend votre touche Entrée. Rien n'est publié tout seul.",
 SI_FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND = "Enregistrez jusqu'à cinq annonces et passez de l'une à l'autre (à la main ou après chaque publication), et activez le tableau des scores pour voir quelles zones et annonces amènent de nouveaux membres.",

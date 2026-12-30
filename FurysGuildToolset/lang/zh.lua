@@ -2591,6 +2591,7 @@ SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE = "清除 %d 个区域的冷�
 SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES = "清除 %d 个区域的冷却？之后巡游可以立即再次在每个区域发布。",
 SI_FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS = "区域计时已重置。每个区域都已就绪，可发布你的广告。",
 SI_FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE = "招募：区域广告冷却、区域巡游、悄悄话线索和待撰写的欢迎邮件。",
+SI_FURYSGUILDTOOLSET_RECRUIT_NUMBER_TIP = "标签上的数字 (%d) 是等待您处理的全部事项:\n您所有公会的待定申请: %d\n悄悄话线索: %d\n待撰写的欢迎邮件: %d",
 SI_FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT = "帮助你在区域聊天中做广告：哪些区域可以发广告、从一个区域到另一个区域的巡游，以及发悄悄话给你表示想加入的人。",
 SI_FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR = "广告会放入你的聊天框，等你按 Enter。不会自动发布任何内容。",
 SI_FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND = "保存最多五条广告并在其间切换（手动或每次发布后），开启计分板可查看哪些区域和广告带来了新成员。",

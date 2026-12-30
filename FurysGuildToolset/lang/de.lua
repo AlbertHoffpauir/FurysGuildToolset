@@ -2591,6 +2591,7 @@ SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE = "Abklingzeit in %d Zone aufh
 SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES = "Abklingzeit in %d Zonen aufheben? Die Tour kann dann sofort wieder in jeder Zone posten.",
 SI_FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS = "Zonentimer zurückgesetzt. Jede Zone ist bereit für deine Werbung.",
 SI_FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE = "Rekrutierung: Abklingzeiten der Zonenwerbung, die Zonentour, Interessenten per Flüstern und Willkommensnachrichten, die noch zu schreiben sind.",
+SI_FURYSGUILDTOOLSET_RECRUIT_NUMBER_TIP = "Die Zahl auf dem Tab (%d) ist alles, was auf dich wartet:\nOffene Bewerbungen in all deinen Gilden: %d\nInteressenten per Flüstern: %d\nWillkommensnachrichten, die noch zu schreiben sind: %d",
 SI_FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT = "Hilft dir, im Gebietschat zu werben: welche Zonen für Werbung bereit sind, eine Tour von Zone zu Zone und Leute, die dich wegen eines Beitritts angeflüstert haben.",
 SI_FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR = "Die Werbung kommt in dein Chatfeld und wartet auf dein Enter. Nichts wird von selbst gepostet.",
 SI_FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND = "Speichere bis zu fünf Werbetexte und wechsle zwischen ihnen (von Hand oder nach jedem Beitrag), und schalte die Bilanz ein, um zu sehen, welche Zonen und Werbung neue Mitglieder bringen.",

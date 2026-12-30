@@ -3463,3 +3463,4 @@ SI_FURYSGUILDTOOLSET_KIND_BANK_TEXT	Settings window, the line under the page tit
 SI_FURYSGUILDTOOLSET_KIND_MEMBERS_TEXT	Settings window, the line under the page title "Members and trader" | wraps | same sentence pattern as KIND_BANK_TEXT
 SI_FURYSGUILDTOOLSET_KIND_RULES_TEXT	Settings window, the line under the page title "Guild rules" | wraps | each row has one small button per guild
 SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP	Settings window, hover text of the gear button | wraps | /fgtsettings is a command, keep it as it is
+SI_FURYSGUILDTOOLSET_RECRUIT_NUMBER_TIP	Recruit tab, hover text under the tab's own description, four lines | wraps | the four %d are the total, then its three parts, in this order

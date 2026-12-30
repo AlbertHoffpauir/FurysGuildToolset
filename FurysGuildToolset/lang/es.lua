@@ -2591,6 +2591,7 @@ SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE = "¿Quitar el tiempo de esper
 SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES = "¿Quitar el tiempo de espera de %d zonas? Así la ruta podrá volver a publicar en todas las zonas de inmediato.",
 SI_FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS = "Temporizadores de zona reiniciados. Todas las zonas están listas para tu anuncio.",
 SI_FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE = "Reclutamiento: tiempos de espera de los anuncios de zona, la ruta por zonas, los interesados por susurro y los correos de bienvenida por escribir.",
+SI_FURYSGUILDTOOLSET_RECRUIT_NUMBER_TIP = "El número de la pestaña (%d) es todo lo que te espera:\nSolicitudes pendientes en todos tus gremios: %d\nInteresados por susurro: %d\nCorreos de bienvenida por escribir: %d",
 SI_FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT = "Te ayuda a anunciarte en el chat de zona: qué zonas están listas para un anuncio, una ruta de zona en zona y las personas que te susurraron para unirse.",
 SI_FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR = "Se pone un anuncio en tu cuadro de chat y espera a que pulses Enter. No se publica nada solo.",
 SI_FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND = "Guarda hasta cinco anuncios y cambia entre ellos (a mano o después de cada publicación), y activa el marcador para ver qué zonas y anuncios traen miembros nuevos.",

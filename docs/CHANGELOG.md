@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026.12.30.02
+- **The Recruit tab explains its number.** Point at the tab and it lists what the number adds up: pending applications in all your guilds, whisper leads, and welcome mails to write. A reload of the UI is enough.
+
 ## 2026.12.30.01
 - Tidied the code of the settings window. Nothing you see or use changed. A reload of the UI is enough.
 

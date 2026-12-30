@@ -2594,6 +2594,7 @@ SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE = "Clear the cooldown on %d zo
 SI_FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES = "Clear the cooldown on %d zones? The tour can then post in every zone again right away.",
 SI_FURYSGUILDTOOLSET_ZONE_TIMERS_RESET_EVERY_ZONE_IS = "Zone timers reset. Every zone is ready for your ad.",
 SI_FURYSGUILDTOOLSET_RECRUITING_ZONE_AD_COOLDOWNS_THE_ZONE = "Recruiting: zone ad cooldowns, the zone tour, whisper leads and welcome mails waiting to be written.",
+SI_FURYSGUILDTOOLSET_RECRUIT_NUMBER_TIP = "The number on the tab (%d) is everything that waits for you:\nPending applications in all your guilds: %d\nWhisper leads: %d\nWelcome mails to write: %d",
 SI_FURYSGUILDTOOLSET_HELPS_YOU_ADVERTISE_IN_ZONE_CHAT = "Helps you advertise in zone chat: which zones are ready for an ad, a tour from zone to zone, and people who whispered you about joining.",
 SI_FURYSGUILDTOOLSET_AN_AD_IS_PUT_IN_YOUR = "An ad is put in your chat box and waits for your Enter. Nothing is posted by itself.",
 SI_FURYSGUILDTOOLSET_SAVE_UP_TO_FIVE_ADS_AND = "Save up to five ads and switch between them (by hand or after every post), and turn on the scoreboard to see which zones and ads bring in new members.",
