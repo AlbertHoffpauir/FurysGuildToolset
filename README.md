@@ -218,6 +218,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 **Use it**
 
 - Each auto-demote is explained in chat: old and new rank, the rule they hit, and each withdrawal.
+- The Bank tab says **auto-demoted** only once the game has confirmed the new rank. If it doesn't, the addon tries once more; after that the alert is open again and says **NOT demoted, do it by hand**. The guild note, the mail and the chat lines come about 10 seconds after the last bank entry was read, so their numbers are complete.
 - **History > Auto** (`/fgt auto`; Show, Guild and search narrow it) keeps everything the addon did by itself, with the reason: auto-demotes, demotion mails and hoppers added to the watchlist. It shows whether the server confirmed the new rank and the mail. If a mail failed, right-click to send it.
 
 **Good to know**

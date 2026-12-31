@@ -220,6 +220,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 **Benutzen**
 
 - Jede Auto-Degradierung wird im Chat erklärt: alter und neuer Rang, die gerissene Regel und jede Entnahme.
+- Der Bank-Tab sagt erst dann **automatisch degradiert**, wenn das Spiel den neuen Rang bestätigt hat. Sonst versucht es das Addon noch einmal; danach ist der Alarm wieder offen und sagt **NICHT degradiert, bitte von Hand**. Gildennotiz, Nachricht und Chatzeilen kommen etwa 10 Sekunden nach dem letzten gelesenen Bankeintrag, damit ihre Zahlen vollständig sind.
 - **Verlauf > Auto** (`/fgt auto`; Zeigen, Gilde und Suche grenzen ein) bewahrt alles auf, was das Addon von selbst getan hat, mit dem Grund: Auto-Degradierungen, Degradierungsnachrichten und zur Beobachtungsliste hinzugefügte Hopper. Es zeigt, ob der Server den neuen Rang und die Nachricht bestätigt hat. Ist eine Nachricht fehlgeschlagen, rechtsklicke, um sie zu senden.
 
 **Gut zu wissen**

@@ -220,6 +220,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 **Úsalo**
 
 - Cada degradación automática se explica en el chat: rango antiguo y nuevo, la regla que alcanzó y cada retirada.
+- La pestaña Banco solo dice **degradado automáticamente** cuando el juego ha confirmado el nuevo rango. Si no lo hace, el addon lo intenta una vez más; después el aviso vuelve a quedar abierto y dice **NO degradado, hazlo a mano**. La nota del gremio, el correo y las líneas del chat llegan unos 10 segundos después de la última entrada del banco leída, para que sus números estén completos.
 - **Historial > Auto** (`/fgt auto`; Mostrar, Gremio y la búsqueda lo acotan) guarda todo lo que el addon hizo por sí mismo, con el motivo: degradaciones automáticas, correos de degradación y saltadores añadidos a la lista de vigilancia. Muestra si el servidor confirmó el nuevo rango y el correo. Si un correo falló, haz clic derecho para enviarlo.
 
 **Bueno saber**

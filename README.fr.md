@@ -220,6 +220,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 **L'utiliser**
 
 - Chaque rétrogradation auto est expliquée dans le chat : ancien et nouveau rang, la règle atteinte, et chaque retrait.
+- L'onglet Banque n'indique **rétrogradé (auto)** qu'une fois le nouveau rang confirmé par le jeu. Sinon, l'addon essaie encore une fois ; ensuite l'alerte est rouverte et indique **NON rétrogradé, à faire à la main**. La note de guilde, le courrier et les lignes de chat arrivent environ 10 secondes après la dernière entrée de banque lue, pour que leurs chiffres soient complets.
 - **Historique > Auto** (`/fgt auto` ; Afficher, Guilde et la recherche affinent la liste) garde tout ce que l'addon a fait de lui-même, avec la raison : rétrogradations auto, courriers de rétrogradation et sauteurs de banque ajoutés à la liste de surveillance. Il indique si le serveur a confirmé le nouveau rang et le courrier. Si un courrier a échoué, faites un clic droit pour l'envoyer.
 
 **Bon à savoir**

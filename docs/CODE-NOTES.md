@@ -558,6 +558,17 @@ reached) is announced and kept in the Auto tab with the withdrawals behind it.
 
 ## Modules/BankWatchCases.lua
 
+Auto-demote, step by step:
+
+```text
+MaybeAutoDemote sends the demotion and makes an unfinished entry in the Auto log. Two things then run side by side:
+AutoLog:CheckRank (rank event, or 20 seconds, one retry, 20 seconds) and WaitForEntries (no bank entry for 10 seconds,
+60 at most). FinishDemotion runs when both are done: numbers, announcement, note, mail. DemotionFailed opens the alert
+again. entry.unfinished and entry.settling are saved, so a reload in between goes on at the next login.
+case.rankState: pending, confirmed, failed, byhand. The retry sets the rank by number and never uses GuildDemote,
+which could go one rank too far when only the roster was late.
+```
+
 Above `function BankWatch:GetCaseReturns(case)`:
 
 ```text
