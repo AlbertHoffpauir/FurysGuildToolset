@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.31.03
+- **Mail the bank rules on a promotion.** A new switch per guild, off at first. When you promote someone with Guild Toolset (one step, Set rank, several members at once, or giving back an old rank), they get a congratulations mail with your bank rules, the warn limit as it is set at that moment, and what happens to people who abuse the bank. It goes out once the game has reported the new rank, and only for ranks that may take from the bank. The question before the promotion says that a mail goes out. You can change the text in the guild's rules.
+- With the switch on, right-clicking a member also offers **Mail congratulations and bank rules**, which opens the same mail filled in for you to send.
+- A reload of the UI is enough.
+
 ## 2026.12.31.02
 - **Auto-demote checks that it worked.** The Bank tab says "auto-demoted" only once the game has confirmed the new rank. If the rank hasn't changed after 20 seconds, the addon tries once more. If that fails too, the alert is open again and says in orange "NOT demoted, do it by hand", and no note and no mail go out.
 - **The guild note, the demotion mail and the History entry have the full numbers.** After a login the bank history you missed comes in as one batch, and they were written halfway through it. They now wait until no bank entry has come in for 10 seconds (60 seconds at most). The demotion itself doesn't wait. If more bank entries arrive later, the addon's line in the guild note and the History entry are brought up to date; a line you changed yourself is left alone. A mail that is already out stays as it was.

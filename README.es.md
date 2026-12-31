@@ -199,6 +199,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - La pestaña **Banco** (`/fgt bank`) enumera a todos los que superan un límite: cuántas pilas y objetos retiraron y cuántos se devolvieron. Los avisos que aún no has mirado llevan la marca **NUEVO**; la etiqueta desaparece cuando sales de la pestaña o cierras la ventana, o con **Marcar visto** (clic derecho) o **Marcar todo visto**. Los avisos vistos siguen en la lista hasta que te ocupas de ellos. Pasa el ratón para ver la lista completa de objetos.
 - Haz clic derecho en un aviso para **Susurrar**, **Correo**, **Avisar** (por susurro o correo), **Degradar**, **Fijar rango**, **Añadir a la nota del gremio**, **Expulsar**, **Expulsar y lista negra** y **Descartar**. Todo lo que cambia el gremio pregunta primero.
 - Avisar y Degradar abren un mensaje ya rellenado: la fecha, lo que retiró y las reglas de tu banco (de tu mensaje guardado «Guild Bank 101», salvo que escribas el tuyo). Cada texto se puede cambiar en las reglas del gremio.
+- Opcional, para cada gremio: **Enviar las reglas del banco al ascender**. Quien asciendas con Guild Toolset recibe un correo de felicitación con las reglas del banco, el límite de aviso actual y lo que les pasa a quienes abusan del banco. Solo para rangos que pueden retirar del banco; el texto se puede cambiar.
 
 **Bueno saber**
 

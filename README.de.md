@@ -199,6 +199,7 @@ Die alten Namen (`/gt`, `/gtsettings`, `/crier`) funktionieren weiterhin.
 - Der Reiter **Bank** (`/fgt bank`) listet alle über einer Grenze: wie viele Stapel und Gegenstände sie genommen haben und wie viele zurückkamen. Alarme, die du dir noch nicht angesehen hast, sind mit **Neu** markiert; die Markierung verschwindet, wenn du den Reiter verlässt oder das Fenster schließt, oder mit **Als gesehen markieren** (Rechtsklick) oder **Alle als gesehen markieren**. Gesehene Alarme bleiben in der Liste, bis du dich um sie kümmerst. Halte die Maus darüber für die vollständige Gegenstandsliste.
 - Rechtsklicke auf einen Alarm für **Flüstern**, **Nachricht**, **Warnen** (per Flüstern oder Nachricht), **Degradieren**, **Rang setzen**, **Zur Gildennotiz hinzufügen**, **Rauswerfen**, **Rauswerfen und ausschließen** und **Verwerfen**. Alles, was die Gilde ändert, fragt erst.
 - Warnen und Degradieren öffnen eine ausgefüllte Nachricht: das Datum, was genommen wurde, und deine Bankregeln (aus deiner gespeicherten Nachricht „Guild Bank 101“, außer du schreibst deine eigenen). Jeder Text lässt sich in den Regeln der Gilde ändern.
+- Optional, für jede Gilde: **Bankregeln bei Beförderung schicken**. Wen du mit Guild Toolset beförderst, der bekommt eine Glückwunschnachricht mit deinen Bankregeln, der aktuellen Warngrenze und den Folgen bei Missbrauch der Bank. Nur für Ränge, die aus der Bank entnehmen dürfen; der Text lässt sich ändern.
 
 **Gut zu wissen**
 

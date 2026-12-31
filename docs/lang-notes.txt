@@ -887,6 +887,20 @@ SI_FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL_AUTOMATICALLY	settings checkbox labe
 SI_FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_THE_DEMOTION	settings tooltip | long, wraps | automatic demotion mail
 SI_FURYSGUILDTOOLSET_NOTE_THE_REASON_IN_THEIR_GUILD	settings checkbox label | ~45 chars, wraps | guild member note
 SI_FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_ADDS_ONE	settings tooltip | long, wraps | guild member note, 254 char limit
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_ON	settings checkbox label | ~45 chars, wraps | mail to a promoted guild member
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_ON_TIP	settings tooltip | long, wraps | mail to a promoted guild member
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL	settings text box label | ~45 chars | mail to a promoted guild member
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_TIP	settings tooltip, <<n>> stay as they are | long, wraps | placeholders of the promotion mail
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_SUBJECT	subject of a mail to a guild member | 50 chars at most | promotion
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_BODY	body of a mail to a guild member, <<1>> @name, <<2>> new rank, <<3>> guild, <<4>> rank, <<6>> bank rules | keep short, a mail holds 700 chars | promotion, guild bank rules
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_LIMIT	line under the bank rules in that mail, <<1>> "11 stacks" or "5,000g", <<2>> "per day" or "in 24h" | short | guild bank limit
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_GOES_OUT	confirm dialog text | no limit | promotion
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_TOO_LONG	confirm dialog text | no limit | promotion, mail too long
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_SENT	chat line, %s @name, %s guild | no limit | promotion
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_FAILED	chat line, %s @name, %s reason | no limit | promotion
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_NO_RANK	chat line, %s @name | no limit | promotion
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_WRITE	right-click menu entry | ~40 chars | promotion mail
+SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_WRITE_TIP	menu tooltip | no limit | promotion mail
 SI_FURYSGUILDTOOLSET_WITHDREW_ITEM	History log event type label (list cell and filter) | tight, ~20 chars | guild bank items
 SI_FURYSGUILDTOOLSET_DEPOSITED_ITEM	History log event type label (list cell and filter) | tight, ~20 chars | guild bank items
 SI_FURYSGUILDTOOLSET_WITHDREW_GOLD	History log event type label (list cell and filter) | tight, ~20 chars | guild bank gold

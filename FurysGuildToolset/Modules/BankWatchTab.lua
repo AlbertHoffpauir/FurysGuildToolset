@@ -221,6 +221,17 @@ function BankWatch:BuildSettings(options)
         controls = controls }
 end
 
+local function PromotionMailSettings(g, defaults)
+    return {
+        { type = "checkbox", furyRow = true, name = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_ON),
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_ON_TIP),
+          getFunc = function() return g.promoteMail end, setFunc = function(v) g.promoteMail = v end, default = defaults.promoteMail },
+        { type = "editbox", name = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL), isMultiline = true,
+          tooltip = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_TIP),
+          getFunc = function() return g.promoteText end, setFunc = function(v) g.promoteText = v end, default = defaults.promoteText },
+    }
+end
+
 -- One guild's bank alert settings, inside that guild's Rules submenu.
 function BankWatch:BuildGuildSettings(controls, guildId)
     local defaults = self.defaults
@@ -316,6 +327,7 @@ function BankWatch:BuildGuildSettings(controls, guildId)
           getFunc = function() return g.autoDemoteNote end, setFunc = function(v) g.autoDemoteNote = v end,
           default = defaults.autoDemoteNote, disabled = function() return not g.autoDemote end },
     }
-    for _, control in ipairs(list) do controls[#controls + 1] = control end
-    for _, control in ipairs(rest) do controls[#controls + 1] = control end
+    for _, part in ipairs({ list, rest, PromotionMailSettings(g, defaults) }) do
+        for _, control in ipairs(part) do controls[#controls + 1] = control end
+    end
 end

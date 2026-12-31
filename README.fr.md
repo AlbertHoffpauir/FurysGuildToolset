@@ -199,6 +199,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 - L'onglet **Banque** (`/fgt bank`) liste tous ceux qui dépassent une limite : combien de piles et d'objets ils ont pris, et combien sont revenus. Les alertes que vous n'avez pas encore regardées sont marquées **NOUVEAU** ; la marque disparaît quand vous quittez l'onglet ou fermez la fenêtre, ou avec **Marquer comme vue** (clic droit) ou **Tout marquer comme vu**. Les alertes vues restent dans la liste jusqu'à ce que vous vous en occupiez. Survolez pour la liste complète des objets.
 - Clic droit sur une alerte pour **Chuchoter**, **Courrier**, **Avertir** (par chuchotement ou courrier), **Rétrograder**, **Définir le rang**, **Ajouter à la note de guilde**, **Chasser**, **Chasser et liste noire** et **Écarter**. Tout ce qui modifie la guilde demande d'abord.
 - Avertir et Rétrograder ouvrent un message prérempli : la date, ce qu'ils ont pris, et vos règles de banque (tirées de votre message enregistré « Guild Bank 101 », sauf si vous écrivez les vôtres). Chaque texte peut être modifié dans les règles de la guilde.
+- Facultatif, pour chaque guilde : **Envoyer les règles de banque à la promotion**. La personne que vous promouvez avec Guild Toolset reçoit un courrier de félicitations avec vos règles de banque, le seuil d'avertissement actuel et ce qui attend ceux qui abusent de la banque. Seulement pour les rangs qui peuvent retirer de la banque ; le texte est modifiable.
 
 **Bon à savoir**
 

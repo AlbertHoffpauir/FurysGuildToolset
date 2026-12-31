@@ -1093,6 +1093,17 @@ and gives the same list.
 
 ## Modules/MembersActions.lua
 
+Above `local PromotionMail = { waiting = {} }`:
+
+```text
+Every place that raises a rank goes through Actions.SetRank or Members:BulkSetRank, and both call
+PromotionMail:Expect right before GuildSetRank. Promotions made in the game's own guild window don't.
+Expect listens for EVENT_GUILD_MEMBER_RANK_CHANGED only while someone is waiting (30 s at most), then
+the mail goes into the queue of Actions.SendMailNow. The body is built when it leaves, so the warn limit
+is the current one, and a member whose rank changed again gets no mail. The queue is not saved: a mail
+still waiting (guild bank open, a fight) at a reload is lost.
+```
+
 Above `local function MemberIn(guildId, name)`:
 
 ```text

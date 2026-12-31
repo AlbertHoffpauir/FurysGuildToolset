@@ -43,6 +43,8 @@ BankWatch.defaults = {
     autoDemoteMaxPerSession = 5,
     autoDemoteMail = false,          -- opt-in: send the demotion mail by itself after an auto-demote
     autoDemoteNote = false,          -- after an auto-demote, add the reason to their guild note
+    promoteMail = false,             -- opt-in: mail the bank rules to someone you promote
+    promoteText = GetString(SI_FURYSGUILDTOOLSET_PROMOTION_MAIL_BODY),
     demoteToRank = 0,                -- 0 = one step down, otherwise the rank number to set
     blacklistOnKick = false,
     ledger = {},                     -- [guildId][displayName] = { {id, ts, n, kind, link, qty, ret, retTs, retIds} }
@@ -53,7 +55,7 @@ BankWatch.defaults = {
 BankWatch.guildKeys = { "countMode", "windowMode", "windowHours", "warnAt", "demoteAt", "kickAt", "goldEnabled",
     "goldWarnAt", "goldDemoteAt", "goldKickAt", "excludeNames", "excludeRanks", "excludeTopRanks", "warnMethod",
     "warnText", "demoteText", "rulesText", "autoDemote", "autoDemoteSince", "autoDemoteMail", "autoDemoteNote", "demoteToRank",
-        "blacklistOnKick" }
+    "promoteMail", "promoteText", "blacklistOnKick" }
 
 -- This guild's bank alert settings.
 function BankWatch:G(guildId)

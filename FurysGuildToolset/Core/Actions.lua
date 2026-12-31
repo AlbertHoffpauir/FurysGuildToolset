@@ -479,7 +479,7 @@ function Actions.RankEntries(guildId, displayName, onDone, demoteNote)
     return entries
 end
 
--- demoteNote: extra confirm line shown only when this lowers the rank.
+-- demoteNote: extra confirm line shown only when this lowers the rank. A promotion has its own (PromotionMail).
 -- onDone(rankName, lowered)
 function Actions.SetRank(guildId, displayName, rankIndex, onDone, demoteNote)
     if not NeedMember(guildId, displayName) then return end
@@ -493,11 +493,14 @@ function Actions.SetRank(guildId, displayName, rankIndex, onDone, demoteNote)
         return
     end
     local rankName = GetFinalGuildRankName(guildId, rankIndex)
+    local extra = demoteNote
+    if promoting then extra = GT.PromotionMail:ConfirmLine(guildId, { displayName }, rankIndex) end
     Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_SET_GUILD_RANK),
         zo_strformat(GetString(SI_FURYSGUILDTOOLSET_SET_S_RANK_IN_FROM_TO), displayName, U.GuildName(guildId),
             currentRank and GetFinalGuildRankName(guildId, currentRank) or "?", rankName)
-            .. ((demoteNote and not promoting) and ("\n\n" .. demoteNote) or ""),
+            .. (extra and ("\n\n" .. extra) or ""),
         function()
+            if promoting then GT.PromotionMail:Expect(guildId, displayName, rankIndex) end
             GuildSetRank(guildId, displayName, rankIndex)
             U.Print(GetString(SI_FURYSGUILDTOOLSET_SET_TO_IN), displayName, rankName, U.GuildName(guildId))
             if onDone then onDone(rankName, not promoting) end

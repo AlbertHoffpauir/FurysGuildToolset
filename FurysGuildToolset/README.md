@@ -193,6 +193,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - The **Bank** tab (`/fgt bank`) lists everyone over a limit: how many stacks and items they took, and how many came back. Alerts you haven't looked at yet are marked **NEW**; the tag goes away when you leave the tab or close the window, or with **Mark seen** (right-click) or **Mark all seen**. Seen alerts stay in the list until you deal with them. Hover for the full item list.
 - Right-click an alert for **Whisper**, **Mail**, **Warn** (by whisper or mail), **Demote**, **Set rank**, **Add to guild note**, **Kick**, **Kick and blacklist** and **Dismiss**. Anything that changes the guild asks first.
 - Warn and Demote open a filled-in message: the date, what they took, and your bank rules (from your saved "Guild Bank 101" message unless you write your own). Every text can be changed in the guild's rules.
+- Optional, for each guild: **Mail the bank rules on a promotion**. Someone you promote with Guild Toolset gets a congratulations mail with your bank rules, the current warn limit and what happens to bank abusers. Only for ranks that may take from the bank; the text can be changed.
 
 **Good to know**
 
