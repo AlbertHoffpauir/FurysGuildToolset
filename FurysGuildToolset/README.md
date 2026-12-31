@@ -38,7 +38,7 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 7 steps and takes about 2 minutes.
 
 - It opens by itself the first time you open the report window.
-- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** closes the guide for good, the X closes it for now. Click a dot to jump to any step.
 - Nothing turns on by itself. Some switches are tagged **(suggested)** as a good first setup for an officer, but each one stays off until you click it.
 - The first and the last step have a button for the intro video.
 - The last step shows what is on and what is off.

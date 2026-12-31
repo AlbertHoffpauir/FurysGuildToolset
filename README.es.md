@@ -44,7 +44,7 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 Empieza aquí es una guía corta con los interruptores reales del addon. Lo que ajustas en la guía queda ajustado de verdad. Tiene 7 pasos y lleva unos 2 minutos.
 
 - Se abre sola la primera vez que abres la ventana del informe.
-- **Atrás**, **Siguiente** y **Saltar** están abajo. **Saltar** lleva al último paso. Haz clic en un punto para ir a cualquier paso.
+- **Atrás**, **Siguiente** y **Saltar** están abajo. **Saltar** cierra la guía para siempre, la X solo por ahora. Haz clic en un punto para ir a cualquier paso.
 - Nada se activa solo. Algunos interruptores llevan la etiqueta **(recomendado)** como buena configuración inicial para un oficial, pero cada uno sigue desactivado hasta que haces clic en él.
 - El primer paso y el último tienen un botón para el vídeo de introducción.
 - El último paso muestra qué está activado y qué no.

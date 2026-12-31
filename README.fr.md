@@ -44,7 +44,7 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 Commencer ici est un petit guide avec les vrais interrupteurs de l'addon. Ce que vous réglez dans le guide est vraiment réglé. Il a 7 étapes et prend environ 2 minutes.
 
 - Il s'ouvre tout seul la première fois que vous ouvrez la fenêtre du rapport.
-- **Retour**, **Suivant** et **Passer** sont en bas. **Passer** mène à la dernière étape. Cliquez sur un point pour aller à une étape.
+- **Retour**, **Suivant** et **Passer** sont en bas. **Passer** ferme le guide pour de bon, le X seulement pour l'instant. Cliquez sur un point pour aller à une étape.
 - Rien ne s'active tout seul. Certains interrupteurs portent la mention **(conseillé)** comme bonne première configuration pour un officier, mais chacun reste désactivé tant que vous ne cliquez pas dessus.
 - La première et la dernière étape ont un bouton pour la vidéo d'introduction.
 - La dernière étape montre ce qui est activé et ce qui ne l'est pas.

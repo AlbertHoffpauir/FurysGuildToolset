@@ -44,7 +44,7 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 Hier starten ist eine kurze Anleitung mit den echten Schaltern des Addons. Was du in der Anleitung einstellst, ist wirklich eingestellt. Sie hat 7 Schritte und dauert etwa 2 Minuten.
 
 - Sie öffnet sich von selbst, wenn du das Berichtsfenster zum ersten Mal öffnest.
-- **Zurück**, **Weiter** und **Überspringen** sind unten. **Überspringen** führt zum letzten Schritt. Klicke einen Punkt an, um zu einem Schritt zu springen.
+- **Zurück**, **Weiter** und **Überspringen** sind unten. **Überspringen** schließt die Anleitung für immer, das X nur für jetzt. Klicke einen Punkt an, um zu einem Schritt zu springen.
 - Nichts schaltet sich von selbst ein. Manche Schalter sind mit **(empfohlen)** markiert, als gute erste Einrichtung für einen Offizier, aber jeder bleibt aus, bis du ihn anklickst.
 - Der erste und der letzte Schritt haben einen Knopf für das Einführungsvideo.
 - Der letzte Schritt zeigt, was an und was aus ist.
