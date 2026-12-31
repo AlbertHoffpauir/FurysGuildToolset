@@ -543,7 +543,7 @@ Above `function BankWatch:AlertUncovered(oldCases)`:
 After the History gap check added events LibHistoire skipped and the
 alerts were worked out again, an alert that is new or worse than before pops up as usual, but
 only while its withdrawals still fall in the current period (today, or the rolling window).
-Older days just show on the Bank alerts tab. Nothing automatic happens either way.
+Older days just show on the Bank alerts tab. Auto-demote acts on the alerts that pop up (since 2026.12.31.02), never on older days.
 ```
 
 Above `function BankWatch:DemoteRule(case)`:

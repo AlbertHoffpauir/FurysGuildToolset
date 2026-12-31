@@ -559,6 +559,21 @@ function Actions.AppendNoteNow(guildId, displayName, line)
     return true
 end
 
+-- Puts a new line in the place of one the addon wrote earlier. False when that line isn't there any
+-- more (you changed the note), or when the note would get too long.
+function Actions.ReplaceNoteLine(guildId, displayName, oldLine, newLine)
+    if not U.HasPermission(guildId, GUILD_PERMISSION_NOTE_EDIT) then return false end
+    local index = GetGuildMemberIndexFromDisplayName(guildId, displayName)
+    if not index then return false end
+    local _, current = GetGuildMemberInfo(guildId, index)
+    local from, to = (current or ""):find(oldLine, 1, true)
+    if not from or oldLine == newLine then return false end
+    local note = current:sub(1, from - 1) .. newLine .. current:sub(to + 1)
+    if #note > GUILD_NOTE_MAX then return false end
+    SetGuildMemberNote(guildId, index, note)
+    return true
+end
+
 function Actions.AppendNote(guildId, displayName, line, onDone)
     if not NeedMember(guildId, displayName) then return end
     if not Need(guildId, GUILD_PERMISSION_NOTE_EDIT, SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_EDIT_MEMBER_NOTES) then

@@ -123,8 +123,44 @@ function BankWatch:MaybeAutoDemote(case)
 end
 
 function BankWatch:CaseNumbers(case)
-    return { amount = FormatAmount(case.kind, case.total, case.unit), firstTs = case.firstTs, lastTs = case.lastTs,
-        withdrawals = self:GetCaseWithdrawals(case) }
+    local back = self:GetCaseReturns(case)
+    local counted = string.format("%d/%d/%d/%d", case.total, back.items or 0, back.whole or 0, back.partial or 0)
+    return { counted = counted, amount = FormatAmount(case.kind, case.total, case.unit),
+        firstTs = case.firstTs, lastTs = case.lastTs, withdrawals = self:GetCaseWithdrawals(case) }
+end
+
+-- After a login the game can hand over the rest of the bank history many minutes later. The numbers
+-- in the Auto log, and the addon's own line in the guild note, then follow. A line you changed stays.
+function BankWatch:RefreshDemotionsSoon()
+    if self.refreshWaits then return end
+    self.refreshWaits = true
+    zo_callLater(function() self:RefreshDemotions() end, SETTLE_MS)
+end
+
+function BankWatch:RefreshDemotions()
+    self.refreshWaits = false
+    if GetGameTimeMilliseconds() - (self.lastEntryMs or 0) < SETTLE_MS / 2 then
+        self:RefreshDemotionsSoon()
+        return
+    end
+    local since = GetTimeStamp() - 86400
+    for _, entry in ipairs(GT.AutoLog.sv.entries) do
+        local done = entry.kind == "demote" and entry.rankState == "confirmed" and not entry.unfinished
+        local case = done and entry.lastTs >= since and self:CaseOf(entry)
+        if case then self:RefreshDemotion(case, entry) end
+    end
+end
+
+function BankWatch:RefreshDemotion(case, entry)
+    local numbers = self:CaseNumbers(case)
+    if numbers.counted == entry.counted then return end
+    GT.AutoLog:SetNumbers(entry, numbers)
+    if entry.note ~= "added" or case.status ~= "demoted" then return end
+    local line = self:GetNoteLine(case)
+    if A.ReplaceNoteLine(case.guildId, case.name, entry.noteLine, line) then
+        entry.noteLine = line
+        U.Tell("auto", "minor", GetString(SI_FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_2), line)
+    end
 end
 
 -- The alert an auto-demote entry belongs to. Looked up each time: a rescan makes new alerts.

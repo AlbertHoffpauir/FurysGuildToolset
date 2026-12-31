@@ -200,7 +200,7 @@ function AutoLog:SetNumbers(entry, info)
         end
     end
     entry.amount, entry.firstTs, entry.lastTs = info.amount, info.firstTs, info.lastTs
-    entry.withdrawals, entry.moreWithdrawals = list, more
+    entry.withdrawals, entry.moreWithdrawals, entry.counted = list, more, info.counted
 end
 
 function AutoLog:AnnounceDemotion(entry)

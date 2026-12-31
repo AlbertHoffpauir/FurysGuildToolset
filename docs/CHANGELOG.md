@@ -1,8 +1,9 @@
 # Changelog
 
-## 2026.12.31.01
+## 2026.12.31.02
 - **Auto-demote checks that it worked.** The Bank tab says "auto-demoted" only once the game has confirmed the new rank. If the rank hasn't changed after 20 seconds, the addon tries once more. If that fails too, the alert is open again and says in orange "NOT demoted, do it by hand", and no note and no mail go out.
-- **The guild note, the demotion mail and the History entry have the full numbers.** After a login the bank history you missed comes in as one batch, and they were written halfway through it. They now wait until no bank entry has come in for 10 seconds (60 seconds at most). The demotion itself doesn't wait.
+- **The guild note, the demotion mail and the History entry have the full numbers.** After a login the bank history you missed comes in as one batch, and they were written halfway through it. They now wait until no bank entry has come in for 10 seconds (60 seconds at most). The demotion itself doesn't wait. If more bank entries arrive later, the addon's line in the guild note and the History entry are brought up to date; a line you changed yourself is left alone. A mail that is already out stays as it was.
+- **Auto-demote also acts right after a login.** Withdrawals from today that the addon finds in its check for missed history now count for auto-demote too, with the same limits. Before, they only raised an alert, and the demotion waited for the next withdrawal the game reported.
 - A reload of the UI is enough.
 
 ## 2026.12.30.02

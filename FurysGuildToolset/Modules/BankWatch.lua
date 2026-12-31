@@ -265,8 +265,11 @@ end
 function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
     local sv = self.sv
     if not sv.enabled or not GT:IsAlertGuild(guildId) then return end
-    if not self.rebuilding then self.lastEntryMs = GetGameTimeMilliseconds() end
     local g = self:G(guildId)
+    if not self.rebuilding then
+        self.lastEntryMs = GetGameTimeMilliseconds()
+        if g.autoDemote then self:RefreshDemotionsSoon() end
+    end
 
     local name, kind, amount, link, qty
     if category == GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM then
@@ -570,12 +573,16 @@ function BankWatch:AlertUncovered(oldCases)
     for _, case in ipairs(self.sv.cases) do
         if case.status == "open" and self:InPeriod(case.lastTs, now, case.guildId) then
             local before = FindOld(oldCases, case)
-            if not before or case.severity > before.severity then self:AlertCase(case, before ~= nil) end
+            if not before or case.severity > before.severity then
+                self:AlertCase(case, before ~= nil)
+                self:MaybeAutoDemote(case)
+            end
         elseif case.status == "open" and not case.seen and now - case.lastTs > 7 * 86400 then
             -- An alert from weeks-old history the gap check uncovered comes in seen.
             if not FindOld(oldCases, case) then case.seen = true end
         end
     end
+    self:RefreshDemotionsSoon()
 end
 
 function BankWatch:AlertCase(case, escalated)
