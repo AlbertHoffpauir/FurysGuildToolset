@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027.01.01.01
+Restart the game once after this update (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
 ## 2026.12.31.03
 - **Mail the bank rules on a promotion.** A new switch per guild, off at first. When you promote someone with Guild Toolset (one step, Set rank, several members at once, or giving back an old rank), they get a congratulations mail with your bank rules, the warn limit as it is set at that moment, and what happens to people who abuse the bank. It goes out once the game has reported the new rank, and only for ranks that may take from the bank. The question before the promotion says that a mail goes out. You can change the text in the guild's rules.
 - With the switch on, right-clicking a member also offers **Mail congratulations and bank rules**, which opens the same mail filled in for you to send.

@@ -23,9 +23,19 @@ others load after it and share its table (GT.Raffle, GT.Events, GT.Recruit, GT:G
   kept in Settings.lists by page, Settings.ruleLists by guild and Settings.notes; a rule switch that is a row of
   its own is marked furyRow where the module makes it, a numbered part furyPart). Settings:Open(key) opens the
   window, Settings:OpenPage() the game's page.
-- Guild Crier: Crier.lua (sending, rotation, pop-out menu, the Communications tab), CrierList (every change to the
+- Guild Crier: Crier.lua (sending, rotation, chat command), CrierWindow (the pop-out menu), CrierModule (start-up, the
+  Communications tab and its sections), CrierList (every change to the
   message list), CrierEditor (one message, on a draft), CrierTab.lua/.xml (the Saved messages page), CrierSettings
   (reminder and options), Messages.lua (the starting list).
+- Officer actions: Actions.lua (confirm and text pop-ups, warn, demote, ranks, blacklist, notes), ActionsMail (mail sent
+  in the background), ActionsRemove (the Kick / blacklist window and its mail).
+- Applications log: Applications.lua (the log and what the game tells it), ApplicationsActions (accept, decline,
+  accept all), ApplicationsTab (its view of the Recruit tab, menus, settings).
+- Hopper Watch: HopperWatch.lua (joins, leaves, records, blacklists), HopperWatchList (the Bad Guys entries, texts,
+  filter, export), HopperWatchTab (the tab, its menus and settings).
+- Trader bids: TraderBids.lua, TraderBidsTravel (travel to a trader).
+- Command Center: UI/CommandCenter.lua (tiles that count), UI/CommandCenterLists (tiles that hold a list, "Coming
+  up", the ready check). Both stop at their first lines without the Command Center.
 - Guild mail: GuildMail.lua (Active mails, Create a new message), GuildMailEdit (replace a mail that is out),
   EventsMail (weekly events), EventsMailFit (trims a weekly mail over the 700 characters).
 
@@ -54,6 +64,17 @@ What the game allows an addon to do:
   after you click Send confirmations and confirm, or one by one if you chose Send automatically.
   Auto-demote (also opt-in) is the one roster change made without a dialog.
 ```
+
+Above `function Actions.RankEntries(guildId, displayName, onDone, demoteNote)`:
+
+```text
+The ranks you may give someone, as menu entries { label, callback, disabled }; picking one
+asks for confirmation. Only ranks below your own are offered (the game won't let you set
+others). A list for a LibCustomMenu submenu; when nothing can be set, one greyed-out
+line says why.
+```
+
+## Core/ActionsMail.lua
 
 Above `local mailQueue, mailBusy = {}, false`:
 
@@ -86,14 +107,7 @@ returning nothing means the mail isn't needed any more.
 The game never sends mail to your own account; don't open the mailbox for it.
 ```
 
-Above `function Actions.RankEntries(guildId, displayName, onDone, demoteNote)`:
-
-```text
-The ranks you may give someone, as menu entries { label, callback, disabled }; picking one
-asks for confirmation. Only ranks below your own are offered (the game won't let you set
-others). A list for a LibCustomMenu submenu; when nothing can be set, one greyed-out
-line says why.
-```
+## Core/ActionsRemove.lua
 
 Above `local MAIL_BODY_MAX = 700`:
 
@@ -270,6 +284,8 @@ message with weight w sits at (k + phase) / w of the way. The phase is the messa
 the messages with the SAME weight, so heavier messages don't all start at once
 and weight 1 messages follow the order of your list.
 ```
+
+## Crier/CrierModule.lua
 
 Above `local module = GT:RegisterModule("crier", {})`:
 
@@ -1038,6 +1054,8 @@ tab) with today's date. An automatic entry whose leave date is more than two day
 day it was added came from that, not from a live leave, so it is taken off again.
 ```
 
+## Modules/HopperWatchList.lua
+
 Above `function HopperWatch:GetWatchEntries()`:
 
 ```text
@@ -1737,6 +1755,8 @@ raffle times for its "Coming up" list (at the end of this file). The Command Cen
 counts them every few seconds and shows them on its strip and on this addon's card.
 Without the Command Center installed, nothing here runs.
 ```
+
+## UI/CommandCenterLists.lua
 
 Above `local KEEP_S = 300`:
 
