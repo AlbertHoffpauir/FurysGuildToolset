@@ -10,20 +10,7 @@
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds before it goes up, and I maintain it.  
 
-**Credits**
-
-- Guild history is read through **LibHistoire** by sirinsidiator (Artistic License 2.0).
-- Settings pages use **LibAddonMenu-2.0** by Seerah and sirinsidiator.
-- Right-click menus use **LibCustomMenu** by votan.
-- Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
-- Thanks to Dack for code review feedback on how guild history should be read.
-- The zone tour (Recruit tab) is built from the idea of **AutoRecruit** by peniku8 and SirNightstorm. The code is my own; thank you for the idea.
-- Guild bank restack is built from the idea of **Roomba** by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes. The code is my own; thank you for the idea.
-- Saved messages started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.
-- License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
-
-*Bank, roster, trader, recruiting, raffles and events. One window, your rules.*  
-FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
+*Bank, roster, trader, recruiting, raffles and events. One window, your rules.*
 
 **Video tutorial:** new to the toolset? See how everything works in my video. [Watch it on YouTube](https://www.youtube.com/live/Mu5XLmR2MXA).  
 
@@ -74,7 +61,7 @@ You need five small libraries. They are free, and the addon won't load without t
 
 - **LibHistoire** (AddOn version 1112 or newer), by sirinsidiator. It downloads guild history.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It makes the settings pages.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.21.07 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.29.08 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 or newer), by votan. It makes the right-click menus.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 or newer), by votan, Sharlikran and Dack. It spreads the addon's work out so your game stays smooth.
 
@@ -86,19 +73,21 @@ The addon is made for keyboard and mouse. It is not built or tested for gamepad 
 
 *Every part has its own tab in the report window and its own section below.*  
 
-- **Bank alerts:**  Catch members who take more than your rules allow. Warn, demote or remove them from one menu.
-- **Members:**  Your whole roster with everything the game's roster shows (status, alliance, rank, location, class, level) plus time in guild and time at rank, and everyone who has been gone too long for their rank.
-- **Hoppers:**  Spot people who join, empty the bank and leave, and keep a watchlist across all your guilds.
-- **Bank report:**  After a bank robbery, everything one member took and put back, with when they joined and left, ready to copy for Discord, another guild leader or a ZOS ticket.
-- **Restack:**  One button at the guild bank puts part stacks back together to free bank slots. Your own items stay yours.
-- **Guild bank junk:**  Right-click junk in a guild bank to mark it; one button takes it all out and deconstructs, sells or destroys it.
-- **History:**  The game's guild history for your ticked guilds at once, with search, dates, and what was taken and what came back.
-- **Guild:**  The game's guild screens in one tab: message of the day, About us, your Guild Finder listing, and ranks and permissions.
-- **Trader:**  Weekly trader results, what each trader really cost, what each member sold, and Trader bidding: your own list of traders and amounts, a key that takes you to the next one, and a check that your bids went in.
-- **Saved messages:**  A clickable menu of ready-made guild, zone and whisper messages.
-- **Recruiting:**  Up to five saved zone ads you can rotate, a zone tour, a scoreboard of the zones and ads that bring in members, a log of every guild application with one-click accept, invites from whispers (by click, or automatic if you turn it on), and welcomes for new members.
-- **Raffle:**  Tickets bought with bank deposits or mailed gold (or given as gifts), numbers that never move, a random draw with an on-screen draw show, and the winners ready to post.
-- **Events:**  Read Discord sign-ups (sesh or any sheet), see who showed up, fill the empty slots, and mail the week's events to the guild.
+- **Bank alerts:** Catch members who take more than your rules allow. Warn, demote or remove them from one menu. A stack put back whole doesn't count. Auto-demote, if you turn it on for a guild, demotes at your limit and checks that the game really changed the rank.
+- **Members and Inactive:** Your whole roster with everything the game's roster shows, plus time in guild and time at rank, and everyone gone too long for their rank. An Add member button. Removed members keep their old rank on a list, and returning members stand out so you can give it back. A promotion can mail the member your bank rules, if you turn that on.
+- **Member anniversaries:** At 30, 90 or 365 days in the guild (your own list, set for each guild), a congratulation waits in guild chat for your Enter.
+- **Bad Guys:** People who join, empty the bank and leave, your watchlist across all your guilds, and your guilds' blacklists.
+- **Bank report:** After a bank robbery, everything one member took and put back, with when they joined and left, ready to copy.
+- **History:** The game's guild history for your ticked guilds at once, with search, dates, and what was taken and what came back.
+- **Bank space, restack and junk:** An alert when a bank is nearly full, one button that joins part stacks, and one button that clears the junk you marked.
+- **Guild:** The game's guild screens in one tab: message of the day, About us, your Guild Finder listing, and ranks and permissions.
+- **Trader:** Weekly trader results, what each trader really cost and what each member sold. Trader bidding is your own list of traders and amounts, with a key to the next one and a check that your bids went in.
+- **Communications:** Saved messages (a menu of ready-made guild, zone and whisper messages) with every message edited right on the page, and Guild mail: see the mails that are out, edit or delete them, write a new one, or send the week's events with a reminder.
+- **Recruiting:** Up to five saved zone ads, a zone tour, a scoreboard of the zones and ads that bring in members, a log of every guild application with one-click accept, invites from whispers, and welcomes for new members.
+- **Raffle:** Tickets bought with bank deposits or mailed gold (or given as gifts), numbers that never move, a random draw with an on-screen draw show, and the winners ready to post.
+- **Events:** Read Discord sign-ups (sesh or any sheet), see who showed up, fill the empty slots, list the group in Group Finder, and copy the roster for ESO Logs.
+- **Calendar:** Your sesh calendar as a month grid with hover/click details, Tonight in guild chat, Copy for Discord, Message of the day and the weekly guild mail from it. The Calendar Helper in [Fury's Tools](https://toolset.furyous.me/windows-tools/), a free Windows program, reads sesh every 15 minutes; pasting still works without it.
+- **Command Center:** Optional: [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window.
 
 ## Getting started
 
@@ -637,13 +626,16 @@ The menus do what the game lets your rank do. If your rank can't demote, kick or
 
 ## More from Fury
 
-- [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html): make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
-- [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html): more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.
-- [**Fury's Character Toolset**](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
-- [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
-- [**Fury's Inventory Toolset**](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
-- [**Fury's Quality of Life**](https://www.esoui.com/downloads/info5115.html): small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.
-- [**Fury's Tank Toolset**](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
+- [Fury's Account Sync](https://www.esoui.com/downloads/info5106.html): make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
+- [Fury's Addon Test Bench](https://www.esoui.com/downloads/info5329-FurysAddonTestBench.html) (alpha): for addon authors and the curious: which addon throws errors, and which one costs time.
+- [Fury's Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html): more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.
+- [Fury's Character Toolset](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
+- [Fury's Command Center](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
+- [Fury's DPS Toolset](https://www.esoui.com/downloads/info5271-FurysDPSToolset.html) (beta): for damage dealers: a rotation bar that shows your next skill, a replay of your rotation after each fight, and two sheets that say what to fix first.
+- [Fury's Healer Toolset](https://www.esoui.com/downloads/info5265.html) (beta): for healers: group buffs at a glance, alerts for what the group needs, and a breakdown of every fight and death.
+- [Fury's Inventory Toolset](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
+- [Fury's Quality of Life](https://www.esoui.com/downloads/info5115.html): one addon full of small helpers: chores done for you, alerts in time, fewer pop-ups, bars and windows of your own, and a chat with a memory.
+- [Fury's Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, your mitigation against the caps, and a full breakdown of every fight you save.
 
 All free here on ESOUI and in Minion.  
 
@@ -651,6 +643,20 @@ All free here on ESOUI and in Minion.
 
 Bug reports and ideas are welcome in the comments.  
 Source code: [GitHub](https://github.com/AlbertHoffpauir/FurysGuildToolset)
+
+<!-- md-only -->
+## Credits
+
+- Guild history is read through **LibHistoire** by sirinsidiator (Artistic License 2.0).
+- Settings pages use **LibAddonMenu-2.0** by Seerah and sirinsidiator.
+- Right-click menus use **LibCustomMenu** by votan.
+- Game API details from the ESOUI wiki and ZeniMax's ESO UI source code.
+- Thanks to Dack for code review feedback on how guild history should be read.
+- The zone tour (Recruit tab) is built from the idea of **AutoRecruit** by peniku8 and SirNightstorm. The code is my own; thank you for the idea.
+- Guild bank restack is built from the idea of **Roomba** by Masteroshi430, Wobin, CrazyDutchGuy, Ayantir and silvereyes. The code is my own; thank you for the idea.
+- Saved messages started as my own separate addon, "Fury's Guild Crier", and is now part of this toolset.
+- License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
+<!-- /md-only -->
 
 ## License
 
