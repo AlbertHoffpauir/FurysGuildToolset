@@ -3573,6 +3573,7 @@ SI_FURYSGUILDTOOLSET_SH3_5 = "Con tantas pilas en un día, un miembro queda señ
 SI_FURYSGUILDTOOLSET_SH3_6 = "Con tantas pilas en un día, un miembro queda señalado para degradarlo. Un gremio empieza en 50.",
 SI_FURYSGUILDTOOLSET_SH3_7 = "Una señal es solo una línea en la pestaña Banco. Tú haces clic en lo que sigue: avisar, degradar, expulsar o descartar.",
 SI_FURYSGUILDTOOLSET_SH3_8 = "Abre la ventana del informe en la pestaña Banco. Ciérrala para volver aquí.",
+SI_FURYSGUILDTOOLSET_SH3_9 = "Un gremio también puede degradar por sí solo, pero solo cuando lo actives para él: ajustes de Guild Toolset > Reglas del gremio > %s.",
 SI_FURYSGUILDTOOLSET_SH4_TITLE = "Conoce a tus miembros",
 SI_FURYSGUILDTOOLSET_SH4_IDEA = "Encuentra a los miembros que ya no aparecen. Celebra a los que se quedan.",
 SI_FURYSGUILDTOOLSET_SH4_1 = "Lista a los miembros que llevan desconectados más que el límite de su rango.",

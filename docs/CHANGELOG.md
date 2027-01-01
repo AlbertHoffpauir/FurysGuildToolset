@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027.01.01.02
+- Start here, Guard the guild bank: a second Good to know box says a guild can also demote by itself once you turn that on for it, and where. A reload of the UI is enough.
+
 ## 2027.01.01.01
 Restart the game once after this update (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
 - Tidied up the code: long files and functions are split by job. Nothing you see or do changes.

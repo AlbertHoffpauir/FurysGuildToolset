@@ -3573,6 +3573,7 @@ SI_FURYSGUILDTOOLSET_SH3_5 = "一天拿走这么多组，就把该成员标记�
 SI_FURYSGUILDTOOLSET_SH3_6 = "一天拿走这么多组，就把该成员标记为需要降级。每个公会一开始是 50。",
 SI_FURYSGUILDTOOLSET_SH3_7 = "标记只是“银行”标签页上的一行。接下来怎么做由你点击决定：警告、降级、移出或忽略。",
 SI_FURYSGUILDTOOLSET_SH3_8 = "打开报告窗口的“银行”标签页。关闭它就会回到这里。",
+SI_FURYSGUILDTOOLSET_SH3_9 = "公会也可以自动降级，但只有在你为它打开之后：Guild Toolset 设置 > 公会规则 > %s。",
 SI_FURYSGUILDTOOLSET_SH4_TITLE = "了解你的成员",
 SI_FURYSGUILDTOOLSET_SH4_IDEA = "找出很久没露面的成员。为留下来的人喝彩。",
 SI_FURYSGUILDTOOLSET_SH4_1 = "列出离线时间超过其职位时限的成员。",

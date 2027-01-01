@@ -3573,6 +3573,7 @@ SI_FURYSGUILDTOOLSET_SH3_5 = "Avec autant de piles en un jour, un membre est sig
 SI_FURYSGUILDTOOLSET_SH3_6 = "Avec autant de piles en un jour, un membre est signalé pour une rétrogradation. Une guilde commence à 50.",
 SI_FURYSGUILDTOOLSET_SH3_7 = "Un signalement n'est qu'une ligne dans l'onglet Banque. Vous cliquez sur la suite : avertir, rétrograder, exclure ou écarter.",
 SI_FURYSGUILDTOOLSET_SH3_8 = "Ouvre la fenêtre du rapport sur l'onglet Banque. Fermez-la pour revenir ici.",
+SI_FURYSGUILDTOOLSET_SH3_9 = "Une guilde peut aussi rétrograder toute seule, mais seulement une fois que vous l'activez pour elle : réglages de Guild Toolset > Règles de guilde > %s.",
 SI_FURYSGUILDTOOLSET_SH4_TITLE = "Connaissez vos membres",
 SI_FURYSGUILDTOOLSET_SH4_IDEA = "Trouvez les membres qu'on ne voit plus. Félicitez ceux qui restent.",
 SI_FURYSGUILDTOOLSET_SH4_1 = "Liste les membres hors ligne depuis plus longtemps que la limite de leur rang.",

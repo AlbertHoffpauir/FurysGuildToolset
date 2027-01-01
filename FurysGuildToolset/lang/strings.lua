@@ -3582,6 +3582,7 @@ SI_FURYSGUILDTOOLSET_SH3_5 = "This many stacks in one day flags a member for a w
 SI_FURYSGUILDTOOLSET_SH3_6 = "This many stacks in one day flags a member for a demotion. A guild starts at 50.",
 SI_FURYSGUILDTOOLSET_SH3_7 = "A flag is only a line on the Bank tab. You click what happens next: warn, demote, kick or dismiss.",
 SI_FURYSGUILDTOOLSET_SH3_8 = "Opens the report window on the Bank tab. Close it to come back here.",
+SI_FURYSGUILDTOOLSET_SH3_9 = "A guild can also demote by itself, but only after you turn that on for it in Guild Toolset settings > Guild rules > %s.",
 SI_FURYSGUILDTOOLSET_SH4_TITLE = "Know your members",
 SI_FURYSGUILDTOOLSET_SH4_IDEA = "Find members who went quiet. Cheer for the ones who stay.",
 SI_FURYSGUILDTOOLSET_SH4_1 = "Lists members who were offline longer than the limit for their rank.",

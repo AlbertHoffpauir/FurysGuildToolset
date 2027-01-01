@@ -3573,6 +3573,7 @@ SI_FURYSGUILDTOOLSET_SH3_5 = "Bei so vielen Stapeln an einem Tag wird ein Mitgli
 SI_FURYSGUILDTOOLSET_SH3_6 = "Bei so vielen Stapeln an einem Tag wird ein Mitglied für eine Abstufung markiert. Eine Gilde startet bei 50.",
 SI_FURYSGUILDTOOLSET_SH3_7 = "Eine Markierung ist nur eine Zeile auf dem Reiter Bank. Du klickst an, was dann passiert: verwarnen, degradieren, rauswerfen oder verwerfen.",
 SI_FURYSGUILDTOOLSET_SH3_8 = "Öffnet das Berichtsfenster auf dem Reiter Bank. Schließe es, um hierher zurückzukommen.",
+SI_FURYSGUILDTOOLSET_SH3_9 = "Eine Gilde kann auch von selbst degradieren, aber erst, wenn du das für sie einschaltest: Einstellungen von Guild Toolset > Gildenregeln > %s.",
 SI_FURYSGUILDTOOLSET_SH4_TITLE = "Kenne deine Mitglieder",
 SI_FURYSGUILDTOOLSET_SH4_IDEA = "Finde Mitglieder, von denen man nichts mehr hört. Feiere die, die bleiben.",
 SI_FURYSGUILDTOOLSET_SH4_1 = "Listet Mitglieder, die länger offline waren, als das Limit für ihren Rang erlaubt.",

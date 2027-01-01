@@ -3573,6 +3573,7 @@ SI_FURYSGUILDTOOLSET_SH3_5 = "1日にこの数のスタックを取り出した�
 SI_FURYSGUILDTOOLSET_SH3_6 = "1日にこの数のスタックを取り出したメンバーに、降格の目印が付きます。最初は50です。",
 SI_FURYSGUILDTOOLSET_SH3_7 = "目印は、銀行タブに1行出るだけです。次にどうするかは、あなたがクリックで選びます: 警告、降格、除外、却下。",
 SI_FURYSGUILDTOOLSET_SH3_8 = "レポートウィンドウの銀行タブを開きます。閉じるとここに戻ります。",
+SI_FURYSGUILDTOOLSET_SH3_9 = "ギルドが自動で降格させることもできますが、あなたがそのギルドでオンにしたときだけです: Guild Toolset の設定 > ギルドルール > %s。",
 SI_FURYSGUILDTOOLSET_SH4_TITLE = "メンバーを知る",
 SI_FURYSGUILDTOOLSET_SH4_IDEA = "最近見かけないメンバーを見つけましょう。長くいてくれる人はお祝いしましょう。",
 SI_FURYSGUILDTOOLSET_SH4_1 = "ランクの上限より長くオフラインのメンバーを一覧にします。",

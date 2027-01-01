@@ -3445,6 +3445,7 @@ SI_FURYSGUILDTOOLSET_SH3_5	Start here guide, plain line, or the small line under
 SI_FURYSGUILDTOOLSET_SH3_6	Start here guide, plain line, or the small line under a control | wraps | plain words a child can read, short sentences
 SI_FURYSGUILDTOOLSET_SH3_7	Start here guide, plain line, or the small line under a control | wraps | plain words a child can read, short sentences
 SI_FURYSGUILDTOOLSET_SH3_8	Start here guide, plain line, or the small line under a control | wraps | plain words a child can read, short sentences
+SI_FURYSGUILDTOOLSET_SH3_9	Start here guide, Good to know box on the bank step | wraps | plain words a child can read, short sentences | %s = the name of the Guild rules box "4. Bank: actions and mail"
 SI_FURYSGUILDTOOLSET_SH4_TITLE	Start here guide, step title | ~40 chars | plain words a child can read, short sentences
 SI_FURYSGUILDTOOLSET_SH4_IDEA	Start here guide, big line under the step's title | wraps | plain words a child can read, short sentences
 SI_FURYSGUILDTOOLSET_SH4_1	Start here guide, plain line, or the small line under a control | wraps | plain words a child can read, short sentences
