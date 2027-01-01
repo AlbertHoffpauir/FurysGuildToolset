@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027.01.01.03
+- The hints over a list (right-click, Ctrl-click) go on a line of their own when the line is too long, and are no longer cut short. A reload of the UI is enough.
+
 ## 2027.01.01.02
 - Start here, Guard the guild bank: a second Good to know box says a guild can also demote by itself once you turn that on for it, and where. A reload of the UI is enough.
 
