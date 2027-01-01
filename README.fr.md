@@ -12,20 +12,7 @@
 
 **À propos de l'IA :** le code de cet addon a été écrit avec l'aide d'un assistant de programmation IA (Claude d'Anthropic), à partir de mes conceptions et de mes instructions. Je teste chaque version en jeu dans mes propres guildes avant sa sortie, et je la maintiens. Signalez tout problème dans les commentaires.  
 
-**Crédits**
-
-- L'historique de guilde est lu via **LibHistoire** de sirinsidiator (Artistic License 2.0).
-- Les pages de paramètres utilisent **LibAddonMenu-2.0** de Seerah et sirinsidiator.
-- Les menus du clic droit utilisent **LibCustomMenu** de votan.
-- Détails de l'API du jeu tirés du wiki ESOUI et du code source de l'interface d'ESO de ZeniMax.
-- Merci à Dack pour ses retours de relecture de code sur la bonne façon de lire l'historique de guilde.
-- La tournée des zones (onglet Recruter) part de l'idée de **AutoRecruit** de peniku8 et SirNightstorm. Le code est le mien ; merci pour l'idée.
-- Le regroupement de la banque de guilde part de l'idée de **Roomba** de Masteroshi430, Wobin, CrazyDutchGuy, Ayantir et silvereyes. Le code est le mien ; merci pour l'idée.
-- Les messages enregistrés étaient d'abord mon propre addon séparé, « Fury's Guild Crier », et fait maintenant partie de cette boîte à outils.
-- Licence : libre d'utilisation et de partage à des fins non commerciales sous la **PolyForm Noncommercial License 1.0.0** (le fichier LICENSE sur GitHub). Le vendre, ou tout autre usage commercial, nécessite une licence séparée de ma part : envoyez-moi un message privé sur ESOUI.
-
-*Banque, membres, marchand, recrutement, tombolas et événements. Une seule fenêtre, vos règles.*  
-FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
+*Banque, liste des membres, marchand, recrutement, tombolas et événements. Une fenêtre, vos règles.*
 
 **Tutoriel vidéo :** nouveau dans la boîte à outils ? Voyez comment tout fonctionne dans ma vidéo. [La regarder sur YouTube](https://www.youtube.com/live/Mu5XLmR2MXA) (en anglais).  
 
@@ -76,7 +63,7 @@ Il vous faut cinq petites bibliothèques. Elles sont gratuites, et l'addon ne se
 
 - **LibHistoire** (AddOn version 1112 ou plus récente), de sirinsidiator. Elle télécharge l'historique de guilde.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 ou plus récente). Elle crée les pages de paramètres.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.21.07 ou plus récente). Elle contient l'apparence, les fenêtres et les fenêtres de paramètres que partagent tous les addons de Fury.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.29.08 ou plus récente). Elle contient l'apparence, les fenêtres contextuelles et les fenêtres de réglages que partagent tous les addons Fury.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 ou plus récente), de votan. Elle crée les menus du clic droit.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 ou plus récente), de votan, Sharlikran et Dack. Elle étale le travail de l'addon pour que votre jeu reste fluide.
 
@@ -88,19 +75,21 @@ L'addon est conçu pour le clavier et la souris. Il n'est ni conçu ni testé po
 
 *Chaque partie a son propre onglet dans la fenêtre du rapport et sa propre section plus bas.*  
 
-- **Alertes de banque :**  Repérez les membres qui prennent plus que vos règles ne le permettent. Avertissez-les, rétrogradez-les ou retirez-les depuis un seul menu.
-- **Membres :**  Toute votre liste de membres avec tout ce qu'affiche la liste du jeu (statut, alliance, rang, lieu, classe, niveau), plus le temps dans la guilde et le temps au rang, et tous ceux qui sont absents depuis trop longtemps pour leur rang.
-- **Sauteurs de banque :**  Repérez les gens qui rejoignent, vident la banque et repartent, et tenez une liste de surveillance pour toutes vos guildes.
-- **Rapport de banque :**  Après un vol de banque, tout ce qu'un membre a pris et remis, avec ses dates d'arrivée et de départ, prêt à copier pour Discord, un autre chef de guilde ou un ticket ZOS.
-- **Regrouper :**  Un bouton à la banque de guilde reconstitue les piles partielles pour libérer des emplacements. Vos propres objets restent à vous.
-- **Rebuts de banque de guilde :**  Faites un clic droit sur un objet d'une banque de guilde pour le mettre aux rebuts ; un bouton les sort entièrement et les déconstruit, les vend ou les détruit.
-- **Historique :**  L'historique de guilde du jeu pour toutes vos guildes cochées à la fois, avec recherche, dates, et ce qui a été pris et ce qui est revenu.
-- **Guilde :**  Les écrans de guilde du jeu dans un seul onglet : message du jour, description, votre annonce dans la Recherche de guilde, et les rangs et permissions.
-- **Marchand :**  Les résultats hebdomadaires du marchand, ce que chaque marchand a vraiment coûté, ce que chaque membre a vendu, et les Enchères de marchand : votre propre liste de marchands et de montants, une touche qui vous emmène au suivant, et une vérification que vos enchères ont été placées.
-- **Messages enregistrés :**  Un menu cliquable de messages prêts à l'emploi pour la guilde, la zone et les chuchotements.
-- **Recrutement :**  Jusqu'à cinq annonces de zone enregistrées à faire tourner, une tournée des zones, un tableau des scores des zones et annonces qui amènent des membres, un journal de chaque candidature à la guilde avec acceptation en un clic, des invitations depuis les chuchotements (par clic, ou automatiques si vous l'activez), et l'accueil des nouveaux membres.
-- **Tombola :**  Des tickets achetés par dépôts en banque ou par or envoyé par courrier (ou offerts), des numéros qui ne bougent jamais, un tirage au hasard avec un spectacle du tirage à l'écran, et les gagnants prêts à publier.
-- **Événements :**  Lisez les inscriptions Discord (sesh ou n'importe quelle feuille), voyez qui est venu, remplissez les places vides, et envoyez par courrier les événements de la semaine à la guilde.
+- **Alertes de banque :** repérez les membres qui prennent plus que vos règles ne le permettent. Avertissez-les, rétrogradez-les ou retirez-les depuis un seul menu. Une pile remise entière ne compte pas. La rétrogradation automatique, si vous l'activez pour une guilde, rétrograde à votre limite et vérifie que le jeu a bien changé le rang.
+- **Membres et Inactifs :** toute votre liste de membres avec tout ce que montre celle du jeu, plus le temps dans la guilde et le temps au rang, et tous ceux qui sont partis trop longtemps pour leur rang. Un bouton Ajouter un membre. Les membres retirés gardent leur ancien rang sur une liste, et ceux qui reviennent ressortent pour que vous puissiez le leur rendre. Une promotion peut envoyer vos règles de banque au membre par courrier, si vous l'activez.
+- **Anniversaires des membres :** à 30, 90 ou 365 jours dans la guilde (votre propre liste, réglée pour chaque guilde), des félicitations attendent votre Entrée dans la discussion de guilde.
+- **Méchants :** les gens qui rejoignent, vident la banque et partent, votre liste de surveillance sur toutes vos guildes, et les listes noires de vos guildes.
+- **Rapport de banque :** après un vol à la banque, tout ce qu'un membre a pris et remis, avec ses dates d'arrivée et de départ, prêt à copier.
+- **Historique :** l'historique de guilde du jeu pour toutes vos guildes cochées à la fois, avec recherche, dates, et ce qui a été pris et ce qui est revenu.
+- **Place en banque, regroupement et bric-à-brac :** une alerte quand une banque est presque pleine, un bouton qui réunit les piles partielles, et un bouton qui vide le bric-à-brac que vous avez marqué.
+- **Guilde :** les écrans de guilde du jeu dans un seul onglet : message du jour, À propos, votre annonce dans la Recherche de guilde, et les rangs et permissions.
+- **Marchand :** les résultats hebdomadaires du marchand, ce que chaque marchand a vraiment coûté et ce que chaque membre a vendu. Les enchères sont votre propre liste de marchands et de montants, avec une touche pour passer au suivant et une vérification que vos offres sont bien parties.
+- **Communications :** Messages enregistrés (un menu de messages tout prêts pour la guilde, la zone et les chuchotements) avec chaque message modifié directement sur la page, et Courrier de guilde : voyez les courriers en cours, modifiez-les ou supprimez-les, écrivez-en un nouveau, ou envoyez les événements de la semaine avec un rappel.
+- **Recrutement :** jusqu'à cinq annonces de zone enregistrées, une tournée des zones, un tableau des zones et annonces qui amènent des membres, un journal de chaque candidature avec acceptation en un clic, des invitations depuis les chuchotements, et des messages de bienvenue pour les nouveaux membres.
+- **Tombola :** des tickets achetés par dépôts en banque ou or envoyé par courrier (ou offerts), des numéros qui ne bougent jamais, un tirage au sort avec spectacle à l'écran, et les gagnants prêts à publier.
+- **Événements :** lisez les inscriptions Discord (sesh ou n'importe quelle feuille), voyez qui est venu, remplissez les places vides, annoncez le groupe dans la Recherche de groupe, et copiez la composition pour ESO Logs.
+- **Calendrier :** votre calendrier sesh en grille mensuelle avec détails au survol et au clic, Ce soir dans la discussion de guilde, Copier pour Discord, le Message du jour et le courrier de guilde hebdomadaire à partir de lui. L'assistant de calendrier de [Fury's Tools](https://toolset.furyous.me/windows-tools/), un programme Windows gratuit, lit sesh toutes les 15 minutes ; le collage marche toujours sans lui.
+- **Command Center :** facultatif : [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) affiche les compteurs de cet addon sur son bandeau et une carte dans sa fenêtre.
 
 ## Pour commencer
 
@@ -433,7 +422,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 - `/fcrier` (ou l'onglet Communications, Messages enregistrés, ou une touche) ouvre le menu. Cliquez sur un message pour le mettre dans la zone de chat, puis appuyez sur Entrée.
 - `/fcrier next` (ou une touche) publie le message suivant de la rotation. La rotation parcourt votre liste dans l'ordre et rien n'est oublié ni regroupé : sur un tour, chaque message est publié aussi souvent que son poids l'indique, et les passages d'un message plus lourd sont répartis régulièrement, jamais à la suite. Elle se souvient de sa place entre rechargements, connexions et personnages, et un message de rappel que vous n'avez pas envoyé revient au rappel suivant.
 
-**La configurer**
+**La régler**
 
 - Tout ce qui concerne un message se trouve dans l'onglet **Communications**, **Messages enregistrés**. Remplacez les messages d'exemple et les 19 astuces pour nouveaux joueurs par les vôtres : **Modifier** ouvre un message à côté de la liste (texte, section, canal, rotation, déplacer, copier, supprimer), **Nouveau message** ou **Ajouter** en commence un, et le menu **Section** renomme, déplace, préfixe ou supprime toute une section.
 - En option : un **Rappel de rotation** toutes les X minutes. Il garde son rythme malgré les déconnexions et les rechargements.
@@ -444,7 +433,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 *Faites de la publicité dans les zones, invitez et accueillez les nouveaux membres. Chaque partie est désactivée tant que vous ne l'activez pas.*  
 
-**La configurer**
+**La régler**
 
 - Ouvrez la page de paramètres **Recrutement** (ou le bouton sous Recrutement dans `/fgtsettings`).
 - Choisissez la guilde pour laquelle vous recrutez, écrivez jusqu'à cinq annonces de zone par guilde (`{guild}` devient le nom de la guilde), et activez les parties voulues.
@@ -493,7 +482,7 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 *Vendez des tickets de tombola contre de l'or et tirez les gagnants. Fonctionne aussi sans guilde, pour des groupes de décoration, de mode ou autres.*  
 
-**La configurer**
+**La régler**
 
 - Ouvrez la page de paramètres **Tombola** (ou le bouton dans la case Tombola des paramètres de Guild Toolset, `/fgtsettings`) et activez **Activer la tombola** ; rechargez quand c'est demandé.
 - Choisissez la guilde de la tombola (ou « (aucune guilde) » pour le courrier seul), et si ce sont les **dépôts en banque de guilde**, l'**or envoyé par courrier** ou les deux qui achètent des tickets.
@@ -562,16 +551,17 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 
 **Relancer les absents**
 
-- Clic droit sur une inscription pour la **Chuchoter** (le texte attend dans la zone de chat), l'**Inviter** dans le groupe, ou lui envoyer un **Courrier** (le courrier s'ouvre pour que vous l'envoyiez). Si la personne est dans l'une de vos guildes sous votre rang et que votre rang peut promouvoir ou rétrograder, le menu propose aussi **Définir le rang** (une ligne par guilde) ; il demande d'abord. Le menu a aussi les autres options de l'onglet Membres : **Ajouter en ami**, **Inviter aux Récits de Gloires**, **Voyager vers**, **Visiter la résidence principale**, **Rapport de banque pour**, **Donner des tickets de tombola** et, pour chacune de vos guildes où il est, **Modifier la note**, **Promouvoir**, **Rétrograder**, **Nommer maître de guilde** et **Souhaiter la bienvenue dans le chat de guilde** quand votre rang le permet. Chaque changement demande d'abord.
-- **Inviter en ligne** envoie une invitation de groupe à chaque inscrit en ligne et absent de votre groupe (hors Standby).
-- **Copier pour Discord** vous donne une publication Discord toute prête avec titres, emoji et l'heure de début affichée dans le fuseau horaire de chaque lecteur. Avant la formation du groupe, elle montre les places libres et qui s'est inscrit ; une fois le groupe formé, qui manque encore. Les noms sont écrits comme des mentions Discord (**@name**), donc Discord notifie ces personnes. Les rôles sont aussi écrits comme des mentions de rôle Discord : les places libres comme **@Tank**, **@Healer** et **@DPS**, et la liste des inscrits avec les noms de rôle de la feuille (**@MT**, **@Portal**...), de sorte qu'un serveur qui a des rôles portant ces noms est notifié. Standby, Tentative, Absent et Attending ne sont pas des rôles et restent tels quels. Un menu vous laisse choisir l'une ou l'autre ; celle qui convient au moment est en premier. Les événements sans limite (Attendees seulement) disent toujours qu'il reste de la place.
+- Faites un clic droit sur une inscription pour **Chuchoter** (le texte attend dans le champ de discussion), **Inviter** dans le groupe, ou **Courrier** (le courrier s'ouvre pour que vous l'envoyiez). Si la personne est dans l'une de vos guildes sous votre rang et que votre rang peut promouvoir ou rétrograder, le menu a aussi **Définir le rang** (une ligne par guilde) ; il demande d'abord. Le menu a aussi les autres entrées de l'onglet Membres : **Ajouter en ami**, **Inviter aux Récits de Gloires**, **Voyager vers**, **Visiter la résidence principale**, **Rapport de banque**, **Donner des tickets de tombola**, et pour chacune de vos guildes où elle se trouve **Modifier la note**, **Promouvoir**, **Rétrograder**, **Nommer maître de guilde** et **Souhaiter la bienvenue dans le chat de guilde** là où votre rang le permet. Chaque changement demande d'abord.
+- **Inviter en ligne** envoie une invitation de groupe à chaque inscrit qui est en ligne et pas dans votre groupe (hors Standby).
+- **Copier pour Discord** vous donne un message Discord tout prêt avec titres, emoji et l'heure de début affichée dans le fuseau horaire de chaque lecteur. Avant que le groupe se forme, il montre les places libres et qui s'est inscrit ; une fois formé, qui manque encore. Les noms sont écrits comme des mentions Discord (**@nom**), donc Discord notifie ces personnes. Les rôles sont écrits aussi comme des mentions de rôle Discord : les places libres en **@Tank**, **@Healer** et **@DPS**, et la liste des inscrits avec les noms de rôle de la feuille (**@MT**, **@Portal**...), si bien qu'un serveur ayant des rôles de ces noms est notifié. Standby, Tentative, Absent et Attending ne sont pas des rôles et restent tels quels. Un menu vous laisse choisir l'un ou l'autre ; celui qui convient au moment est en premier. Les événements sans limite (participants seulement) disent toujours qu'il reste de la place.
 
 **Remplir les places vides**
 
-- Avec l'**Invitation auto** activée, quiconque tape votre code d'invitation dans un chat que vous écoutez, ou vous le chuchote, reçoit une invitation de groupe (dans les chats cochés sous Écouter dans sur l'onglet Invitation auto). Sans événement collé, cela fonctionne à tout moment, jusqu'à un groupe complet. Avec un événement collé, cela commence dès que vous l'activez, y compris avant la formation du groupe (jusqu'à 2 heures après l'heure de début), et s'arrête à la taille de groupe de l'événement. L'annonce de remplacement donne le code aux gens ; tant que l'invitation par code est désactivée, l'annonce omet le code. Personne n'est invité quand le groupe est complet, quand vous n'êtes pas chef de groupe, ou quand ses PC (tels que sa guilde les affiche) sont sous le minimum de la publication ; vous recevez à la place une ligne de chat qui explique pourquoi.
-- **Trouver du monde** en bas de l'onglet Événements regroupe les trois façons de remplir les places : **Annoncer dans les guildes** et **Copier pour Discord** (chacun avec son propre petit menu) et **Annonce de Recherche de groupe**.
-- **Annoncer dans les guildes** place une annonce dans la zone de chat de chaque guilde cochée, l'une après l'autre. Appuyez sur Entrée pour chacune. Choisissez le type dans le menu : **Demander des inscriptions** (avant l'événement, pour les places sans inscrit) ou **Demander des remplaçants, maintenant** (une fois le groupe formé, pour les absents et les places vides). Celui qui convient au moment est en premier.
-- **Recherche de groupe** affiche une annonce à vérifier : la première ligne est son titre (le nom de l'événement, coupé à la limite de la Recherche de groupe de 5 mots, lettres et espaces uniquement), le reste est la description de la feuille. Elle déduit l'épreuve de la publication ("Sunspire", "vSS") et la liste en Vétéran sauf si la publication dit normal (ou "nSS"), et règle votre difficulté en conséquence, le style de jeu (Éducatif quand la publication parle de trainer ou de training, Speed run pour une zerg ou une loot run, Standard sinon), Chat vocal requis avec VOICE REQUIRED dans la description (et dans le titre quand le jeu l'accepte) quand la publication dit learn, fixe le minimum de PC, et règle les rôles du groupe sur les limites d'inscription (2 tanks, 2 healers, 8 DPS pour une épreuve quand la publication ne le précise pas). Modifiez-la, puis appuyez sur **Créer l'annonce**. Vous acceptez les candidats dans la fenêtre Recherche de groupe du jeu.
+- Avec **Invitation auto** activée, quiconque tape votre code d'invitation dans une discussion que vous écoutez, ou vous le chuchote, reçoit une invitation de groupe (dans les discussions cochées sous Écouter dans, sur l'onglet Invitation auto). Sans événement collé, cela marche à tout moment, jusqu'à un groupe complet. Avec un événement collé et **Le groupe de l'événement** choisi dans Remplir jusqu'à, cela commence dès que vous l'activez, même avant que le groupe se forme (jusqu'à 2 heures après l'heure de début), et s'arrête à la taille du groupe de l'événement. L'annonce de remplacement donne le code aux gens ; tant qu'Inviter par code est désactivé, l'annonce omet le code. Personne n'est invité quand le groupe est plein, quand vous n'êtes pas chef de groupe, ou, avec Le groupe de l'événement, quand ses CP (tels que sa guilde les montre) sont sous l'exigence du message ; vous recevez à la place une ligne de discussion qui dit pourquoi.
+- **Trouver du monde** en bas de l'onglet Événements contient les moyens de remplir les places : **Annoncer dans les guildes** et **Copier pour Discord** (chacun avec son court menu) et **Annonce de Recherche de groupe**.
+- **Copier pour ESO Logs** (son propre bouton en bas de l'onglet Événements) vous donne une ligne à coller dans le champ de description de l'application Archon quand vous envoyez un log, sous la forme `vLC Friday Fun Run with nUber` : l'épreuve, le titre de l'événement et la guilde. L'épreuve est celle où vous êtes au moment de copier (vétéran ou normal), sinon celle que nomme la feuille d'inscription. La guilde est la première guilde cochée pour Annoncer dans les réglages des Événements (omise si le titre la nomme déjà).
+- **Annoncer dans les guildes** met une annonce dans le champ de discussion de chaque guilde cochée, l'une après l'autre. Appuyez sur Entrée pour chacune. Choisissez le type dans le menu : **Demander des inscriptions** (avant l'événement, pour les places sans inscrit) ou **Demander des remplaçants, maintenant** (une fois le groupe formé, pour les absents et les places vides). Celui qui convient au moment est en premier.
+- **Recherche de groupe** montre une annonce à vérifier : la première ligne est son titre (le nom de l'événement, coupé à la limite de la Recherche de groupe de 5 mots, lettres et espaces seulement), le reste la description de la feuille. Elle tire l'épreuve du message ("Sunspire", "vSS") et l'inscrit en Vétéran sauf si le message dit normal (ou "nSS"), règle votre difficulté en conséquence, choisit le style de jeu (Éducatif quand le message dit trainer ou training, Speed Run pour un zerg ou un loot run, Standard sinon), Chat vocal requis avec VOICE REQUIRED dans la description (et dans le titre quand le jeu l'accepte) quand le message dit learn, fixe le minimum de CP, et règle les rôles du groupe sur les limites d'inscription (2 tanks, 2 soigneurs, 8 DPS pour une épreuve quand le message ne dit rien). Modifiez-la, puis appuyez sur **Créer l'annonce**. Vous acceptez les candidats dans la fenêtre Recherche de groupe du jeu.
 
 **Courrier des événements de la semaine**
 
@@ -584,6 +574,31 @@ Les anciens noms (`/gt`, `/gtsettings`, `/crier`) fonctionnent toujours.
 - **Guilde** et **Rangs** choisissent qui le reçoit : tous les rangs, ou seulement les rangs que vous cochez. Seuls les rangs ayant la permission **envoyer et supprimer le courrier de guilde** du jeu peuvent envoyer ; les guildes où le vôtre ne le peut pas sont atténuées.
 - **Envoyer le courrier de guilde** demande d'abord, puis envoie un courrier de guilde avec le courrier de guilde du jeu. Le dernier courrier hebdomadaire envoyé par le Toolset dans cette guilde est d'abord supprimé, il n'y en a donc jamais qu'un. Les courriers que vous avez écrits vous-même ne sont jamais touchés. Une guilde peut avoir 5 courriers de guilde à la fois, et chacun dure 14 jours.
 - **Rappel** (pour chaque guilde, désactivé au départ) : **Chaque semaine** un jour donné, ou **Chaque mois** à une date (du 1er au 28, ou Dernier jour), à une heure de votre propre horloge. À l'échéance, une petite fenêtre propose **Ouvrir**, **Plus tard aujourd'hui** (redemande dans 2 heures) et **Passer cette fois**. Si vous n'étiez pas connecté à ce moment-là, elle apparaît à votre prochaine connexion. Envoyer le courrier compte comme fait. Il n'envoie jamais rien de lui-même.
+
+## Calendrier
+
+Le calendrier sesh de votre guilde dans Guild Toolset : une grille mensuelle comme celle de sesh, chaque événement coloré selon son type (épreuve, donjon, JcJ, social). Survolez un événement pour un coup d'œil, cliquez dessus pour les détails à droite.
+
+**Vidéo :** voyez comment le calendrier, sesh et l'onglet Événements fonctionnent ensemble. [Voir sur YouTube](https://www.youtube.com/watch?v=VsZIev_NruY) (en anglais).
+
+- **Affichage :** Mois ou Liste. **Afficher :** Tout, ou un type. **Guilde :** le calendrier de quelle guilde.
+- **Détails de l'événement :** Ouvrir dans Événements (lire ses inscriptions), Publier dans la discussion de guilde, Copier pour Discord (les heures s'affichent dans le fuseau de chaque lecteur), Inviter les inscrits.
+- **Ce soir dans le chat :** met « Tonight: ... » dans votre ligne de discussion de guilde. Vous appuyez sur Entrée.
+- **Mettre à jour le Message du jour... :** écrit les événements à venir dans le Message du jour de la guilde, après avoir demandé. Seul le bloc écrit par Guild Toolset est remplacé ; le reste du message reste.
+- **Courrier de guilde hebdo :** remplit Communications > Courrier de guilde > Événements de la semaine à partir du calendrier.
+- **Coller le calendrier :** marche toujours sans l'assistant : copiez le calendrier du site sesh et collez-le.
+
+### Assistant de calendrier
+
+Les addons ne peuvent pas aller sur Internet, donc un petit assistant Windows lit sesh pour Guild Toolset. Installez-le une fois :
+
+1. Dans Discord, tapez `/link` dans n'importe quel canal du serveur de votre guilde. Sesh répond avec le lien de votre calendrier. Gardez-le privé.
+2. En jeu : onglet Calendrier > **Lien Sesh...**, collez le lien, et dites oui au rechargement.
+3. Prenez [Fury's Tools](https://toolset.furyous.me/windows-tools/), un programme Windows gratuit pour tous les addons Fury. Activez-y **Guild Toolset Calendar Helper** et ouvrez-le. **Read now** lit sesh une fois. **Run by itself** le lit toutes les 15 minutes, sans fenêtre.
+
+**Inscriptions (facultatif) :** cliquez sur **Sign in to sesh** dans l'assistant : une petite fenêtre sesh s'ouvre, vous vous connectez avec Discord et cliquez sur votre serveur, et dès lors les inscriptions de chaque événement suivent, si bien que **Ouvrir dans Événements** remplit la feuille. La connexion dure 7 jours ; l'assistant vous prévient avant qu'elle n'expire.
+
+Le jeu prend les nouveaux événements à votre prochaine connexion ou `/reloadui`. Chaque PC garde sa propre copie, donc plusieurs officiers peuvent le faire tourner.
 
 ## Questions
 
@@ -613,13 +628,16 @@ Les menus font ce que le jeu permet à votre rang. Si votre rang ne peut pas ré
 
 ## Plus de Fury
 
-- [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html) : alignez vos autres comptes sur ce PC sur votre compte principal : réglages, raccourcis, réglages des addons et archétypes.
-- [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html) : plus d'archétypes que l'armurerie n'a d'emplacements : des variantes illimitées de compétences, barres, caractéristiques, équipement et points de champion, chargées avec une liste de contrôle étape par étape.
-- [**Fury's Character Toolset**](https://www.esoui.com/downloads/info5078.html) : tous vos personnages sur un seul tableau : lignes de compétences, artisanat, recherche, commandes quotidiennes, bourse et équipement.
-- [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html) : une petite barre de compteurs en direct de tous vos addons Fury (candidatures, alertes de banque, commandes, place dans le sac et plus), et une fenêtre avec une carte pour chacun.
-- [**Fury's Inventory Toolset**](https://www.esoui.com/downloads/info5099.html) : chaque objet que vous possédez dans une seule liste, sur tous vos personnages, la banque et vos maisons, avec export vers Excel.
-- [**Fury's Quality of Life**](https://www.esoui.com/downloads/info5115.html) : petits conforts du quotidien : Tout sélectionner au démontage, une alerte de touche à la pêche avec le bon appât, une alerte de file d'attente et un verrou pour tout ce que vous portez.
-- [**Fury's Tank Toolset**](https://www.esoui.com/downloads/info5134-FurysTankTools.html) : pour les tanks : une alerte quand votre cible n'est pas provoquée, une liste de provocations avec minuteurs, un compteur, une page de votre atténuation face aux plafonds, et une analyse complète de chaque combat, à enregistrer.
+- [Fury's Account Sync](https://www.esoui.com/downloads/info5106.html) : alignez vos autres comptes de ce PC sur votre compte principal : réglages, touches, réglages d'addons et builds.
+- [Fury's Addon Test Bench](https://www.esoui.com/downloads/info5329-FurysAddonTestBench.html) (alpha) : pour les auteurs d'addons et les curieux : quel addon provoque des erreurs, et lequel coûte du temps.
+- [Fury's Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html) : plus de builds que l'arsenal n'a d'emplacements : des variations illimitées de compétences, barres, attributs, équipement et points de champion, chargées avec une liste de contrôle pas à pas.
+- [Fury's Character Toolset](https://www.esoui.com/downloads/info5078.html) : chaque personnage sur un seul tableau : lignes de compétences, artisanat, recherche, commandes quotidiennes, bourse et équipement.
+- [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) : une petite bande de compteurs en direct venant de tous vos addons Fury (candidatures, alertes de banque, commandes, place dans le sac et plus), et une fenêtre avec une carte pour chacun.
+- [Fury's DPS Toolset](https://www.esoui.com/downloads/info5271-FurysDPSToolset.html) (bêta) : pour les DPS : une barre de rotation qui montre votre prochaine compétence, une relecture de votre rotation après chaque combat, et deux feuilles qui disent quoi corriger en premier.
+- [Fury's Healer Toolset](https://www.esoui.com/downloads/info5265.html) (bêta) : pour les soigneurs : les bonus de groupe d'un coup d'œil, des alertes pour ce dont le groupe a besoin, et une analyse de chaque combat et de chaque mort.
+- [Fury's Inventory Toolset](https://www.esoui.com/downloads/info5099.html) : chaque objet que vous possédez dans une seule liste, sur tous vos personnages, la banque et vos maisons, avec export vers Excel.
+- [Fury's Quality of Life](https://www.esoui.com/downloads/info5115.html) : un addon plein de petites aides : des corvées faites pour vous, des alertes à temps, moins de fenêtres de confirmation, vos propres barres et fenêtres, et un chat qui a de la mémoire.
+- [Fury's Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html) : pour les tanks : un avertissement quand votre cible n'est pas provoquée, une liste de provocations avec minuteurs, une jauge, votre atténuation face aux plafonds, et un bilan complet de chaque combat enregistré.
 
 Tous gratuits ici sur ESOUI et dans Minion.  
 
@@ -627,6 +645,20 @@ Tous gratuits ici sur ESOUI et dans Minion.
 
 Les rapports de bugs et les idées sont les bienvenus dans les commentaires.  
 Code source : [GitHub](https://github.com/AlbertHoffpauir/FurysGuildToolset)
+
+<!-- md-only -->
+## Remerciements
+
+- L'historique de guilde est lu via **LibHistoire** de sirinsidiator (Artistic License 2.0).
+- Les pages de paramètres utilisent **LibAddonMenu-2.0** de Seerah et sirinsidiator.
+- Les menus du clic droit utilisent **LibCustomMenu** de votan.
+- Détails de l'API du jeu tirés du wiki ESOUI et du code source de l'interface d'ESO de ZeniMax.
+- Merci à Dack pour ses retours de relecture de code sur la bonne façon de lire l'historique de guilde.
+- La tournée des zones (onglet Recruter) part de l'idée de **AutoRecruit** de peniku8 et SirNightstorm. Le code est le mien ; merci pour l'idée.
+- Le regroupement de la banque de guilde part de l'idée de **Roomba** de Masteroshi430, Wobin, CrazyDutchGuy, Ayantir et silvereyes. Le code est le mien ; merci pour l'idée.
+- Les messages enregistrés étaient d'abord mon propre addon séparé, « Fury's Guild Crier », et fait maintenant partie de cette boîte à outils.
+- Licence : libre d'utilisation et de partage à des fins non commerciales sous la **PolyForm Noncommercial License 1.0.0** (le fichier LICENSE sur GitHub). Le vendre, ou tout autre usage commercial, nécessite une licence séparée de ma part : envoyez-moi un message privé sur ESOUI.
+<!-- /md-only -->
 
 ## Licence
 
