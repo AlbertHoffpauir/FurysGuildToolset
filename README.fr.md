@@ -10,8 +10,6 @@
 
 *Ceci est le guide complet. La [page ESOUI](https://www.esoui.com/downloads/info5063.html) en donne la version courte. Téléchargez-le là-bas ou dans Minion.*
 
-**À propos de l'IA :** le code de cet addon a été écrit avec l'aide d'un assistant de programmation IA (Claude d'Anthropic), à partir de mes conceptions et de mes instructions. Je teste chaque version en jeu dans mes propres guildes avant sa sortie, et je la maintiens. Signalez tout problème dans les commentaires.  
-
 *Banque, liste des membres, marchand, recrutement, tombolas et événements. Une fenêtre, vos règles.*
 
 **Tutoriel vidéo :** nouveau dans la boîte à outils ? Voyez comment tout fonctionne dans ma vidéo. [La regarder sur YouTube](https://www.youtube.com/live/Mu5XLmR2MXA) (en anglais).  

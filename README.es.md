@@ -10,8 +10,6 @@
 
 *Esta es la guía completa. La [página de ESOUI](https://www.esoui.com/downloads/info5063.html) tiene la versión corta. Descárgalo allí o en Minion.*
 
-**Sobre la IA:** el código de este addon se escribió con la ayuda de un asistente de programación con IA (Claude de Anthropic), a partir de mis diseños e instrucciones. Pruebo cada versión en el juego en mis propios gremios antes de publicarla, y la mantengo. Por favor, informa de cualquier problema en los comentarios.  
-
 *Banco, lista de miembros, comerciante, reclutamiento, sorteos y eventos. Una ventana, tus reglas.*
 
 **Videotutorial:** ¿nuevo en el conjunto de herramientas? Mira cómo funciona todo en mi vídeo. [Verlo en YouTube](https://www.youtube.com/live/Mu5XLmR2MXA) (en inglés).  

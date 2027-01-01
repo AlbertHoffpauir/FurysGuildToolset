@@ -8,8 +8,6 @@
 
 *This is the full guide. The [ESOUI page](https://www.esoui.com/downloads/info5063.html) has the short version. Download it there or in Minion.*
 
-**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds before it goes up, and I maintain it.  
-
 *Bank, roster, trader, recruiting, raffles and events. One window, your rules.*
 
 **Video tutorial:** new to the toolset? See how everything works in my video. [Watch it on YouTube](https://www.youtube.com/live/Mu5XLmR2MXA).  

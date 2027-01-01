@@ -10,8 +10,6 @@
 
 *Das ist die vollständige Anleitung. Die [ESOUI-Seite](https://www.esoui.com/downloads/info5063.html) hat die Kurzfassung. Lade das Addon dort oder in Minion herunter.*
 
-**KI-Hinweis:** Der Code dieses Addons wurde mit Hilfe eines KI-Programmierassistenten (Claude von Anthropic) nach meinen Entwürfen und Anweisungen geschrieben. Ich teste jede Version im Spiel in meinen eigenen Gilden, bevor sie erscheint, und ich pflege sie. Bitte melde jedes Problem in den Kommentaren.  
-
 *Bank, Mitgliederliste, Händler, Rekrutierung, Verlosungen und Ereignisse. Ein Fenster, deine Regeln.*
 
 **Video-Tutorial:** Neu beim Toolset? Sieh in meinem Video, wie alles funktioniert. [Auf YouTube ansehen](https://www.youtube.com/live/Mu5XLmR2MXA).  

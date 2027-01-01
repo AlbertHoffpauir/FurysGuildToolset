@@ -10,8 +10,6 @@
 
 *这是完整指南。[ESOUI 页面](https://www.esoui.com/downloads/info5063.html) 上是简短版。可以在那里或在 Minion 中下载。*
 
-**关于 AI：** 本插件的代码是在 AI 编程助手（Anthropic 的 Claude）的帮助下，按照我的设计和指示编写的。每个版本发布前，我都会在自己的公会里进行游戏内测试，并由我维护。如有任何问题，请在评论中报告。  
-
 *银行、成员名单、商人、招募、抽奖和活动。一个窗口，按你的规则来。*
 
 **视频教程：** 第一次用这个工具集？在我的视频里看看一切怎么用。[在 YouTube 上观看](https://www.youtube.com/live/Mu5XLmR2MXA)。  
