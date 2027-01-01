@@ -12,20 +12,7 @@
 
 **Sobre la IA:** el código de este addon se escribió con la ayuda de un asistente de programación con IA (Claude de Anthropic), a partir de mis diseños e instrucciones. Pruebo cada versión en el juego en mis propios gremios antes de publicarla, y la mantengo. Por favor, informa de cualquier problema en los comentarios.  
 
-**Créditos**
-
-- El historial del gremio se lee a través de **LibHistoire** de sirinsidiator (Artistic License 2.0).
-- Las páginas de ajustes usan **LibAddonMenu-2.0** de Seerah y sirinsidiator.
-- Los menús de clic derecho usan **LibCustomMenu** de votan.
-- Los detalles de la API del juego vienen de la wiki de ESOUI y del código fuente de la interfaz de ESO de ZeniMax.
-- Gracias a Dack por sus comentarios de revisión de código sobre cómo debe leerse el historial del gremio.
-- La ruta por zonas (pestaña Reclutar) parte de la idea de **AutoRecruit** de peniku8 y SirNightstorm. El código es mío; gracias por la idea.
-- Reagrupar el banco del gremio parte de la idea de **Roomba** de Masteroshi430, Wobin, CrazyDutchGuy, Ayantir y silvereyes. El código es mío; gracias por la idea.
-- Mensajes guardados empezó como un addon mío aparte, "Fury's Guild Crier", y ahora forma parte de este conjunto de herramientas.
-- Licencia: libre de usar y compartir con fines no comerciales bajo la **PolyForm Noncommercial License 1.0.0** (el archivo LICENSE en GitHub). Venderlo, o cualquier otro uso comercial, necesita una licencia aparte mía: envíame un mensaje privado en ESOUI.
-
-*Banco, lista de miembros, comerciante, reclutamiento, sorteos y eventos. Una ventana, tus reglas.*  
-FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
+*Banco, lista de miembros, comerciante, reclutamiento, sorteos y eventos. Una ventana, tus reglas.*
 
 **Videotutorial:** ¿nuevo en el conjunto de herramientas? Mira cómo funciona todo en mi vídeo. [Verlo en YouTube](https://www.youtube.com/live/Mu5XLmR2MXA) (en inglés).  
 
@@ -46,7 +33,7 @@ Empieza aquí es una guía corta con los interruptores reales del addon. Lo que 
 - Se abre sola la primera vez que abres la ventana del informe.
 - **Atrás**, **Siguiente** y **Saltar** están abajo. **Saltar** cierra la guía para siempre, la X solo por ahora. Haz clic en un punto para ir a cualquier paso.
 - Nada se activa solo. Algunos interruptores llevan la etiqueta **(recomendado)** como buena configuración inicial para un oficial, pero cada uno sigue desactivado hasta que haces clic en él.
-- El primer paso y el último tienen un botón para el vídeo de introducción.
+- El primer y el último paso tienen un botón para el vídeo de introducción.
 - El último paso muestra qué está activado y qué no.
 - ¿La quieres otra vez? Haz clic en **Empieza aquí** junto al título de la ventana, o escribe `/fgt start`.
 
@@ -76,7 +63,7 @@ Necesitas cinco bibliotecas pequeñas. Son gratis, y el addon no carga sin ellas
 
 - **LibHistoire** (versión de AddOn 1112 o posterior), de sirinsidiator. Descarga el historial del gremio.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (versión 43 o posterior). Crea las páginas de ajustes.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.21.07 o posterior). Contiene el aspecto, las ventanas emergentes y las ventanas de ajustes que comparten todos los addons de Fury.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.29.08 o posterior). Contiene el aspecto, las ventanas emergentes y las ventanas de ajustes que comparten todos los addons de Fury.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 o posterior), de votan. Crea los menús de clic derecho.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 o posterior), de votan, Sharlikran y Dack. Reparte el trabajo del addon para que tu juego siga fluido.
 
@@ -88,19 +75,21 @@ El addon está hecho para teclado y ratón. No está hecho ni probado para el mo
 
 *Cada parte tiene su propia pestaña en la ventana del informe y su propia sección más abajo.*  
 
-- **Avisos del banco:**  Detecta a los miembros que retiran más de lo que permiten tus reglas. Avísalos, degrádalos o expúlsalos desde un solo menú.
-- **Miembros:**  Toda tu lista de miembros con todo lo que muestra la lista del juego (estado, alianza, rango, ubicación, clase, nivel) más el tiempo en el gremio y el tiempo en el rango, y todos los que llevan demasiado tiempo fuera para su rango.
-- **Saltadores:**  Detecta a quienes se unen, vacían el banco y se van, y mantén una lista de vigilancia para todos tus gremios.
-- **Informe del banco:**  Tras un robo en el banco, todo lo que un miembro retiró y devolvió, con cuándo se unió y se fue, listo para copiar para Discord, otro líder de gremio o un ticket a ZOS.
-- **Reagrupar:**  Un botón en el banco del gremio vuelve a juntar las pilas incompletas para liberar huecos del banco. Tus propios objetos siguen siendo tuyos.
-- **Basura del banco del gremio:**  Haz clic derecho en la basura de un banco del gremio para marcarla; un botón la saca toda y la desmantela, la vende o la destruye.
-- **Historial:**  El historial de gremio del juego de todos tus gremios marcados a la vez, con búsqueda, fechas, y lo que se retiró y lo que se devolvió.
-- **Gremio:**  Las pantallas de gremio del juego en una sola pestaña: mensaje del día, Sobre nosotros, tu anuncio en el buscador de gremios, y los rangos y permisos.
-- **Comerciante:**  Resultados semanales del comerciante, lo que costó de verdad cada comerciante, lo que vendió cada miembro, y Pujas por comerciantes: tu propia lista de comerciantes y cantidades, una tecla que te lleva al siguiente, y una comprobación de que tus pujas entraron.
-- **Mensajes guardados:**  Un menú en el que haces clic con mensajes de gremio, de zona y susurros ya preparados.
-- **Reclutamiento:**  Hasta cinco anuncios de zona guardados que puedes alternar, una ruta por zonas, un marcador de las zonas y anuncios que traen miembros, un registro de cada solicitud al gremio con aceptación en un clic, invitaciones desde susurros (con un clic, o automáticas si lo activas) y bienvenidas para los nuevos miembros.
-- **Sorteo:**  Boletos comprados con depósitos en el banco o con oro enviado por correo (o dados como regalo), números que nunca cambian, un sorteo aleatorio con una presentación en pantalla, y los ganadores listos para publicar.
-- **Eventos:**  Lee las inscripciones de Discord (sesh o cualquier hoja), mira quién se presentó, llena los huecos vacíos y envía por correo los eventos de la semana al gremio.
+- **Avisos del banco:** descubre a los miembros que se llevan más de lo que permiten tus reglas. Adviérteles, degrádalos o expúlsalos desde un solo menú. Un montón devuelto entero no cuenta. La degradación automática, si la activas para un gremio, degrada en tu límite y comprueba que el juego cambió de verdad el rango.
+- **Miembros e Inactivos:** toda tu lista de miembros con todo lo que muestra la del juego, más el tiempo en el gremio y el tiempo en el rango, y todos los que llevan demasiado tiempo fuera para su rango. Un botón Añadir miembro. Los miembros expulsados conservan su rango antiguo en una lista, y los que vuelven destacan para que puedas devolvérselo. Un ascenso puede enviar por correo al miembro tus reglas del banco, si lo activas.
+- **Aniversarios de miembros:** a los 30, 90 o 365 días en el gremio (tu propia lista, fijada para cada gremio), una felicitación espera tu Intro en el chat del gremio.
+- **Los malos:** gente que entra, vacía el banco y se va, tu lista de vigilancia en todos tus gremios, y las listas negras de tus gremios.
+- **Informe del banco:** después de un robo al banco, todo lo que un miembro se llevó y devolvió, con cuándo entró y cuándo se fue, listo para copiar.
+- **Historial:** el historial de gremio del juego para todos tus gremios marcados a la vez, con búsqueda, fechas, y lo que se llevaron y lo que volvió.
+- **Espacio del banco, reapilar y trastos:** un aviso cuando un banco está casi lleno, un botón que junta los montones parciales, y un botón que limpia los trastos que marcaste.
+- **Gremio:** las pantallas de gremio del juego en una pestaña: mensaje del día, Sobre nosotros, tu anuncio en el Buscador de gremios, y rangos y permisos.
+- **Comerciante:** resultados semanales del comerciante, lo que costó de verdad cada comerciante y lo que vendió cada miembro. Las pujas son tu propia lista de comerciantes y cantidades, con una tecla para pasar al siguiente y una comprobación de que tus pujas entraron.
+- **Comunicaciones:** Mensajes guardados (un menú de mensajes ya hechos para gremio, zona y susurros) con cada mensaje editado en la misma página, y Correo de gremio: ve los correos en curso, edítalos o bórralos, escribe uno nuevo, o envía los eventos de la semana con un recordatorio.
+- **Reclutamiento:** hasta cinco anuncios de zona guardados, una ronda por las zonas, un marcador de las zonas y anuncios que traen miembros, un registro de cada solicitud al gremio con aceptación en un clic, invitaciones desde susurros, y bienvenidas para los nuevos miembros.
+- **Sorteo:** boletos comprados con depósitos en el banco u oro enviado por correo (o regalados), números que nunca se mueven, un sorteo al azar con espectáculo en pantalla, y los ganadores listos para publicar.
+- **Eventos:** lee las inscripciones de Discord (sesh o cualquier hoja), ve quién se presentó, llena los huecos vacíos, anuncia el grupo en el Buscador de grupo, y copia la alineación para ESO Logs.
+- **Calendario:** tu calendario de sesh como cuadrícula mensual con detalles al pasar el ratón y al hacer clic, Esta noche en el chat del gremio, Copiar para Discord, el Mensaje del día y el correo de gremio semanal a partir de él. El ayudante de calendario de [Fury's Tools](https://toolset.furyous.me/windows-tools/), un programa gratuito para Windows, lee sesh cada 15 minutos; pegar sigue funcionando sin él.
+- **Command Center:** opcional: [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) muestra los contadores de este addon en su tira y una tarjeta en su ventana.
 
 ## Primeros pasos
 
@@ -370,7 +359,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - Todo lo demás se destruye.
 - Ambos botones pueden tener una tecla en Controles > Fury's Addons > Fury's Guild Toolset.
 
-**Conviene saber**
+**Bueno saber**
 
 - Cada pila sacada aparece en el historial de gremio como una retirada tuya.
 - Los objetos que llevas (bolsa o arcón de artesanía) nunca se tocan: lo que sale del banco se separa aparte antes de marcarlo o destruirlo. Si no se puede separar, se queda en tu bolsa y el chat lo nombra.
@@ -390,7 +379,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - Abre un banco del gremio. Un botón **Reagrupar** aparece en la barra de teclas de abajo, con cuántos objetos y pilas se pueden juntar (cuando no hay nada que reagrupar dice «Nada que reagrupar: volver a revisar», y un clic revisa el banco de nuevo). Haz clic en él, o asígnale una tecla en Controles > Fury's Addons > Fury's Guild Toolset.
 - Pregunta primero y luego trabaja objeto a objeto con una pequeña ventana de progreso. Al terminar, la ventana muestra un resumen: objetos reagrupados, pilas juntadas, los huecos libres del banco antes y después, y los huecos liberados. **Detener** termina el objeto en curso, así que nada del banco se queda en tu bolsa.
 
-**Conviene saber**
+**Bueno saber**
 
 - El juego no puede mover objetos dentro de un banco del gremio, así que cada objeto se saca a tu bolsa y se vuelve a depositar en pilas llenas. Cada movimiento aparece en el historial de gremio como una retirada y un depósito tuyos. Avisos del banco cuenta como devuelta una pila que se vuelve a depositar entera.
 - Los objetos que llevas (bolsa o arcón de artesanía) siguen siendo tuyos: solo vuelve al banco lo que salió de él.
@@ -433,7 +422,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - `/fcrier` (o la pestaña Comunicaciones, Mensajes guardados, o una tecla) abre el menú. Haz clic en un mensaje para ponerlo en el cuadro de chat y luego pulsa Intro.
 - `/fcrier next` (o una tecla) publica el siguiente mensaje de la rotación. La rotación recorre tu lista en orden y nada se omite ni se amontona: en una ronda cada mensaje se publica tantas veces como dice su peso, y los turnos de un mensaje con más peso se reparten por igual, nunca seguidos. Recuerda por dónde va entre recargas, inicios de sesión y personajes, y un mensaje de recordatorio que no enviaste vuelve en el siguiente recordatorio.
 
-**Configúralo**
+**Configurarla**
 
 - Todo lo de un mensaje está en la pestaña **Comunicaciones**, **Mensajes guardados**. Sustituye los mensajes de ejemplo y los 19 consejos para jugadores nuevos por los tuyos: **Editar** abre un mensaje junto a la lista (texto, sección, canal, rotación, mover, copiar, borrar), **Mensaje nuevo** o **Añadir mensaje** empieza uno, y el menú **Sección** renombra, mueve, pone un prefijo o borra una sección entera.
 - Opcional: un **Recordatorio de rotación** cada X minutos. Mantiene su ritmo tras cerrar sesión y recargar.
@@ -444,7 +433,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 
 *Anúnciate en zonas, invita y da la bienvenida a los miembros nuevos. Cada parte está desactivada hasta que la actives.*  
 
-**Configúralo**
+**Configurarla**
 
 - Abre la página de ajustes **Reclutamiento** (o el botón bajo Reclutamiento en `/fgtsettings`).
 - Elige el gremio para el que reclutas, escribe hasta cinco anuncios de zona para cada gremio (`{guild}` se convierte en el nombre del gremio) y activa las partes que quieras.
@@ -493,7 +482,7 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 
 *Vende boletos de sorteo por oro y sortea a los ganadores. También funciona sin gremio, para grupos de viviendas, moda u otros.*  
 
-**Configúralo**
+**Configurarla**
 
 - Abre la página de ajustes **Sorteo** (o el botón del cuadro Sorteo de los ajustes de Guild Toolset, `/fgtsettings`) y activa **Activar el sorteo**; recarga cuando te lo pida.
 - Elige el gremio del sorteo (o «(sin gremio)» para solo correo), y si compran boletos los **depósitos en el banco del gremio**, el **oro enviado por correo** o ambos.
@@ -560,18 +549,19 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - Antes de que se forme el grupo: **Plazas de inscripción libres** (por ejemplo «1 tanque, 6 DPS»), las plazas en las que nadie se ha inscrito. Todos los que se inscribieron conservan su plaza.
 - Una vez formado el grupo (hora de inicio menos los minutos de los ajustes): **Hace falta ya** (por ejemplo «1 tanque, 1 sanador, 7 DPS»), lo que le falta a tu grupo, así que la gente que se inscribió y no apareció también cuenta como plaza libre.
 
-**Avisa a los que faltan**
+**Avisar a los que faltan**
 
-- Haz clic derecho en una inscripción para **Susurrar** (el texto espera en el cuadro de chat), **Invitar** al grupo o enviar un **Correo** (el correo se abre para que lo envíes). Si la persona está en uno de tus gremios con un rango por debajo del tuyo y tu rango puede ascender o degradar, el menú también tiene **Fijar rango** (una línea por cada gremio); pregunta primero. El menú también tiene las demás opciones de la pestaña Miembros: **Añadir amigo**, **Invitar a Tales of Tribute**, **Viajar a**, **Visitar residencia principal**, **Informe del banco de**, **Dar boletos del sorteo** y, para cada uno de tus gremios en el que esté, **Editar nota**, **Ascender**, **Degradar**, **Hacer jefe del gremio** y **Dar la bienvenida en el chat del gremio** donde tu rango lo permita. Cada cambio pregunta primero.
-- **Invitar conectados** envía una invitación de grupo a cada inscrito que esté conectado y no esté en tu grupo (no a Standby).
-- **Copiar para Discord** te da una publicación de Discord lista, con encabezados, emoji y la hora de inicio mostrada en la zona horaria de cada lector. Antes de que se forme el grupo muestra las plazas libres y quién se inscribió; una vez formado, quién falta aún. Los nombres se escriben como menciones de Discord (**@name**), así que Discord avisa a esas personas. Los roles también se escriben como menciones de rol de Discord: las plazas libres como **@Tank**, **@Healer** y **@DPS**, y la lista de inscritos con los nombres de rol propios de la hoja (**@MT**, **@Portal**...), así que se avisa a un servidor que tenga roles con esos nombres. Standby, Tentative, Absent y Attending no son roles y se quedan como están. Un menú te deja elegir cualquiera de las dos; la que encaja con el momento va primero. Los eventos sin límite (solo Attendees) siempre dicen que hay sitio para más.
+- Haz clic derecho en una inscripción para **Susurro** (el texto espera en el cuadro de chat), **Invitar** al grupo, o **Correo** (el correo se abre para que lo envíes). Si está en uno de tus gremios por debajo de tu rango y tu rango puede ascender o degradar, el menú tiene también **Fijar rango** (una línea por gremio); pregunta primero. El menú tiene también las demás entradas de la pestaña Miembros: **Añadir amigo**, **Invitar a Tales of Tribute**, **Viajar a**, **Visitar residencia principal**, **Informe del banco**, **Dar boletos del sorteo**, y para cada uno de tus gremios en que está **Editar nota**, **Ascender**, **Degradar**, **Hacer jefe del gremio** y **Dar la bienvenida en el chat del gremio** donde tu rango lo permite. Cada cambio pregunta primero.
+- **Invitar conectados** envía una invitación de grupo a cada inscrito que está conectado y no está en tu grupo (no a Standby).
+- **Copiar para Discord** te da una publicación de Discord ya hecha con encabezados, emoji y la hora de inicio en la zona horaria de cada lector. Antes de que se forme el grupo muestra los huecos libres y quién se inscribió; una vez formado, quién falta todavía. Los nombres se escriben como menciones de Discord (**@nombre**), así que Discord avisa a esas personas. Los roles también se escriben como menciones de rol de Discord: los huecos libres como **@Tank**, **@Healer** y **@DPS**, y la lista de inscritos con los nombres de rol de la hoja (**@MT**, **@Portal**...), de modo que un servidor con roles de esos nombres recibe el aviso. Standby, Tentative, Absent y Attending no son roles y se quedan como están. Un menú te deja elegir cualquiera de los dos; el que encaja con el momento va primero. Los eventos sin límite (solo asistentes) siempre dicen que hay sitio para más.
 
-**Llena las plazas vacías**
+**Llenar los huecos vacíos**
 
-- Con **Invitación automática** activada, cualquiera que escriba tu código de invitación en un chat donde escuchas, o te lo susurre, recibe una invitación de grupo (en los chats marcados en Escuchar en de la pestaña Invitación automática). Sin evento pegado, funciona en cualquier momento, hasta llenar el grupo. Con un evento pegado, empieza en cuanto la activas, también antes de que se forme el grupo (hasta 2 horas después de la hora de inicio), y se detiene al llegar al tamaño de grupo del evento. El anuncio de sustitutos le dice el código a la gente; mientras Invitar por código está desactivado, el anuncio no incluye el código. No se invita a nadie cuando el grupo está lleno, cuando no eres el líder del grupo, o cuando sus PC (según los muestra su gremio) están por debajo del requisito de la publicación; en su lugar recibes una línea en el chat que explica por qué.
-- **Buscar gente**, abajo en la pestaña Eventos, reúne las tres formas de llenar plazas: **Anunciar en gremios** y **Copiar para Discord** (cada uno con su propio menú corto) y **Anuncio en el Buscador de grupo**.
-- **Anunciar en gremios** pone un anuncio en el cuadro de chat de cada gremio marcado, uno tras otro. Pulsa Intro para cada uno. Elige el tipo en el menú: **Pedir inscripciones** (antes del evento, para las plazas en las que nadie se inscribió) o **Pedir sustitutos, unirse ya** (una vez formado el grupo, para ausentes y plazas vacías). El que encaja con el momento va primero.
-- **Buscador de grupo** muestra un anuncio para revisar: la primera línea es su título (el nombre del evento, recortado al límite del Buscador de grupo de 5 palabras, solo letras y espacios), el resto es la descripción de la hoja. Toma la prueba de la publicación («Sunspire», «vSS») y la anuncia como Veterano salvo que la publicación diga normal (o «nSS»), y cambia tu dificultad para que coincida; el estilo de juego (Educativo cuando la publicación dice trainer o training, Speed Run para un zerg o loot run, Estándar en los demás casos); Chat de voz obligatorio con VOICE REQUIRED en la descripción (y en el título cuando el juego lo acepta) cuando la publicación dice learn; fija el mínimo de CP, y ajusta los roles del grupo a los límites de inscripción (2 tanques, 2 sanadores, 8 DPS para una prueba cuando la publicación no lo dice). Edítalo y luego pulsa **Crear anuncio**. A los solicitantes los aceptas en la ventana del Buscador de grupo del juego.
+- Con **Invitación automática** activada, quien escriba tu código de invitación en un chat que escuchas, o te lo susurre, recibe una invitación de grupo (en los chats marcados en Escuchar en, en la pestaña Invitación automática). Sin evento pegado, eso funciona en cualquier momento, hasta un grupo completo. Con un evento pegado y **El grupo del evento** elegido en Llenar hasta, empieza en cuanto lo activas, también antes de que se forme el grupo (hasta 2 horas después de la hora de inicio), y se detiene en el tamaño de grupo del evento. El anuncio de sustitutos da el código a la gente; mientras Invitar por código está desactivado, el anuncio omite el código. No se invita a nadie cuando el grupo está lleno, cuando no eres el líder del grupo, o, con El grupo del evento elegido, cuando sus CP (como los muestra su gremio) están por debajo del requisito de la publicación; en su lugar recibes una línea de chat que dice por qué.
+- **Buscar gente** en la parte inferior de la pestaña Eventos reúne las formas de llenar huecos: **Anunciar en gremios** y **Copiar para Discord** (cada uno con su propio menú corto) y **Anuncio en el Buscador de grupo**.
+- **Copiar para ESO Logs** (su propio botón en la parte inferior de la pestaña Eventos) te da una línea para pegar en el cuadro de descripción de la aplicación Archon cuando subes un registro, con la forma `vLC Friday Fun Run with nUber`: la prueba, el título del evento y el gremio. La prueba es aquella en la que estás al copiar (veterano o normal), o si no la que nombra la hoja de inscripción. El gremio es el primer gremio marcado para Anunciar en los ajustes de Eventos (se omite si el título ya lo nombra).
+- **Anunciar en gremios** pone un anuncio en el cuadro de chat de cada gremio marcado, uno tras otro. Pulsa Intro para cada uno. Elige el tipo en el menú: **Pedir inscripciones** (antes del evento, para los huecos en los que nadie se inscribió) o **Pedir sustitutos, unirse ya** (una vez formado el grupo, para ausentes y huecos vacíos). El que encaja con el momento va primero.
+- **Buscador de grupo** muestra un anuncio para revisar: la primera línea es su título (el nombre del evento, recortado al límite del Buscador de grupo de 5 palabras, solo letras y espacios), el resto la descripción de la hoja. Toma la prueba de la publicación ("Sunspire", "vSS") y la pone como Veterano salvo que la publicación diga normal (o "nSS") y cambia tu dificultad para que coincida, el estilo de juego (Educativo cuando la publicación dice trainer o training, Speed Run para un zerg o un loot run, Estándar en otro caso), Chat de voz obligatorio con VOICE REQUIRED en la descripción (y en el título cuando el juego lo acepta) cuando la publicación dice learn, fija el mínimo de CP, y fija los roles del grupo según los límites de inscripción (2 tanques, 2 sanadores, 8 DPS para una prueba cuando la publicación no lo dice). Edítalo, y luego pulsa **Crear anuncio**. Aceptas a los solicitantes en la ventana del Buscador de grupo del juego.
 
 **Correo de eventos semanales**
 
@@ -584,6 +574,31 @@ Los nombres antiguos (`/gt`, `/gtsettings`, `/crier`) siguen funcionando.
 - **Gremio** y **Rangos** eligen quién lo recibe: todos los rangos, o solo los rangos que marques. Solo pueden enviar los rangos con el permiso **enviar y borrar correo de gremio** del juego; los gremios donde el tuyo no puede aparecen atenuados.
 - **Enviar correo de gremio** pregunta primero y luego envía un correo de gremio con el correo de gremio del juego. El último correo semanal que el Toolset envió en ese gremio se borra antes, así que nunca hay más de uno. Los correos que escribiste tú nunca se tocan. Un gremio puede tener 5 correos de gremio a la vez, y cada uno dura 14 días.
 - **Recordatorio** (para cada gremio, empieza en Desactivado): **Cada semana** en un día, o **Cada mes** en una fecha (del 1 al 28, o Último día), a una hora de tu propio reloj. Cuando toca, una pequeña ventana emergente ofrece **Abrir**, **Más tarde hoy** (vuelve a preguntar en 2 horas) y **Saltar esta vez**. Si no estabas conectado en ese momento, aparece en tu próximo inicio de sesión. Enviar el correo cuenta como hecho. Nunca envía nada por sí solo.
+
+## Calendario
+
+El calendario de sesh de tu gremio dentro de Guild Toolset: una cuadrícula mensual como la de sesh, con cada evento coloreado por tipo (prueba, mazmorra, JcJ, social). Pasa el ratón por un evento para un vistazo rápido, haz clic en él para ver los detalles a la derecha.
+
+**Vídeo:** mira cómo trabajan juntos el calendario, sesh y la pestaña Eventos. [Verlo en YouTube](https://www.youtube.com/watch?v=VsZIev_NruY) (en inglés).
+
+- **Vista:** Mes o Lista. **Mostrar:** Todos, o un tipo. **Gremio:** el calendario de qué gremio.
+- **Detalles del evento:** Abrir en Eventos (lee sus inscripciones), Publicar en el chat del gremio, Copiar para Discord (las horas se muestran en la zona horaria de cada lector), Invitar inscritos.
+- **Esta noche en chat:** pone «Tonight: ...» en tu línea del chat de gremio. Tú pulsas Intro.
+- **Actualizar Mensaje del día...:** escribe los próximos eventos en el Mensaje del día del gremio, después de preguntar. Solo se sustituye el bloque que escribió Guild Toolset; el resto del mensaje se queda.
+- **Correo de gremio semanal:** rellena Comunicaciones > Correo de gremio > Eventos semanales a partir del calendario.
+- **Pegar calendario:** sigue funcionando sin el ayudante: copia el calendario de la web de sesh y pégalo.
+
+### Ayudante de calendario
+
+Los addons no pueden conectarse a internet, así que un pequeño ayudante de Windows lee sesh para Guild Toolset. Configúralo una vez:
+
+1. En Discord, escribe `/link` en cualquier canal del servidor de tu gremio. Sesh responde con el enlace de tu calendario. Mantenlo en privado.
+2. En el juego: pestaña Calendario > **Enlace de Sesh...**, pega el enlace, y di que sí a la recarga.
+3. Consigue [Fury's Tools](https://toolset.furyous.me/windows-tools/), un programa gratuito para Windows para todos los addons de Fury. Activa en él **Guild Toolset Calendar Helper** y ábrelo. **Read now** lee sesh una vez. **Run by itself** lo lee cada 15 minutos, sin ventana.
+
+**Inscripciones (opcional):** haz clic en **Sign in to sesh** en el ayudante: se abre una pequeña ventana de sesh, inicias sesión con Discord y haces clic en tu servidor, y desde entonces las inscripciones de cada evento vienen incluidas, de modo que **Abrir en Eventos** rellena la hoja. El inicio de sesión dura 7 días; el ayudante te avisa antes de que caduque.
+
+El juego recoge los eventos nuevos en tu siguiente inicio de sesión o `/reloadui`. Cada PC guarda su propia copia, así que varios oficiales pueden usarlo.
 
 ## Preguntas
 
@@ -613,13 +628,16 @@ Los menús hacen lo que el juego deja hacer a tu rango. Si tu rango no puede deg
 
 ## Más de Fury
 
-- [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html): iguala tus otras cuentas de este PC con la principal: ajustes, teclas, ajustes de addons y arquetipos.
-- [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html): más arquetipos que ranuras en la armería: variantes ilimitadas de habilidades, barras, atributos, equipo y puntos de campeón, cargadas con una lista de pasos.
-- [**Fury's Character Toolset**](https://www.esoui.com/downloads/info5078.html): todos tus personajes en un tablero: líneas de habilidades, artesanía, investigación, encargos diarios, monedero y equipo.
-- [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html): una pequeña barra con recuentos en vivo de todos tus addons de Fury (solicitudes, avisos del banco, encargos, espacio en la bolsa y más), y una ventana con una tarjeta para cada uno.
-- [**Fury's Inventory Toolset**](https://www.esoui.com/downloads/info5099.html): cada objeto que tienes en una lista, en todos tus personajes, el banco y tus casas, con exportación a Excel.
-- [**Fury's Quality of Life**](https://www.esoui.com/downloads/info5115.html): pequeñas comodidades del día a día: Seleccionar todo al desmantelar, un aviso de picada al pescar con el cebo correcto, un aviso de cola y un bloqueo para todo lo que llevas.
-- [**Fury's Tank Toolset**](https://www.esoui.com/downloads/info5134-FurysTankTools.html): para tanques: un aviso cuando tu objetivo no está provocado, una lista de provocaciones con temporizadores, un medidor, una página con tu mitigación frente a los límites y un análisis completo de cada combate que puedes guardar.
+- [Fury's Account Sync](https://www.esoui.com/downloads/info5106.html): haz que tus otras cuentas de este PC coincidan con la principal: ajustes, teclas, ajustes de addons y builds.
+- [Fury's Addon Test Bench](https://www.esoui.com/downloads/info5329-FurysAddonTestBench.html) (alfa): para autores de addons y curiosos: qué addon lanza errores y cuál cuesta tiempo.
+- [Fury's Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html): más builds que huecos tiene la armería: variaciones ilimitadas de habilidades, barras, atributos, equipo y puntos de campeón, cargadas con una lista de comprobación paso a paso.
+- [Fury's Character Toolset](https://www.esoui.com/downloads/info5078.html): todos tus personajes en un solo tablero: líneas de habilidades, artesanía, investigación, encargos diarios, monedero y equipo.
+- [Fury's Command Center](https://www.esoui.com/downloads/info5131.html): una pequeña tira de contadores en vivo de todos tus addons de Fury (solicitudes, alertas de banco, encargos, espacio en la bolsa y más), y una ventana con una tarjeta para cada uno.
+- [Fury's DPS Toolset](https://www.esoui.com/downloads/info5271-FurysDPSToolset.html) (beta): para DPS: una barra de rotación que muestra tu siguiente habilidad, una repetición de tu rotación después de cada combate, y dos hojas que dicen qué corregir primero.
+- [Fury's Healer Toolset](https://www.esoui.com/downloads/info5265.html) (beta): para sanadores: las ventajas del grupo de un vistazo, alertas de lo que el grupo necesita, y un desglose de cada combate y cada muerte.
+- [Fury's Inventory Toolset](https://www.esoui.com/downloads/info5099.html): cada objeto que tienes en una sola lista, entre todos tus personajes, el banco y tus casas, con exportación a Excel.
+- [Fury's Quality of Life](https://www.esoui.com/downloads/info5115.html): un addon lleno de pequeñas ayudas: tareas hechas por ti, alertas a tiempo, menos ventanas de confirmación, barras y ventanas propias, y un chat con memoria.
+- [Fury's Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html): para tanques: un aviso cuando tu objetivo no está provocado, una lista de provocaciones con temporizadores, un medidor, tu mitigación frente a los límites, y un desglose completo de cada combate que guardes.
 
 Todos gratis aquí en ESOUI y en Minion.  
 
@@ -627,6 +645,20 @@ Todos gratis aquí en ESOUI y en Minion.
 
 Los informes de errores y las ideas son bienvenidos en los comentarios.  
 Código fuente: [GitHub](https://github.com/AlbertHoffpauir/FurysGuildToolset)
+
+<!-- md-only -->
+## Créditos
+
+- El historial del gremio se lee a través de **LibHistoire** de sirinsidiator (Artistic License 2.0).
+- Las páginas de ajustes usan **LibAddonMenu-2.0** de Seerah y sirinsidiator.
+- Los menús de clic derecho usan **LibCustomMenu** de votan.
+- Los detalles de la API del juego vienen de la wiki de ESOUI y del código fuente de la interfaz de ESO de ZeniMax.
+- Gracias a Dack por sus comentarios de revisión de código sobre cómo debe leerse el historial del gremio.
+- La ruta por zonas (pestaña Reclutar) parte de la idea de **AutoRecruit** de peniku8 y SirNightstorm. El código es mío; gracias por la idea.
+- Reagrupar el banco del gremio parte de la idea de **Roomba** de Masteroshi430, Wobin, CrazyDutchGuy, Ayantir y silvereyes. El código es mío; gracias por la idea.
+- Mensajes guardados empezó como un addon mío aparte, "Fury's Guild Crier", y ahora forma parte de este conjunto de herramientas.
+- Licencia: libre de usar y compartir con fines no comerciales bajo la **PolyForm Noncommercial License 1.0.0** (el archivo LICENSE en GitHub). Venderlo, o cualquier otro uso comercial, necesita una licencia aparte mía: envíame un mensaje privado en ESOUI.
+<!-- /md-only -->
 
 ## Licencia
 
