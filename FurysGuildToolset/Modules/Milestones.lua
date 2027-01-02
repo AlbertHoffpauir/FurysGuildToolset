@@ -445,7 +445,8 @@ function Milestones:BuildSettings(options)
     local sv, d = self.sv, self.defaults
     local controls = {
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_WHEN_A_MEMBER_OF_A_GUILD) },
-        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES), requiresReload = true,
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES),
+          warning = GetString(SI_LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE),
           tooltip = GetString(SI_FURYSGUILDTOOLSET_LOOKS_FOR_MILESTONES_AT_LOGIN_AND),
           getFunc = LibFury.SvGet(sv, "enabled"), setFunc = LibFury.SvSet(sv, "enabled"), default = d.enabled },
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_ONLY_WHILE_THEY_RE_ONLINE),

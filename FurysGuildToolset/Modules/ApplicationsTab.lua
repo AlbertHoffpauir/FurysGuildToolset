@@ -409,7 +409,7 @@ function Recruit:AppSettings(controls)
     local sv, dflt = self.sv, self.defaults
     controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_APPLICATIONS_LOG) }
     controls[#controls + 1] = { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_A_LOG_OF_GUILD_APPLICATIONS),
-        requiresReload = true,
+        warning = GetString(SI_LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE),
         tooltip = GetString(SI_FURYSGUILDTOOLSET_SAVES_EVERY_APPLICATION_TO_YOUR_GUILDS),
         getFunc = function() return sv.appLog end, setFunc = function(v) sv.appLog = v; self:ListenApps(); GT.Report:RefreshIfShown() end,
             default = dflt.appLog }

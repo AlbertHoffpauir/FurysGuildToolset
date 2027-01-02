@@ -170,6 +170,17 @@ local FEATURES = {
     },
 }
 
+-- Every switch that only starts or stops after a reload: the features above, and two on the Recruiting page.
+local WAITS = {
+    { id = "welcomeChat", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_MESSAGE_IN_GUILD_CHAT),
+        get = function() return Module("recruit").sv.welcomeChat end },
+    { id = "welcomeMail", name = GetString(SI_FURYSGUILDTOOLSET_WELCOME_MAIL_2),
+        get = function() return Module("recruit").sv.welcomeMail end },
+}
+for _, feature in ipairs(FEATURES) do
+    if feature.reload then WAITS[#WAITS + 1] = feature end
+end
+
 -- The report window's settings gear opens the settings of the tab you're on. Tabs that share a
 -- feature's settings; any other tab opens the main settings page.
 local TAB_SETTINGS_ALIAS = { sales = "trader", auto = "bank", group = "events" }
@@ -206,8 +217,8 @@ function Setup:Initialize(sv)
     -- What each reload-only switch was when the game loaded: a switch that differs now is waiting
     -- for a reload.
     self.loaded = {}
-    for _, feature in ipairs(FEATURES) do
-        if feature.reload then self.loaded[feature.id] = feature.get() == true end
+    for _, feature in ipairs(WAITS) do
+        self.loaded[feature.id] = feature.get() == true
     end
 end
 
@@ -222,7 +233,7 @@ function Setup:OnPlayerActivated()
 end
 
 function Setup:FeatureWaits(feature)
-    return feature.reload == true and (feature.get() == true) ~= self.loaded[feature.id]
+    return (feature.get() == true) ~= self.loaded[feature.id]
 end
 
 function Setup:GuildWaits(guildId)
@@ -231,7 +242,7 @@ function Setup:GuildWaits(guildId)
 end
 
 function Setup:NeedsReload()
-    for _, feature in ipairs(FEATURES) do
+    for _, feature in ipairs(WAITS) do
         if self:FeatureWaits(feature) then return true end
     end
     for _, guildId in ipairs(U.GetGuildIds()) do
@@ -248,7 +259,7 @@ end
 -- What waits for a reload, as one text, so the pop-up asks again only when it changed.
 function Setup:WaitingKey()
     local parts = {}
-    for _, feature in ipairs(FEATURES) do
+    for _, feature in ipairs(WAITS) do
         if self:FeatureWaits(feature) then parts[#parts + 1] = feature.id end
     end
     for _, guildId in ipairs(U.GetGuildIds()) do
@@ -259,7 +270,7 @@ end
 
 function Setup:WaitingNames()
     local names = {}
-    for _, feature in ipairs(FEATURES) do
+    for _, feature in ipairs(WAITS) do
         if self:FeatureWaits(feature) then names[#names + 1] = feature.name end
     end
     for _, guildId in ipairs(U.GetGuildIds()) do
@@ -290,17 +301,24 @@ local function IsOurPanel(panel)
     return type(name) == "string" and zo_plainstrfind(name, "Fury's Guild Toolset")
 end
 
+-- Going from one settings page or window of Guild Toolset to another, or to Start here, is not closing.
+function Setup:SettingsOpen()
+    local LAM, window = LibAddonMenu2, GT.Settings.window
+    return (LAM.currentPanelOpened and IsOurPanel(LAM.currentAddonPanel)) or (window and window:IsShown())
+        or (self.walk and self.walk:IsShown())
+end
+
+function Setup:SettingsClosed()
+    zo_callLater(function()
+        if not self:SettingsOpen() then self:AskReload() end
+    end, 200)
+end
+
 function Setup:WatchSettings()
     if self.watching then return end
     self.watching = true
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
-        if not IsOurPanel(panel) then return end
-        -- Moving to another Guild Toolset page (Guild rules, Raffle...) is not closing.
-        zo_callLater(function()
-            local LAM = LibAddonMenu2
-            if LAM.currentPanelOpened and IsOurPanel(LAM.currentAddonPanel) then return end
-            self:AskReload()
-        end, 200)
+        if IsOurPanel(panel) then self:SettingsClosed() end
     end)
 end
 

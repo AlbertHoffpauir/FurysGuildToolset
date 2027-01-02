@@ -775,7 +775,7 @@ function EventLog:BuildSettings(options)
     options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT),
         state = function() return sv.enabled end, controls = {
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG), getFunc = LibFury.SvGet(sv, "enabled"),
-          setFunc = LibFury.SvSet(sv, "enabled"), default = defaults.enabled, requiresReload = true },
+          setFunc = LibFury.SvSet(sv, "enabled"), default = defaults.enabled, warning = GetString(SI_LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE) },
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS), min = 7, max = 365, step = 1,
           getFunc = LibFury.SvGet(sv, "keepDays"), setFunc = LibFury.SvSet(sv, "keepDays"), default = defaults.keepDays },
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN) },

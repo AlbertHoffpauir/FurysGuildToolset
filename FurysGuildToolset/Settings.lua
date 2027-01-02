@@ -63,6 +63,9 @@ function Settings:RulesButton(tip)
         func = function() self:OpenRules() end }
 end
 
+-- Never requiresReload = true on an option: LibAddonMenu then asks to reload too, and puts the old value back when
+-- its question isn't answered. Setup:AskReload asks the one question.
+
 -- One checkbox per guild for the global "Guilds to get alerts from" setting.
 function Settings:AppendAlertGuildToggles(controls)
     controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM),
@@ -80,7 +83,7 @@ function Settings:AppendAlertGuildToggles(controls)
                 GT.Report:RefreshIfShown()
             end,
             tooltip = GetString(SI_FURYSGUILDTOOLSET_TICKING_OR_UNTICKING_A_GUILD_ADDS),
-            requiresReload = true,
+            warning = GetString(SI_LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE),
             default = not GT.sv.alertGuildsOptIn,
         }
     end

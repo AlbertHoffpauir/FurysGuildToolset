@@ -333,7 +333,8 @@ function HopperWatch:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
     local controls = {
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_ENABLE_HOPPER_REPORT), getFunc = function() return sv.enabled end,
-          setFunc = function(v) sv.enabled = v; self:UpdateEventRegistration() end, default = defaults.enabled, requiresReload = true },
+          setFunc = function(v) sv.enabled = v; self:UpdateEventRegistration() end, default = defaults.enabled,
+          warning = GetString(SI_LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE) },
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_HOW_SOON_A_LEAVE_COUNTS_KICKS) },
         GT.Settings:RulesButton(GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_4)),
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN_2),

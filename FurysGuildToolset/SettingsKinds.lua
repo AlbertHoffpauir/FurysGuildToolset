@@ -213,6 +213,7 @@ function Settings:Window()
         startTip = Text(SI_FURYSGUILDTOOLSET_OPENS_A_SHORT_GUIDE_THAT_GETS),
         gear = function() self:OpenPage() end,
         gearTip = Text(SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP),
+        onHide = function() GT:GetModule("setup"):SettingsClosed() end,
     })
     return self.window
 end

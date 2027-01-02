@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027.01.02.01
+- **Fixed: a switch that needs a reload of the UI could go back to what it was.** After a change to Guilds to get alerts from, two questions about a reload came up, one over the other, and answering the top one undid the change. Now there is one question, and your change stays. The same goes for the switches of Bank alerts, History log, Bank hoppers, Trader and sales, Raffle, Member anniversaries, the Applications log, and the welcome message and mail.
+- The question also comes up when you close the settings window, not only the game's own settings page. A reload of the UI is enough.
+
 ## 2027.01.01.03
 - The hints over a list (right-click, Ctrl-click) go on a line of their own when the line is too long, and are no longer cut short. A reload of the UI is enough.
 

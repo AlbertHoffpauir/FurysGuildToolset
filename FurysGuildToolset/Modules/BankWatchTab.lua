@@ -205,7 +205,7 @@ function BankWatch:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
     local controls = {
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_ENABLE_BANK_ALERTS), getFunc = LibFury.SvGet(sv, "enabled"),
-          setFunc = LibFury.SvSet(sv, "enabled"), default = defaults.enabled, requiresReload = true },
+          setFunc = LibFury.SvSet(sv, "enabled"), default = defaults.enabled, warning = GetString(SI_LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE) },
         { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_LIMITS_WHO_TO_IGNORE_MAIL_TEXTS) },
         GT.Settings:RulesButton(GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_3)),
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_MOST_PER_SESSION), min = 1, max = 20, step = 1,

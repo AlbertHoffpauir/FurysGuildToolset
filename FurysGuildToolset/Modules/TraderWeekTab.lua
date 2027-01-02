@@ -490,7 +490,7 @@ function TraderWeek:BuildSettings(options)
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_KEEP_WEEKLY_TRADER_AND_BANK_TOTALS),
             getFunc = function() return sv.enabled end,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_GUILD_STORE_SALES_AND_TAX_TRADER),
-          setFunc = function(v) sv.enabled = v end, default = defaults.enabled, requiresReload = true },
+          setFunc = function(v) sv.enabled = v end, default = defaults.enabled, warning = GetString(SI_LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE) },
         { type = "slider", name = GetString(SI_FURYSGUILDTOOLSET_WEEKS_TO_KEEP), min = 4, max = 52, step = 1,
           tooltip = GetString(SI_FURYSGUILDTOOLSET_HOW_MANY_TRADER_WEEKS_TO_KEEP),
           getFunc = function() return sv.keepWeeks end, setFunc = function(v) sv.keepWeeks = v; self:Prune() end,
