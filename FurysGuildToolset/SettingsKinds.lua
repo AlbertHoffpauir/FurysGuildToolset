@@ -189,6 +189,25 @@ local function RulesKind()
     return kind
 end
 
+-- The boxes of "Set up first" go to the top of the menu, in their order and with their numbers, as on the game's page.
+local function SetUpFirst(window)
+    local boxes, step = Settings.MAIN_GROUPS[1].boxes, {}
+    for index, name in ipairs(boxes) do step[name] = index end
+    local first, others, out = {}, {}, {}
+    for _, entry in ipairs(window.entries) do
+        local index = step[entry.title]
+        if index then
+            entry.title = index .. ". " .. entry.title
+            first[index] = entry
+        else
+            others[#others + 1] = entry
+        end
+    end
+    for index = 1, #boxes do out[#out + 1] = first[index] end
+    for _, entry in ipairs(others) do out[#out + 1] = entry end
+    window.entries = out
+end
+
 -- The window, made the first time it is asked for.
 function Settings:Window()
     if self.window then return self.window end
@@ -215,6 +234,7 @@ function Settings:Window()
         gearTip = Text(SI_FURYSGUILDTOOLSET_KIND_GEAR_TIP),
         onHide = function() GT:GetModule("setup"):SettingsClosed() end,
     })
+    SetUpFirst(self.window)
     return self.window
 end
 
